@@ -1,0 +1,23 @@
+{
+  "WaliKelas.html": [
+    "getAdvancedChartData",
+    "getElementById"
+  ],
+  "JavaScript.html": [
+    "clearStreakNotif",
+    "getAppSettings",
+    "getElementById",
+    "isArray",
+    "querySelector"
+  ],
+  "Siswa.html": [
+    "error",
+    "getAdvancedChartData"
+  ],
+  "DasborPublik.html": [
+    "getElementById"
+  ],
+  "OrangTua.html": [
+    "getAdvancedChartData"
+  ]
+}

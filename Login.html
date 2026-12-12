@@ -1,0 +1,35 @@
+<div class="glass-panel p-8 sm:p-10 w-full shadow-2xl relative overflow-hidden">
+  <div class="absolute -top-20 -right-20 w-40 h-40 bg-purple-500/20 blur-3xl rounded-full"></div>
+  <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-blue-500/20 blur-3xl rounded-full"></div>
+  
+  <div class="text-center mb-8 relative z-10">
+    
+    <!-- LOGO LOGIN (SINKRON DENGAN LOGO UTAMA SMART-7) -->
+    <div class="smart7-login-logo-frame logo-pending mx-auto mb-4 flex items-center justify-center relative">
+      <img id="loginLogoImage" class="hidden smart7-logo-image absolute inset-0 z-20 p-1" alt="" aria-hidden="true">
+      <svg class="absolute inset-0 w-full h-full text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)] animate-[spin_15s_linear_infinite] scale-110" viewBox="0 0 100 100" fill="currentColor">
+        <polygon points="50,0 55.18,30.68 75,6.7 64.14,35.86 93.3,25 69.32,44.82 100,50 69.32,55.18 93.3,75 64.14,64.14 75,93.3 55.18,69.32 50,100 44.82,69.32 25,93.3 35.86,64.14 6.7,75 30.68,55.18 0,50 30.68,44.82 6.7,25 35.86,35.86 25,6.7 44.82,30.68" />
+      </svg>
+      <div class="relative z-10 bg-slate-900 rounded-full w-8 h-8 flex items-center justify-center shadow-[inset_0_0_8px_rgba(0,0,0,0.8)] border-2 border-yellow-500/80">
+        <svg class="w-5 h-5 text-emerald-400 drop-shadow-[0_0_4px_rgba(52,211,153,1)]" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+      </div>
+    </div>
+    
+    <h2 class="text-2xl font-black text-white tracking-tight">Login Portal</h2>
+    <p class="text-purple-300 text-[11px] mt-1.5 uppercase tracking-widest font-semibold">Sinergitas Karakter</p>
+  </div>
+  <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-5 relative z-10">
+    <div>
+      <label class="block text-[10px] text-slate-400 font-bold mb-1 ml-1 uppercase tracking-widest">Username / NISN</label>
+      <input type="text" id="loginUser" required class="w-full pill-input px-4 py-3 text-sm" placeholder="Masukkan ID">
+    </div>
+    <div>
+      <label class="block text-[10px] text-slate-400 font-bold mb-1 ml-1 uppercase tracking-widest">Kata Sandi</label>
+      <input type="password" id="loginPass" required class="w-full pill-input px-4 py-3 text-sm" placeholder="••••••••">
+    </div>
+    <button type="submit" class="w-full btn-modern py-4 mt-4 font-black tracking-widest shadow-xl text-xs sm:text-sm">MASUK</button>
+  </form>
+</div>
+<script> function handleLoginSubmit(e) { e.preventDefault(); prosesLogin(); } </script>

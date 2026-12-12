@@ -1,0 +1,1542 @@
+<style>
+
+/* Kartu konsistensi: LEVEL di atas, jumlah hari dan maskot sejajar, nama level di bawah. */
+.s7-streak-card{
+  display:flex !important;
+  align-items:stretch !important;
+  min-height:112px !important;
+  height:100% !important;
+  box-sizing:border-box !important;
+}
+.s7-streak-card .s7-streak-copy{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  gap:3px !important;
+  width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+}
+.s7-streak-level-label{
+  display:block !important;
+  color:#d8b4fe !important;
+  font-size:10px !important;
+  line-height:1.15 !important;
+  font-weight:800 !important;
+  letter-spacing:.12em !important;
+  white-space:nowrap !important;
+}
+.s7-streak-mainline{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:6px !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+.s7-streak-card #siswaStreakCount{
+  flex:0 1 auto !important;
+  min-width:0 !important;
+  margin:0 !important;
+  white-space:nowrap !important;
+  font-size:clamp(17px,4.5vw,28px) !important;
+  line-height:1.08 !important;
+  letter-spacing:-.035em !important;
+}
+.s7-streak-mascot-box{
+  display:flex !important;
+  flex:0 0 72px !important;
+  width:72px !important;
+  height:72px !important;
+  min-width:72px !important;
+  max-width:72px !important;
+  margin-left:auto !important;
+}
+.s7-streak-card .s7-streak-art{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center !important;
+}
+.s7-streak-level-name{
+  display:block !important;
+  color:#c4b5fd !important;
+  font-size:9px !important;
+  line-height:1.15 !important;
+  font-weight:700 !important;
+  letter-spacing:.08em !important;
+  text-transform:uppercase !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+}
+@media(min-width:641px){
+  .s7-streak-mascot-box{flex-basis:82px !important;width:82px !important;height:82px !important;min-width:82px !important;max-width:82px !important;}
+  .s7-streak-card #siswaStreakCount{font-size:clamp(20px,2vw,30px) !important;}
+  .s7-streak-level-name{font-size:10px !important;}
+}
+@media(max-width:380px){
+  .s7-streak-card{padding-left:10px !important;padding-right:10px !important;}
+  .s7-streak-mainline{gap:8px !important;}
+  .s7-streak-mascot-box{flex-basis:60px !important;width:60px !important;height:60px !important;min-width:60px !important;max-width:60px !important;}
+  .s7-streak-card #siswaStreakCount{font-size:16px !important;}
+  .s7-streak-level-label{font-size:9px !important;}
+  .s7-streak-level-name{font-size:8px !important;}
+}
+
+/* Animasi maskot konsistensi dan perayaan setelah habit berhasil disimpan. */
+.s7-streak-art{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;flex:0 0 auto;border:0;border-radius:0;background:transparent;box-shadow:none;opacity:0;transition:opacity .12s ease;filter:drop-shadow(0 2px 4px rgba(249,115,22,.18));animation:s7MascotFloat 2.8s ease-in-out infinite;transform-origin:50% 85%;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.s7-streak-art.s7-streak-dim{filter:grayscale(.35) brightness(.9) drop-shadow(0 2px 4px rgba(0,0,0,.16));}
+@keyframes s7MascotFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
+.s7-submit-mascot{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(15,23,42,.24),transparent 68%);animation:s7SubmitFade 1.9s ease both;}
+.s7-submit-mascot img{display:block;width:min(72vw,260px);height:min(72vw,260px);max-width:calc(100vw - 36px);max-height:calc(100vh - 48px);object-fit:contain;object-position:center;background:transparent;border:0;box-shadow:none;filter:drop-shadow(0 10px 22px rgba(249,115,22,.42));transform-origin:50% 85%;animation:s7SubmitBounce 1.9s cubic-bezier(.2,.75,.25,1) both;image-rendering:auto;}
+.s7-celebration-burst{position:fixed;inset:0;z-index:10049;overflow:hidden;pointer-events:none;}
+.s7-celebration-ribbon{position:absolute;top:-18px;width:9px;height:22px;border-radius:3px;opacity:0;animation:s7RibbonBurst 1.75s cubic-bezier(.12,.62,.28,1) forwards;transform:translate3d(0,0,0) rotate(0deg);}
+@keyframes s7RibbonBurst{0%{opacity:0;transform:translate3d(0,-12px,0) rotate(0deg) scale(.7)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot)) scale(1)}}
+@keyframes s7SubmitBounce{0%{opacity:0;transform:translate3d(0,28px,0) scale(.55) rotate(-8deg)}13%{opacity:1;transform:translate3d(0,-12px,0) scale(1.12) rotate(5deg)}29%{transform:translate3d(0,0,0) scale(1) rotate(-3deg)}48%{transform:translate3d(0,-9px,0) scale(1.06) rotate(3deg)}68%,100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}}
+@keyframes s7SubmitFade{0%,82%{opacity:1}100%{opacity:0}}
+@media(max-width:640px){.s7-submit-mascot img{width:min(76vw,236px);height:min(76vw,236px)}}
+@media(prefers-reduced-motion:reduce){.s7-streak-art,.s7-submit-mascot,.s7-submit-mascot img{animation:none!important}}
+
+
+/* V8: tinggi kartu tetap; maskot digeser ke tepi dan teks mengecil bila panjang. */
+.s7-streak-card{
+  height:112px !important;
+  min-height:112px !important;
+  max-height:112px !important;
+  overflow:hidden !important;
+}
+.s7-streak-card .s7-streak-mainline{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:3px !important;
+  min-width:0 !important;
+  overflow:visible !important;
+}
+.s7-streak-card #siswaStreakCount{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  text-overflow:clip !important;
+  white-space:nowrap !important;
+  font-size:clamp(13px,4.2vw,25px) !important;
+  letter-spacing:-.045em !important;
+}
+.s7-streak-mascot-box{
+  flex:0 0 60px !important;
+  width:60px !important;
+  height:60px !important;
+  min-width:60px !important;
+  max-width:60px !important;
+  flex-shrink:0 !important;
+  margin-left:0 !important;
+  margin-right:-7px !important;
+  transform:translateX(3px);
+}
+.s7-streak-card #siswaStreakCount.s7-count-long{font-size:15px !important;}
+.s7-streak-card #siswaStreakCount.s7-count-very-long{font-size:12px !important;letter-spacing:-.06em !important;}
+@media(min-width:641px){
+  .s7-streak-card{height:112px !important;min-height:112px !important;max-height:112px !important;}
+  .s7-streak-mascot-box{flex-basis:68px !important;width:68px !important;height:68px !important;margin-right:-9px !important;}
+  .s7-streak-card #siswaStreakCount{font-size:clamp(16px,1.8vw,27px) !important;}
+}
+@media(max-width:380px){
+  .s7-streak-card{height:112px !important;min-height:112px !important;max-height:112px !important;padding-left:10px !important;padding-right:10px !important;}
+  .s7-streak-mascot-box{flex-basis:54px !important;width:54px !important;height:54px !important;min-width:54px !important;max-width:54px !important;margin-right:-7px !important;}
+  .s7-streak-card #siswaStreakCount{font-size:13px !important;}
+}
+
+
+/* V9: indikator kemajuan mengambang saat daftar habit panjang. */
+#s7HabitProgressSticky{
+  position:sticky;
+  top:76px;
+  z-index:35;
+  margin-bottom:14px;
+}
+@media(max-width:640px){
+  #s7HabitProgressSticky{top:64px;padding:10px;}
+}
+
+/* V32: maskot konsistensi lebih menonjol dan proporsional. */
+.s7-streak-mascot-box{flex:0 0 78px!important;width:78px!important;height:78px!important;min-width:78px!important;max-width:78px!important;margin-right:-2px!important;}
+.s7-streak-card #siswaStreakCount{font-size:clamp(14px,4vw,25px)!important;}
+@media(min-width:641px){.s7-streak-mascot-box{flex-basis:88px!important;width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;}}
+@media(max-width:380px){.s7-streak-mascot-box{flex-basis:68px!important;width:68px!important;height:68px!important;min-width:68px!important;max-width:68px!important;}.s7-streak-card #siswaStreakCount{font-size:13px!important;}}
+/* Kartu ringkasan: label, nilai, dan jarak antarbaris seragam. */
+.s7-stats-grid>.glass-panel:not(.s7-streak-card){min-height:112px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:5px!important;padding:16px!important;}
+.s7-stats-grid>.glass-panel>span{display:block!important;line-height:1.25!important;min-height:2.5em!important;letter-spacing:.055em!important;}
+.s7-stats-grid>.glass-panel>h3{display:block!important;line-height:1.15!important;margin:0!important;max-width:100%!important;}
+
+/* V34: kartu ringkasan seimbang dan kartu konsistensi tidak memotong label level. */
+.s7-stats-grid{align-items:stretch!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card){box-sizing:border-box!important;min-height:124px!important;height:124px!important;max-height:124px!important;padding:14px 15px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:7px!important;overflow:hidden!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{min-height:2.35em!important;height:auto!important;display:flex!important;align-items:flex-end!important;line-height:1.18!important;letter-spacing:.035em!important;font-size:9px!important;white-space:normal!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{margin:0!important;line-height:1.12!important;min-height:1.15em!important;font-size:clamp(19px,4.6vw,28px)!important;white-space:nowrap!important;}
+.s7-streak-card{height:124px!important;min-height:124px!important;max-height:124px!important;padding:12px 12px 10px 14px!important;overflow:visible!important;}
+.s7-streak-card .s7-streak-copy{overflow:visible!important;justify-content:center!important;gap:4px!important;}
+.s7-streak-level-label{line-height:1.2!important;font-size:10px!important;}
+.s7-streak-level-name{line-height:1.25!important;font-size:9px!important;overflow:visible!important;text-overflow:clip!important;}
+.s7-streak-mascot-box{flex:0 0 94px!important;width:94px!important;height:94px!important;min-width:94px!important;max-width:94px!important;margin-left:auto!important;margin-right:-8px!important;transform:translateX(5px)!important;}
+.s7-streak-card .s7-streak-art{width:100%!important;height:100%!important;object-fit:contain!important;}
+.s7-streak-card #siswaStreakCount{font-size:clamp(14px,3.8vw,25px)!important;line-height:1.08!important;overflow:visible!important;}
+@media(max-width:380px){.s7-stats-grid>.glass-panel:not(.s7-streak-card){padding:12px!important;min-height:124px!important;height:124px!important;}.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{font-size:clamp(17px,4.2vw,22px)!important;}.s7-streak-card{height:124px!important;min-height:124px!important;max-height:124px!important;padding-left:10px!important;padding-right:9px!important;}.s7-streak-mascot-box{flex-basis:84px!important;width:84px!important;height:84px!important;min-width:84px!important;max-width:84px!important;margin-right:-7px!important;transform:translateX(5px)!important;}.s7-streak-card #siswaStreakCount{font-size:13px!important;}.s7-streak-level-name{font-size:8px!important;letter-spacing:.04em!important;}}
+@media(min-width:641px){.s7-stats-grid>.glass-panel:not(.s7-streak-card){min-height:132px!important;height:132px!important;max-height:132px!important;}.s7-streak-card{height:132px!important;min-height:132px!important;max-height:132px!important;}.s7-streak-mascot-box{flex-basis:100px!important;width:100px!important;height:100px!important;min-width:100px!important;max-width:100px!important;}}
+/* V36: empat kartu ringkasan memakai grid, ritme teks, dan baseline yang konsisten. */
+.s7-stats-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:12px!important;}
+.s7-stats-grid>.glass-panel{box-sizing:border-box!important;min-width:0!important;height:128px!important;min-height:128px!important;max-height:128px!important;border-radius:20px!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card){padding:14px 13px!important;display:grid!important;grid-template-rows:34px 1fr!important;align-content:center!important;justify-content:stretch!important;align-items:center!important;gap:7px!important;overflow:hidden!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{display:flex!important;align-items:center!important;min-height:0!important;height:34px!important;margin:0!important;line-height:1.18!important;font-size:10px!important;letter-spacing:.025em!important;white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{display:flex!important;align-items:center!important;min-width:0!important;max-width:100%!important;height:42px!important;margin:0!important;line-height:1!important;font-size:clamp(18px,4.4vw,25px)!important;letter-spacing:-.025em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3 span{line-height:1!important;}
+.s7-stats-grid>.s7-streak-card{height:128px!important;min-height:128px!important;max-height:128px!important;padding:10px 8px 9px 13px!important;overflow:hidden!important;display:flex!important;align-items:center!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{gap:4px!important;min-width:0!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:10px!important;line-height:1.15!important;letter-spacing:.09em!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mainline{gap:2px!important;align-items:center!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(13px,3.6vw,23px)!important;line-height:1.08!important;white-space:nowrap!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:9px!important;line-height:1.15!important;letter-spacing:.035em!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex:0 0 94px!important;width:94px!important;height:94px!important;min-width:94px!important;max-width:94px!important;margin-left:auto!important;margin-right:-8px!important;transform:translateX(5px)!important;}
+@media(min-width:641px){.s7-stats-grid{gap:16px!important;}.s7-stats-grid>.glass-panel{height:136px!important;min-height:136px!important;max-height:136px!important;}.s7-stats-grid>.s7-streak-card{height:136px!important;min-height:136px!important;max-height:136px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:104px!important;width:104px!important;height:104px!important;min-width:104px!important;max-width:104px!important;}}
+@media(max-width:380px){.s7-stats-grid{gap:9px!important;}.s7-stats-grid>.glass-panel{height:124px!important;min-height:124px!important;max-height:124px!important;}.s7-stats-grid>.glass-panel:not(.s7-streak-card){padding:11px 10px!important;}.s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{font-size:9px!important;}.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{font-size:clamp(16px,4vw,20px)!important;}.s7-stats-grid>.s7-streak-card{height:124px!important;min-height:124px!important;max-height:124px!important;padding-left:10px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:82px!important;width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important;margin-right:-7px!important;}.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:12px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:8px!important;}}
+@media(min-width:1024px){.s7-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+
+
+/* V43: satu sistem ukuran dan baseline untuk empat kartu; dimensi maskot tidak diubah. */
+.s7-stats-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;align-items:stretch!important;}
+.s7-stats-grid>.glass-panel{box-sizing:border-box!important;height:112px!important;min-height:112px!important;max-height:112px!important;min-width:0!important;border-radius:20px!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card){padding:12px 13px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:flex-start!important;gap:0!important;overflow:hidden!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{display:flex!important;align-items:flex-start!important;width:100%!important;height:30px!important;min-height:30px!important;margin:0!important;font-size:10px!important;line-height:1.25!important;letter-spacing:.025em!important;white-space:normal!important;overflow:hidden!important;}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{display:flex!important;align-items:center!important;width:100%!important;height:38px!important;min-height:38px!important;min-width:0!important;margin:0!important;font-size:clamp(18px,4.4vw,24px)!important;line-height:1.05!important;letter-spacing:-.02em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+.s7-stats-grid>.s7-streak-card{height:112px!important;min-height:112px!important;max-height:112px!important;padding:9px 9px 9px 12px!important;display:flex!important;align-items:center!important;overflow:hidden!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:5px!important;min-width:0!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{display:block!important;font-size:11px!important;line-height:1.25!important;letter-spacing:.06em!important;margin:0!important;padding-top:1px!important;white-space:nowrap!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mainline{display:flex!important;align-items:center!important;gap:4px!important;min-height:27px!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(16px,4.3vw,23px)!important;line-height:1.12!important;white-space:nowrap!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{display:block!important;font-size:9px!important;line-height:1.25!important;letter-spacing:.04em!important;white-space:normal!important;overflow:visible!important;margin:0!important;}
+/* Ukuran maskot sengaja tetap: 82px di ponsel, 88px di layar lebar. */
+.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex:0 0 82px!important;width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important;margin-right:-7px!important;transform:translateX(5px)!important;}
+@media(min-width:641px){.s7-stats-grid>.glass-panel{height:116px!important;min-height:116px!important;max-height:116px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:88px!important;width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;}}
+@media(max-width:380px){.s7-stats-grid{gap:9px!important;}.s7-stats-grid>.glass-panel{height:108px!important;min-height:108px!important;max-height:108px!important;}.s7-stats-grid>.glass-panel:not(.s7-streak-card){padding:10px 10px!important;}.s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{font-size:9px!important;height:29px!important;min-height:29px!important;}.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{font-size:clamp(16px,4.1vw,20px)!important;height:36px!important;min-height:36px!important;}.s7-stats-grid>.s7-streak-card{height:108px!important;min-height:108px!important;max-height:108px!important;padding-left:9px!important;}.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:15px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:10px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:8px!important;}}
+@media(min-width:1024px){.s7-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+
+/* V48: final compact card layout — consistent insets, label/value rhythm, and restrained height. */
+.s7-stats-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:11px!important;
+  align-items:stretch!important;
+}
+.s7-stats-grid>.glass-panel{
+  box-sizing:border-box!important;
+  height:110px!important;
+  min-height:110px!important;
+  max-height:110px!important;
+  min-width:0!important;
+  border-radius:19px!important;
+}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card){
+  padding:12px 14px!important;
+  display:grid!important;
+  grid-template-rows:30px 34px!important;
+  align-content:center!important;
+  justify-content:stretch!important;
+  align-items:center!important;
+  row-gap:5px!important;
+  overflow:hidden!important;
+}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  height:30px!important;
+  min-height:30px!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:10px!important;
+  line-height:1.22!important;
+  letter-spacing:.025em!important;
+  white-space:normal!important;
+  overflow:hidden!important;
+  overflow-wrap:anywhere!important;
+}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  height:34px!important;
+  min-height:34px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:clamp(17px,4.2vw,23px)!important;
+  line-height:1.08!important;
+  letter-spacing:-.02em!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3 span{line-height:1.08!important;}
+.s7-stats-grid>.s7-streak-card{
+  height:110px!important;
+  min-height:110px!important;
+  max-height:110px!important;
+  padding:8px 10px 8px 13px!important;
+  display:flex!important;
+  align-items:center!important;
+  overflow:hidden!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:10px!important;
+  line-height:1.15!important;
+  letter-spacing:.07em!important;
+  white-space:nowrap!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-mainline{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:27px!important;
+  overflow:visible!important;
+}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:clamp(15px,4vw,21px)!important;
+  line-height:1.08!important;
+  letter-spacing:-.025em!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:9px!important;
+  line-height:1.15!important;
+  letter-spacing:.035em!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+/* Keep the approved mascot dimensions unchanged. */
+.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
+  flex:0 0 82px!important;
+  width:82px!important;
+  height:82px!important;
+  min-width:82px!important;
+  max-width:82px!important;
+  margin:0 -5px 0 0!important;
+  transform:none!important;
+}
+@media(min-width:641px){
+  .s7-stats-grid{gap:14px!important;}
+  .s7-stats-grid>.glass-panel{height:116px!important;min-height:116px!important;max-height:116px!important;}
+  .s7-stats-grid>.s7-streak-card{height:116px!important;min-height:116px!important;max-height:116px!important;}
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card){padding:13px 15px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:88px!important;width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;}
+  .s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(18px,2vw,24px)!important;}
+}
+@media(max-width:380px){
+  .s7-stats-grid{gap:9px!important;}
+  .s7-stats-grid>.glass-panel{height:106px!important;min-height:106px!important;max-height:106px!important;border-radius:17px!important;}
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card){padding:10px 10px!important;grid-template-rows:29px 32px!important;row-gap:4px!important;}
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{height:29px!important;min-height:29px!important;font-size:9px!important;}
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{height:32px!important;min-height:32px!important;font-size:clamp(15px,4vw,19px)!important;}
+  .s7-stats-grid>.s7-streak-card{height:106px!important;min-height:106px!important;max-height:106px!important;padding:7px 8px 7px 10px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:74px!important;width:74px!important;height:74px!important;min-width:74px!important;max-width:74px!important;}
+  .s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:14px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:9px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:8px!important;}
+}
+@media(min-width:1024px){.s7-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+
+
+/* V50: baris kartu ringkasan dirapatkan dan dipusatkan secara vertikal. */
+.s7-stats-grid>.glass-panel:not(.s7-streak-card){
+  height:104px!important;min-height:104px!important;max-height:104px!important;
+  padding:10px 14px!important;
+  display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:flex-start!important;
+  gap:3px!important;overflow:hidden!important;
+}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{
+  display:flex!important;align-items:center!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;
+  line-height:1.18!important;font-size:10px!important;
+  letter-spacing:.025em!important;white-space:normal!important;
+}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{
+  display:flex!important;align-items:center!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  min-width:0!important;margin:0!important;padding:0!important;
+  line-height:1.08!important;font-size:clamp(17px,4.2vw,23px)!important;
+  letter-spacing:-.02em!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+.s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3 span{line-height:1.08!important;}
+/* Kartu konsistensi tetap memakai susunan dan ukuran maskot yang disetujui. */
+.s7-stats-grid>.s7-streak-card{height:104px!important;min-height:104px!important;max-height:104px!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{justify-content:center!important;gap:3px!important;}
+@media(min-width:641px){
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card){height:108px!important;min-height:108px!important;max-height:108px!important;padding:11px 15px!important;gap:3px!important;}
+  .s7-stats-grid>.s7-streak-card{height:108px!important;min-height:108px!important;max-height:108px!important;}
+}
+@media(max-width:380px){
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card){height:102px!important;min-height:102px!important;max-height:102px!important;padding:9px 10px!important;gap:2px!important;}
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card)>span{font-size:9px!important;line-height:1.16!important;}
+  .s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{font-size:clamp(15px,4vw,19px)!important;}
+  .s7-stats-grid>.s7-streak-card{height:102px!important;min-height:102px!important;max-height:102px!important;}
+}
+
+
+/* V51: tiga baris kartu konsistensi dikelompokkan di tengah; ukuran maskot tidak disentuh. */
+.s7-stats-grid>.s7-streak-card{height:110px!important;min-height:110px!important;max-height:110px!important;padding:8px 9px 8px 13px!important;overflow:hidden!important;align-items:center!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{height:100%!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:3px!important;padding:0!important;margin:0!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label,.s7-stats-grid>.s7-streak-card #siswaStreakCount,.s7-stats-grid>.s7-streak-card .s7-streak-level-name{margin:0!important;padding:0!important;line-height:1.12!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:10px!important;white-space:nowrap!important;}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(15px,4vw,22px)!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:9px!important;white-space:nowrap!important;}
+@media(max-width:380px){.s7-stats-grid>.s7-streak-card{height:106px!important;min-height:106px!important;max-height:106px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-copy{gap:2px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:9px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:8px!important;}}
+
+
+
+/* V56: tata letak kartu konsistensi khusus ponsel — ruang teks utuh, maskot di kanan. */
+.s7-stats-grid>.s7-streak-card{position:relative!important;display:block!important;box-sizing:border-box!important;overflow:hidden!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{position:absolute!important;left:18px!important;right:101px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:3px!important;margin:0!important;padding:0!important;text-align:left!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label,.s7-stats-grid>.s7-streak-card #siswaStreakCount,.s7-stats-grid>.s7-streak-card .s7-streak-level-name{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;text-align:left!important;line-height:1.12!important;overflow:visible!important;text-overflow:clip!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:10px!important;white-space:nowrap!important;}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(15px,4.2vw,22px)!important;white-space:nowrap!important;}
+/* Nama level dipertahankan utuh satu baris; font mengecil responsif bila ruang menyempit. */
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:clamp(7px,2.65vw,9px)!important;letter-spacing:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mainline{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{position:absolute!important;left:auto!important;right:6px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;flex:0 0 88px!important;margin:0!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-art{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;}
+@media(max-width:380px){
+ .s7-stats-grid>.s7-streak-card .s7-streak-copy{left:16px!important;right:93px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{right:5px!important;width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important;flex-basis:82px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:9px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:clamp(6.8px,2.5vw,8px)!important;}
+}
+@media(min-width:641px){
+ .s7-stats-grid>.s7-streak-card .s7-streak-copy{left:22px!important;right:126px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{right:8px!important;width:108px!important;height:108px!important;min-width:108px!important;max-width:108px!important;flex-basis:108px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:10px!important;}
+}
+
+</style>
+<div class="space-y-6">
+  <!-- 4 KARTU ATAS (SISWA) DENGAN IKON RATA TENGAH & EFEK NEON -->
+  <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+    <div class="glass-panel s7-streak-card h-full min-h-[112px] p-4 md:p-6 relative overflow-hidden border-t-2 border-t-yellow-500 shadow-lg">
+      <div class="s7-streak-copy relative z-10">
+        <span class="s7-streak-level-label" id="lblStreakLevel">LEVEL 0</span>
+        <div class="s7-streak-mainline">
+          <h3 id="siswaStreakCount" class="text-base sm:text-xl md:text-2xl lg:text-3xl font-black text-white leading-tight whitespace-nowrap">0 Hari</h3>
+        </div>
+        <span class="s7-streak-level-name" id="lblStreakLevelName">PADAM</span>
+      </div>
+      <div id="boxFlameIcon" class="s7-streak-mascot-box flex items-center justify-center pointer-events-none overflow-visible"><img class="s7-streak-art" alt="Maskot streak BeeSmart"></div>
+    </div>
+    <div class="glass-panel h-full min-h-[100px] p-4 md:p-6 flex flex-col justify-center relative overflow-hidden border-t-2 border-t-cyan-500 shadow-lg min-h-[100px]">
+      <span class="text-[9px] md:text-[10px] font-bold text-purple-300 uppercase tracking-widest relative z-10">Skor Hari Ini</span>
+      <h3 id="siswaTodayScore" class="text-2xl md:text-3xl font-black text-cyan-400 mt-1 relative z-10">0 <span class="text-sm text-slate-500">/ 100</span></h3>
+      
+    </div>
+    <div class="glass-panel h-full min-h-[100px] p-4 md:p-6 flex flex-col justify-center relative overflow-hidden border-t-2 border-t-pink-500 shadow-lg min-h-[100px]">
+      <span class="text-[9px] md:text-[10px] font-bold text-purple-300 uppercase tracking-widest relative z-10">Rata-rata Bln Ini</span>
+      <h3 id="siswaRataBulanIniCard" class="text-2xl md:text-3xl font-black text-pink-400 mt-1 relative z-10">0</h3>
+      
+    </div>
+    <div class="glass-panel h-full min-h-[100px] p-4 md:p-6 flex flex-col justify-center relative overflow-hidden border-t-2 border-t-purple-500 shadow-lg min-h-[100px]">
+      <span class="text-[9px] md:text-[10px] font-bold text-purple-300 uppercase tracking-widest relative z-10" id="siswaSedekahBulanInfoTitle">Sedekah Bln Ini</span>
+      <h3 id="siswaTotalSedekahBulanIniCard" class="text-xl md:text-2xl font-black text-yellow-400 mt-1 truncate relative z-10">Rp 0</h3>
+      
+    </div>
+  </div>
+  
+  <div id="txtMissedAlert" class="text-xs font-semibold"></div>
+  <div id="txtPuasaAlert" class="text-xs font-semibold"></div>
+  
+  <!-- URUTAN TAB MENU SISWA -->
+  <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3 mt-4">
+    <button onclick="switchSiswaTab('habit')" id="btnSiswaTab_habit" class="btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md">📝 Isi Habit & Jurnal</button>
+    <button onclick="switchSiswaTab('grafik')" id="btnSiswaTab_grafik" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📈 Grafik Kinerja</button>
+    <button onclick="switchSiswaTab('rekap')" id="btnSiswaTab_rekap" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📂 Lihat Rekapku</button>
+  </div>
+  
+  <!-- TAB 1: ISI HABIT & JURNAL (Di Depan) -->
+  <div id="panelSiswa_habit" class="space-y-6 animate-fade-in">
+    <div class="glass-panel p-5 md:p-8 space-y-5 shadow-lg">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-white/10 pb-4 gap-3">
+        <h2 class="text-base md:text-lg font-black text-white">Catat Kebaikanmu Hari Ini</h2>
+        <input type="date" id="habitLogDate" onchange="fetchHabitDataByDate()" class="pill-input px-4 py-2.5 text-xs md:text-sm cursor-pointer border focus:border-cyan-500 outline-none w-full md:w-auto font-bold text-cyan-400">
+      </div>
+      <form id="formSiswaHabit" onsubmit="submitFormSiswa(event)">
+        <!-- Indikator kemajuan pengisian; aturan wajib lengkap tetap sama. -->
+        <div id="s7HabitProgressSticky" class="mb-5 rounded-xl border border-cyan-500/20 bg-slate-950/95 backdrop-blur-md p-3 md:p-4 shadow-lg" aria-live="polite">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span id="s7HabitProgressText" class="text-xs font-bold text-slate-200">0 dari 0 habit selesai</span>
+            <span id="s7HabitProgressPercent" class="text-xs font-black text-cyan-300">0%</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="s7HabitProgressBar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style="width:0%"></div>
+          </div>
+          <p id="s7HabitFormStatus" class="mt-2 text-[11px] text-slate-400">Pilih jawaban pada seluruh habit untuk menyelesaikan catatan hari ini.</p>
+        </div>
+        <!-- GRID RESPONSIF AGAR IDEAL -->
+        <div id="dynamicHabitContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-6"></div>
+        <button type="submit" id="btnSubmitHabit" class="w-full btn-modern py-4 font-black tracking-widest text-sm shadow-xl mt-4">SIMPAN HABIT HARI INI</button>
+      </form>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass-panel p-5 md:p-6 border-cyan-500/20 shadow-lg flex flex-col">
+        <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2 border-b border-white/10 pb-3">📖 Jurnal Harian</h3>
+        <textarea id="jrnKebaikan" class="w-full pill-input p-4 text-xs mb-3 focus:border-cyan-500 flex-1" placeholder="Hal baik apa yang dilakukan hari ini?"></textarea>
+        <textarea id="jrnKesalahan" class="w-full pill-input p-4 text-xs mb-4 focus:border-pink-500 flex-1" placeholder="Hal apa yang jadi pelajaran / salah hari ini?"></textarea>
+        <button type="button" onclick="simpanJurnalSiswa(this)" class="w-full btn-modern py-3 font-bold text-xs mt-auto shadow-md">Simpan Jurnal</button>
+      </div>
+      <div class="glass-panel p-5 md:p-6 border-yellow-500/20 shadow-lg flex flex-col">
+        <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2 border-b border-white/10 pb-3">🎯 Target & Bantuan Ortu</h3>
+        <textarea id="jrnTarget" class="w-full pill-input p-4 text-xs mb-3 focus:border-yellow-500 flex-1" placeholder="Tuliskan Target utama besok..."></textarea>
+        <textarea id="jrnParentHelp" class="w-full pill-input p-4 text-xs mb-4 focus:border-yellow-500 flex-1" placeholder="Bantuan yang diharapkan dari Ayah/Ibu..."></textarea>
+        <button type="button" onclick="simpanTargetSiswa(this)" class="w-full btn-modern !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-950 py-3 font-bold text-xs mt-auto shadow-md">Simpan Rencana</button>
+      </div>
+    </div>
+    
+    <!-- PESAN & VALIDASI ORTU -->
+    <div id="boxPesanOrtuSiswa" class="glass-panel p-5 md:p-6 border-pink-500/30 bg-pink-900/10 shadow-lg hidden">
+      <h3 class="text-sm font-bold text-pink-400 mb-4 border-b border-pink-500/20 pb-3 flex items-center gap-2">💌 Pesan orang tua</h3>
+      <div id="listPesanOrtuSiswa" class="space-y-3 text-sm text-white max-h-[300px] overflow-y-auto pr-2"></div>
+    </div>
+  </div>
+  
+  <!-- TAB 2: GRAFIK KINERJA -->
+  <div id="panelSiswa_grafik" class="hidden space-y-6 animate-fade-in">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2 border-b border-white/10 pb-3">
+          <h2 class="text-sm font-bold text-white">Tren Keseluruhan Habit<span id="overallTrendBadge" class="text-[10px] ml-2"></span></h2>
+          <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg w-fit border border-white/5">
+            <button onclick="changeChartTimeframe('overall', 'HARIAN', 'btn_o_H')" id="btn_o_H" class="chart-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1D</button>
+            <button onclick="changeChartTimeframe('overall', 'MINGGUAN', 'btn_o_M')" id="btn_o_M" class="chart-btn-o px-4 py-1.5 rounded-md bg-purple-500 text-white font-bold text-[10px] shadow-md transition">1W</button>
+            <button onclick="changeChartTimeframe('overall', 'BULANAN', 'btn_o_B')" id="btn_o_B" class="chart-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1M</button>
+          </div>
+        </div>
+        <div class="h-64 w-full relative"><canvas id="chartOverallSiswa"></canvas></div>
+      </div>
+      
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2 border-b border-white/10 pb-3">
+          <div class="w-full sm:w-auto flex-1">
+            <h2 class="text-sm font-bold text-white mb-2">Spesifik Habit <span id="specificTrendBadge" class="text-[10px] ml-2"></span></h2>
+            <select id="selectHabitForChart" onchange="loadSpecificHabitChart()" class="bg-slate-800 border border-slate-600 text-[10px] font-bold text-white p-2.5 rounded-lg w-full sm:w-56 outline-none cursor-pointer"></select>
+          </div>
+          <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg w-fit border border-white/5 self-start sm:self-auto">
+            <button onclick="changeChartTimeframe('specific', 'HARIAN', 'btn_s_H')" id="btn_s_H" class="chart-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1D</button>
+            <button onclick="changeChartTimeframe('specific', 'MINGGUAN', 'btn_s_M')" id="btn_s_M" class="chart-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition">1W</button>
+            <button onclick="changeChartTimeframe('specific', 'BULANAN', 'btn_s_B')" id="btn_s_B" class="chart-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1M</button>
+          </div>
+        </div>
+        <div class="h-64 w-full relative"><canvas id="chartSpecificSiswa"></canvas></div>
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+          <h3 class="text-sm font-bold text-white">Tabel Rata-Rata Kamu</h3>
+          <select id="siswaSelectTimeframe" onchange="renderSiswaTables()" class="bg-slate-800 border border-slate-600 text-slate-300 text-[10px] p-2 rounded-lg outline-none cursor-pointer">
+            <option value="harian">Harian</option><option value="mingguan">Mingguan</option><option value="bulanan">Bulanan</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto max-h-64 pr-2">
+          <table class="w-full text-left text-xs text-slate-300 relative">
+            <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10"><tr><th class="p-3">Waktu</th><th class="p-3 text-center">Rata Skor Kamu</th></tr></thead>
+            <tbody id="siswaTblClassAvg" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <h3 class="text-sm font-bold text-white mb-4 border-b border-white/10 pb-2">Kinerja Detail Kamu</h3>
+        <div class="overflow-x-auto max-h-64 pr-2">
+          <table class="w-full text-left text-xs text-slate-300 relative">
+            <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10"><tr><th class="p-3">Kategori Habit</th><th class="p-3">Distribusi Pilihanmu</th></tr></thead>
+            <tbody id="siswaTblHabitAvg" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- TAB 3: LIHAT REKAPKU -->
+  <div id="panelSiswa_rekap" class="hidden space-y-6 animate-fade-in">
+    <div class="glass-panel px-3 py-4 md:px-5 md:py-5 border-slate-700/50 flex flex-nowrap justify-between items-center gap-2 bg-yellow-500/5 shadow-inner min-w-0">
+      <span class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-widest flex items-center gap-1.5 whitespace-nowrap min-w-0">💰 Capaian Sedekah Bulan Ini</span>
+      <span id="siswaTotalSedekahInfo" class="text-sm sm:text-base md:text-xl font-black text-yellow-400 whitespace-nowrap shrink-0">Rp 0</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass-panel p-5 md:p-6 flex flex-col h-full shadow-lg">
+        <h3 class="text-[10px] font-bold text-purple-300 uppercase tracking-widest mb-4 border-b border-white/10 pb-2 text-center">Rekap Kehadiran Bulan Ini</h3>
+        <div id="siswaTotalPresensiInfo" class="flex gap-2 justify-center text-[10px] font-bold text-white mb-5 flex-wrap"></div>
+        <div class="overflow-x-auto max-h-[300px] pr-2">
+          <table class="w-full text-left text-xs text-white relative">
+            <thead class="bg-slate-900/80 backdrop-blur text-purple-300 sticky top-0 z-10"><tr><th class="p-2">Tanggal</th><th class="p-2 text-center">Status</th><th class="p-2">Catatan</th></tr></thead>
+            <tbody id="listPresensiSiswa" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="glass-panel p-5 md:p-6 border-yellow-500/20 shadow-lg flex flex-col h-full">
+        <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+           <h3 class="text-[10px] font-bold text-yellow-400 uppercase tracking-widest">Riwayat Sedekah (Semua Bulan)</h3>
+           <span id="siswaTotalSedekahBulanIni" class="text-[10px] bg-yellow-500/10 text-yellow-400 px-2 py-1 rounded border border-yellow-500/20 font-bold hidden"></span>
+        </div>
+        <div class="overflow-x-auto max-h-[300px] pr-2 flex-1">
+          <table class="w-full text-left text-xs text-white relative">
+            <thead class="bg-slate-900/80 backdrop-blur text-purple-300 sticky top-0"><tr><th class="p-2">Bulan</th><th class="p-2 text-right">Nominal</th></tr></thead>
+            <tbody id="listSedekahSiswa" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass-panel p-5 md:p-6 border-cyan-500/20 shadow-lg">
+        <h3 class="text-[10px] font-bold text-cyan-400 uppercase tracking-widest mb-4 border-b border-white/10 pb-2">Riwayat Puasa</h3>
+        <div class="overflow-x-auto max-h-48 pr-2">
+          <table class="w-full text-left text-xs text-white relative">
+            <thead class="bg-slate-900/80 backdrop-blur text-purple-300 sticky top-0"><tr><th class="p-2">Jenis Puasa</th><th class="p-2 text-center">Tanggal</th><th class="p-2 text-center">Status</th></tr></thead>
+            <tbody id="listPuasaSiswa" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="glass-panel p-5 md:p-6 shadow-lg" id="boxJurnalBulanIni">
+        <h3 class="text-[10px] font-bold text-purple-300 uppercase tracking-widest mb-4 border-b border-white/10 pb-2">Rekap Jurnal Bulan Ini</h3>
+        <div class="overflow-x-auto max-h-72 pr-2">
+          <table class="w-full text-left text-xs relative"><thead class="bg-slate-900/80 backdrop-blur text-purple-300 sticky top-0 z-10"><tr><th class="p-3">Tgl</th><th class="p-3">Kebaikan</th><th class="p-3">Kesalahan</th></tr></thead><tbody id="listJurnalSiswa" class="divide-y divide-white/5"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .animate-fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  @keyframes floatSlow { 0%, 100% { transform: translateY(-50%) translateX(0px); } 50% { transform: translateY(-60%) translateX(0px); } }
+  @keyframes extremeShake { 0%, 100% { transform: translateY(-50%) translateX(0) rotate(0deg); } 25% { transform: translateY(-50%) translateX(-2px) rotate(-5deg); } 75% { transform: translateY(-50%) translateX(2px) rotate(5deg); } }
+  @keyframes majesticSpin { from { transform: translateY(-50%) rotate(0deg); } to { transform: translateY(-50%) rotate(360deg); } }
+  
+  .anim-float { animation: floatSlow 3s ease-in-out infinite; }
+  .anim-extreme-shake { animation: extremeShake 0.3s cubic-bezier(.36,.07,.19,.97) infinite; }
+  .anim-spin-slow { animation: majesticSpin 10s linear infinite; }
+
+/* V54: kartu konsistensi — teks rata kiri dan rapat seperti kartu lain,
+   maskot sedikit diperbesar tanpa mengubah aset maupun animasinya. */
+.s7-stats-grid>.s7-streak-card{
+  position:relative!important;display:block!important;box-sizing:border-box!important;
+  height:110px!important;min-height:110px!important;max-height:110px!important;
+  padding:0!important;overflow:hidden!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{
+  position:absolute!important;left:24px!important;right:112px!important;top:50%!important;
+  transform:translateY(-50%)!important;width:auto!important;max-width:none!important;
+  height:auto!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:flex-start!important;
+  gap:3px!important;padding:0!important;margin:0!important;text-align:left!important;
+  overflow:visible!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label,
+.s7-stats-grid>.s7-streak-card #siswaStreakCount,
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{
+  display:block!important;width:auto!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;text-align:left!important;
+  line-height:1.12!important;white-space:nowrap!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:10px!important;}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(16px,4.2vw,22px)!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:9px!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mainline{
+  display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;line-height:1.12!important;overflow:visible!important;
+}
+.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
+  position:absolute!important;right:8px!important;top:50%!important;
+  transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 90px!important;width:90px!important;height:90px!important;
+  min-width:90px!important;max-width:90px!important;margin:0!important;padding:0!important;
+}
+@media(min-width:641px){
+  .s7-stats-grid>.s7-streak-card .s7-streak-copy{left:26px!important;right:122px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{width:96px!important;height:96px!important;min-width:96px!important;max-width:96px!important;flex-basis:96px!important;}
+}
+@media(max-width:380px){
+  .s7-stats-grid>.s7-streak-card{height:106px!important;min-height:106px!important;max-height:106px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-copy{left:20px!important;right:100px!important;gap:3px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{right:5px!important;width:84px!important;height:84px!important;min-width:84px!important;max-width:84px!important;flex-basis:84px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:9px!important;}
+  .s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:15px!important;}
+  .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:8px!important;}
+}
+
+/* V55: maskot menjadi saudara langsung kartu agar selalu berada di kanan. */
+.s7-stats-grid>.s7-streak-card{position:relative!important;display:block!important;overflow:hidden!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{position:absolute!important;left:22px!important;right:132px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;height:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:3px!important;margin:0!important;padding:0!important;text-align:left!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label,.s7-stats-grid>.s7-streak-card #siswaStreakCount,.s7-stats-grid>.s7-streak-card .s7-streak-level-name{display:block!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;text-align:left!important;line-height:1.12!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:10px!important;white-space:nowrap!important;}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(17px,4.4vw,23px)!important;white-space:nowrap!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:9px!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;line-height:1.08!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mainline{position:static!important;display:block!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{position:absolute!important;left:auto!important;right:14px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100px!important;height:100px!important;min-width:100px!important;max-width:100px!important;flex:0 0 100px!important;margin:0!important;padding:0!important;}
+@media(min-width:641px){.s7-stats-grid>.s7-streak-card .s7-streak-copy{left:26px!important;right:142px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{right:16px!important;width:108px!important;height:108px!important;min-width:108px!important;max-width:108px!important;flex-basis:108px!important;}}
+@media(max-width:380px){.s7-stats-grid>.s7-streak-card .s7-streak-copy{left:18px!important;right:116px!important;gap:3px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{right:12px!important;width:94px!important;height:94px!important;min-width:94px!important;max-width:94px!important;flex-basis:94px!important;}.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:8px!important;}}
+
+
+/* V56: tata letak kartu konsistensi khusus ponsel — ruang teks utuh, maskot di kanan. */
+.s7-stats-grid>.s7-streak-card{position:relative!important;display:block!important;box-sizing:border-box!important;overflow:hidden!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-copy{position:absolute!important;left:18px!important;right:101px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;height:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:3px!important;margin:0!important;padding:0!important;text-align:left!important;overflow:visible!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label,.s7-stats-grid>.s7-streak-card #siswaStreakCount,.s7-stats-grid>.s7-streak-card .s7-streak-level-name{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;text-align:left!important;line-height:1.12!important;overflow:visible!important;text-overflow:clip!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:10px!important;white-space:nowrap!important;}
+.s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(15px,4.2vw,22px)!important;white-space:nowrap!important;}
+/* Nama level dipertahankan utuh satu baris; font mengecil responsif bila ruang menyempit. */
+.s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:clamp(7px,2.65vw,9px)!important;letter-spacing:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mainline{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{position:absolute!important;left:auto!important;right:6px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;flex:0 0 88px!important;margin:0!important;padding:0!important;}
+.s7-stats-grid>.s7-streak-card .s7-streak-art{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;}
+@media(max-width:380px){
+ .s7-stats-grid>.s7-streak-card .s7-streak-copy{left:16px!important;right:93px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{right:5px!important;width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important;flex-basis:82px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-level-label{font-size:9px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:clamp(6.8px,2.5vw,8px)!important;}
+}
+@media(min-width:641px){
+ .s7-stats-grid>.s7-streak-card .s7-streak-copy{left:22px!important;right:126px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{right:8px!important;width:108px!important;height:108px!important;min-width:108px!important;max-width:108px!important;flex-basis:108px!important;}
+ .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:10px!important;}
+}
+
+</style>
+
+<script>
+let globalSiswaHistory = [], globalHabitConfig = [], tfOverall = 'MINGGUAN', tfSpecific = 'MINGGUAN', globalSiswaTables = null;
+let S7_SISWA_TABLES_LOADING = false, S7_SISWA_TABLES_READY = false;
+let s7SiswaChartsLoaded = false;
+const S7_STREAK_THRESHOLDS = [0,1,3,6,10,15,21,28,36,45,55,67,81,98,120,180];
+const S7_STREAK_LEVEL_NAMES = ['Padam','Percikan','Bara Awal','Api Kecil','Pijar Dinamis','Melesat Cepat','Guntur Elektrik','Petir Badai','Zamrud Hebat','Amethyst Magis','Supernova','Bintang Emas','Safir Es','Berlian Abadi','Mahkota Raja','Legenda Dewa'];
+let S7_STREAK_MASCOTS = [];
+window.S7_STREAK_MASCOTS = S7_STREAK_MASCOTS;
+function getS7MascotLevel(streak){let level=0;for(let i=0;i<S7_STREAK_THRESHOLDS.length;i++){if(Number(streak||0)>=S7_STREAK_THRESHOLDS[i])level=i;}return level;}
+function renderSiswaStreakMascot_(streak, isDimmed) {
+  const flameIcon = document.getElementById('boxFlameIcon');
+  if (!flameIcon) return;
+  const level = getS7MascotLevel(streak);
+  const assets = window.S7_STREAK_MASCOTS || S7_STREAK_MASCOTS || [];
+  const src = assets[level] || assets[0];
+  if (!src) {
+    flameIcon.innerHTML = '';
+    flameIcon.setAttribute('aria-label', 'Maskot sedang dimuat');
+    return;
+  }
+  flameIcon.innerHTML = `<img class="s7-streak-art ${isDimmed?'s7-streak-dim':''}" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;opacity:0" src="${src}" alt="" aria-hidden="true" loading="eager" decoding="async">`;
+  const mascotImg = flameIcon.querySelector('img');
+  if (mascotImg) {
+    mascotImg.onload = () => { mascotImg.style.opacity = '1'; };
+    mascotImg.onerror = () => {
+      mascotImg.remove();
+      const fallback = document.createElement('span');
+      fallback.textContent = '🔥';
+      fallback.setAttribute('aria-label', 'Maskot sementara');
+      fallback.style.cssText = 'font-size:38px;line-height:1;display:block;';
+      flameIcon.appendChild(fallback);
+    };
+    if (mascotImg.complete && mascotImg.naturalWidth > 0) mascotImg.style.opacity = '1';
+  }
+  flameIcon.className = 's7-streak-mascot-box relative z-10 flex items-center justify-center pointer-events-none overflow-visible';
+  flameIcon.style.filter = '';
+  const levelLabel = document.getElementById('lblStreakLevel');
+  if (levelLabel) levelLabel.textContent = `LEVEL ${level}`;
+  const levelNameLabel = document.getElementById('lblStreakLevelName');
+  if (levelNameLabel) levelNameLabel.textContent = S7_STREAK_LEVEL_NAMES[level] || 'PADAM';
+}
+window.S7_RENDER_CURRENT_STREAK_MASCOT = function() {
+  if (window.S7_CURRENT_STREAK_DATA) renderSiswaStreakMascot_(window.S7_CURRENT_STREAK_DATA.streak, window.S7_CURRENT_STREAK_DATA.isDimmed);
+};
+
+function switchSiswaTab(tabId) {
+  ['habit', 'grafik', 'rekap'].forEach(t => {
+    const panel = document.getElementById('panelSiswa_' + t);
+    const btn = document.getElementById('btnSiswaTab_' + t);
+    if(t === tabId) {
+      panel.classList.remove('hidden');
+      btn.className = "btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md";
+    } else {
+      panel.classList.add('hidden');
+      btn.className = "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap";
+    }
+  });
+  const activePanel = document.getElementById('panelSiswa_' + tabId);
+  if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
+  if(tabId === 'grafik') { if (!s7SiswaChartsLoaded) renderBothCharts(); loadSiswaAnalyticsTables_(); renderSiswaTables(); }
+}
+
+function getSiswaNisn() { return JSON.parse(localStorage.getItem('ehs_user_session') || '{}').nisn || ''; }
+function getSiswaNama() { return JSON.parse(localStorage.getItem('ehs_user_session') || '{}').nama || ''; }
+
+function getLocalYYYYMMDD(date) {
+  let y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+  return y + '-' + (m<10?'0'+m:m) + '-' + (d<10?'0'+d:d);
+}
+
+// SMART-7 V5: draft habit disimpan lokal per siswa dan tanggal agar tidak hilang
+// ketika respons konfigurasi/log datang terlambat atau halaman mengalami reload.
+function s7HabitConfigFingerprint_() {
+  const cfg = Array.isArray(globalHabitConfig) ? globalHabitConfig : [];
+  const normalized = cfg.map(item => ({
+    id: String(item.id || ''),
+    label: String(item.label || ''),
+    options: (item.options || []).map(o => String(o.label || o)),
+    hasReason: !!item.has_reason,
+    trigger: String(item.trigger_condition || '')
+  }));
+  // Fingerprint berubah jika habit ditambah, dihapus, diganti nama, atau opsi berubah.
+  return JSON.stringify(normalized);
+}
+function s7HabitDraftKey_() {
+  return 'SMART7_HABIT_DRAFT_V2_' + getSiswaNisn() + '_' +
+    ((document.getElementById('habitLogDate') || {}).value || getLocalYYYYMMDD(new Date()));
+}
+function saveS7HabitDraft_() {
+  const form = document.getElementById('formSiswaHabit');
+  if (!form || form.dataset.ready !== '1') return;
+  const draft = { fingerprint: s7HabitConfigFingerprint_(), habits: {}, reasons: {}, updatedAt: Date.now() };
+  document.querySelectorAll('.habit-value-input').forEach(el => {
+    draft.habits[el.getAttribute('data-habit-id')] = el.value || '';
+  });
+  document.querySelectorAll('.habit-reason-input').forEach(el => {
+    draft.reasons[el.getAttribute('data-reason-id')] = el.value || '';
+  });
+  try { localStorage.setItem(s7HabitDraftKey_(), JSON.stringify(draft)); } catch(e) {}
+}
+function restoreS7HabitDraft_() {
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(s7HabitDraftKey_()) || 'null'); } catch(e) {}
+  if (!draft || !draft.habits) return false;
+  if (draft.fingerprint !== s7HabitConfigFingerprint_()) {
+    // Draft dari susunan konfigurasi lama tidak boleh mengisi habit yang baru.
+    try { localStorage.removeItem(s7HabitDraftKey_()); } catch(e) {}
+    return false;
+  }
+  Object.keys(draft.habits).forEach(id => {
+    const value = draft.habits[id];
+    const input = document.getElementById('h_' + id);
+    if (input && value) selectHabitOption(id, value, true);
+  });
+  Object.keys(draft.reasons || {}).forEach(id => {
+    const input = document.getElementById('reason_' + id);
+    if (input) input.value = draft.reasons[id] || '';
+  });
+  updateSiswaHabitProgress_('Jawaban sementara dipulihkan dari perangkat ini.');
+  return true;
+}
+function clearS7HabitDraft_() {
+  try { localStorage.removeItem(s7HabitDraftKey_()); } catch(e) {}
+}
+
+// Draft hanya berlaku pada konfigurasi habit yang sama.
+let s7ReloadDraftResetDone_ = false;
+function s7ClearDraftOnReload_() {
+  if (s7ReloadDraftResetDone_) return;
+  s7ReloadDraftResetDone_ = true;
+  let navType = '';
+  try {
+    const entries = performance.getEntriesByType('navigation');
+    if (entries && entries.length) navType = entries[0].type || '';
+  } catch (e) {}
+  if (navType === 'reload') {
+    try { localStorage.removeItem(s7HabitDraftKey_()); } catch (e) {}
+  }
+}
+function bindS7HabitDraftEvents_() {
+  const form = document.getElementById('formSiswaHabit');
+  if (!form || form.dataset.draftBound === '1') return;
+  form.dataset.draftBound = '1';
+  form.addEventListener('input', () => { form.dataset.userEdited = '1'; saveS7HabitDraft_(); });
+  form.addEventListener('change', () => { form.dataset.userEdited = '1'; saveS7HabitDraft_(); });
+}
+
+function applySiswaHabitConfig_(configList) {
+  if (!Array.isArray(configList) || !configList.length) return;
+  const signature = configList.map(h => `${h.id}:${h.label}:${(h.options||[]).length}`).join('|');
+  if (window.S7_HABIT_CONFIG_SIGNATURE === signature && document.getElementById('formSiswaHabit')?.dataset.ready === '1') return;
+  window.S7_HABIT_CONFIG_SIGNATURE = signature;
+  globalHabitConfig = configList;
+  renderDynamicHabitForm(globalHabitConfig);
+  const habitForm = document.getElementById('formSiswaHabit');
+  if (habitForm) habitForm.dataset.ready = '1';
+  bindS7HabitDraftEvents_();
+  populateHabitDropdownForChart(globalHabitConfig);
+  restoreS7HabitDraft_();
+}
+
+function loadSiswaDashboard() {
+  // Reload manual berarti siswa membatalkan isian yang belum disimpan.
+  s7ClearDraftOnReload_();
+  // Aset maskot dimuat paralel, tidak menghambat permintaan data dashboard.
+  ensureStreakMascotsLoaded_();
+  const dateInput = document.getElementById('habitLogDate');
+  const todayStr = getLocalYYYYMMDD(new Date());
+  if (!dateInput.value) dateInput.value = todayStr;
+  dateInput.max = todayStr;
+
+  const container = document.getElementById('dynamicHabitContainer');
+  // Formulir dirender dari konfigurasi aman yang sudah disisipkan server pada HTML.
+  // RPC dashboard berjalan sesudahnya untuk mengisi nilai tersimpan/riwayat, bukan
+  // menjadi prasyarat agar 22 kontrol habit muncul.
+  const bootHabits = window.BEESMART_BOOT_HABITS;
+  if (Array.isArray(bootHabits) && bootHabits.length) {
+    applySiswaHabitConfig_(bootHabits);
+    if (container) delete container.dataset.loading;
+  } else if (container && !container.dataset.loading) {
+    container.dataset.loading = '1';
+    container.innerHTML = '<div class="py-5 text-center text-slate-400 text-xs">Memuat konfigurasi kebiasaan…</div>';
+  }
+  // Data dashboard tetap diperbarui dari server; konfigurasi awal hanya mempercepat UI.
+  fetchSiswaLogsData();
+}
+
+function updateSiswaHabitProgress_(statusText) {
+  const inputs = Array.from(document.querySelectorAll('.habit-value-input'));
+  const total = inputs.length;
+  const done = inputs.filter(el => String(el.value || '').trim() !== '').length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const form = document.getElementById('formSiswaHabit');
+  const text = document.getElementById('s7HabitProgressText');
+  const percent = document.getElementById('s7HabitProgressPercent');
+  const bar = document.getElementById('s7HabitProgressBar');
+  const status = document.getElementById('s7HabitFormStatus');
+  const btn = document.getElementById('btnSubmitHabit');
+  if (text) text.textContent = `${done} dari ${total} habit selesai`;
+  if (percent) percent.textContent = `${pct}%`;
+  if (bar) {
+    bar.style.width = `${pct}%`;
+    bar.className = 'h-full rounded-full transition-all duration-200 bg-gradient-to-r ' +
+      (total > 0 && done === total ? 'from-emerald-500 to-green-400' : 'from-cyan-500 to-emerald-400');
+  }
+  if (status) {
+    if (statusText) status.textContent = statusText;
+    else if (total > 0 && done === total) status.textContent = form && form.dataset.recordExists === '1'
+      ? 'Catatan tanggal ini sudah tersimpan lengkap. Jawaban masih dapat diperbarui.'
+      : 'Semua habit sudah terisi. Periksa kembali jawaban sebelum menyimpan.';
+    else status.textContent = `Lengkapi ${Math.max(0, total - done)} habit lagi sebelum menyimpan.`;
+    status.className = 'mt-2 text-[11px] ' + (total > 0 && done === total ? 'text-emerald-300' : 'text-slate-400');
+  }
+  if (btn && !window.S7_HABIT_SUBMIT_PENDING) {
+    btn.innerText = form && form.dataset.recordExists === '1' ? 'PERBARUI HABIT TANGGAL INI' : 'SIMPAN HABIT HARI INI';
+  }
+}
+
+function renderDynamicHabitForm(configList) {
+  const container = document.getElementById('dynamicHabitContainer');
+  if (!container) return;
+  container.replaceChildren();
+
+  (configList || []).forEach((item, index) => {
+    const group = document.createElement('div');
+    group.className = 'flex flex-col space-y-2';
+
+    const label = document.createElement('label');
+    label.className = 'text-slate-200 font-bold text-xs tracking-wide';
+    const number = document.createElement('span');
+    number.className = 'text-cyan-400 mr-1';
+    number.textContent = (index + 1) + '.';
+    label.append(number, document.createTextNode(' ' + String(item.label || '')));
+    group.appendChild(label);
+
+    const optionsWrap = document.createElement('div');
+    optionsWrap.className = 'flex w-full bg-black/20 border border-white/10 rounded-xl overflow-hidden p-1.5 gap-1.5 flex-wrap';
+
+    const options = item.options && item.options.length
+      ? item.options.map(o => String(o.label ?? o))
+      : ['Ya', 'Tidak'];
+
+    options.forEach(opt => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'habit-option-btn flex-1 py-3 bg-transparent text-[10px] sm:text-xs font-bold text-slate-400 hover:text-white rounded-lg transition-all shadow-sm border border-transparent min-w-[60px]';
+      button.textContent = opt;
+      button.dataset.habitId = String(item.id);
+      button.dataset.optionValue = opt;
+      button.addEventListener('click', () => selectHabitOption(String(item.id), opt));
+      optionsWrap.appendChild(button);
+    });
+    group.appendChild(optionsWrap);
+
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.id = `h_${item.id}`;
+    hidden.className = 'habit-value-input';
+    hidden.dataset.habitId = String(item.id);
+    hidden.dataset.hasReason = String(!!item.has_reason);
+    hidden.dataset.trigger = String(item.trigger_condition || '');
+    group.appendChild(hidden);
+
+    if (item.has_reason) {
+      const reasonBox = document.createElement('div');
+      reasonBox.id = `box_reason_${item.id}`;
+      reasonBox.className = 'hidden mt-2';
+      const reason = document.createElement('input');
+      reason.type = 'text';
+      reason.id = `reason_${item.id}`;
+      reason.dataset.reasonId = String(item.id);
+      reason.className = 'habit-reason-input w-full pill-input px-4 py-2.5 text-[10px] sm:text-xs focus:border-amber-400 bg-black/20';
+      reason.placeholder = 'Beri keterangan spesifik (Wajib diisi)...';
+      reasonBox.appendChild(reason);
+      group.appendChild(reasonBox);
+    }
+    container.appendChild(group);
+  });
+
+  container.dataset.loading = '';
+  updateSiswaHabitProgress_();
+}
+
+function selectHabitOption(habitId, selectedVal, restoring) {
+  const targetInput = document.getElementById(`h_${habitId}`);
+  if (!targetInput) return;
+  targetInput.value = String(selectedVal);
+
+  // Hindari selector CSS yang dibentuk dari ID konfigurasi; ID bisa berisi karakter khusus.
+  document.querySelectorAll('.habit-option-btn').forEach(btn => {
+    if (btn.dataset.habitId !== String(habitId)) return;
+    btn.classList.remove('bg-gradient-to-r', 'from-purple-500', 'to-indigo-500', 'text-white', 'shadow-md', 'border-purple-400/50');
+    btn.classList.add('bg-transparent', 'text-slate-400', 'border-transparent');
+    if (btn.dataset.optionValue === String(selectedVal)) {
+      btn.classList.remove('bg-transparent', 'text-slate-400', 'border-transparent');
+      btn.classList.add('bg-gradient-to-r', 'from-purple-500', 'to-indigo-500', 'text-white', 'shadow-md', 'border-purple-400/50');
+    }
+  });
+  checkReasonVisibility(habitId);
+  updateSiswaHabitProgress_();
+  if (!restoring) saveS7HabitDraft_();
+}
+
+function checkReasonVisibility(habitId) {
+  const hiddenInput = document.getElementById(`h_${habitId}`); const reasonBox = document.getElementById(`box_reason_${habitId}`);
+  if (!hiddenInput || !reasonBox) return; if (hiddenInput.getAttribute('data-has-reason') !== 'true') return;
+  const triggerStr = hiddenInput.getAttribute('data-trigger') || ''; const selectedVal = hiddenInput.value.toLowerCase();
+  if (triggerStr === '' || triggerStr.toLowerCase().includes('selalu') || triggerStr.split(',').some(t => selectedVal.includes(t.trim().toLowerCase()))) reasonBox.classList.remove('hidden');
+  else { reasonBox.classList.add('hidden'); document.getElementById(`reason_${habitId}`).value = ''; }
+}
+
+function showGiantFlameAnimation(levelOverride) {
+  const streakText = document.getElementById('siswaStreakCount')?.textContent || '0';
+  const streak = Number((streakText.match(/\d+/)||['0'])[0]);
+  const level = Number.isFinite(Number(levelOverride)) ? getS7MascotLevel(Number(levelOverride)) : getS7MascotLevel(streak);
+  const src = S7_STREAK_MASCOTS[level] || S7_STREAK_MASCOTS[0];
+  if (!src) {
+    if (typeof ensureStreakMascotsLoaded_ === 'function') {
+      ensureStreakMascotsLoaded_(() => {
+        const loaded = window.S7_STREAK_MASCOTS || S7_STREAK_MASCOTS || [];
+        if (loaded.length === 16) showGiantFlameAnimation(levelOverride);
+      });
+    }
+    return;
+  }
+
+  // Bersihkan animasi sebelumnya agar tidak menumpuk.
+  document.getElementById('s7SubmitMascot')?.remove();
+  document.getElementById('s7CelebrationBurst')?.remove();
+
+  // Pita warna-warni muncul pada saat yang sama dengan maskot.
+  const burst = document.createElement('div');
+  burst.id = 's7CelebrationBurst';
+  burst.className = 's7-celebration-burst';
+  const ribbonColors = ['#f97316','#facc15','#22c55e','#06b6d4','#3b82f6','#a855f7','#ec4899','#ffffff'];
+  for (let i = 0; i < 42; i++) {
+    const ribbon = document.createElement('span');
+    ribbon.className = 's7-celebration-ribbon';
+    ribbon.style.left = `${Math.random() * 100}%`;
+    ribbon.style.setProperty('--dx', `${(Math.random() - 0.5) * 260}px`);
+    ribbon.style.setProperty('--dy', `${180 + Math.random() * (window.innerHeight * .65)}px`);
+    ribbon.style.setProperty('--rot', `${(Math.random() - 0.5) * 1100}deg`);
+    ribbon.style.animationDelay = `${Math.random() * 180}ms`;
+    ribbon.style.background = ribbonColors[i % ribbonColors.length];
+    ribbon.style.height = `${14 + Math.random() * 16}px`;
+    ribbon.style.width = `${6 + Math.random() * 6}px`;
+    burst.appendChild(ribbon);
+  }
+  document.body.appendChild(burst);
+
+  // Maskot dibesarkan di tengah layar; tidak memengaruhi ukuran empat kartu.
+  const el = document.createElement('div');
+  el.id = 's7SubmitMascot';
+  el.className = 's7-submit-mascot';
+  const img = document.createElement('img');
+  img.alt = `Maskot BeeSmart Level ${level}`;
+  img.draggable = false;
+  img.decoding = 'async';
+  img.style.opacity = '0';
+  img.onload = () => { img.style.opacity = '1'; };
+  img.onerror = () => {
+    img.remove();
+    const fallback = document.createElement('div');
+    fallback.textContent = '🔥';
+    fallback.style.cssText = 'font-size:min(58vw,210px);line-height:1;filter:drop-shadow(0 10px 22px rgba(249,115,22,.42));';
+    el.appendChild(fallback);
+  };
+  img.src = src;
+  el.appendChild(img);
+  document.body.appendChild(el);
+
+  window.setTimeout(() => el.remove(), 1950);
+  window.setTimeout(() => burst.remove(), 2050);
+}
+
+function fetchSiswaLogsData() {
+  S7_SISWA_TABLES_READY = false;
+  globalSiswaTables = null;
+  // Ambil dua kartu skor melalui RPC ringan secara paralel; tidak menunggu rekap dashboard lengkap.
+  const scoreSession = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
+  google.script.run
+    .withSuccessHandler(scoreRes => {
+      if (!scoreRes || scoreRes.status !== 'success') return;
+      if (Array.isArray(scoreRes.habitsConfig)) applySiswaHabitConfig_(scoreRes.habitsConfig);
+      const today = Number(scoreRes.todayScore);
+      const average = Number(scoreRes.rataSkorBulanIni);
+      const todayEl = document.getElementById('siswaTodayScore');
+      const averageEl = document.getElementById('siswaRataBulanIniCard');
+      if (todayEl && Number.isFinite(today)) todayEl.innerHTML = `${today} <span class="text-sm text-slate-500">/ 100</span>`;
+      if (averageEl && Number.isFinite(average)) averageEl.innerText = `${average} Pt`;
+    })
+    .withFailureHandler(err => console.warn('Ringkasan skor cepat gagal dimuat:', err))
+    .getSiswaDashboardScoreSummary(getSiswaNisn(), getSiswaNama(), scoreSession.sessionToken || '');
+
+  google.script.run.withSuccessHandler(res => {
+    
+    // Jangan menampilkan 'undefined' bila sesi/server mengembalikan objek error.
+    if (!res || res.status === 'error') {
+      console.error('BeeSmart dashboard response:', res);
+      const msg = res && res.message ? res.message : 'Data dashboard tidak dapat dimuat. Silakan muat ulang atau login kembali.';
+      const scoreEl = document.getElementById('siswaTodayScore');
+      const avgEl = document.getElementById('siswaRataBulanIniCard');
+      if (scoreEl) scoreEl.innerHTML = `— <span class="text-sm text-slate-500">/ 100</span>`;
+      if (avgEl) avgEl.innerText = '— Pt';
+      return;
+    }
+    // Fallback konfigurasi dari payload dashboard jika RPC skor ringan gagal.
+    if (Array.isArray(res.habitsConfig)) applySiswaHabitConfig_(res.habitsConfig);
+    // 🔥 PEMICU NOTIFIKASI NAIK/TURUN LEVEL DARI SERVER (GLOBAL JAVASCRIPT)
+    if (window.cekNotifLencanaSiswa) window.cekNotifLencanaSiswa(res, getSiswaNisn());
+    
+    const streak = Number(res.streak) || 0;
+    const isDimmed = res.isDimmed || false;
+    const streakCountEl = document.getElementById('siswaStreakCount');
+    if (streakCountEl) {
+      streakCountEl.innerText = `${streak} Hari`;
+      const countDigits = String(Math.max(0, Number(streak) || 0)).length;
+      streakCountEl.classList.toggle('s7-count-long', countDigits >= 3 && countDigits < 4);
+      streakCountEl.classList.toggle('s7-count-very-long', countDigits >= 4);
+    }
+    const todayScore = Number.isFinite(Number(res.todayScore)) ? Number(res.todayScore) : 0;
+    const monthAverage = Number.isFinite(Number(res.rataSkorBulanIni)) ? Number(res.rataSkorBulanIni) : 0;
+    document.getElementById('siswaTodayScore').innerHTML = `${todayScore} <span class="text-sm text-slate-500">/ 100</span>`;
+    document.getElementById('siswaRataBulanIniCard').innerText = `${monthAverage} Pt`;
+    
+    // Maskot dipilih dari 16 SVG level. Simpan data agar bisa dirender ulang
+    // begitu pemuatan aset asinkron selesai, tanpa kembali ke ikon emoji lama.
+    window.S7_CURRENT_STREAK_DATA = { streak: streak, isDimmed: isDimmed };
+    renderSiswaStreakMascot_(streak, isDimmed);
+    
+    const alertBox = document.getElementById('txtMissedAlert');
+    if (res.missedDates && res.missedDates.length > 0) {
+      let linksHtml = res.missedDates.map(d => `<button type="button" onclick="selectHabitDate('${d}')" class="underline hover:text-white font-bold">${d}</button>`).join(', ');
+      alertBox.innerHTML = `<div class="bg-pink-900/40 border border-pink-500/30 text-white p-4 rounded-xl flex gap-3 items-center shadow-lg"><span class="text-2xl">⚠️</span><span class="text-sm"><b>Kamu belum melengkapi habit pada tanggal:</b> ${linksHtml}. Segera lengkapi!</span></div>`;
+    } else { 
+      alertBox.innerHTML = ''; 
+    }
+    
+    const puasaBox = document.getElementById('txtPuasaAlert');
+    if(res.tanggunganPuasa && res.tanggunganPuasa.length > 0) {
+      let listPuasa = res.tanggunganPuasa.map(p => `${p.jenis} (${p.tgl})`).join(', ');
+      puasaBox.innerHTML = `<div class="bg-amber-900/40 border border-amber-500/30 text-white p-4 rounded-xl flex gap-3 items-center shadow-lg mt-4"><span class="text-2xl">🌙</span><div class="text-sm"><b>Kamu memiliki tanggungan ${res.tanggunganPuasa.length} puasa yang belum dilaksanakan:</b> ${listPuasa}. Segera ganti ya!</div></div>`;
+    } else { 
+      puasaBox.innerHTML = ''; 
+    }
+    
+    document.getElementById('siswaSedekahBulanInfoTitle').innerText = `Sedekah (${res.sedekahMonthLabel})`;
+    document.getElementById('siswaTotalSedekahInfo').innerText = res.sedekahBulanIni > 0 ? 'Rp ' + res.sedekahBulanIni.toLocaleString('id-ID') : 'Rp 0';
+    document.getElementById('siswaTotalSedekahBulanIniCard').innerText = res.sedekahBulanIni > 0 ? 'Rp ' + res.sedekahBulanIni.toLocaleString('id-ID') : 'Rp 0';
+    
+    let p = res.presensiBulanIni || {Hadir:0, Sakit:0, Izin:0, Alpha:0};
+    document.getElementById('siswaTotalPresensiInfo').innerHTML = `<span class="bg-cyan-500/10 text-cyan-400 px-3 py-1.5 rounded-lg border border-cyan-500/20 shadow-sm">H: ${p.Hadir}</span><span class="bg-purple-500/10 text-purple-400 px-3 py-1.5 rounded-lg border border-purple-500/20 shadow-sm">S: ${p.Sakit}</span><span class="bg-yellow-500/10 text-yellow-400 px-3 py-1.5 rounded-lg border border-yellow-500/20 shadow-sm">I: ${p.Izin}</span><span class="bg-pink-500/10 text-pink-400 px-3 py-1.5 rounded-lg border border-pink-500/20 shadow-sm">A: ${p.Alpha}</span>`;
+    
+    let riwPresensiHtml = '';
+    (res.riwayatPresensi || []).forEach(r => { 
+      let col = r.status === 'Hadir' ? 'text-cyan-400' : (r.status === 'Sakit' ? 'text-purple-400' : (r.status === 'Izin' ? 'text-yellow-400' : 'text-pink-400'));
+      riwPresensiHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300 font-bold">${r.tgl}</td><td class="p-3 text-center font-black uppercase ${col}">${r.status}</td><td class="p-3 text-xs text-slate-400">${r.ket}</td></tr>`; 
+    });
+    document.getElementById('listPresensiSiswa').innerHTML = riwPresensiHtml || '<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat kehadiran bulan ini.</td></tr>';
+    
+    let sedHtml = '';
+    (res.riwayatSedekah || []).forEach(s => { sedHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 font-bold text-slate-300">${s.bulan}</td><td class="p-3 text-right font-black text-yellow-400">Rp ${s.nominal.toLocaleString('id-ID')}</td></tr>`; });
+    document.getElementById('listSedekahSiswa').innerHTML = sedHtml || '<tr><td colspan="2" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat sedekah.</td></tr>';
+    
+    let puaHtml = '';
+    (res.riwayatPuasa || []).forEach(p => { 
+      let col = p.status === 'Puasa' ? 'text-cyan-400' : (p.status === 'Sudah Diganti' ? 'text-purple-400' : 'text-pink-400');
+      puaHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 font-bold text-slate-300">${p.jenis}</td><td class="p-3 text-center text-[10px] text-slate-400">${p.tgl}</td><td class="p-3 text-center font-bold text-[10px] uppercase ${col}">${p.status}</td></tr>`; 
+    });
+    document.getElementById('listPuasaSiswa').innerHTML = puaHtml || '<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat puasa khusus.</td></tr>';
+    
+    if(res.pesanOrtu.length > 0) {
+      document.getElementById('boxPesanOrtuSiswa').classList.remove('hidden');
+      document.getElementById('listPesanOrtuSiswa').innerHTML = res.pesanOrtu.map(p => `<div class="bg-black/20 p-4 rounded-xl border border-white/5 shadow-inner"><span class="text-[10px] text-pink-400 block mb-1.5 font-bold">${p.tgl}</span><p class="text-sm font-semibold italic text-pink-100">"${p.pesan}"</p></div>`).join('');
+    } else {
+      document.getElementById('boxPesanOrtuSiswa').classList.add('hidden');
+    }
+    
+    if(res.jurnalBulanIni.length > 0) {
+      document.getElementById('boxJurnalBulanIni').classList.remove('hidden');
+      document.getElementById('listJurnalSiswa').innerHTML = res.jurnalBulanIni.map(j => `<tr class="hover:bg-white/5 transition"><td class="p-3 align-top text-slate-300 whitespace-nowrap">${j.tgl.slice(5)}</td><td class="p-3 text-cyan-400 align-top font-medium">${j.kebaikan||'-'}</td><td class="p-3 text-pink-400 align-top font-medium">${j.kesalahan||'-'}</td></tr>`).join('');
+    }
+    
+    if (res.tables) { globalSiswaTables = res.tables; S7_SISWA_TABLES_READY = true; }
+    if(!document.getElementById('panelSiswa_grafik').classList.contains('hidden')) { if (!globalSiswaTables) loadSiswaAnalyticsTables_(); else renderSiswaTables(); }
+    
+    globalSiswaHistory = res.history || [];
+    applyHabitValuesToForm(document.getElementById('habitLogDate').value);
+  }).withFailureHandler(err => {
+    console.error('Gagal memuat dashboard siswa:', err);
+    const scoreEl = document.getElementById('siswaTodayScore');
+    const avgEl = document.getElementById('siswaRataBulanIniCard');
+    if (scoreEl && scoreEl.textContent.trim() === '0 / 100') scoreEl.innerHTML = '— <span class="text-sm text-slate-500">/ 100</span>';
+    if (avgEl && avgEl.textContent.trim() === '0') avgEl.innerText = '— Pt';
+  }).getSiswaDashboardData(getSiswaNisn(), getSiswaNama(), (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''));
+}
+
+function selectHabitDate(dateStr) { 
+  document.getElementById('habitLogDate').value = dateStr; 
+  applyHabitValuesToForm(dateStr); 
+  document.getElementById('habitLogDate').scrollIntoView({behavior: "smooth"}); 
+  s7UpdateHabitEditLock_();
+}
+
+function fetchHabitDataByDate() { 
+  applyHabitValuesToForm(document.getElementById('habitLogDate').value); 
+}
+
+function applyHabitValuesToForm(targetDateStr) {
+  const record = globalSiswaHistory.find(r => r.tanggal === targetDateStr);
+  globalHabitConfig.forEach(item => {
+    let savedVal = (record && record.habits && record.habits[item.id]) ? record.habits[item.id] : '';
+    if(savedVal !== '') selectHabitOption(item.id, savedVal, true);
+    else {
+      document.getElementById(`h_${item.id}`).value = '';
+      document.querySelectorAll('.habit-option-btn').forEach(btn => {
+        if (btn.dataset.habitId === String(item.id)) {
+          btn.classList.remove('bg-gradient-to-r', 'from-purple-500', 'to-indigo-500', 'text-white', 'shadow-md', 'border-purple-400/50');
+          btn.classList.add('bg-transparent', 'text-slate-400', 'border-transparent');
+        }
+      });
+      checkReasonVisibility(item.id);
+    }
+    if (item.has_reason) document.getElementById(`reason_${item.id}`).value = (record && record.reasons) ? (record.reasons[item.id] || '') : '';
+  });
+  const form = document.getElementById('formSiswaHabit');
+  if (form) form.dataset.recordExists = record ? '1' : '0';
+  s7UpdateHabitEditLock_();
+  // Prioritaskan draft lokal setelah data riwayat server diterapkan.
+  // Ini mencegah respons log yang datang terlambat menimpa pilihan siswa.
+  restoreS7HabitDraft_();
+  updateSiswaHabitProgress_();
+}
+
+function s7UpdateHabitEditLock_() {
+  const dateInput = document.getElementById('habitLogDate');
+  const form = document.getElementById('formSiswaHabit');
+  const btn = document.getElementById('btnSubmitHabit');
+  if (!dateInput || !form || !btn) return;
+
+  const selectedDate = String(dateInput.value || '');
+  const now = new Date();
+  const todayDate = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+
+  const isPreviouslySaved = form.dataset.recordExists === '1';
+  const isPastSavedRecord = isPreviouslySaved && selectedDate && selectedDate < todayDate;
+  btn.disabled = !!isPastSavedRecord || !!window.S7_HABIT_SUBMIT_PENDING;
+  btn.classList.toggle('opacity-60', !!isPastSavedRecord);
+  btn.classList.toggle('cursor-not-allowed', !!isPastSavedRecord);
+  btn.innerText = isPastSavedRecord ? 'RIWAYAT SUDAH TERKUNCI' : 'SIMPAN HABIT HARI INI';
+
+  let note = document.getElementById('s7HabitHistoryLockNote');
+  if (isPastSavedRecord) {
+    if (!note) {
+      note = document.createElement('p');
+      note.id = 's7HabitHistoryLockNote';
+      note.className = 'mt-2 text-xs font-medium text-amber-600 dark:text-amber-300';
+      btn.insertAdjacentElement('afterend', note);
+    }
+    note.textContent = 'Catatan hari sebelumnya sudah tersimpan dan hanya dapat dilihat, tidak dapat diperbarui.';
+  } else if (note) {
+    note.remove();
+  }
+}
+
+function submitFormSiswa(event) {
+  event.preventDefault();
+  const btn = document.getElementById('btnSubmitHabit');
+  if (window.S7_HABIT_SUBMIT_PENDING) return;
+  const activeForm = document.getElementById('formSiswaHabit');
+  const selectedDate = String((document.getElementById('habitLogDate') || {}).value || '');
+  const currentDate = new Date();
+  const todayDate = [
+    currentDate.getFullYear(),
+    String(currentDate.getMonth() + 1).padStart(2, '0'),
+    String(currentDate.getDate()).padStart(2, '0')
+  ].join('-');
+  if (activeForm && activeForm.dataset.recordExists === '1' && selectedDate && selectedDate < todayDate) {
+    alert('Catatan habit hari sebelumnya sudah terkunci dan tidak dapat diperbarui.');
+    return;
+  }
+  let habits = {}, reasons = {}, allFilled = true, allReasonFilled = true;
+
+  document.querySelectorAll('.habit-value-input').forEach(hi => {
+    if (!hi.value) allFilled = false;
+    habits[hi.getAttribute('data-habit-id')] = hi.value;
+  });
+  if (!allFilled) return alert("Perhatian: Anda wajib memilih jawaban untuk SEMUA habit sebelum menyimpan.");
+
+  document.querySelectorAll('.habit-reason-input').forEach(ri => {
+    const rId = ri.getAttribute('data-reason-id');
+    const box = document.getElementById(`box_reason_${rId}`);
+    if (box && !box.classList.contains('hidden')) {
+      if (!ri.value || ri.value.trim() === '') allReasonFilled = false;
+      reasons[rId] = ri.value;
+    }
+  });
+  if (!allReasonFilled) return alert("Perhatian: Harap ketik Keterangan pada habit yang mewajibkan penjelasan.");
+
+  const session = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
+  const payload = {
+    nisn: getSiswaNisn(), nama: session.nama || getSiswaNama(),
+    tanggal: document.getElementById('habitLogDate').value,
+    habits: habits, reasons: reasons
+  };
+  window.S7_HABIT_SUBMIT_PENDING = true;
+  if (btn) { btn.disabled = true; btn.innerText = 'MENGIRIM…'; btn.classList.add('opacity-70'); }
+  // Tidak menampilkan animasi sukses sebelum server mengonfirmasi penyimpanan.
+
+  google.script.run
+    .withSuccessHandler(res => {
+      window.S7_HABIT_SUBMIT_PENDING = false;
+      if (btn) { btn.disabled = false; btn.innerText = 'SIMPAN HABIT HARI INI'; btn.classList.remove('opacity-70'); }
+      if (res && res.status === 'success') {
+        clearS7HabitDraft_();
+        const habitForm = document.getElementById('formSiswaHabit');
+        if (habitForm) habitForm.dataset.userEdited = '';
+        if (habitForm) habitForm.dataset.recordExists = '1';
+        updateSiswaHabitProgress_('Berhasil tersimpan. Catatan habit untuk tanggal ini sudah diperbarui.');
+        // Maskot, getaran, dan pita hanya muncul setelah server mengonfirmasi data tersimpan.
+        showGiantFlameAnimation(res.streak);
+        // Respons simpan membawa hasil evaluasi streak terbaru. Tampilkan lencana
+        // sekarang juga; jangan menunggu fetch dashboard yang membaca banyak sheet.
+        if (res.notifLevel && window.cekNotifLencanaSiswa) {
+          window.cekNotifLencanaSiswa({notifLevel:res.notifLevel, streak:res.streak, isDimmed:res.isDimmed}, getSiswaNisn());
+        }
+        if (navigator.vibrate) { try { navigator.vibrate([80, 40, 120]); } catch(e) {} }
+        if (typeof ensureS7Confetti_ === 'function') ensureS7Confetti_().then(() => { if (typeof confetti === 'function') confetti({ particleCount: 110, spread: 72, origin: { y: 0.62 }, colors: ['#a855f7', '#3b82f6', '#06b6d4', '#ffffff'] }); }).catch(err => console.warn(err));
+        // Ambil ulang hanya data ringkas dashboard setelah konfirmasi server.
+        fetchSiswaLogsData();
+        if (!document.getElementById('panelSiswa_grafik').classList.contains('hidden')) renderBothCharts();
+        if (typeof showToastS7_ === 'function') showToastS7_('Habit berhasil disimpan');
+      } else {
+        if (typeof showToastS7_ === 'function') showToastS7_(res && res.message ? res.message : 'Penyimpanan belum berhasil');
+        else alert(res && res.message ? res.message : 'Penyimpanan belum berhasil. Silakan coba kembali.');
+      }
+    })
+    .withFailureHandler(err => {
+      window.S7_HABIT_SUBMIT_PENDING = false;
+      if (btn) { btn.disabled = false; btn.innerText = 'COBA KIRIM LAGI'; btn.classList.remove('opacity-70'); }
+      const msg = err && err.message ? err.message : 'Koneksi terganggu. Data belum dapat dikonfirmasi tersimpan.';
+      if (typeof showToastS7_ === 'function') showToastS7_(msg);
+      else alert(msg);
+    })
+    .saveSiswaHabitLog(payload);
+}
+
+function populateHabitDropdownForChart(configList) {
+  const select = document.getElementById('selectHabitForChart');
+  if (!select) return;
+  select.replaceChildren();
+  const allOption = document.createElement('option');
+  allOption.value = 'all';
+  allOption.textContent = 'Keseluruhan Habit';
+  select.appendChild(allOption);
+  (configList || []).forEach(h => {
+    const option = document.createElement('option');
+    option.value = String(h.id == null ? '' : h.id);
+    option.textContent = String(h.label == null ? h.id : h.label);
+    select.appendChild(option);
+  });
+}
+
+function renderBothCharts() {
+  s7SiswaChartsLoaded = true;
+  loadOverallChart();
+  loadSpecificHabitChart();
+}
+
+function changeChartTimeframe(type, tf, btnId) {
+  if (type === 'overall') { 
+    tfOverall = tf; loadOverallChart(); 
+    document.querySelectorAll('.chart-btn-o').forEach(b => { b.className = 'chart-btn-o px-4 py-1.5 rounded-md text-slate-400 text-xs hover:bg-white/10 transition'; });
+    document.getElementById(btnId).className = 'chart-btn-o px-4 py-1.5 rounded-md bg-purple-500 text-white font-bold text-xs shadow-md transition';
+  } else {
+    tfSpecific = tf; loadSpecificHabitChart();
+    document.querySelectorAll('.chart-btn-s').forEach(b => { b.className = 'chart-btn-s px-4 py-1.5 rounded-md text-slate-400 text-xs hover:bg-white/10 transition'; });
+    document.getElementById(btnId).className = 'chart-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-xs shadow-md transition';
+  }
+}
+
+function loadOverallChart() {
+  const key = ['siswa', getSiswaNisn(), 'overall', tfOverall].join('|');
+  s7LoadChartStaleWhileRefresh_(key, res => {
+    const badge = document.getElementById('overallTrendBadge');
+    if (badge) badge.innerHTML = `<span class="bg-black/30 px-2 py-1 rounded-md border border-white/10 ${res.isUp?'text-purple-400':'text-pink-400'} font-bold">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+    renderStockbitLineChart('chartOverallSiswa', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(tfOverall, 'all', getSiswaNisn()));
+}
+
+function loadSpecificHabitChart() {
+  const habitId = document.getElementById('selectHabitForChart').value || 'all';
+  const key = ['siswa', getSiswaNisn(), 'habit', tfSpecific, habitId].join('|');
+  s7LoadChartStaleWhileRefresh_(key, res => {
+    const badge = document.getElementById('specificTrendBadge');
+    if (badge) badge.innerHTML = `<span class="bg-black/30 px-2 py-1 rounded-md border border-white/10 ${res.isUp?'text-cyan-400':'text-pink-400'} font-bold">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+    renderStockbitLineChart('chartSpecificSiswa', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(tfSpecific, habitId, getSiswaNisn()));
+}
+
+function loadSiswaAnalyticsTables_(forceRefresh) {
+  if (S7_SISWA_TABLES_LOADING || (S7_SISWA_TABLES_READY && !forceRefresh)) return;
+  S7_SISWA_TABLES_LOADING = true;
+  const bodyA = document.getElementById('siswaTblClassAvg');
+  const bodyB = document.getElementById('siswaTblHabitAvg');
+  const loadingRow = '<tr><td colspan="2" class="p-4 text-center text-slate-400">Memuat analitik…</td></tr>';
+  if (!globalSiswaTables) {
+    if (bodyA) bodyA.innerHTML = loadingRow;
+    if (bodyB) bodyB.innerHTML = '<tr><td colspan="2" class="p-4 text-center text-slate-400">Menyiapkan ringkasan habit…</td></tr>';
+  }
+  const session = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
+  google.script.run.withSuccessHandler(res => {
+    S7_SISWA_TABLES_LOADING = false;
+    if (!res || res.status !== 'success' || !res.tables) {
+      console.warn('Tabel analitik siswa belum dapat dimuat:', res && res.message);
+      if (!globalSiswaTables) {
+        const failRow = '<tr><td colspan="2" class="p-4 text-center text-slate-400">Analitik belum dapat dimuat. Coba buka kembali tab ini.</td></tr>';
+        if (bodyA) bodyA.innerHTML = failRow;
+        if (bodyB) bodyB.innerHTML = failRow;
+      }
+      return;
+    }
+    globalSiswaTables = res.tables;
+    S7_SISWA_TABLES_READY = true;
+    if (!document.getElementById('panelSiswa_grafik')?.classList.contains('hidden')) renderSiswaTables();
+  }).withFailureHandler(err => {
+    S7_SISWA_TABLES_LOADING = false;
+    console.warn('Gagal memuat tabel analitik siswa:', err);
+    if (!globalSiswaTables) {
+      const failRow = '<tr><td colspan="2" class="p-4 text-center text-slate-400">Koneksi belum tersedia. Coba buka kembali tab ini.</td></tr>';
+      if (bodyA) bodyA.innerHTML = failRow;
+      if (bodyB) bodyB.innerHTML = failRow;
+    }
+  }).getSiswaAnalyticsTables(getSiswaNisn(), getSiswaNama(), session.sessionToken || '');
+}
+
+function renderSiswaTables() {
+  if(!globalSiswaTables) return;
+  const tf = document.getElementById('siswaSelectTimeframe').value;
+  let htmlClassAvg = '';
+  (globalSiswaTables.classAverages[tf] || []).forEach(row => { htmlClassAvg += `<tr class="hover:bg-white/5 transition"><td class="p-3">${row.label}</td><td class="p-3 text-center font-bold text-cyan-400">${row.rataSkor} Pt</td></tr>`; });
+  document.getElementById('siswaTblClassAvg').innerHTML = htmlClassAvg || '<tr><td colspan="2" class="p-5 text-center text-slate-500">Data Kosong</td></tr>';
+  
+  let htmlHabitAvg = '';
+  (globalSiswaTables.habitAverages || []).forEach(row => { 
+    let detailOpts = row.breakdown.map(b => `<span class="inline-block bg-black/40 border border-white/10 px-2.5 py-1 rounded-md mr-1.5 mb-1.5 text-[10px] shadow-sm">${b.name}: <span class="text-purple-400 font-bold">${b.pct}%</span></span>`).join('');
+    htmlHabitAvg += `<tr class="hover:bg-white/5 transition"><td class="p-3 font-semibold text-slate-200 w-1/3 align-top">${row.label}</td><td class="p-3">${detailOpts}</td></tr>`; 
+  });
+  document.getElementById('siswaTblHabitAvg').innerHTML = htmlHabitAvg || '<tr><td colspan="2" class="p-5 text-center text-slate-500">Data Kosong</td></tr>';
+}
+
+function simpanJurnalSiswa(btn) {
+  const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
+  const kebaikan = document.getElementById('jrnKebaikan').value.trim();
+  const kesalahan = document.getElementById('jrnKesalahan').value.trim();
+  if (!kebaikan && !kesalahan) { alert('Tuliskan setidaknya satu refleksi sebelum menyimpan.'); return; }
+  if (!btn || btn.dataset.saving === '1') return;
+  const oldText = btn.innerText;
+  btn.dataset.saving = '1'; btn.disabled = true; btn.innerText = 'MENYIMPAN...';
+  google.script.run.withSuccessHandler(res => {
+    btn.dataset.saving = '0'; btn.disabled = false; btn.innerText = oldText;
+    if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Jurnal belum tersimpan.'); return; }
+    document.getElementById('jrnKebaikan').value = '';
+    document.getElementById('jrnKesalahan').value = '';
+    alert(res.message);
+    fetchSiswaLogsData();
+  }).withFailureHandler(err => {
+    btn.dataset.saving = '0'; btn.disabled = false; btn.innerText = oldText;
+    alert('Jurnal belum tersimpan: ' + (err && err.message ? err.message : 'koneksi bermasalah.'));
+  }).saveSiswaJournal({ nisn: u.nisn, nama: u.nama, kebaikan: kebaikan, kesalahan: kesalahan });
+}
+
+function simpanTargetSiswa(btn) {
+  const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
+  const target = document.getElementById('jrnTarget').value.trim();
+  const parentHelp = document.getElementById('jrnParentHelp').value.trim();
+  if (!target && !parentHelp) { alert('Tuliskan target atau bantuan yang diharapkan sebelum menyimpan.'); return; }
+  if (!btn || btn.dataset.saving === '1') return;
+  const oldText = btn.innerText;
+  btn.dataset.saving = '1'; btn.disabled = true; btn.innerText = 'MENYIMPAN...';
+  google.script.run.withSuccessHandler(res => {
+    btn.dataset.saving = '0'; btn.disabled = false; btn.innerText = oldText;
+    if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Rencana belum tersimpan.'); return; }
+    document.getElementById('jrnTarget').value = '';
+    document.getElementById('jrnParentHelp').value = '';
+    alert(res.message);
+    fetchSiswaLogsData();
+  }).withFailureHandler(err => {
+    btn.dataset.saving = '0'; btn.disabled = false; btn.innerText = oldText;
+    alert('Rencana belum tersimpan: ' + (err && err.message ? err.message : 'koneksi bermasalah.'));
+  }).saveSiswaJournal({ nisn: u.nisn, nama: u.nama, target: target, parentHelp: parentHelp });
+}
+
+</script>

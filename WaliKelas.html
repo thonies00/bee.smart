@@ -1,0 +1,834 @@
+<div class="space-y-6">
+  <div class="glass-panel p-5 md:p-6 flex flex-col md:flex-row justify-between gap-5 border-t-2 border-t-purple-500">
+    <div class="flex-1">
+      <h1 class="text-xl font-black text-white">Dasbor Wali Kelas</h1>
+      <select id="guruSelectSiswa" onchange="onGuruSiswaSelected()" class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl mt-3 outline-none cursor-pointer w-full md:w-64 font-bold shadow-md">
+        <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
+      </select>
+    </div>
+    <div class="w-full md:w-auto text-left md:text-right">
+      <label class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
+      <input type="date" id="guruFilterDate" onchange="fetchGuruDashboardData()" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full md:w-auto border focus:border-cyan-500 font-bold text-cyan-400">
+    </div>
+  </div>
+  <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+    <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-white/5">
+      <span class="text-[10px] text-purple-300 font-bold uppercase tracking-widest">Total Siswa</span>
+      <h3 id="txtGuruTotalSiswa" class="text-2xl md:text-3xl font-black text-white mt-1">0</h3>
+    </div>
+    <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-cyan-500/30">
+      <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">Isi Hari Ini</span>
+      <h3 id="txtGuruSudahMengisi" class="text-2xl md:text-3xl font-black text-cyan-400 mt-1">0</h3>
+    </div>
+    <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-pink-500/30">
+      <span class="text-[10px] text-pink-400 font-bold uppercase tracking-widest">Belum Isi</span>
+      <h3 id="txtGuruBelumMengisi" class="text-2xl md:text-3xl font-black text-pink-400 mt-1">0</h3>
+    </div>
+    <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-yellow-500/30">
+      <span class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest" id="lblBulanSedekah">Sedekah Bln Ini</span>
+      <h3 id="txtGuruTotalSedekah" class="text-xl md:text-2xl font-black text-yellow-400 mt-2 truncate">Rp 0</h3>
+    </div>
+  </div>
+  <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3">
+    <button onclick="switchGuruTab('rekap')" id="tab_btn_rekap" class="btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md">📋 Daftar Status</button>
+    <button onclick="switchGuruTab('analitik')" id="tab_btn_analitik" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">📈 Grafik & Tabel</button>
+    <button onclick="switchGuruTab('presensi')" id="tab_btn_presensi" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">📝 Input Presensi</button>
+    <button onclick="switchGuruTab('sedekah')" id="tab_btn_sedekah" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">🤲 Sedekah</button>
+    <button onclick="switchGuruTab('puasa')" id="tab_btn_puasa" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">🌙 Puasa</button>
+    <button onclick="switchGuruTab('interaksi')" id="tab_btn_interaksi" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">💌 Jurnal & Validasi</button>
+    <button onclick="switchGuruTab('tema')" id="tab_btn_tema" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">🎨 Tema Tampilan</button>
+    <button onclick="switchGuruTab('orangtua')" id="tab_btn_orangtua" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">👨‍👩‍👧 Aktivitas Orang Tua</button>
+    <!-- TOMBOL MENU CETAK LAPORAN DITAMBAHKAN DI SINI -->
+    <button onclick="switchGuruTab('cetak')" id="tab_btn_cetak" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">🖨️ Cetak Laporan</button>
+    <button onclick="switchGuruTab('periode')" id="tab_btn_periode" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition">🗓️ Periode & Reset</button>
+  </div>
+  
+  <div id="panel_guru_rekap" class="glass-panel p-5 md:p-6 space-y-4 animate-fade-in shadow-lg">
+    <div class="overflow-x-auto max-h-[600px] pr-2">
+      <table class="w-full text-left text-xs text-slate-300 relative">
+        <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm">
+          <tr><th class="p-3">Nama</th><th class="p-3 text-center">Status Habit pada Tanggal Dipilih</th><th class="p-3 text-center">Riwayat Kelengkapan Habit</th></tr>
+        </thead>
+        <tbody id="tblGuruRekapBody" class="divide-y divide-white/5"></tbody>
+      </table>
+    </div>
+  </div>
+  
+  <div id="panel_guru_analitik" class="hidden space-y-6 animate-fade-in">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+          <div><h2 class="text-sm font-bold text-white">Tren Keseluruhan Habit <span id="lblGChartScope">Kelas</span></h2><div id="chartGuruOverall_trend" class="mt-1"></div></div>
+          <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg border border-white/5">
+            <button onclick="changeChartTimeframeGuru('overall', 'HARIAN', 'btnGuruH_o')" id="btnGuruH_o" class="guru-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1D</button>
+            <button onclick="changeChartTimeframeGuru('overall', 'MINGGUAN', 'btnGuruM_o')" id="btnGuruM_o" class="guru-btn-o px-4 py-1.5 rounded-md bg-purple-500 text-white font-bold text-[10px] shadow-md transition">1W</button>
+            <button onclick="changeChartTimeframeGuru('overall', 'BULANAN', 'btnGuruB_o')" id="btnGuruB_o" class="guru-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1M</button>
+          </div>
+        </div>
+        <div class="h-64 w-full relative"><canvas id="chartGuruOverall"></canvas></div>
+      </div>
+      
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+          <div class="w-full sm:w-auto flex-1">
+            <h2 class="text-sm font-bold text-white mb-2">Tren Spesifik Habit</h2>
+            <select id="selectHabitForChartGuru" onchange="loadSpecificChartGuru()" class="bg-slate-800 border border-slate-600 text-[10px] font-bold text-white p-2.5 rounded-lg w-full sm:w-48 outline-none cursor-pointer shadow-inner"></select>
+            <div id="chartGuruSpecific_trend" class="mt-1"></div>
+          </div>
+          <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg border border-white/5 self-start sm:self-auto">
+            <button onclick="changeChartTimeframeGuru('specific', 'HARIAN', 'btnGuruH_s')" id="btnGuruH_s" class="guru-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1D</button>
+            <button onclick="changeChartTimeframeGuru('specific', 'MINGGUAN', 'btnGuruM_s')" id="btnGuruM_s" class="guru-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition">1W</button>
+            <button onclick="changeChartTimeframeGuru('specific', 'BULANAN', 'btnGuruB_s')" id="btnGuruB_s" class="guru-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition">1M</button>
+          </div>
+        </div>
+        <div class="h-64 w-full relative"><canvas id="chartGuruSpecific"></canvas></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+            <h3 class="text-sm font-bold text-white">Tabel Rata-Rata</h3>
+            <select id="guruSelectTimeframe" onchange="renderGuruAnalitik()" class="bg-slate-800 border border-slate-600 text-[10px] text-slate-300 p-2 rounded-lg outline-none cursor-pointer"><option value="harian">Harian</option><option value="mingguan">Mingguan</option><option value="bulanan">Bulanan</option></select>
+        </div>
+        <div class="overflow-x-auto max-h-72 pr-2"><table class="w-full text-left text-xs relative"><thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10"><tr><th class="p-3">Waktu</th><th class="p-3 text-center">Rata Skor</th></tr></thead><tbody id="tblGuruClassAvg" class="divide-y divide-white/5"></tbody></table></div>
+      </div>
+      <div class="glass-panel p-5 md:p-6 shadow-lg">
+        <h3 class="text-sm font-bold text-white mb-4 border-b border-white/10 pb-2">Breakdown Pilihan</h3>
+        <div class="overflow-x-auto max-h-72 pr-2"><table class="w-full text-left text-xs relative"><thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10"><tr><th class="p-3">Habit</th><th class="p-3">Distribusi Kelas</th></tr></thead><tbody id="tblGuruHabitAvg" class="divide-y divide-white/5"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div id="panel_guru_presensi" class="hidden glass-panel p-5 md:p-6 space-y-5 animate-fade-in shadow-lg">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <h3 class="text-sm font-bold text-white">Input Presensi Harian (Cepat)</h3>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+        <span id="presensiAutoStatus" role="status" aria-live="polite" class="text-[10px] text-emerald-300 font-semibold text-center">Simpan otomatis aktif</span>
+        <button onclick="submitBatchPresensi()" id="btnSavePresensi" class="w-full sm:w-auto bg-blue-500 hover:bg-blue-400 transition text-white px-6 py-3 text-xs rounded-xl font-bold shadow-lg tracking-wide">SIMPAN SEKARANG</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto max-h-[600px] pr-2 mt-4">
+      <table class="w-full text-left text-xs text-slate-300 relative">
+        <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm"><tr><th class="p-3 w-1/4">Nama</th><th class="p-3">Status (Tap)</th><th class="p-3 w-1/3">Keterangan</th></tr></thead>
+        <tbody id="tblGuruPresensi" class="divide-y divide-white/5"></tbody>
+      </table>
+    </div>
+  </div>
+  <div id="panel_guru_sedekah" class="hidden space-y-5 animate-fade-in">
+    <div class="flex gap-3 border-b border-white/10 pb-3">
+      <button onclick="toggleSedekahMode('input')" id="btnSedekah_input" class="btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap">Input Bulanan</button>
+      <button onclick="toggleSedekahMode('rekap')" id="btnSedekah_rekap" class="bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap">Lihat Semua Rekap</button>
+    </div>
+    
+    <div id="sedekah_input_view" class="glass-panel p-5 md:p-6 space-y-5 shadow-lg">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-white/10 pb-4">
+         <h3 class="text-sm font-bold text-white">Input Sedekah (Bulan Sesuai Kalender)</h3>
+         <button onclick="submitBatchSedekah()" id="btnSaveSedekah" class="bg-amber-500 hover:bg-amber-400 transition text-slate-950 px-6 py-3 text-xs rounded-xl font-bold shadow-lg shadow-amber-500/20 w-full md:w-auto tracking-wide">SIMPAN INPUTAN</button>
+      </div>
+      <div class="overflow-x-auto max-h-[600px] pr-2">
+        <table class="w-full text-left text-xs text-slate-300 relative">
+          <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm"><tr><th class="p-3">Nama</th><th class="p-3 w-48">Total Bulan Ini (Rp)</th></tr></thead>
+          <tbody id="tblGuruSedekah" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="sedekah_rekap_view" class="hidden space-y-4">
+       <div class="glass-panel p-3 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+         <div class="flex items-center gap-2 flex-1 min-w-0"><label for="sedekahMonthSelect" class="text-[10px] font-bold text-yellow-400 whitespace-nowrap">Pilih Bulan</label><select id="sedekahMonthSelect" onchange="renderSedekahRecap()" class="pill-input px-3 py-2 text-xs w-full sm:max-w-xs"></select></div>
+         <div class="flex gap-2"><button onclick="exportSedekahPDF()" class="btn-modern px-4 py-2 text-[10px] font-bold">Cetak PDF</button><button onclick="exportSedekahExcel()" class="btn-modern px-4 py-2 text-[10px] font-bold !bg-emerald-600 !from-emerald-500 !to-emerald-700">Ekspor Excel</button></div>
+       </div>
+       <div id="sedekah_rekap_container" class="max-h-[560px] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+  <div id="panel_guru_puasa" class="hidden space-y-5 animate-fade-in">
+    <div class="flex gap-3 overflow-x-auto pb-3 border-b border-white/10">
+      <button onclick="togglePuasaMode('input')" id="btnPuasa_input" class="btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md">Input Baru</button>
+      <button onclick="togglePuasaMode('update')" id="btnPuasa_update" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap">Perbarui Data</button>
+      <button onclick="togglePuasaMode('rekap')" id="btnPuasa_rekap" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap">Rekap Puasa</button>
+    </div>
+    
+    <div id="puasa_input_view" class="glass-panel p-5 md:p-6 space-y-4 shadow-lg">
+      <div class="flex flex-col md:flex-row gap-4 mb-4 border-b border-white/10 pb-4">
+        <div class="flex-1">
+          <label class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Jenis Puasa</label>
+          <input type="text" id="puasaJenis" class="pill-input px-4 py-3 w-full text-sm focus:border-cyan-500" placeholder="Mis: Puasa Senin">
+        </div>
+        <div class="flex-1">
+          <label class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Tanggal Pelaksanaan</label>
+          <input type="date" id="puasaTgl" class="pill-input px-4 py-3 w-full text-sm cursor-pointer border focus:border-cyan-500 text-cyan-400 font-bold">
+        </div>
+        <div class="flex items-end">
+          <button onclick="submitBatchPuasa()" id="btnSavePuasa" class="bg-blue-500 hover:bg-blue-400 transition text-white px-6 py-3 rounded-xl text-xs font-bold w-full md:w-auto h-[46px] shadow-lg tracking-wide">SIMPAN DATA</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-[500px] pr-2">
+        <table class="w-full text-left text-xs text-slate-300 relative">
+          <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm"><tr><th class="p-3 w-1/3">Nama</th><th class="p-3 text-center">Status</th></tr></thead>
+          <tbody id="tblGuruPuasa" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="puasa_update_view" class="hidden glass-panel p-5 md:p-6 space-y-4 shadow-lg">
+      <h3 class="text-sm font-bold text-white mb-2 border-b border-white/10 pb-3">Tanggungan Siswa (Belum Puasa)</h3>
+      <div class="overflow-x-auto max-h-[500px] pr-2">
+        <table class="w-full text-left text-xs text-slate-300 relative">
+          <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm"><tr><th class="p-3">Nama</th><th class="p-3">Jenis & Tgl</th><th class="p-3 text-center">Aksi</th></tr></thead>
+          <tbody id="tblGuruPuasaTanggungan" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="puasa_rekap_view" class="hidden glass-panel p-5 md:p-6 space-y-4 shadow-lg">
+      <h3 class="text-sm font-bold text-white mb-3 border-b border-white/10 pb-3">Tabel Rekap Puasa Kelas</h3>
+      <div class="overflow-x-auto max-h-[500px] pr-2">
+        <table class="w-full text-left text-xs text-slate-300 relative whitespace-nowrap">
+          <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm" id="theadGuruPuasaRekap"></thead>
+          <tbody id="tblGuruPuasaRekap" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="panel_guru_interaksi" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
+    <div class="glass-panel p-5 md:p-6 border-cyan-500/20 flex flex-col h-full shadow-lg">
+      <h3 class="text-sm font-bold text-white mb-4 border-b border-white/10 pb-3">Validasi & Pesan Ortu</h3>
+      <div id="listValidasiGuru" class="space-y-3 text-xs overflow-y-auto pr-2 flex-1 min-h-[400px]"></div>
+    </div>
+    <div class="glass-panel p-5 md:p-6 border-yellow-500/20 flex flex-col h-full shadow-lg">
+      <h3 class="text-sm font-bold text-white mb-4 border-b border-white/10 pb-3">Jurnal & Bantuan Orang Tua</h3>
+      <div id="listJurnalGuru" class="space-y-3 text-xs overflow-y-auto pr-2 flex-1 min-h-[400px]"></div>
+    </div>
+  </div>
+  <div id="panel_guru_tema" class="hidden glass-panel p-5 md:p-6 space-y-5 animate-fade-in border-t-2 border-t-purple-500 shadow-xl">
+    <div class="flex justify-between items-center border-b border-white/10 pb-4">
+       <h3 class="text-base md:text-lg font-black text-white">🎨 Pengaturan Tema & Warna Aplikasi</h3>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+       <div class="space-y-4">
+         <div>
+           <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Pilih Mode Tampilan Utama</label>
+           <select id="settingModeTema" class="w-full pill-input p-4 text-xs outline-none cursor-pointer border focus:border-purple-500 font-bold bg-slate-800">
+             <option value="dark">Mode Malam (Ungu Paten EHS)</option>
+             <option value="light">Mode Siang (Modern Glassmorphism Terang)</option>
+             <option value="auto">Mode Otomatis (Mengikuti Jam Siang/Malam)</option>
+           </select>
+         </div>
+         
+         <div>
+           <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Warna Latar Mode Siang (Hex Color)</label>
+           <div class="flex gap-2">
+             <input type="color" id="settingColorPicker" class="h-[52px] w-16 p-1 rounded cursor-pointer bg-transparent border border-white/10" value="#f1f5f9">
+             <input type="text" id="settingColorHex" class="flex-1 pill-input px-4 py-4 text-xs uppercase font-bold text-white" placeholder="#F1F5F9" value="#f1f5f9">
+           </div>
+           <p class="text-[9px] text-slate-400 mt-2 italic">*Catatan: Warna latar ini khusus saat aplikasi berjalan dalam Mode Siang.</p>
+         </div>
+       </div>
+       <div class="flex flex-col justify-end items-end h-full">
+         <div class="bg-black/20 p-5 rounded-2xl border border-white/5 w-full text-center mb-5 shadow-inner">
+           <span class="text-4xl block mb-3 opacity-80">🚀</span>
+           <span class="text-sm text-cyan-400 font-bold block mb-1.5">Tampilan Fleksibel & Elegan</span>
+           <span class="text-[10px] text-slate-400 leading-relaxed">Pengaturan yang Anda terapkan di sini akan otomatis mensinkronkan tampilan di layar <b>Semua Siswa, Wali Kelas, Orang Tua,</b> dan <b>Publik</b> seketika.</span>
+         </div>
+         <button onclick="simpanPengaturanTema()" id="btnSaveTema" class="w-full btn-modern py-4 text-xs font-bold tracking-widest shadow-xl">TERAPKAN TEMA SEKARANG</button>
+       </div>
+    </div>
+    <div class="glass-panel p-4 md:p-5 border border-cyan-500/20 space-y-3">
+      <div><h4 class="text-sm font-black text-cyan-400">🖼️ Identitas Logo BeeSmart</h4><p class="text-[10px] text-slate-400 mt-1">Logo dapat diganti kapan saja. Perubahan diterapkan pada header dan halaman login; logo lama dari unggahan sebelumnya dibersihkan otomatis.</p></div>
+      <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center"><img id="settingLogoPreview" class="w-16 h-16 rounded-full object-contain bg-slate-900 p-1 border border-white/10" alt="Pratinjau logo"><div class="flex-1 w-full"><label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase">Unggah logo (PNG/JPG/WebP/GIF, maks. 2 MB)</label><input id="settingLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="w-full text-xs text-slate-300"><button onclick="uploadLogoSMART7()" id="btnUploadLogo" class="btn-modern px-4 py-2 mt-2 text-[10px] font-bold">UNGGAH & TERAPKAN LOGO</button></div></div>
+      <div><label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase">Atau gunakan link gambar dari Spreadsheet / URL HTTPS</label><input id="settingLogoUrl" type="url" placeholder="https://..." class="w-full pill-input px-4 py-3 text-xs"><div class="flex gap-2 mt-2"><button onclick="simpanLogoUrlSMART7()" class="btn-modern px-4 py-2 text-[10px] font-bold">SIMPAN LINK LOGO</button><button onclick="hapusLogoSMART7()" class="bg-pink-500/10 text-pink-300 border border-pink-500/20 rounded-xl px-4 py-2 text-[10px] font-bold">GUNAKAN LOGO BAWAAN</button></div></div>
+      <p class="text-[9px] text-slate-500">Tips: gunakan PNG/WebP transparan berbentuk persegi agar hasil paling rapi. Unggah logo baru kapan saja untuk mengganti logo aktif; tautan HTTPS publik juga didukung.</p>
+    </div>
+  </div>
+
+  <div id="panel_guru_orangtua" class="hidden glass-panel p-5 md:p-6 space-y-4 animate-fade-in border-t-2 border-t-cyan-500">
+    <div class="border-b border-white/10 pb-3"><h3 class="text-base font-black text-cyan-400">👨‍👩‍👧 Aktivitas Validasi Orang Tua</h3><p class="text-[10px] text-slate-400 mt-1">Ringkasan partisipasi berdasarkan catatan validasi yang dikirim melalui aplikasi pada bulan berjalan.</p></div>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3"><div class="bg-black/20 rounded-xl p-4"><span class="text-[9px] text-slate-400 uppercase font-bold">Siswa Terdata</span><div id="ortuEngTotal" class="text-2xl font-black text-white">0</div></div><div class="bg-black/20 rounded-xl p-4"><span class="text-[9px] text-emerald-400 uppercase font-bold">Ada Validasi</span><div id="ortuEngAda" class="text-2xl font-black text-emerald-400">0</div></div><div class="bg-black/20 rounded-xl p-4 col-span-2 md:col-span-1"><span class="text-[9px] text-pink-400 uppercase font-bold">Belum Ada Validasi</span><div id="ortuEngBelum" class="text-2xl font-black text-pink-400">0</div></div></div>
+    <div class="overflow-x-auto"><table class="w-full text-left text-xs text-slate-300"><thead class="text-[10px] text-cyan-300 bg-black/30"><tr><th class="p-3">Nama Siswa</th><th class="p-3 text-center">Jumlah Validasi</th><th class="p-3">Validasi Terakhir</th><th class="p-3">Keterangan untuk Wali Kelas</th></tr></thead><tbody id="tblParentEngagement" class="divide-y divide-white/5"></tbody></table></div>
+    <p class="text-[9px] text-slate-500">Catatan: data ini mengukur pengiriman validasi, bukan seluruh aktivitas login atau penggunaan aplikasi oleh akun orang tua.</p>
+  </div>
+
+  <!-- TAB WIDGET CETAK LAPORAN BULANAN (TERPISAH SEBAGAI MENU KHUSUS) -->
+  <div id="panel_guru_cetak" class="hidden space-y-6 animate-fade-in">
+    <div class="glass-panel p-5 md:p-6 border-indigo-500/30 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+        <div class="w-10 h-10 bg-indigo-500/20 rounded-lg flex items-center justify-center text-indigo-400 text-xl shadow-inner">🖨️</div>
+        <div>
+          <h2 class="text-base font-extrabold text-white">Pusat Cetak Laporan Bulanan</h2>
+          <p class="text-[10px] text-slate-400">Unduh rekapitulasi kelas & rapor karakter detail</p>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-black/20 p-5 rounded-xl border border-white/5 relative overflow-hidden transition hover:border-emerald-500/30 shadow-inner">
+          <h3 class="text-sm font-bold text-emerald-400 mb-2">Laporan Keseluruhan Kelas</h3>
+          <p class="text-[10px] text-slate-400 mb-5 leading-relaxed h-8">Rekap detail seluruh siswa dengan poin tiap habit (1-100).</p>
+          <div class="flex gap-2">
+            <button onclick="unduhLaporanKelasExcel()" id="btnCetakExcel" class="w-1/2 btn-modern !bg-emerald-600 !from-emerald-500 !to-emerald-700 text-xs font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-2">
+              <span>Unduh Excel</span> <span id="loadExcel" class="hidden animate-spin">⏳</span>
+            </button>
+            <button onclick="unduhLaporanKelasPdf()" id="btnCetakKelasPdf" class="w-1/2 btn-modern !bg-teal-600 !from-teal-500 !to-teal-700 text-xs font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-2">
+              <span>Cetak PDF</span> <span id="loadKelasPdf" class="hidden animate-spin">⏳</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-black/20 p-5 rounded-xl border border-white/5 relative overflow-hidden transition hover:border-pink-500/30 shadow-inner">
+          <h3 class="text-sm font-bold text-pink-400 mb-2">Rapor Karakter Individu</h3>
+          <p class="text-[10px] text-slate-400 mb-3 leading-relaxed h-8">Cetak laporan visual per anak atau langsung seluruh kelas.</p>
+          <div class="flex gap-2">
+            <select id="selectSiswaCetak" class="pill-input text-xs w-1/2 p-3 cursor-pointer border border-white/10" onfocus="muatDaftarSiswaCetak()">
+              <option value="">-- Pilih Nama Siswa --</option>
+            </select>
+            <button onclick="unduhLaporanSiswaPdf()" id="btnCetakPdf" class="w-1/4 btn-modern !bg-pink-600 !from-pink-500 !to-pink-700 text-xs font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-1">
+              <span>1 Siswa</span> <span id="loadPdf" class="hidden animate-spin">⏳</span>
+            </button>
+            <button onclick="unduhLaporanSemuaSiswaPdf()" id="btnCetakSemuaPdf" class="w-1/4 btn-modern !bg-purple-600 !from-purple-500 !to-purple-700 text-[10px] font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-1">
+              <span>Semua (1 File)</span> <span id="loadSemuaPdf" class="hidden animate-spin">⏳</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div id="panel_guru_periode" class="hidden space-y-5 animate-fade-in">
+    <div class="glass-panel p-5 md:p-6 border-t-2 border-emerald-500">
+      <h3 class="text-base font-black text-white mb-2">🗓️ Periode Pemantauan</h3>
+      <p class="text-xs text-slate-400 mb-4">Satu periode aktif pada satu waktu. Tanggal mulai periode dapat dipilih bebas. Akhiri periode aktif terlebih dahulu. Untuk menghapus seluruh riwayat lama, ekspor laporan Excel lalu gunakan Reset Riwayat Periode.</p>
+      <div id="bsActivePeriodInfo" class="rounded-xl bg-black/20 border border-white/10 p-3 text-xs text-emerald-200 mb-4">Memuat periode...</div>
+      <div class="flex justify-end mb-3"><button onclick="bsEndPeriod()" class="rounded-xl border border-amber-500/30 px-4 py-2 text-[10px] font-bold text-amber-300">AKHIRI PERIODE HARI INI</button></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <label class="text-xs text-slate-300">Nama periode<input id="bsPeriodName" class="pill-input w-full p-3 mt-1" placeholder="Contoh: Semester Genap 2027"></label>
+        <label class="text-xs text-slate-300">Tanggal mulai<input id="bsPeriodStart" type="date" class="pill-input w-full p-3 mt-1"></label>
+        <div class="flex items-end"><button onclick="bsCreatePeriod()" id="bsCreatePeriodBtn" class="btn-modern w-full p-3 text-xs font-black">MULAI PERIODE BARU</button></div>
+      </div>
+      <div class="mt-5"><h4 class="text-xs font-bold text-white mb-2">Riwayat Periode</h4><div id="bsPeriodArchiveList" class="space-y-2 text-xs text-slate-300">—</div></div>
+    </div>
+    <div class="glass-panel p-5 md:p-6 border-t-2 border-cyan-500">
+      <h3 class="text-base font-black text-white mb-2">🗂️ Reset Riwayat Periode</h3>
+      <p class="text-xs text-slate-300 mb-3">Buat laporan Excel BeeSmart berisi seluruh laporan habit semua siswa dari seluruh bulan, rekap bulanan, presensi, puasa, sedekah, validasi orang tua, jurnal, catatan wali kelas, dan riwayat streak. File disusun langsung di perangkat ini seperti laporan rapor; tidak membuat file di Google Drive.</p>
+      <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-100 mb-4">Reset hanya dapat dilakukan setelah periode aktif diakhiri, laporan Excel berhasil dibuat dan unduhan dimulai. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan.</div>
+      <button id="bsPeriodReportExportBtn" onclick="bsExportAllPeriodReport(this)" class="btn-modern px-5 py-3 text-xs font-black w-full sm:w-auto">⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)</button>
+      <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">🔒 Reset riwayat belum tersedia. Ekspor laporan seluruh periode terlebih dahulu.</p>
+      <label class="flex gap-2 items-start text-xs text-slate-300 mt-3 mb-3"><input id="bsPeriodResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa seluruh riwayat periode dan data aktivitas akan dihapus setelah laporan Excel dibuat.</label>
+      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" disabled class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs p-3 opacity-40 cursor-not-allowed">RESET RIWAYAT PERIODE</button>
+    </div>
+    <div class="glass-panel p-5 md:p-6 border-t-2 border-amber-500">
+      <h3 class="text-base font-black text-white mb-2">⚠️ Reset Semua Data Aktivitas</h3>
+      <p class="text-xs text-slate-400 mb-3">Reset hanya menyentuh data aktivitas dan hasil pemantauan. Data siswa, akun, HABIT_CONFIG, serta seluruh konfigurasi aplikasi tetap dipertahankan.</p>
+      <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100 mb-4">Buat dan unduh backup Excel terlebih dahulu. Setelah itu pilih apakah arsip lama dipertahankan atau dihapus.</div>
+      <div class="flex flex-col sm:flex-row gap-3"><button onclick="bsExportBackup(this)" class="btn-modern px-5 py-3 text-xs font-black">⬇ EKSPOR BACKUP EXCEL (.XLSX)</button><a id="bsBackupDownload" class="hidden rounded-xl border border-emerald-500/30 px-4 py-3 text-xs font-bold text-emerald-300" target="_blank" rel="noopener">Unduh Backup</a></div>
+      <div id="bsResetAfterBackup" class="mt-4 border-t border-white/10 pt-4">
+        <p id="bsResetBackupState" class="text-xs text-amber-200 mb-3">🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu; tombol reset akan aktif setelah backup berhasil dibuat.</p>
+        <label class="block text-xs text-slate-300 mb-2">Pilihan arsip setelah backup</label>
+        <select id="bsArchiveChoice" class="pill-input p-3 w-full mb-3"><option value="keep">Pertahankan arsip periode lama</option><option value="delete">Hapus arsip periode lama dan data aktivitas historis</option></select>
+        <label class="flex gap-2 items-start text-xs text-slate-300 mb-3"><input id="bsResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa data aktivitas akan direset. Data pondasi dan pengaturan aplikasi tidak akan dihapus.</label>
+        <button id="bsResetConfirmBtn" onclick="bsRunReset()" disabled class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs p-3 opacity-40 cursor-not-allowed">KONFIRMASI RESET SEMUA DATA</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);})()"></script>
+<script>
+let globalGuruSiswaData = [], globalGuruTables = null, guruTfOverall = 'MINGGUAN', guruTfSpecific = 'MINGGUAN';
+function getLocalYYYYMMDD(date) {
+  let y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+  return y + '-' + (m<10?'0'+m:m) + '-' + (d<10?'0'+d:d);
+}
+let guruPresensiPending = new Map();
+let guruPresensiSaveTimer = null;
+let guruPresensiSaving = false;
+let guruPresensiHooksReady = false;
+let guruPresensiLastSavedAt = 0;
+let guruDashboardRequestSeq = 0;
+let guruChartsDirty = true;
+let guruChartLoadedKey = '';
+let guruThemeHooksReady = false;
+
+function setPresensiAutoStatus(text, isError) {
+  const el = document.getElementById('presensiAutoStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'text-[10px] font-semibold text-center ' + (isError ? 'text-rose-300' : 'text-emerald-300');
+}
+function getPresensiPayloadForNisn(nisn) {
+  const statusEl = document.getElementById('val_p_' + nisn);
+  const noteEl = document.getElementById('ket_p_' + nisn);
+  const dateEl = document.getElementById('guruFilterDate');
+  if (!statusEl || !dateEl || !dateEl.value || !statusEl.value) return null;
+  return {
+    nisn: statusEl.dataset.nisn || nisn,
+    nama: statusEl.dataset.nama || '',
+    tanggal: dateEl.value,
+    status: statusEl.value,
+    keterangan: noteEl ? noteEl.value : '-'
+  };
+}
+function queuePresensiAutoSave(nisn, immediate) {
+  const item = getPresensiPayloadForNisn(nisn);
+  if (!item) return;
+  const key = item.tanggal + '|' + item.nisn;
+  guruPresensiPending.set(key, item);
+  setPresensiAutoStatus('Perubahan belum tersimpan…', false);
+  if (guruPresensiSaveTimer) clearTimeout(guruPresensiSaveTimer);
+  guruPresensiSaveTimer = setTimeout(flushPresensiAutoSave, immediate ? 80 : 650);
+}
+function flushPresensiAutoSave() {
+  if (guruPresensiSaveTimer) { clearTimeout(guruPresensiSaveTimer); guruPresensiSaveTimer = null; }
+  if (guruPresensiSaving || !guruPresensiPending.size) return;
+  const batch = Array.from(guruPresensiPending.values());
+  guruPresensiPending.clear();
+  guruPresensiSaving = true;
+  setPresensiAutoStatus('Menyimpan ' + batch.length + ' perubahan…', false);
+  const runner = google.script.run
+    .withSuccessHandler(res => {
+      guruPresensiSaving = false;
+      if (res && res.status === 'success') {
+        guruPresensiLastSavedAt = Date.now();
+        batch.forEach(item => {
+          const found = globalGuruSiswaData.find(s => String(s.nisn) === String(item.nisn));
+          if (found && document.getElementById('guruFilterDate').value === item.tanggal) {
+            found.preStatus = item.status;
+            found.preKet = item.keterangan;
+          }
+        });
+        setPresensiAutoStatus(guruPresensiPending.size ? 'Menyimpan perubahan berikutnya…' : 'Tersimpan otomatis ✓', false);
+        if (guruPresensiPending.size) flushPresensiAutoSave();
+      } else {
+        batch.forEach(item => {
+          const key = item.tanggal + '|' + item.nisn;
+          if (!guruPresensiPending.has(key)) guruPresensiPending.set(key, item);
+        });
+        setPresensiAutoStatus((res && res.message) || 'Belum tersimpan. Periksa koneksi.', true);
+      }
+    })
+    .withFailureHandler(err => {
+      guruPresensiSaving = false;
+      batch.forEach(item => {
+        const key = item.tanggal + '|' + item.nisn;
+        if (!guruPresensiPending.has(key)) guruPresensiPending.set(key, item);
+      });
+      setPresensiAutoStatus('Koneksi gagal. Perubahan menunggu dikirim ulang.', true);
+    });
+  runner.saveBatchPresensi(batch);
+}
+function installPresensiAutoSaveHooks() {
+  if (guruPresensiHooksReady) return;
+  guruPresensiHooksReady = true;
+  document.addEventListener('input', ev => {
+    const el = ev.target;
+    if (el && el.classList && el.classList.contains('in-presensi-ket')) {
+      const nisn = el.id.replace(/^ket_p_/, '');
+      queuePresensiAutoSave(nisn, false);
+    }
+  });
+  document.addEventListener('focusout', ev => {
+    const el = ev.target;
+    if (el && el.classList && el.classList.contains('in-presensi-ket')) {
+      queuePresensiAutoSave(el.id.replace(/^ket_p_/, ''), true);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPresensiAutoSave();
+  });
+  window.addEventListener('pagehide', flushPresensiAutoSave);
+  window.addEventListener('online', flushPresensiAutoSave);
+}
+function loadGuruChartsIfNeeded(force) {
+  if (document.getElementById('panel_guru_analitik').classList.contains('hidden')) return;
+  const key = [guruTfOverall, guruTfSpecific,
+    document.getElementById('guruSelectSiswa').value || 'all',
+    document.getElementById('selectHabitForChartGuru').value || 'all'].join('|');
+  if (!force && !guruChartsDirty && guruChartLoadedKey === key) return;
+  guruChartLoadedKey = key;
+  guruChartsDirty = false;
+  loadOverallChartGuru();
+  loadSpecificChartGuru();
+}
+
+function loadWaliKelasView() {
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const allowed=role.includes('admin')||role.includes('wali'); const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.toggle('hidden',!allowed); } catch(e) {}
+  const dateInput = document.getElementById('guruFilterDate');
+  const dStr = getLocalYYYYMMDD(new Date());
+  if (!dateInput.value) dateInput.value = dStr;
+  document.getElementById('puasaTgl').value = dStr;
+  fetchGuruDashboardData();
+  
+  if (!guruThemeHooksReady) {
+    guruThemeHooksReady = true;
+    document.getElementById('settingColorPicker').addEventListener('input', function(e) { document.getElementById('settingColorHex').value = e.target.value; });
+    document.getElementById('settingColorHex').addEventListener('input', function(e) { document.getElementById('settingColorPicker').value = e.target.value; });
+  }
+}
+function switchGuruTab(tabId) {
+  if (tabId !== 'presensi') flushPresensiAutoSave();
+  ['rekap', 'analitik', 'presensi', 'sedekah', 'puasa', 'interaksi', 'tema', 'orangtua', 'cetak', 'periode'].forEach(t => {
+    document.getElementById('panel_guru_' + t).classList.toggle('hidden', t !== tabId);
+    let btn = document.getElementById('tab_btn_' + t);
+    if(t === tabId) { btn.className = "btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md"; } 
+    else { btn.className = "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition"; }
+  });
+  const activePanel = document.getElementById('panel_guru_' + tabId);
+  if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
+  if(tabId === 'analitik') { renderGuruAnalitik(); loadGuruChartsIfNeeded(false); }
+  if(tabId === 'periode') bsLoadPeriods();
+}
+function toggleSedekahMode(mode) {
+  if(mode === 'input') {
+    document.getElementById('sedekah_input_view').classList.remove('hidden'); document.getElementById('sedekah_rekap_view').classList.add('hidden');
+    document.getElementById('btnSedekah_input').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
+    document.getElementById('btnSedekah_rekap').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
+  } else {
+    document.getElementById('sedekah_input_view').classList.add('hidden'); document.getElementById('sedekah_rekap_view').classList.remove('hidden');
+    document.getElementById('btnSedekah_rekap').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
+    document.getElementById('btnSedekah_input').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
+  }
+}
+function togglePuasaMode(mode) {
+  ['input', 'update', 'rekap'].forEach(m => {
+    document.getElementById('puasa_'+m+'_view').classList.toggle('hidden', m !== mode);
+    let btn = document.getElementById('btnPuasa_'+m);
+    btn.className = (m === mode) ? "btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md" : "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap";
+  });
+}
+function setPresensi(nisn, val) {
+  document.getElementById(`val_p_${nisn}`).value = val;
+  document.querySelectorAll(`.btn-p-${nisn}`).forEach(b => { b.classList.remove('bg-blue-500', 'text-white', 'shadow-md'); b.classList.add('bg-black/30', 'text-slate-400'); });
+  document.getElementById(`btn_p_${nisn}_${val}`).classList.remove('bg-black/30', 'text-slate-400');
+  document.getElementById(`btn_p_${nisn}_${val}`).classList.add('bg-blue-500', 'text-white', 'shadow-md');
+  queuePresensiAutoSave(nisn, true);
+}
+function setPuasaStatus(nisn, val) {
+  document.getElementById(`val_puasa_${nisn}`).value = val;
+  document.querySelectorAll(`.btn-puasa-${nisn}`).forEach(b => { b.classList.remove('bg-cyan-500', 'text-white', 'shadow-md', 'bg-pink-500'); b.classList.add('bg-black/30', 'text-slate-400'); });
+  let colorClass = val === 'Puasa' ? 'bg-cyan-500' : 'bg-pink-500';
+  document.getElementById(`btn_puasa_${nisn}_${val.replace(/\s+/g, '')}`).classList.remove('bg-black/30', 'text-slate-400');
+  document.getElementById(`btn_puasa_${nisn}_${val.replace(/\s+/g, '')}`).classList.add(colorClass, 'text-white', 'shadow-md');
+}
+function toggleGuruHabitReason(id) { const el = document.getElementById(id); if (el) el.classList.toggle('hidden'); }
+
+function fetchGuruDashboardData() {
+  const dateVal = document.getElementById('guruFilterDate').value;
+  const filterNisn = document.getElementById('guruSelectSiswa').value;
+  
+  google.script.run.withSuccessHandler(res => {
+    document.getElementById('txtGuruTotalSiswa').innerText = res.totalSiswa;
+    document.getElementById('txtGuruSudahMengisi').innerText = res.sudahMengisi;
+    document.getElementById('txtGuruBelumMengisi').innerText = res.belumMengisi;
+    document.getElementById('lblBulanSedekah').innerText = `Sedekah Bln Ini (${res.currentMonthText})`;
+    document.getElementById('txtGuruTotalSedekah').innerText = 'Rp ' + res.totalSedekah.toLocaleString('id-ID');
+    
+    globalGuruSiswaData = res.siswaList || [];
+    globalGuruTables = res.tables;
+    renderParentEngagement(res.parentEngagement || {totalSiswa:res.totalSiswa,siswaDenganValidasi:0,siswaBelumValidasi:res.totalSiswa,daftar:[]});
+    
+    let rekapHtml = '';
+    globalGuruSiswaData.forEach(s => {
+      const statusClass = s.status === 'Sudah Mengisi'
+        ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
+        : (s.status === 'Menunggu Pengisian'
+          ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
+          : 'bg-pink-500/10 text-pink-400 border-pink-500/20');
+      const studentNarratives = (res.habitNarratives || []).filter(n => String(n.nisn) === String(s.nisn) && String(n.uraian || '').trim() !== '');
+      const reasonHabits = (res.habitsConfig || []).filter(h => h && (h.has_reason === true || String(h.has_reason).toLowerCase() === 'true' || String(h.has_reason) === '1'));
+      const detailId = 'guruReason_' + String(s.nisn).replace(/[^a-zA-Z0-9_-]/g, '_');
+      const groupedDetails = reasonHabits.map(h => { const rows = studentNarratives.filter(n => String(n.habit) === String(h.label)); return rows.length ? `<div class="rounded-lg border border-emerald-500/15 bg-black/20 p-3"><div class="text-[10px] font-bold text-emerald-300 mb-2">${escapeHtmlGuru(h.label)}</div><div class="space-y-2">${rows.map(n => `<article class="border-t border-white/5 pt-2"><div class="text-[9px] text-slate-400 mb-1">${escapeHtmlGuru(n.tanggal)} · ${escapeHtmlGuru(n.jawaban)}</div><p class="text-[10px] leading-relaxed text-slate-200 whitespace-pre-wrap break-words">${escapeHtmlGuru(n.uraian)}</p></article>`).join('')}</div></div>` : ''; }).join('');
+      const detailButton = (reasonHabits.length && studentNarratives.length > 0 && groupedDetails.trim()) ? `<button type="button" onclick="toggleGuruHabitReason('${detailId}')" class="mt-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-[10px] font-bold text-emerald-100">Detail Jawaban (${studentNarratives.length})</button>` : '';
+      rekapHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${escapeHtmlGuru(s.nisn)}">
+        <td class="p-3 font-bold text-white">${escapeHtmlGuru(s.nama)}<div>${detailButton}</div></td>
+        <td class="p-3 text-center"><span class="${statusClass} px-3 py-1 rounded-md text-[9px] uppercase border font-bold">${escapeHtmlGuru(s.status)}</span></td>
+        <td class="p-3 text-center text-[10px] ${s.missedDaysOverall>0?'text-pink-400 font-bold':'text-emerald-400'}">${escapeHtmlGuru(s.statusLain || '0 hari belum mengisi • 0 hari sudah terisi lengkap')}</td>
+      </tr>${reasonHabits.length ? `<tr class="hidden" id="${detailId}"><td colspan="3" class="p-3 bg-slate-900/50"><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${groupedDetails || '<div class="text-[10px] text-slate-500">Belum ada jawaban uraian pada filter tanggal/bulan ini.</div>'}</div></td></tr>` : ''}`;
+    });
+    document.getElementById('tblGuruRekapBody').innerHTML = rekapHtml;
+    
+    let preHtml = '', sedHtml = '', puaHtml = '';
+    globalGuruSiswaData.forEach(s => {
+      preHtml += `
+        <tr class="siswa-row hover:bg-white/5" data-nisn="${s.nisn}">
+          <td class="p-3 text-white font-semibold">${s.nama}</td>
+          <td class="p-3">
+            <div class="flex gap-1.5 flex-wrap">
+              <button onclick="setPresensi('${s.nisn}', 'Hadir')" id="btn_p_${s.nisn}_Hadir" class="btn-p-${s.nisn} ${s.preStatus==='Hadir'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">H</button>
+              <button onclick="setPresensi('${s.nisn}', 'Sakit')" id="btn_p_${s.nisn}_Sakit" class="btn-p-${s.nisn} ${s.preStatus==='Sakit'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">S</button>
+              <button onclick="setPresensi('${s.nisn}', 'Izin')" id="btn_p_${s.nisn}_Izin" class="btn-p-${s.nisn} ${s.preStatus==='Izin'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">I</button>
+              <button onclick="setPresensi('${s.nisn}', 'Alpha')" id="btn_p_${s.nisn}_Alpha" class="btn-p-${s.nisn} ${s.preStatus==='Alpha'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">A</button>
+              <input type="hidden" id="val_p_${s.nisn}" class="in-presensi-val" data-nisn="${s.nisn}" data-nama="${s.nama}" value="${s.preStatus}">
+            </div>
+          </td>
+          <td class="p-3"><input type="text" id="ket_p_${s.nisn}" class="in-presensi-ket pill-input px-3 py-2 w-full text-xs" placeholder="Catatan opsional..." value="${s.preKet}"></td>
+        </tr>`;
+      sedHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${s.nisn}"><td class="p-3 text-white font-semibold">${s.nama}</td><td class="p-3"><input type="number" class="in-sedekah pill-input px-4 py-2 w-full text-xs font-bold" data-nisn="${s.nisn}" data-nama="${s.nama}" placeholder="Mis: 2000" value="${s.nominalSedekah > 0 ? s.nominalSedekah : ''}"></td></tr>`;
+      puaHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${s.nisn}"><td class="p-3 text-white font-semibold">${s.nama}</td><td class="p-3 flex justify-center gap-2"><button onclick="setPuasaStatus('${s.nisn}', 'Puasa')" id="btn_puasa_${s.nisn}_Puasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Puasa</button><button onclick="setPuasaStatus('${s.nisn}', 'Tidak Puasa')" id="btn_puasa_${s.nisn}_TidakPuasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Tidak Puasa</button><input type="hidden" id="val_puasa_${s.nisn}" class="in-puasa-val" data-nisn="${s.nisn}" data-nama="${s.nama}"></td></tr>`;
+    });
+    document.getElementById('tblGuruPresensi').innerHTML = preHtml;
+    document.getElementById('tblGuruSedekah').innerHTML = sedHtml;
+    document.getElementById('tblGuruPuasa').innerHTML = puaHtml;
+    
+    window.sedekahRekapData = res.sedekahBanyakBulan || [];
+    const monthSelect = document.getElementById('sedekahMonthSelect');
+    if (monthSelect) {
+      const oldMonth = monthSelect.value;
+      monthSelect.innerHTML = window.sedekahRekapData.map(b => `<option value="${b.rawMonth}">${b.label}</option>`).join('');
+      if (window.sedekahRekapData.some(b => b.rawMonth === oldMonth)) monthSelect.value = oldMonth;
+      renderSedekahRecap();
+    }
+    document.getElementById('tblGuruPuasaTanggungan').innerHTML = (res.tanggunganPuasa || []).map(p=>`<tr class="hover:bg-white/5 transition"><td class="p-3 text-white font-bold">${p.nama}</td><td class="p-3 text-pink-400 font-semibold">${p.jenis} <br><span class="text-[9px] text-slate-400">${p.tanggal}</span></td><td class="p-3 text-center"><button onclick="updatePuasaGanti('${p.nisn}','${p.tanggal}')" class="bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500 hover:text-white px-4 py-2 rounded-lg text-[10px] font-bold transition shadow-sm border border-cyan-500/30">Tandai Diganti</button></td></tr>`).join('') || '<tr><td colspan="3" class="p-5 text-center text-cyan-400 font-bold">Luar biasa! Tidak ada tanggungan puasa kelas.</td></tr>';
+    
+    if(res.rekapPuasaTable && res.rekapPuasaTable.columns.length > 0) {
+      let tHead = '<tr><th class="p-3 w-40">Nama Siswa</th>';
+      res.rekapPuasaTable.columns.forEach(c => { tHead += `<th class="p-3 text-center min-w-[120px]">${c}</th>`; });
+      tHead += '</tr>';
+      document.getElementById('theadGuruPuasaRekap').innerHTML = tHead;
+      
+      let tBody = '';
+      res.rekapPuasaTable.rows.forEach(r => {
+        tBody += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-white font-bold">${r.nama}</td>`;
+        r.data.forEach(d => {
+          let col = d === 'Puasa' ? 'text-cyan-400 bg-cyan-500/10' : (d === 'Sudah Diganti' ? 'text-purple-400 bg-purple-500/10' : (d === 'Tidak Puasa' ? 'text-pink-400 bg-pink-500/10' : 'text-slate-500'));
+          let dTxt = d === '-' ? '-' : d;
+          tBody += `<td class="p-3 text-center"><span class="${col} font-bold text-[9px] uppercase px-2.5 py-1 rounded-md border border-white/5 whitespace-nowrap shadow-sm">${dTxt}</span></td>`;
+        });
+        tBody += '</tr>';
+      });
+      document.getElementById('tblGuruPuasaRekap').innerHTML = tBody;
+    } else {
+      document.getElementById('theadGuruPuasaRekap').innerHTML = '<tr><th class="p-3">Nama Siswa</th></tr>';
+      document.getElementById('tblGuruPuasaRekap').innerHTML = '<tr><td class="p-5 text-center text-slate-500">Belum ada jenis puasa yang ditambahkan.</td></tr>';
+    }
+    if(!document.getElementById('panel_guru_analitik').classList.contains('hidden')) renderGuruAnalitik();
+    
+    document.getElementById('listValidasiGuru').innerHTML = (res.validasiList||[]).map(v=>`<div class="p-4 bg-black/20 border border-white/5 rounded-xl hover:border-cyan-500/30 transition shadow-inner"><div class="flex justify-between text-cyan-400 mb-2 font-bold"><span>${v.nama}</span><span class="text-[10px] text-slate-400">${v.tgl}</span></div><div class="text-[9px] bg-slate-800 border border-slate-700 inline-block px-2.5 py-1 rounded-md text-white shadow-sm">${v.status}</div><p class="text-white mt-2 italic font-semibold">"${v.pesan}"</p></div>`).join('') || '<div class="text-slate-500 text-center font-bold mt-4">Belum ada validasi dari Orang Tua</div>';
+    
+    document.getElementById('listJurnalGuru').innerHTML = (res.jurnalList||[]).map(j=>`<div class="p-4 bg-black/20 border border-white/5 rounded-xl hover:border-yellow-500/30 transition shadow-inner"><div class="text-yellow-400 mb-3 font-bold flex justify-between border-b border-white/5 pb-2"><span>${j.nama}</span> <span class="font-normal text-[10px] text-slate-400">${j.tgl}</span></div><div class="flex gap-2 items-start"><span class="text-lg">👍</span><p class="text-cyan-400 text-xs flex-1 mt-1 leading-relaxed">${j.kebaikan}</p></div><div class="flex gap-2 items-start mt-2"><span class="text-lg">👎</span><p class="text-pink-400 text-xs flex-1 mt-1 leading-relaxed">${j.kesalahan}</p></div><div class="mt-3 pt-3 border-t border-white/5"><p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mb-1">Target Besok:</p><p class="text-xs text-white italic mb-2">"${j.target||'-'}"</p><p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mb-1">Bantuan Yg Diharapkan:</p><p class="text-xs text-yellow-200 italic">"${j.bantuan||'-'}"</p></div></div>`).join('') || '<div class="text-slate-500 text-center font-bold mt-4">Belum ada jurnal siswa yang masuk.</div>';
+    
+    if(document.getElementById('guruSelectSiswa').options.length <= 1) {
+      let opts = '<option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>'; globalGuruSiswaData.forEach(s => opts += `<option value="${s.nisn}">${s.nama}</option>`); document.getElementById('guruSelectSiswa').innerHTML = opts;
+    }
+    let hOpts = '<option value="all">Keseluruhan Habit</option>'; (res.habitsConfig || []).forEach(h => hOpts += `<option value="${h.id}">${h.label}</option>`); document.getElementById('selectHabitForChartGuru').innerHTML = hOpts;
+    loadGuruChartsIfNeeded(false);
+  }).withFailureHandler(err => {
+    if (requestSeq === guruDashboardRequestSeq) {
+      console.error('fetchGuruDashboardData:', err);
+      setPresensiAutoStatus('Gagal memuat data kelas. Coba lagi.', true);
+    }
+  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''));
+}
+function renderGuruAnalitik() {
+  if(!globalGuruTables) return;
+  const tf = document.getElementById('guruSelectTimeframe').value;
+  let htmlClassAvg = '';
+  (globalGuruTables.classAverages[tf] || []).forEach(row => { htmlClassAvg += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${row.label}</td><td class="p-3 text-center text-cyan-400 font-bold">${row.rataSkor} Pt</td></tr>`; });
+  document.getElementById('tblGuruClassAvg').innerHTML = htmlClassAvg || '<tr><td colspan="2" class="p-4 text-center text-slate-500">Data kosong</td></tr>';
+  
+  let htmlHabitAvg = '';
+  (globalGuruTables.habitAverages || []).forEach(row => { 
+    let d = row.breakdown.map(b => `<span class="bg-black/40 border border-white/10 px-2 py-1 rounded-md mr-1.5 inline-block mb-1.5 text-[10px] shadow-sm">${b.name}: <b class="text-purple-400">${b.pct}%</b></span>`).join('');
+    htmlHabitAvg += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-200 align-top">${row.label}</td><td class="p-3">${d}</td></tr>`; 
+  });
+  document.getElementById('tblGuruHabitAvg').innerHTML = htmlHabitAvg || '<tr><td colspan="2" class="p-4 text-center text-slate-500">Data kosong</td></tr>';
+}
+function changeChartTimeframeGuru(type, tf, btnId) {
+  guruChartsDirty = true;
+  if (type === 'overall') { 
+    guruTfOverall = tf; loadOverallChartGuru(); 
+    document.querySelectorAll('.guru-btn-o').forEach(b => b.className = 'guru-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition');
+    document.getElementById(btnId).className = 'guru-btn-o px-4 py-1.5 rounded-md bg-purple-500 text-white font-bold text-[10px] shadow-md transition';
+  } else {
+    guruTfSpecific = tf; loadSpecificChartGuru();
+    document.querySelectorAll('.guru-btn-s').forEach(b => b.className = 'guru-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition');
+    document.getElementById(btnId).className = 'guru-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition';
+  }
+}
+function loadOverallChartGuru() {
+  const f = document.getElementById('guruSelectSiswa').value;
+  const badge = document.getElementById('lblGChartScope'); if (badge) badge.innerText = f ? 'Siswa' : 'Kelas';
+  const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all'].join('|');
+  s7LoadChartStaleWhileRefresh_(key, res => {
+    const trend = document.getElementById('chartGuruOverall_trend');
+    if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+    renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfOverall, 'all', f));
+}
+function loadSpecificChartGuru() {
+  const f = document.getElementById('guruSelectSiswa').value;
+  const hId = document.getElementById('selectHabitForChartGuru').value || 'all';
+  const key = ['guru', s7CurrentSessionKey_(), 'habit', guruTfSpecific, hId, f || 'all'].join('|');
+  s7LoadChartStaleWhileRefresh_(key, res => {
+    const trend = document.getElementById('chartGuruSpecific_trend');
+    if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+    renderStockbitLineChart('chartGuruSpecific', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfSpecific, hId, f));
+}
+function onGuruSiswaSelected() { fetchGuruDashboardData(); }
+function submitBatchPresensi() {
+  const dt = document.getElementById('guruFilterDate').value;
+  document.querySelectorAll('.in-presensi-val').forEach(i => {
+    if (!i.value) return;
+    const item = {
+      nisn:i.dataset.nisn, nama:i.dataset.nama, tanggal:dt, status:i.value,
+      keterangan:(document.getElementById(`ket_p_${i.dataset.nisn}`) || {}).value || '-'
+    };
+    guruPresensiPending.set(dt + '|' + item.nisn, item);
+  });
+  if (!guruPresensiPending.size && !guruPresensiSaving) {
+    setPresensiAutoStatus('Semua perubahan sudah tersimpan ✓', false);
+    return;
+  }
+  flushPresensiAutoSave();
+}
+function submitBatchSedekah() {
+  let b = [];
+  document.querySelectorAll('.in-sedekah').forEach(i => { if (Number(i.value) > 0) b.push({ nisn: i.dataset.nisn, nama: i.dataset.nama, nominal: Number(i.value), tanggal: document.getElementById('guruFilterDate').value }); });
+  if(b.length === 0) return alert('Ketik nominal sedekah minimal di satu siswa.');
+  let btn = document.getElementById('btnSaveSedekah'); btn.disabled = true; btn.innerText = "MENYIMPAN...";
+  google.script.run.withSuccessHandler(res => { 
+    alert(res.message); btn.disabled = false; btn.innerText = "Simpan Inputan"; fetchGuruDashboardData(); 
+  }).saveBatchSedekah(b);
+}
+function submitBatchPuasa() {
+  let j = document.getElementById('puasaJenis').value; let t = document.getElementById('puasaTgl').value;
+  if(!j || !t) return alert("Pilih jenis dan tanggal puasa dulu.");
+  let arr = [];
+  document.querySelectorAll('.in-puasa-val').forEach(i => { if(i.value) arr.push({nisn: i.dataset.nisn, nama: i.dataset.nama, status: i.value}); });
+  if(arr.length === 0) return alert("Belum ada status siswa yang dipilih.");
+  let btn = document.getElementById('btnSavePuasa'); btn.disabled=true; btn.innerText="MEREKAM...";
+  google.script.run.withSuccessHandler(res => {
+    alert(res.message); btn.disabled=false; btn.innerText="Simpan Data"; document.getElementById('puasaJenis').value='';
+    document.querySelectorAll('.in-puasa-val').forEach(i=>i.value=''); document.querySelectorAll('[id^=btn_puasa_]').forEach(b=>{b.classList.remove('bg-cyan-500','bg-pink-500','text-white','shadow-md'); b.classList.add('bg-black/30','text-slate-400');});
+    fetchGuruDashboardData();
+  }).saveBatchPuasa({ tanggal: t, jenis: j, data: arr });
+}
+function updatePuasaGanti(nisn, tgl) {
+  if(!confirm("Yakin siswa ini sudah mengganti puasa?")) return;
+  google.script.run.withSuccessHandler(res => { alert(res.message); fetchGuruDashboardData(); }).updatePuasaStatus({nisn: nisn, tanggal: tgl});
+}
+// ================ PENGATURAN TEMA ================
+function simpanPengaturanTema() {
+  let mode = document.getElementById('settingModeTema').value;
+  let color = document.getElementById('settingColorHex').value;
+  let btn = document.getElementById('btnSaveTema'); btn.disabled = true; btn.innerText = "MENYIMPAN...";
+  
+  google.script.run.withSuccessHandler(res => {
+    alert(res.message); btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
+    applyTheme(mode, color); 
+  }).saveThemeSettings(mode, color);
+}
+
+function renderParentEngagement(data) {
+  const d = data || {};
+  const el = id => document.getElementById(id);
+  if(el('ortuEngTotal')) el('ortuEngTotal').innerText = d.totalSiswa || 0;
+  if(el('ortuEngAda')) el('ortuEngAda').innerText = d.siswaDenganValidasi || 0;
+  if(el('ortuEngBelum')) el('ortuEngBelum').innerText = d.siswaBelumValidasi || 0;
+  const rows = d.daftar || [];
+  if(el('tblParentEngagement')) el('tblParentEngagement').innerHTML = rows.map(r => `<tr><td class="p-3 font-bold text-white">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-center">${r.jumlahValidasi}</td><td class="p-3">${r.terakhir || '—' } <span class="text-[9px] text-slate-500">(${escapeHtmlGuru(r.statusTerakhir || 'Belum ada validasi')})</span></td><td class="p-3 whitespace-normal min-w-[220px]">${escapeHtmlGuru(r.keteranganWali || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="p-5 text-center text-slate-500">Belum ada catatan validasi orang tua pada bulan ini.</td></tr>';
+}
+function escapeHtmlGuru(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderSedekahRecap() {
+  const container = document.getElementById('sedekah_rekap_container');
+  const select = document.getElementById('sedekahMonthSelect');
+  if(!container) return;
+  const item = (window.sedekahRekapData || []).find(b => b.rawMonth === (select ? select.value : ''));
+  if(!item) { container.innerHTML = '<div class="p-5 text-center text-slate-500">Belum ada data sedekah.</div>'; return; }
+  let html = `<div class="glass-panel overflow-hidden"><div class="flex justify-between items-center p-3 bg-black/30 border-b border-white/5"><b class="text-xs text-white">${item.label}</b><b class="text-xs text-yellow-400">Total Rp ${Number(item.total||0).toLocaleString('id-ID')}</b></div><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[9px] text-slate-400"><tr><th class="p-2">No.</th><th class="p-2">Nama Siswa</th><th class="p-2 text-right">Jumlah</th></tr></thead><tbody>`;
+  (item.list || []).forEach((r,i) => { html += `<tr class="border-t border-white/5"><td class="p-2 text-slate-500">${i+1}</td><td class="p-2 text-white">${escapeHtmlGuru(r.nama)}</td><td class="p-2 text-right font-bold text-yellow-400">Rp ${Number(r.nominal||0).toLocaleString('id-ID')}</td></tr>`; });
+  html += `</tbody></table></div></div>`;
+  container.innerHTML = html;
+}
+function exportSedekahPDF() {
+  const month = document.getElementById('sedekahMonthSelect')?.value;
+  if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
+  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success') return alert(res?.message || 'PDF gagal dibuat.'); downloadBase64Guru(res.data,res.filename,'application/pdf'); }).generateSedekahRekapPDF(month);
+}
+function exportSedekahExcel() {
+  const month = document.getElementById('sedekahMonthSelect')?.value;
+  if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
+  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success') return alert(res?.message || 'Excel gagal dibuat.'); window.open(res.url,'_blank'); }).generateSedekahRekapExcel(month);
+}
+function downloadBase64Guru(base64, filename, mime) {
+  const a=document.createElement('a'); a.href=`data:${mime};base64,${base64}`; a.download=filename || 'laporan.pdf'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+function bsAdminToken_(){try{return (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').logoEditorToken)||'';}catch(e){return '';}}
+function bsLoadPeriods(){const token=bsAdminToken_();google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){document.getElementById('bsActivePeriodInfo').textContent=r?.message||'Gagal memuat periode.';return;}const p=r.active;const endBtn=document.querySelector('#panel_guru_periode button[onclick="bsEndPeriod()"]');if(endBtn)endBtn.classList.toggle('hidden',!!p.inactive);document.getElementById('bsActivePeriodInfo').innerHTML=p.inactive?'<b class="text-amber-300">Tidak ada periode aktif.</b> Buat periode baru untuk melanjutkan pemantauan.':`<b>Aktif:</b> ${escapeHtmlGuru(p.name)} · Mulai ${escapeHtmlGuru(p.start)}${p.end?' · Selesai '+escapeHtmlGuru(p.end):''}`;document.getElementById('bsPeriodArchiveList').innerHTML=(r.periods||[]).map(x=>`<div class="flex justify-between items-center gap-3 rounded-lg bg-black/20 p-3"><span><b>${escapeHtmlGuru(x.name)}</b><br><span class="text-slate-500">${escapeHtmlGuru(x.start)} – ${escapeHtmlGuru(x.end||'Berjalan')}</span></span><span class="flex items-center gap-2"><b class="font-bold ${x.status==='AKTIF'?'text-emerald-300':'text-slate-500'}">${escapeHtmlGuru(x.status)}</b>${x.status!=='AKTIF'?`<button onclick="bsExportPeriod('${escapeHtmlGuru(x.id)}')" class="rounded-lg border border-cyan-500/20 px-2 py-1 text-[9px] text-cyan-300">Ekspor</button>`:''}</span></div>`).join('')||'Belum ada arsip.';}).withFailureHandler(e=>alert(e.message||e)).getMonitoringPeriods(token);}
+function bsEndPeriod(){if(!confirm('Akhiri periode pemantauan hari ini? Data tetap tersimpan sebagai arsip. Pengisian aktivitas akan berhenti sampai periode baru dibuat.'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).endMonitoringPeriod({token:bsAdminToken_()});}
+function bsCreatePeriod(){const name=document.getElementById('bsPeriodName').value.trim(),start=document.getElementById('bsPeriodStart').value;if(!name||!start)return alert('Nama dan tanggal mulai periode wajib diisi.');if(!confirm('Mulai periode baru? Streak, level, statistik, grafik, dan progres periode akan dimulai dari awal. Data lama tetap diarsipkan.'))return;const b=document.getElementById('bsCreatePeriodBtn');b.disabled=true;google.script.run.withSuccessHandler(r=>{b.disabled=false;alert(r.message||'');if(r.status==='success'){document.getElementById('bsPeriodName').value='';bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>{b.disabled=false;alert(e.message||e);}).createMonitoringPeriod({token:bsAdminToken_(),name,startDate:start});}
+let bsBackupFileId='';
+let bsPeriodReportKey='';
+function bsExportAllPeriodReport(button){
+  const token=bsAdminToken_();
+  const state=document.getElementById('bsPeriodReportState');
+  const resetBtn=document.getElementById('bsPeriodResetBtn');
+  if(button){button.disabled=true;button.textContent='MENYIAPKAN DATA LAPORAN...';}
+  if(state)state.textContent='Mengambil seluruh riwayat laporan dari spreadsheet...';
+  if(resetBtn){resetBtn.disabled=true;resetBtn.classList.add('opacity-40','cursor-not-allowed');}
+  google.script.run.withSuccessHandler(data=>{
+    try{
+      if(!data||data.status!=='success')throw new Error(data?.message||'Data laporan tidak berhasil dibaca.');
+      if(typeof XLSX==='undefined')throw new Error('Pustaka pembuat Excel belum termuat. Periksa koneksi internet lalu coba lagi.');
+      const wb=XLSX.utils.book_new();
+      const summary=[
+        ['LAPORAN ARSIP BEE SMART'],
+        ['SMP Birrul Walidain Muhammadiyah Sragen'],
+        ['Dibuat',data.generatedAt||''],
+        ['Cakupan','Seluruh riwayat periode dan seluruh bulan yang masih tersimpan'],
+        ['Catatan','File ini merupakan laporan aktivitas, bukan salinan spreadsheet mentah. Data master dan konfigurasi tidak disertakan.'],
+        [],
+        ['DAFTAR SHEET','KETERANGAN'],
+        ['DAFTAR_SISWA','Daftar siswa untuk referensi laporan'],
+        ['REKAP_BULANAN','Jumlah catatan aktivitas setiap siswa per bulan'],
+        ['HABIT_LOGS','Jawaban habit seluruh tanggal dan seluruh bulan'],
+        ['PRESENSI_LOGS','Riwayat presensi'],
+        ['PUASA_LOGS','Riwayat puasa'],
+        ['SEDEKAH_LOGS','Riwayat sedekah'],
+        ['PARENT_VALIDATIONS','Riwayat validasi orang tua'],
+        ['JOURNALS','Jurnal siswa'],
+        ['TEACHER_NOTES','Catatan wali kelas'],
+        ['STREAK_LOGS','Status streak terakhir saat ekspor'],
+        ['STREAK_ARCHIVE','Riwayat streak yang telah diarsipkan'],
+        ['MONITORING_PERIODS','Riwayat nama dan tanggal periode'],
+        ['KONFIGURASI_HABIT','Nama dan label habit untuk membaca laporan']
+      ];
+      const ws0=XLSX.utils.aoa_to_sheet(summary);ws0['!cols']=[{wch:28},{wch:90}];
+      XLSX.utils.book_append_sheet(wb,ws0,'RINGKASAN');
+      const order=['MONITORING_PERIODS','DAFTAR_SISWA','REKAP_BULANAN','HABIT_LOGS','PRESENSI_LOGS','PUASA_LOGS','SEDEKAH_LOGS','PARENT_VALIDATIONS','JOURNALS','TEACHER_NOTES','STREAK_LOGS','STREAK_ARCHIVE','KONFIGURASI_HABIT'];
+      order.forEach(name=>{
+        const rows=data.sheets&&data.sheets[name];if(!rows||!rows.length)return;
+        const ws=XLSX.utils.aoa_to_sheet(rows);
+        const width=Math.max(1,...rows.slice(0,100).map(r=>r.length));
+        ws['!cols']=Array.from({length:width},(_,i)=>({wch:Math.min(34,Math.max(12,...rows.slice(0,80).map(r=>String(r[i]??'').length+2)))}));
+        ws['!autofilter']={ref:ws['!ref']};
+        XLSX.utils.book_append_sheet(wb,ws,name.substring(0,31));
+      });
+      const filename=data.filename||'BeeSmart_Laporan_Seluruh_Periode.xlsx';
+      XLSX.writeFile(wb,filename,{compression:true});
+      bsPeriodReportKey='PR-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
+      if(state)state.textContent='Laporan Excel berhasil disusun dan unduhan telah dimulai. Menyiapkan konfirmasi reset...';
+      google.script.run.withSuccessHandler(reg=>{
+        if(!reg||reg.status!=='success')throw new Error(reg?.message||'Pendaftaran hasil ekspor gagal.');
+        if(state){state.textContent='✅ Laporan Excel berhasil dibuat. Pastikan file sudah tersimpan di perangkat sebelum reset.';state.className='text-xs text-emerald-300 mt-3';}
+        if(resetBtn){resetBtn.disabled=false;resetBtn.classList.remove('opacity-40','cursor-not-allowed');}
+      }).withFailureHandler(err=>{bsPeriodReportKey='';if(state)state.textContent='Ekspor terunduh, tetapi verifikasi server gagal. Ulangi ekspor sebelum reset.';alert(err.message||err);}).registerPeriodReportExport(token,bsPeriodReportKey);
+    }catch(err){if(state)state.textContent='Ekspor gagal: '+(err.message||err);alert('Laporan Excel gagal dibuat. Riwayat tidak dihapus. '+(err.message||err));}
+    finally{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}}
+  }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(token);
+}
+function bsRunPeriodHistoryReset(){
+  if(!bsPeriodReportKey)return alert('Ekspor laporan Excel seluruh periode terlebih dahulu.');
+  if(!document.getElementById('bsPeriodResetConfirm').checked)return alert('Centang konfirmasi reset terlebih dahulu.');
+  if(!confirm('PERINGATAN: Seluruh riwayat periode dan data aktivitas BeeSmart akan dihapus setelah laporan Excel dibuat. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan. Lanjutkan?'))return;
+  const b=document.getElementById('bsPeriodResetBtn');if(b){b.disabled=true;b.textContent='MEReset RIWAYAT...';}
+  google.script.run.withSuccessHandler(r=>{
+    if(b){b.disabled=true;b.textContent='RESET RIWAYAT PERIODE';b.classList.add('opacity-40','cursor-not-allowed');}
+    alert(r?.message||'');
+    if(r&&r.status==='success'){
+      bsPeriodReportKey='';document.getElementById('bsPeriodResetConfirm').checked=false;
+      const st=document.getElementById('bsPeriodReportState');if(st){st.textContent='🔒 Riwayat telah direset. Buat periode baru dengan tanggal mulai bebas.';st.className='text-xs text-amber-200 mt-3';}
+      bsLoadPeriods();fetchGuruDashboardData();
+    }else if(b){b.disabled=false;b.classList.remove('opacity-40','cursor-not-allowed');}
+  }).withFailureHandler(err=>{if(b){b.disabled=false;b.textContent='RESET RIWAYAT PERIODE';b.classList.remove('opacity-40','cursor-not-allowed');}alert(err.message||err);}).resetMonitoringPeriodHistory({token:bsAdminToken_(),reportKey:bsPeriodReportKey});
+}
+function bsExportPeriod(periodId){google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return alert(r?.message||'Ekspor periode gagal.');if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else window.open(r.downloadUrl||r.url,'_blank');}).withFailureHandler(e=>alert(e.message||e)).exportMonitoringBackupExcel(bsAdminToken_(),periodId);}
+function bsExportBackup(b){const token=bsAdminToken_();if(b){b.disabled=true;b.textContent='MEMBUAT BACKUP...';}google.script.run.withSuccessHandler(r=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}if(!r||r.status!=='success')return alert(r?.message||'Ekspor gagal.');bsBackupFileId=r.fileId;const a=document.getElementById('bsBackupDownload');a.href=r.downloadUrl||r.url;a.classList.remove('hidden');a.textContent='File cadangan tersimpan di Drive';if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');document.getElementById('bsResetAfterBackup').classList.remove('hidden');const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=false;rb.classList.remove('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='✅ Backup berhasil dibuat. Pastikan file sudah diunduh dan tersimpan sebelum menjalankan reset.';rs.className='text-xs text-emerald-300 mb-3';}alert('Backup Excel berhasil dibuat dan unduhan lokal dimulai. Pastikan file tersimpan sebelum melanjutkan reset.');}).withFailureHandler(e=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}alert(e.message||e);}).exportMonitoringBackupExcel(token,'');}
+function bsRunReset(){if(!bsBackupFileId)return alert('Ekspor backup Excel terlebih dahulu.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama akan dipertahankan.':'Arsip lama dan data aktivitas historis akan dihapus setelah backup.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';document.getElementById('bsResetConfirm').checked=false;const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu.';rs.className='text-xs text-amber-200 mb-3';}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),backupFileId:bsBackupFileId,archiveChoice:choice});}
+
+</script>

@@ -1,189 +1,114 @@
-﻿/*
- * BeeSmart — Supabase client bootstrap (frontend only)
- * IMPORTANT:
- * - Replace SUPABASE_URL and SUPABASE_ANON_KEY with the project's public values.
- * - NEVER put service_role/secret keys in this file.
- * - This file is a foundation module; legacy page calls are migrated in subsequent modules.
+/* BeeSmart Tahap 25 — Supabase client + pemetaan profil Auth.
+ * Browser hanya menggunakan publishable/anon key. Jangan pernah menaruh service_role di sini.
  */
-(function (global) {
-  "use strict";
-
+(function (w) {
+  'use strict';
   const CONFIG = Object.freeze({
-    SUPABASE_URL: "https://wijuktbztiujpyqqtrqr.supabase.co",
-    SUPABASE_ANON_KEY: "sb_publishable_QeNa8nPpmtpY3SkBFuMqpg_0mla1imo",
-    SCHEMA: "beesmart",
-    TIME_ZONE: "Asia/Jakarta"
+    SUPABASE_URL: 'https://wijuktbztiujpyqqtrqr.supabase.co',
+    SUPABASE_ANON_KEY: 'sb_publishable_QeNa8nPpmtpY3SkBFuMqpg_0mla1imo',
+    SCHEMA: 'beesmart',
+    TIME_ZONE: 'Asia/Jakarta'
   });
-
   let client = null;
-
   function getClient() {
     if (client) return client;
-    if (!global.supabase || typeof global.supabase.createClient !== "function") {
-      throw new Error("Pustaka Supabase belum dimuat. Periksa koneksi internet dan urutan script.");
+    if (!w.supabase || typeof w.supabase.createClient !== 'function') {
+      throw new Error('Pustaka Supabase belum dimuat. Periksa koneksi internet dan urutan script.');
     }
-    if (!CONFIG.SUPABASE_ANON_KEY || CONFIG.SUPABASE_ANON_KEY === "ISI_PUBLISHABLE_KEY_ANDA") {
-      throw new Error("Kunci publik Supabase belum dipasang pada file konfigurasi BeeSmart.");
+    if (!CONFIG.SUPABASE_ANON_KEY || /ISI[_ -]?KUNCI|GANTI[_ -]?DENGAN/i.test(CONFIG.SUPABASE_ANON_KEY)) {
+      throw new Error('Kunci publik Supabase belum dikonfigurasi.');
     }
-    client = global.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
+    client = w.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
       db: { schema: CONFIG.SCHEMA },
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true
+        detectSessionInUrl: true,
+        flowType: 'pkce'
       },
-      global: { headers: { "x-client-info": "beesmart-web/1.0" } }
+      global: { headers: { 'x-client-info': 'beesmart-web/1.0-stage25' } }
     });
     return client;
   }
-
-  function cleanUsername(value) {
-    return String(value || "").trim().toLowerCase();
+  function cleanUsername(value) { return String(value == null ? '' : value).trim().toLowerCase(); }
+  function profileSelect() {
+    return 'id,auth_user_id,auth_user_id_ortu,username,username_ortu,nama,role,nisn,status_siswa,tanggal_mulai_pantau';
   }
-
-  /*
-   * Account provisioning convention from the BeeSmart migration plan:
-   * siswa.<username>@login.beesmart.app
-   * ortu.<username>@login.beesmart.app
-   * wali.<username>@login.beesmart.app
-   *
-   * Login tries each role-specific alias because the legacy login form has
-   * only username/password and no role selector. A valid account must already
-   * have been provisioned in Supabase Auth.
-   */
-  function candidateEmails(username) {
-    const u = cleanUsername(username);
-    if (!u) return [];
-    return [
-      "siswa." + u + "@login.beesmart.app",
-      "ortu." + u + "@login.beesmart.app",
-      "wali." + u + "@login.beesmart.app"
-    ];
-  }
-
-  async function resolveProfile(authUser) {
+  async function findProfileByColumn(column, userId) {
     const sb = getClient();
-    const { data, error } = await sb
-      .from("profiles")
-      .select("id,auth_user_id,auth_user_id_ortu,username,nama,role,nisn,username_ortu,status_siswa,tanggal_mulai_pantau")
-      .or("auth_user_id.eq." + authUser.id + ",auth_user_id_ortu.eq." + authUser.id)
-      .limit(2);
-
-    if (error) throw error;
-    const rows = data || [];
-    if (!rows.length) {
-      throw new Error("Akun berhasil masuk, tetapi profil BeeSmart belum terhubung. Hubungi wali kelas/admin.");
-    }
-    if (rows.length > 1) {
-      throw new Error("Akun terhubung ke lebih dari satu profil. Hubungi administrator untuk pemeriksaan.");
-    }
-
-    const row = rows[0];
-    const role = row.auth_user_id_ortu === authUser.id ? "OrangTua" : row.role;
-    if (role === "Siswa" && row.status_siswa && row.status_siswa !== "Aktif") {
-      throw new Error("Akun siswa tidak aktif. Silakan hubungi wali kelas.");
+    const result = await sb.from('profiles').select(profileSelect()).eq(column, userId).limit(2);
+    if (result.error) throw result.error;
+    const rows = result.data || [];
+    if (rows.length > 1) throw new Error('Satu akun terhubung ke lebih dari satu profil BeeSmart. Hubungi administrator.');
+    return rows[0] || null;
+  }
+  async function resolveProfile(authUser) {
+    if (!authUser || !authUser.id) throw new Error('Identitas akun Supabase tidak ditemukan.');
+    // Pisahkan lookup siswa/wali kelas dan orang tua agar relasi akun tidak tertukar.
+    const ownProfile = await findProfileByColumn('auth_user_id', authUser.id);
+    const parentProfile = ownProfile ? null : await findProfileByColumn('auth_user_id_ortu', authUser.id);
+    const row = ownProfile || parentProfile;
+    if (!row) throw new Error('Akun berhasil diautentikasi, tetapi belum terhubung ke profil BeeSmart. Periksa pemetaan auth_user_id pada tabel profiles.');
+    const isParent = !ownProfile && parentProfile;
+    const role = isParent ? 'Orang Tua' : String(row.role || '').trim();
+    const roleKey = role.toLowerCase();
+    if (!roleKey) throw new Error('Role profil belum diisi. Hubungi administrator.');
+    if (roleKey.includes('siswa') && row.status_siswa && String(row.status_siswa).toLowerCase() !== 'aktif') {
+      throw new Error('Akun siswa tidak aktif. Silakan hubungi wali kelas.');
     }
     return {
       id: row.id,
       authUserId: authUser.id,
-      username: role === "OrangTua" ? row.username_ortu : row.username,
-      nama: row.nama,
+      username: isParent ? (row.username_ortu || '') : (row.username || ''),
+      nama: String(row.nama || '').trim(),
+      namaSiswa: String(row.nama || '').trim(),
       role: role,
-      nisn: row.nisn,
-      statusSiswa: row.status_siswa || "Aktif",
-      tanggalMulaiPantau: row.tanggal_mulai_pantau
+      nisn: row.nisn || '',
+      statusSiswa: row.status_siswa || 'Aktif',
+      tanggalMulaiPantau: row.tanggal_mulai_pantau || null,
+      isParent: !!isParent
     };
   }
-
+  function candidateEmails(username) {
+    const u = cleanUsername(username);
+    if (!u) return [];
+    return [
+      'siswa.' + u + '@login.beesmart.app',
+      'ortu.' + u + '@login.beesmart.app',
+      'wali.' + u + '@login.beesmart.app'
+    ];
+  }
   async function signIn(username, password) {
     const sb = getClient();
     const u = cleanUsername(username);
-    if (!u || !String(password || "")) {
-      throw new Error("Username dan kata sandi wajib diisi.");
-    }
-
+    if (!u || password == null || String(password) === '') throw new Error('Username dan kata sandi wajib diisi.');
     let lastError = null;
     for (const email of candidateEmails(u)) {
-      const result = await sb.auth.signInWithPassword({ email, password: String(password) });
-      if (!result.error && result.data && result.data.user) {
-        try {
-          const profile = await resolveProfile(result.data.user);
-          return { user: result.data.user, profile };
-        } catch (err) {
-          await sb.auth.signOut();
-          throw err;
-        }
+      const result = await sb.auth.signInWithPassword({ email: email, password: String(password) });
+      if (result.error || !result.data || !result.data.user) { lastError = result.error; continue; }
+      try {
+        const profile = await resolveProfile(result.data.user);
+        return { user: result.data.user, session: result.data.session, profile: profile };
+      } catch (err) {
+        await sb.auth.signOut();
+        throw err;
       }
-      lastError = result.error;
     }
-    throw new Error("Username atau kata sandi tidak sesuai, atau akun belum dipindahkan ke BeeSmart baru.");
+    // Pesan generik mencegah pembocoran apakah username/email tertentu terdaftar.
+    throw new Error('Username atau kata sandi tidak sesuai, atau akun belum aktif di BeeSmart baru.');
   }
-
-  async function signOut() {
-    const { error } = await getClient().auth.signOut();
-    if (error) throw error;
-  }
-
   async function getCurrentSession() {
     const sb = getClient();
-    const { data, error } = await sb.auth.getSession();
-    if (error) throw error;
-    if (!data.session) return null;
-    const profile = await resolveProfile(data.session.user);
-    return { session: data.session, profile };
+    const result = await sb.auth.getSession();
+    if (result.error) throw result.error;
+    if (!result.data || !result.data.session) return null;
+    const profile = await resolveProfile(result.data.session.user);
+    return { session: result.data.session, profile: profile };
   }
-
-  async function getActivePeriod() {
-    const { data, error } = await getClient()
-      .from("monitoring_periods")
-      .select("*")
-      .ilike("status", "AKTIF")
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    return data;
+  async function signOut() {
+    const result = await getClient().auth.signOut();
+    if (result.error) throw result.error;
+    return true;
   }
-
-  async function getHabitConfig() {
-    const { data, error } = await getClient()
-      .from("habit_config")
-      .select("*")
-      .eq("is_active", true)
-      .order("created_at", { ascending: true });
-    if (error) throw error;
-    return data || [];
-  }
-
-  async function getStreakStatus(nisn, periodId) {
-    const { data, error } = await getClient().from("streak_status")
-      .select("streak_count,level,notif,last_update")
-      .eq("nisn", nisn).eq("period_id", periodId).maybeSingle();
-    if (error) throw error;
-    return data;
-  }
-
-  async function getStudentEntries(nisn, periodId, fromDate, toDate) {
-    if (!nisn || !periodId) throw new Error("Identitas siswa/periode tidak lengkap.");
-    let query = getClient().from("habit_entries")
-      .select("id,nisn,tanggal,habit_id,jawaban,skor,alasan,timestamp,period_id")
-      .eq("nisn", nisn).eq("period_id", periodId)
-      .order("tanggal", { ascending: true });
-    if (fromDate) query = query.gte("tanggal", fromDate);
-    if (toDate) query = query.lte("tanggal", toDate);
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
-  }
-
-  global.BeeSmartDB = Object.freeze({
-    config: CONFIG,
-    getClient,
-    signIn,
-    signOut,
-    getCurrentSession,
-    getActivePeriod,
-    getHabitConfig,
-    getStreakStatus,
-    getStudentEntries
-  });
+  w.BeeSmartDB = Object.freeze({ config: CONFIG, getClient: getClient, signIn: signIn, signOut: signOut, getCurrentSession: getCurrentSession, resolveProfile: resolveProfile });
 })(window);

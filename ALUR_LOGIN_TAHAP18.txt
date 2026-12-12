@@ -1,0 +1,9 @@
+ALUR LOGIN
+1. Form lama memanggil prosesLogin().
+2. prosesLogin() memanggil BeeSmartAuth.login(username,password).
+3. BeeSmartDB.signIn() mencoba tiga email alias berdasarkan username.
+4. Supabase Auth memvalidasi password.
+5. Profil dicari melalui auth_user_id atau auth_user_id_ortu pada schema beesmart.
+6. Adapter membentuk objek sesi lama dan menyimpannya pada ehs_user_session.
+7. checkSession() lama tetap mengatur navigasi role dan memanggil dashboard sesuai peran.
+8. Saat reload, BeeSmartAuth.restore() memulihkan sesi Supabase dan menyinkronkan objek sesi lama.
