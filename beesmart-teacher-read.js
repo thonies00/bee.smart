@@ -19,7 +19,7 @@
   if(!period)return {status:'success',period:null,totalSiswa:0,sudahMengisi:0,belumMengisi:0,siswaList:[],partial:true,notice:'Belum ada periode pemantauan aktif.'};
   const pid=period.period_id||period.id;if(!pid)throw new Error('ID periode aktif tidak ditemukan.');
   const [profiles,habits,entries,streaks,sedekah,validations,journals,presensi,puasa]=await Promise.all([
-   rows('Profil siswa gagal dibaca',c.from('profiles').select('*').ilike('role','%siswa%').order('nama')),
+   rows('Profil siswa gagal dibaca',c.from('profiles').select('nisn,nama,role,status_siswa,auth_user_id').ilike('role','%siswa%').order('nama').limit(1000)),
    rows('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
    rows('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('period_id',pid).eq('tanggal',date)),
    rows('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid)),
@@ -30,7 +30,8 @@
    optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).eq('tanggal',date))
   ]);
   const cfg=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
-  const activeProfiles=profiles.filter(p=>!p.status_siswa||String(p.status_siswa).toLowerCase()==='aktif');
+  const activeProfiles=profiles.filter(p=>String(p.role||'').toLowerCase().includes('siswa') && (!p.status_siswa || ['aktif','active'].includes(String(p.status_siswa).trim().toLowerCase())) && String(p.nisn||'').trim() && String(p.nama||'').trim());
+  if (!activeProfiles.length && profiles.length) throw new Error('Profil siswa terbaca ('+profiles.length+'), tetapi tidak ada yang lolos filter siswa aktif. Periksa role/status_siswa.');
   const selected=nisnFilter&&nisnFilter!=='all'?activeProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):activeProfiles;
   const entryMap={};entries.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
   const streakMap={};streaks.forEach(s=>streakMap[String(s.nisn)]=s);

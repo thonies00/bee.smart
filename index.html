@@ -425,6 +425,40 @@
       table th, table td { padding: .6rem .55rem; }
       table td { font-size: 11px; }
     }
+
+    /* BeeSmart Tahap 35: kontras dashboard diperkuat, struktur UI asli tetap dipertahankan. */
+    body:not(.theme-light) {
+      --glass-bg: rgba(8, 48, 28, 0.94);
+      --glass-border: rgba(134, 239, 172, 0.30);
+      --text-main: #f8fafc;
+      --text-muted: #d1d5db;
+      --header-bg: rgba(5, 46, 22, 0.96);
+    }
+    body:not(.theme-light)::before {
+      background: linear-gradient(135deg, rgba(3, 35, 18, 0.04), rgba(3, 35, 18, 0.16)) !important;
+    }
+    body:not(.theme-light) .glass-panel {
+      background: var(--glass-bg) !important;
+      border-color: var(--glass-border) !important;
+      color: #f8fafc !important;
+      box-shadow: 0 8px 28px rgba(0,0,0,.18) !important;
+    }
+    body:not(.theme-light) .glass-panel p,
+    body:not(.theme-light) .glass-panel span,
+    body:not(.theme-light) .glass-panel label,
+    body:not(.theme-light) .glass-panel td,
+    body:not(.theme-light) .glass-panel th { text-shadow: none; }
+    body:not(.theme-light) .text-slate-400,
+    body:not(.theme-light) .text-slate-500 { color: #cbd5e1 !important; }
+    body:not(.theme-light) .text-purple-300 { color: #d8b4fe !important; }
+    body:not(.theme-light) .text-cyan-400 { color: #67e8f9 !important; }
+    body:not(.theme-light) .text-yellow-400 { color: #fde047 !important; }
+    body:not(.theme-light) .text-pink-400 { color: #f9a8d4 !important; }
+    body:not(.theme-light) .pill-input { background: rgba(2, 24, 14, .82) !important; border-color: rgba(134,239,172,.32) !important; color: #fff !important; }
+    body.theme-light .glass-panel { background: #ffffff !important; color: #0f172a !important; }
+    body.theme-light .glass-panel .text-slate-400,
+    body.theme-light .glass-panel .text-slate-500 { color: #475569 !important; }
+
   </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -433,7 +467,7 @@
 <script src="beesmart-teacher-read.js?v=34"></script>
   <script src="beesmart-public-read.js?v=31"></script>
   <script src="beesmart-student-read.js?v=29"></script>
-  <script src="beesmart-gas-compat.js?v=34"></script>
+  <script src="beesmart-gas-compat.js?v=35"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -2507,8 +2541,8 @@ function simpanTargetSiswa(btn) {
          <div>
            <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Pilih Mode Tampilan Utama</label>
            <select id="settingModeTema" class="w-full pill-input p-4 text-xs outline-none cursor-pointer border focus:border-purple-500 font-bold bg-slate-800">
-             <option value="dark">Mode Malam (Ungu Paten EHS)</option>
-             <option value="light">Mode Siang (Modern Glassmorphism Terang)</option>
+             <option value="light" selected>Mode Hijau BeeSmart (Terang)</option>
+             <option value="dark">Mode Malam</option>
              <option value="auto">Mode Otomatis (Mengikuti Jam Siang/Malam)</option>
            </select>
          </div>
@@ -2516,8 +2550,8 @@ function simpanTargetSiswa(btn) {
          <div>
            <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Warna Latar Mode Siang (Hex Color)</label>
            <div class="flex gap-2">
-             <input type="color" id="settingColorPicker" class="h-[52px] w-16 p-1 rounded cursor-pointer bg-transparent border border-white/10" value="#f1f5f9">
-             <input type="text" id="settingColorHex" class="flex-1 pill-input px-4 py-4 text-xs uppercase font-bold text-white" placeholder="#F1F5F9" value="#f1f5f9">
+             <input type="color" id="settingColorPicker" class="h-[52px] w-16 p-1 rounded cursor-pointer bg-transparent border border-white/10" value="#1b941d">
+             <input type="text" id="settingColorHex" class="flex-1 pill-input px-4 py-4 text-xs uppercase font-bold text-white" placeholder="#F1F5F9" value="#1b941d">
            </div>
            <p class="text-[9px] text-slate-400 mt-2 italic">*Catatan: Warna latar ini khusus saat aplikasi berjalan dalam Mode Siang.</p>
          </div>
@@ -3909,12 +3943,17 @@ function applyHeaderSettings_(s) {
 }
 
 function loadHeaderSettings() {
-  // doGet sudah membaca SETTINGS dan menyisipkan hasilnya ke HTML awal.
-  // Gunakan payload itu agar tidak membuat RPC tambahan saat aplikasi dibuka.
-  const boot = window.BEESMART_BOOT_SETTINGS;
-  if (boot && typeof boot === 'object') { applyHeaderSettings_(boot); return; }
-  // Fallback untuk preview HTML/editor atau deployment lama.
-  google.script.run.withSuccessHandler(applyHeaderSettings_).getAppSettings();
+  // Selalu baca pengaturan terbaru dari Supabase agar perubahan di HP/laptop sinkron.
+  // Payload boot hanya fallback bila koneksi belum tersedia, bukan sumber utama.
+  const boot = window.BEESMART_BOOT_SETTINGS || {appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'light',themeColor:'#1b941d',logoUrl:''};
+  if (window.BeeSmartGasCompat && typeof window.BeeSmartGasCompat.call === 'function') {
+    window.BeeSmartGasCompat.call('getAppSettings', []).then(applyHeaderSettings_).catch(err => {
+      console.error('[BeeSmart] Gagal memuat pengaturan lintas perangkat:', err);
+      applyHeaderSettings_(boot);
+    });
+    return;
+  }
+  google.script.run.withSuccessHandler(applyHeaderSettings_).withFailureHandler(() => applyHeaderSettings_(boot)).getAppSettings();
 }
 
 

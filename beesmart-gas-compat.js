@@ -86,9 +86,12 @@
     if (method === 'getAppSettings') {
       const {data,error}=await db.from('app_settings').select('*'); if(error) throw error;
       const out={appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'light',themeColor:'#1b941d',logoUrl:''};
-      (data||[]).forEach(r=>{ const k=String(val(r,['setting_key','key','name','setting','config_key'], '')).trim().toUpperCase(); const v=val(r,['setting_value','value','data','config_value'],''); if(!k)return;
-        if(k==='THEME_MODE')out.themeMode=v; else if(k==='THEME_COLOR')out.themeColor=v; else if(k==='LOGO_URL')out.logoUrl=v; else if(k==='APP_NAME')out.appName=v; else if(k==='APP_SUB')out.appSub=v;
-      });
+      const raw={}; (data||[]).forEach(r=>{ const k=String(val(r,['setting_key','key','name','setting','config_key'], '')).trim().toUpperCase(); const v=val(r,['setting_value','value','data','config_value'],''); if(k)raw[k]=v; });
+      out.themeMode=raw.THEME_MODE||out.themeMode; out.themeColor=raw.THEME_COLOR||out.themeColor;
+      out.appName=raw.APP_NAME||out.appName; out.appSub=raw.APP_SUBTITLE||raw.APP_SUB||out.appSub;
+      out.logoUrl=raw.LOGO_URL||'';
+      const count=Math.max(0,Math.min(100,Number(raw.LOGO_DATA_PARTS)||0));
+      if(!out.logoUrl&&count&&raw.LOGO_DATA_MIME){let b64='';for(let i=0;i<count;i++){const part=raw['LOGO_DATA_'+String(i).padStart(3,'0')];if(!part){b64='';break;}b64+=part;}if(b64)out.logoUrl='data:'+raw.LOGO_DATA_MIME+';base64,'+b64;}
       return out;
     }
     if (method === 'getHabitConfig') {
