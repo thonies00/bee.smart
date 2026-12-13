@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Lv.07 Bara Emas Panas</title>
+  <defs>
+    <linearGradient id="grad_outer_lv07" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DA7C00" />
+      <stop offset="100%" stop-color="#9C4C00" />
+    </linearGradient>
+    <linearGradient id="grad_mid_lv07" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFD410" />
+      <stop offset="100%" stop-color="#F29800" />
+    </linearGradient>
+    <linearGradient id="grad_core_lv07" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFED6" />
+      <stop offset="100%" stop-color="#FFE860" />
+    </linearGradient>
+    <radialGradient id="grad_aura_lv07" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EC8E00" stop-opacity="0.296" />
+      <stop offset="60%" stop-color="#EC8E00" stop-opacity="0.133" />
+      <stop offset="100%" stop-color="#EC8E00" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="258" r="224.4" fill="url(#grad_aura_lv07)" />
+  <path d="M 256.00,388.36 C 323.32,388.36 376.36,350.95 372.28,297.30 C 368.20,243.65 320.71,183.56 294.19,151.37 C 281.95,136.34 271.75,136.34 259.51,149.22 C 243.76,164.24 233.56,189.99 221.32,202.87 C 211.12,211.46 206.31,189.99 198.15,179.26 C 187.95,168.53 173.67,174.97 167.55,196.43 C 156.04,226.48 143.80,254.38 147.88,290.86 C 151.96,348.80 192.76,388.36 256.00,388.36 Z" fill="url(#grad_outer_lv07)" />
+  <path d="M 256.00,370.98 C 304.47,370.98 342.66,344.04 339.72,305.41 C 336.78,266.79 302.19,223.52 283.10,200.34 C 274.29,189.53 266.94,189.53 258.13,198.80 C 247.19,209.61 239.84,228.16 231.03,237.43 C 223.69,243.61 220.42,228.16 214.54,220.43 C 207.20,212.70 196.92,217.34 192.51,232.79 C 184.03,254.42 175.22,274.51 178.15,300.78 C 181.09,342.50 210.47,370.98 256.00,370.98 Z" fill="url(#grad_mid_lv07)" />
+  <path d="M 256.00,356.01 C 286.97,356.01 311.37,338.80 309.49,314.12 C 307.61,289.44 285.09,261.80 272.89,246.99 C 267.26,240.08 262.57,240.08 256.94,246.00 C 250.37,252.91 245.68,264.76 240.05,270.68 C 235.36,274.63 233.48,264.76 229.72,259.82 C 225.03,254.89 218.46,257.85 215.65,267.72 C 210.02,281.54 204.39,294.37 206.26,311.16 C 208.14,337.81 226.91,356.01 256.00,356.01 Z" fill="url(#grad_core_lv07)" />
+  <g id="confetti">
+    <rect x="336.88" y="132.64" width="30" height="30" rx="5" ry="5" fill="#FFC012" fill-opacity="0.961" transform="rotate(-28 351.88 147.64)" />
+    <rect x="105.28" y="237.64" width="24" height="24" rx="4" ry="4" fill="#FFC012" fill-opacity="0.961" transform="rotate(-38 117.28 249.64)" />
+    <rect x="380.68" y="319.24" width="24" height="24" rx="4" ry="4" fill="#FFC012" fill-opacity="0.961" transform="rotate(-24 392.68 331.24)" />
+    <rect x="145.04" y="146.84" width="22" height="22" rx="4" ry="4" fill="#FFC012" fill-opacity="0.816" transform="rotate(-20 156.04 157.84)" />
+    <rect x="119.52" y="331.44" width="20" height="20" rx="4" ry="4" fill="#FFC012" fill-opacity="0.816" transform="rotate(-32 129.52 341.44)" />
+  </g>
+</svg>

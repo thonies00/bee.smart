@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Lv.03 Oranye Streak</title>
+  <defs>
+    <linearGradient id="grad_outer_lv03" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF9400" />
+      <stop offset="100%" stop-color="#DE6C00" />
+    </linearGradient>
+    <linearGradient id="grad_core_lv03" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF69E" />
+      <stop offset="100%" stop-color="#FFCC30" />
+    </linearGradient>
+    <radialGradient id="grad_aura_lv03" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF9200" stop-opacity="0.169" />
+      <stop offset="60%" stop-color="#FF9200" stop-opacity="0.076" />
+      <stop offset="100%" stop-color="#FF9200" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="258" r="211.2" fill="url(#grad_aura_lv03)" />
+  <path d="M 256.00,381.28 C 319.36,381.28 369.28,346.20 365.44,296.18 C 361.60,246.16 315.98,190.15 291.02,160.14 C 279.50,146.13 269.90,146.13 258.38,158.14 C 244.48,172.14 234.88,196.15 223.36,208.15 C 213.76,216.15 209.69,196.15 202.01,186.14 C 192.41,176.14 178.97,182.14 173.21,202.15 C 161.92,230.16 150.40,256.17 154.24,290.18 C 158.08,344.20 196.48,381.28 256.00,381.28 Z" fill="url(#grad_outer_lv03)" />
+  <path d="M 256.00,352.21 C 290.21,352.21 317.17,333.27 315.10,306.26 C 313.02,279.25 288.14,249.00 274.66,232.79 C 268.44,225.23 263.26,225.23 257.04,231.71 C 249.78,239.28 244.60,252.24 238.37,258.72 C 233.19,263.04 231.12,252.24 226.97,246.84 C 221.79,241.44 214.53,244.68 211.42,255.48 C 205.20,270.61 198.98,284.65 201.05,303.02 C 203.12,332.19 223.86,352.21 256.00,352.21 Z" fill="url(#grad_core_lv03)" />
+  <g id="confetti">
+    <rect x="331.24" y="139.72" width="30" height="30" rx="5" ry="5" fill="#FFB02A" fill-opacity="0.882" transform="rotate(-28 346.24 154.72)" />
+    <rect x="113.44" y="238.72" width="24" height="24" rx="4" ry="4" fill="#FFB02A" fill-opacity="0.882" transform="rotate(-38 125.44 250.72)" />
+    <rect x="372.64" y="315.52" width="24" height="24" rx="4" ry="4" fill="#FFB02A" fill-opacity="0.882" transform="rotate(-24 384.64 327.52)" />
+  </g>
+</svg>

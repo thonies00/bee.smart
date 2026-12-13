@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Lv.10 Biru Macaw</title>
+  <defs>
+    <linearGradient id="grad_outer_lv10" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#128AD8" />
+      <stop offset="100%" stop-color="#0A58A2" />
+    </linearGradient>
+    <linearGradient id="grad_mid_lv10" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#62D8FF" />
+      <stop offset="100%" stop-color="#1EA8EE" />
+    </linearGradient>
+    <linearGradient id="grad_core_lv10" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2FDFF" />
+      <stop offset="100%" stop-color="#B2EEFF" />
+    </linearGradient>
+    <radialGradient id="grad_aura_lv10" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1CA8F2" stop-opacity="0.339" />
+      <stop offset="60%" stop-color="#1CA8F2" stop-opacity="0.153" />
+      <stop offset="100%" stop-color="#1CA8F2" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="258" r="231.0" fill="url(#grad_aura_lv10)" />
+  <path d="M 256.00,391.90 C 325.30,391.90 379.90,353.31 375.70,297.76 C 371.50,242.22 323.37,180.01 296.07,146.68 C 283.47,131.13 272.97,131.13 260.37,144.46 C 243.40,160.01 232.90,186.67 220.30,200.00 C 209.80,208.89 204.47,186.67 196.07,175.56 C 185.57,164.46 170.87,171.12 164.57,193.34 C 153.10,224.44 140.50,253.33 144.70,291.10 C 148.90,351.09 190.90,391.90 256.00,391.90 Z" fill="url(#grad_outer_lv10)" />
+  <path d="M 256.00,374.01 C 305.90,374.01 345.21,346.22 342.18,306.23 C 339.16,266.24 303.89,221.45 284.24,197.45 C 275.16,186.25 267.60,186.25 258.53,195.85 C 246.93,207.05 239.37,226.24 230.30,235.84 C 222.74,242.24 219.20,226.24 213.15,218.25 C 205.59,210.25 195.01,215.05 190.47,231.04 C 181.91,253.44 172.84,274.24 175.86,301.43 C 178.89,344.62 209.13,374.01 256.00,374.01 Z" fill="url(#grad_mid_lv10)" />
+  <path d="M 256.00,358.59 C 287.88,358.59 312.99,340.84 311.06,315.29 C 309.13,289.74 285.95,261.12 273.39,245.79 C 267.59,238.64 262.76,238.64 256.97,244.77 C 250.20,251.93 245.37,264.19 239.58,270.32 C 234.75,274.41 232.82,264.19 228.95,259.08 C 224.12,253.97 217.36,257.04 214.46,267.26 C 208.67,281.56 202.87,294.85 204.80,312.23 C 206.73,339.82 226.05,358.59 256.00,358.59 Z" fill="url(#grad_core_lv10)" />
+  <g id="confetti">
+    <rect x="339.7" y="129.1" width="30" height="30" rx="5" ry="5" fill="#40C6FF" fill-opacity="0.98" transform="rotate(-28 354.7 144.1)" />
+    <rect x="101.2" y="237.1" width="24" height="24" rx="4" ry="4" fill="#40C6FF" fill-opacity="0.98" transform="rotate(-38 113.2 249.1)" />
+    <rect x="384.7" y="321.1" width="24" height="24" rx="4" ry="4" fill="#40C6FF" fill-opacity="0.98" transform="rotate(-24 396.7 333.1)" />
+    <rect x="142.1" y="143.6" width="22" height="22" rx="4" ry="4" fill="#40C6FF" fill-opacity="0.831" transform="rotate(-20 153.1 154.6)" />
+    <rect x="115.8" y="333.6" width="20" height="20" rx="4" ry="4" fill="#40C6FF" fill-opacity="0.831" transform="rotate(-32 125.8 343.6)" />
+    <rect x="390.9" y="213.9" width="20" height="20" rx="4" ry="4" fill="#40C6FF" fill-opacity="0.831" transform="rotate(-18 400.9 223.9)" />
+  </g>
+</svg>

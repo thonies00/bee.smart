@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Lv.02 Emas Muda</title>
+  <defs>
+    <linearGradient id="grad_outer_lv02" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFB808" />
+      <stop offset="100%" stop-color="#EC9400" />
+    </linearGradient>
+    <linearGradient id="grad_core_lv02" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF498" />
+      <stop offset="100%" stop-color="#FFD63E" />
+    </linearGradient>
+    <radialGradient id="grad_aura_lv02" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFB80C" stop-opacity="0.127" />
+      <stop offset="60%" stop-color="#FFB80C" stop-opacity="0.057" />
+      <stop offset="100%" stop-color="#FFB80C" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="258" r="204.6" fill="url(#grad_aura_lv02)" />
+  <path d="M 256.00,377.74 C 317.38,377.74 365.74,343.78 362.02,295.42 C 358.30,247.06 313.88,192.89 289.70,163.88 C 278.54,150.34 269.24,150.34 258.08,161.94 C 244.84,175.48 235.54,198.70 224.38,210.30 C 215.08,218.04 211.25,198.70 203.81,189.02 C 194.51,179.35 181.49,185.16 175.91,204.50 C 164.86,231.58 153.70,256.73 157.42,289.61 C 161.14,341.84 198.34,377.74 256.00,377.74 Z" fill="url(#grad_outer_lv02)" />
+  <path d="M 256.00,349.58 C 289.15,349.58 315.26,331.24 313.25,305.12 C 311.24,279.01 287.14,249.76 274.08,234.09 C 268.05,226.78 263.03,226.78 257.00,233.05 C 249.97,240.36 244.95,252.90 238.93,259.16 C 233.90,263.34 231.89,252.90 227.88,247.67 C 222.85,242.45 215.82,245.58 212.81,256.03 C 206.78,270.65 200.76,284.23 202.77,301.99 C 204.78,330.19 224.86,349.58 256.00,349.58 Z" fill="url(#grad_core_lv02)" />
+  <g id="confetti">
+    <rect x="328.42" y="143.26" width="30" height="30" rx="5" ry="5" fill="#FFC426" fill-opacity="0.843" transform="rotate(-28 343.42 158.26)" />
+    <rect x="117.52" y="239.26" width="24" height="24" rx="4" ry="4" fill="#FFC426" fill-opacity="0.843" transform="rotate(-38 129.52 251.26)" />
+    <rect x="368.62" y="313.66" width="24" height="24" rx="4" ry="4" fill="#FFC426" fill-opacity="0.843" transform="rotate(-24 380.62 325.66)" />
+  </g>
+</svg>
