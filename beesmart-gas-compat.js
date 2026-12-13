@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -27,6 +27,69 @@
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
       return await w.BeeSmartPublicRead.getDashboard();
+    }
+    if (method === 'getAdvancedChartData') {
+      const timeframe=String(args[0]||'HARIAN').toUpperCase();
+      const habitId=String(args[1]||'all');
+      const nisnFilter=String(args[2]||'').trim();
+      const namaFilter=String(args[3]||'').toLowerCase().replace(/\s+/g,' ').trim();
+      if(!['HARIAN','MINGGUAN','BULANAN'].includes(timeframe)) throw fail('Rentang grafik tidak dikenali.');
+      const period=await activePeriod();
+      const todayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      const start=String(period.tanggal_mulai||'').slice(0,10);
+      if(!validDate(start)) throw fail('Tanggal mulai periode aktif tidak valid.');
+      const [habitResult,entryResult,studentResult]=await Promise.all([
+        db.from('habit_config').select('id,label,pilihan_jawaban,skor_jawaban,is_active').order('created_at',{ascending:true}),
+        db.from('habit_entries').select('nisn,tanggal,habit_id,jawaban,skor').eq('period_id',period.period_id).gte('tanggal',start).lte('tanggal',todayKey),
+        (!nisnFilter || nisnFilter==='all') ? db.from('profiles').select('nisn,nama').ilike('role','%siswa%').in('status_siswa',['Aktif','aktif','Active','active']) : Promise.resolve({data:[],error:null})
+      ]);
+      if(habitResult.error)throw habitResult.error;if(entryResult.error)throw entryResult.error;if(studentResult.error)throw studentResult.error;
+      const habits=(habitResult.data||[]).filter(h=>h.is_active!==false).map(h=>{
+        const labels=Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[];
+        const scores=Array.isArray(h.skor_jawaban)?h.skor_jawaban:[];
+        const options=labels.map((label,i)=>({label:String(label),score:Number(scores[i])||0}));
+        return {id:String(h.id),options,maxScore:options.reduce((m,o)=>Math.max(m,o.score),0)};
+      });
+      if(!habits.length) return {labels:[],data:[],isUp:true,delta:'0',currentScore:0};
+      const selectedHabit=habitId!=='all'?habits.find(h=>h.id.toLowerCase()===habitId.toLowerCase()):null;
+      if(habitId!=='all'&&!selectedHabit) throw fail('Konfigurasi habit untuk grafik tidak ditemukan.');
+      const scoreFor=(h,label)=>{const o=h.options.find(x=>x.label.toLowerCase()===String(label||'').trim().toLowerCase());return o?o.score:0;};
+      const rows=entryResult.data||[];
+      const studentSet=new Set((studentResult.data||[]).map(x=>String(x.nisn||'').trim()).filter(Boolean));
+      const filtered=rows.filter(r=>{
+        const n=String(r.nisn||'').trim();
+        if(nisnFilter&&nisnFilter!=='all'&&n.toLowerCase()!==nisnFilter.toLowerCase())return false;
+        if(namaFilter){const profile=(studentResult.data||[]).find(x=>String(x.nisn||'').trim()===n);if(!profile||String(profile.nama||'').toLowerCase().replace(/\s+/g,' ').trim()!==namaFilter)return false;}
+        return true;
+      });
+      const denominator=(nisnFilter&&nisnFilter!=='all')||namaFilter?1:Math.max(1,studentSet.size);
+      const perDate=Object.create(null);
+      filtered.forEach(r=>{
+        const d=String(r.tanggal||'').slice(0,10);if(!validDate(d)||d>todayKey)return;
+        const h=habits.find(x=>x.id===String(r.habit_id));if(!h)return;
+        const score=selectedHabit?(h.id.toLowerCase()===selectedHabit.id.toLowerCase()?Math.round(scoreFor(h,r.jawaban)/(selectedHabit.maxScore||1)*100):0):scoreFor(h,r.jawaban);
+        perDate[d]=(perDate[d]||0)+score;
+      });
+      const parseDate=d=>{const [y,m,day]=d.split('-').map(Number);return new Date(y,m-1,day);};
+      const fmt=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+      const first=parseDate(start),today=parseDate(todayKey),labels=[],values=[];
+      if(timeframe==='HARIAN'){
+        const days=Math.max(1,Math.floor((today-first)/86400000)+1);
+        for(let i=0;i<days;i++){const d=new Date(first);d.setDate(first.getDate()+i);const key=fmt(d);labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(d));values.push(Math.round((perDate[key]||0)/denominator));}
+      } else if(timeframe==='MINGGUAN'){
+        const firstWeek=new Date(first);firstWeek.setDate(first.getDate()-((first.getDay()+6)%7));
+        const currentWeek=new Date(today);currentWeek.setDate(today.getDate()-((today.getDay()+6)%7));
+        const weeks=Math.max(1,Math.floor((currentWeek-firstWeek)/(7*86400000))+1);
+        for(let i=0;i<weeks;i++){const ws=new Date(firstWeek);ws.setDate(firstWeek.getDate()+i*7);const we=new Date(ws);we.setDate(ws.getDate()+6);let total=0,count=0;for(let j=0;j<7;j++){const d=new Date(ws);d.setDate(ws.getDate()+j);if(d>today)break;total+=(perDate[fmt(d)]||0)/denominator;count++;}labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',timeZone:'Asia/Jakarta'}).format(ws)+'–'+new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(we));values.push(count?Math.round(total/count):0);}
+      } else {
+        const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+        const firstMonth=new Date(first.getFullYear(),first.getMonth(),1),lastMonth=new Date(today.getFullYear(),today.getMonth(),1);
+        const count=(lastMonth.getFullYear()-firstMonth.getFullYear())*12+lastMonth.getMonth()-firstMonth.getMonth()+1;
+        for(let i=0;i<Math.max(1,count);i++){const m=new Date(firstMonth.getFullYear(),firstMonth.getMonth()+i,1);labels.push(months[m.getMonth()]+' '+m.getFullYear());const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let total=0,n=0;for(let d=1;d<=days;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d);if(dt>today)break;total+=(perDate[fmt(dt)]||0)/denominator;n++;}values.push(n?Math.round(total/n):0);}
+      }
+      const last=values.length?values[values.length-1]:0,prev=values.length>1?values[values.length-2]:0;
+      const delta=prev>0?((Math.abs(last-prev)/prev)*100).toFixed(1):(last>0?'100':'0');
+      return {labels,data:values,isUp:last>=prev,delta,currentScore:last};
     }
     if (method === 'saveBatchSedekah') {
       const auth = await w.BeeSmartDB.getCurrentSession();

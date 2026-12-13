@@ -42,3 +42,14 @@ SQL tersebut memberi izin terbatas berbasis kolom untuk siswa mengubah bagian ju
 
 ### Batas verifikasi
 Pemeriksaan pada paket ini mencakup pemeriksaan sintaks JavaScript dan pencocokan struktur/payload terhadap sumber Apps Script serta skema Supabase yang tersedia. Belum dilakukan uji transaksi langsung pada proyek Supabase atau pengujian akun siswa/orang tua/wali kelas di browser. Karena itu paket ini belum boleh dianggap rilis produksi sampai SQL Tahap 27 dijalankan dan skenario tiap role diuji.
+
+## Tahap 28 — Grafik historis lintas peran
+
+- `getAdvancedChartData(timeframe, habitId, nisnFilter, namaFilter)` kini membaca `habit_entries`, `habit_config`, `profiles`, dan periode aktif dari Supabase.
+- Mendukung grafik `HARIAN`, `MINGGUAN`, dan `BULANAN`, baik skor keseluruhan maupun satu habit.
+- Filter siswa digunakan untuk grafik siswa, orang tua, dan wali kelas; grafik kelas membagi skor dengan jumlah siswa aktif.
+- Grafik dibatasi pada periode aktif dan tanggal sampai hari ini WIB.
+- Tidak mengubah data dan tidak memerlukan SQL tambahan.
+
+### Batas verifikasi Tahap 28
+Pemeriksaan sintaks JavaScript berhasil. Rumus agregasi diselaraskan dengan `getAdvancedChartData` Apps Script asli (skor label, skala habit, rata-rata per siswa, dan pengelompokan waktu). Belum dilakukan uji visual langsung di browser atau uji query dengan akun nyata. Karena itu, verifikasi hasil grafik tetap harus dilakukan pada tiga jenis akun sebelum rilis.
