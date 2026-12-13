@@ -30,8 +30,9 @@
    optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).eq('tanggal',date))
   ]);
   const cfg=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
-  const activeProfiles=profiles.filter(p=>String(p.role||'').toLowerCase().includes('siswa') && (!p.status_siswa || ['aktif','active'].includes(String(p.status_siswa).trim().toLowerCase())) && String(p.nisn||'').trim() && String(p.nama||'').trim());
-  if (!activeProfiles.length && profiles.length) throw new Error('Profil siswa terbaca ('+profiles.length+'), tetapi tidak ada yang lolos filter siswa aktif. Periksa role/status_siswa.');
+  const activeProfiles=profiles.filter(p=>String(p.role||'').toLowerCase().replace(/\s+/g,'').includes('siswa') && (!p.status_siswa || ['aktif','active','1','true'].includes(String(p.status_siswa).trim().toLowerCase())) && String(p.nisn||'').trim() && String(p.nama||'').trim());
+  if (!profiles.length) throw new Error('RPC direktori mengembalikan 0 siswa. Periksa nilai role/status_siswa di profiles dan pastikan SQL Tahap 38 sudah dijalankan.');
+  if (!activeProfiles.length) throw new Error('Profil siswa terbaca ('+profiles.length+'), tetapi tidak ada yang lolos filter aktif. Periksa role/status_siswa.');
   const selected=nisnFilter&&nisnFilter!=='all'?activeProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):activeProfiles;
   const entryMap={};entries.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
   const streakMap={};streaks.forEach(s=>streakMap[String(s.nisn)]=s);
