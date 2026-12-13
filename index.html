@@ -432,17 +432,17 @@
   </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="beesmart-supabase.js?v=40"></script>
-  <script src="beesmart-auth-bridge.js?v=40"></script>
-  <script src="beesmart-student-read.js?v=40"></script>
-  <script src="beesmart-teacher-read.js?v=40"></script>
-  <script src="beesmart-public-read.js?v=40"></script>
-  <script src="beesmart-gas-compat.js?v=40"></script>
+  <script src="beesmart-supabase.js?v=42"></script>
+  <script src="beesmart-auth-bridge.js?v=42"></script>
+  <script src="beesmart-student-read.js?v=42"></script>
+  <script src="beesmart-teacher-read.js?v=42"></script>
+  <script src="beesmart-public-read.js?v=42"></script>
+  <script src="beesmart-gas-compat.js?v=42"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
     window.BEESMART_INITIAL_THEME = {mode:'dark', color:'#0BEA38'};
-    window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#f1f5f9', logoUrl:''};
+    window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#0BEA38', logoUrl:''};
     window.BEESMART_BOOT_HABITS = [];
   </script>
 </head>
@@ -2519,12 +2519,12 @@ function simpanTargetSiswa(btn) {
          </div>
          
          <div>
-           <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Warna Latar Mode Siang (Hex Color)</label>
+           <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Warna Aksen Global BeeSmart (Hex Color)</label>
            <div class="flex gap-2">
-             <input type="color" id="settingColorPicker" class="h-[52px] w-16 p-1 rounded cursor-pointer bg-transparent border border-white/10" value="#f1f5f9">
-             <input type="text" id="settingColorHex" class="flex-1 pill-input px-4 py-4 text-xs uppercase font-bold text-white" placeholder="#F1F5F9" value="#f1f5f9">
+             <input type="color" id="settingColorPicker" class="h-[52px] w-16 p-1 rounded cursor-pointer bg-transparent border border-white/10" value="#0BEA38">
+             <input type="text" id="settingColorHex" class="flex-1 pill-input px-4 py-4 text-xs uppercase font-bold text-white" placeholder="#0BEA38" value="#0BEA38">
            </div>
-           <p class="text-[9px] text-slate-400 mt-2 italic">*Catatan: Warna latar ini khusus saat aplikasi berjalan dalam Mode Siang.</p>
+           <p class="text-[9px] text-slate-400 mt-2 italic">*Catatan: Warna ini menjadi aksen global pada seluruh halaman dan perangkat.</p>
          </div>
        </div>
        <div class="flex flex-col justify-end items-end h-full">
@@ -3011,13 +3011,22 @@ function updatePuasaGanti(nisn, tgl) {
 // ================ PENGATURAN TEMA ================
 function simpanPengaturanTema() {
   let mode = document.getElementById('settingModeTema').value;
-  let color = document.getElementById('settingColorHex').value;
-  let btn = document.getElementById('btnSaveTema'); btn.disabled = true; btn.innerText = "MENYIMPAN...";
-  
-  google.script.run.withSuccessHandler(res => {
-    alert(res.message); btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
-    applyTheme(mode, color); 
-  }).saveThemeSettings(mode, color);
+  let color = String(document.getElementById('settingColorHex').value || '').trim();
+  let btn = document.getElementById('btnSaveTema');
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return alert('Masukkan kode warna HEX yang valid, misalnya #0BEA38.');
+  btn.disabled = true; btn.innerText = "MENYIMPAN...";
+  google.script.run
+    .withSuccessHandler(res => {
+      btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
+      if (!res || res.status !== 'success') { alert(res && res.message || 'Pengaturan tema belum berhasil disimpan.'); return; }
+      applyTheme(mode, color);
+      alert(res.message || 'Tema global berhasil disimpan.');
+    })
+    .withFailureHandler(err => {
+      btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
+      alert('Gagal menyimpan tema: ' + (err && err.message ? err.message : err));
+    })
+    .saveThemeSettings(mode, color);
 }
 
 function renderParentEngagement(data) {
@@ -3912,13 +3921,34 @@ function applyHeaderSettings_(s) {
   if(clInput && s.themeColor) { clInput.value = s.themeColor; const hex = document.getElementById('settingColorHex'); if(hex) hex.value = s.themeColor; }
 }
 
+function startThemeRealtimeSync_() {
+  if (window.__beeSmartThemeRealtimeStarted) return;
+  window.__beeSmartThemeRealtimeStarted = true;
+  try {
+    const client = window.BeeSmartDB && window.BeeSmartDB.getClient();
+    if (!client || typeof client.channel !== 'function') return;
+    client.channel('beesmart-global-theme')
+      .on('postgres_changes', { event: '*', schema: 'beesmart', table: 'app_settings' }, function(payload) {
+        const row = payload && (payload.new || payload.old);
+        const key = String(row && (row.setting_key || row.key || row.name) || '').toUpperCase();
+        if (key === 'THEME_MODE' || key === 'THEME_COLOR') {
+          google.script.run.withSuccessHandler(applyHeaderSettings_).getAppSettings();
+        }
+      })
+      .subscribe(function(status) {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Realtime tema belum tersedia; nilai terbaru dimuat saat aplikasi dibuka.');
+      });
+  } catch (e) { console.warn('Realtime tema tidak tersedia:', e); }
+}
+
 function loadHeaderSettings() {
-  // doGet sudah membaca SETTINGS dan menyisipkan hasilnya ke HTML awal.
-  // Gunakan payload itu agar tidak membuat RPC tambahan saat aplikasi dibuka.
-  const boot = window.BEESMART_BOOT_SETTINGS;
-  if (boot && typeof boot === 'object') { applyHeaderSettings_(boot); return; }
-  // Fallback untuk preview HTML/editor atau deployment lama.
-  google.script.run.withSuccessHandler(applyHeaderSettings_).getAppSettings();
+  const boot = window.BEESMART_BOOT_SETTINGS || {appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'dark',themeColor:'#0BEA38',logoUrl:''};
+  applyHeaderSettings_(boot);
+  startThemeRealtimeSync_();
+  google.script.run
+    .withSuccessHandler(function(settings) { if (settings && typeof settings === 'object') applyHeaderSettings_(settings); })
+    .withFailureHandler(function(err) { console.warn('Pengaturan global belum dapat dimuat; menggunakan warna bawaan #0BEA38.', err); })
+    .getAppSettings();
 }
 
 

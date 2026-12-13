@@ -8,13 +8,25 @@
  const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
  async function rows(label,q){const r=await q;if(r.error)throw new Error(label+': '+r.error.message);return r.data||[];}
  async function optional(label,q){try{return {data:await rows(label,q),error:null};}catch(e){return {data:[],error:label+' — '+e.message};}}
- function normalizeDirectory(data){
+ function normalizeDirectory(data, depth){
+   depth=depth||0;
+   if(depth>4||data==null) return [];
    if(Array.isArray(data)) return data;
-   if(data && Array.isArray(data.rows)) return data.rows;
-   if(data && Array.isArray(data.students)) return data.students;
-   if(data && Array.isArray(data.data)) return data.data;
-   if(data && data.result && Array.isArray(data.result)) return data.result;
+   if(typeof data==='string'){try{return normalizeDirectory(JSON.parse(data),depth+1);}catch(_){return [];}}
+   if(typeof data!=='object') return [];
+   const keys=['rows','students','siswa','daftar','directory','student_directory','records','data','result','payload'];
+   for(const key of keys){if(data[key]!==undefined){const found=normalizeDirectory(data[key],depth+1);if(found.length||Array.isArray(data[key]))return found;}}
    return [];
+ }
+ function normalizeStudent(p){
+   const get=(keys,fallback)=>{for(const k of keys){if(p&&p[k]!==undefined&&p[k]!==null&&String(p[k]).trim()!=='')return p[k];}return fallback;};
+   const nisn=String(get(['nisn','NISN','student_nisn','nomor_induk'],'')).trim();
+   const nama=String(get(['nama','name','nama_siswa','nama_lengkap','full_name','student_name'],'')).trim();
+   const role=String(get(['role','user_role','jenis_akun','account_type'],'siswa')).trim();
+   let status=String(get(['status_siswa','status','student_status','active_status'],'')).trim();
+   if(!status&&typeof(p&&p.is_active)==='boolean')status=p.is_active?'aktif':'nonaktif';
+   if(!status)status='aktif';
+   return {nisn,nama,role,status_siswa:status};
  }
  async function getDirectory(client){
    const diagnostics={}; let rpcRows=[];
@@ -26,14 +38,13 @@
      if(rpc.error) diagnostics.rpcError=rpc.error.message;
      else { rpcRows=normalizeDirectory(rpc.data); diagnostics.rpcShape=Array.isArray(rpc.data)?'array':typeof rpc.data; diagnostics.rpcCount=rpcRows.length; }
    } catch(e){diagnostics.rpcError=e.message;}
-   const clean=rpcRows.map(p=>({nisn:String(p.nisn||p.NISN||'').trim(),nama:String(p.nama||p.name||p.nama_siswa||'').trim(),role:String(p.role||'siswa'),status_siswa:String(p.status_siswa||p.status||'aktif')}))
-     .filter(p=>p.nisn&&p.nama&&['aktif','active'].includes(p.status_siswa.toLowerCase())&&p.role.toLowerCase().includes('siswa'));
+   const clean=rpcRows.map(normalizeStudent).filter(p=>p.nisn&&p.nama&&['aktif','active','true','1'].includes(p.status_siswa.toLowerCase())&&(/siswa|student/i.test(p.role)));
    if(clean.length){diagnostics.source='rpc';return {rows:clean,source:'public.beesmart_teacher_student_directory',diagnostic:diagnostics};}
    // Query langsung pada schema beesmart; RLS tetap aktif dan menjadi batas akses.
    try {
      const direct=await rows('SELECT profiles ditolak',client.schema('beesmart').from('profiles').select('nisn,nama,role,status_siswa').ilike('role','%siswa%').order('nama',{ascending:true}));
      diagnostics.directCount=direct.length;
-     const filtered=direct.map(p=>({nisn:String(p.nisn||'').trim(),nama:String(p.nama||'').trim(),role:String(p.role||'siswa'),status_siswa:String(p.status_siswa||'aktif')})).filter(p=>p.nisn&&p.nama&&['aktif','active'].includes(p.status_siswa.toLowerCase()));
+      const filtered=direct.map(normalizeStudent).filter(p=>p.nisn&&p.nama&&['aktif','active','true','1'].includes(p.status_siswa.toLowerCase())&&(/siswa|student/i.test(p.role)));
      if(filtered.length){diagnostics.source='direct-rls';return {rows:filtered,source:'beesmart.profiles (RLS)',diagnostic:diagnostics};}
    } catch(e){diagnostics.directError=e.message;}
    throw new Error('Direktori wali kelas kosong. Diagnostik: '+JSON.stringify(diagnostics)+'. Periksa hasil RPC dan kebijakan SELECT RLS; jangan menonaktifkan RLS.');
@@ -57,7 +68,7 @@
    optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).eq('tanggal',date))
   ]);
   const cfg=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
-  const activeProfiles=profiles.filter(p=>String(p.role||'siswa').toLowerCase().includes('siswa')&&['aktif','active'].includes(String(p.status_siswa||'aktif').trim().toLowerCase())&&p.nisn&&p.nama);
+  const activeProfiles=profiles.map(normalizeStudent).filter(p=>/siswa|student/i.test(p.role)&&['aktif','active','true','1'].includes(String(p.status_siswa||'aktif').trim().toLowerCase())&&p.nisn&&p.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
   if(!activeProfiles.length)throw new Error('Direktori mengembalikan '+profiles.length+' baris, tetapi tidak ada profil siswa aktif lengkap.');
   const selected=nisnFilter&&nisnFilter!=='all'?activeProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):activeProfiles;
   const entryMap={};entries.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
