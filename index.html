@@ -112,9 +112,11 @@
 
     :root {
       /* TEMA MODE MALAM (DEFAULT: UNGU ORIGINAL) */
-      --base-1: var(--custom-bg, #0f172a);
-      --base-2: var(--custom-bg, #1e1b4b);
-      --base-3: var(--custom-bg, #311042);
+      --base-1: #052e16;
+      --base-2: #064e3b;
+      --base-3: #022c22;
+      --brand-accent: #0BEA38;
+      --brand-on-accent: #052e16;
       
       /* Kaca premium menyatu */
       --glass-bg: rgba(255, 255, 255, 0.03); 
@@ -131,9 +133,11 @@
     
     /* --- TEMA MODE SIANG: ULTRA-CLEAN MODERN (VERCEL/APPLE STYLE) --- */
     body.theme-light {
-      --base-1: var(--custom-bg, #f8fafc); 
-      --base-2: var(--custom-bg, #f1f5f9); 
-      --base-3: var(--custom-bg, #e2e8f0);
+      --base-1: #f0fdf4; 
+      --base-2: #ffffff; 
+      --base-3: #dcfce7;
+      --brand-accent: #0BEA38;
+      --brand-on-accent: #052e16;
       
       /* Solid Putih, tidak transparan agar warna latar tidak mengganggu keterbacaan */
       --glass-bg: #ffffff; 
@@ -239,7 +243,7 @@
       color: var(--text-main); border-radius: 1rem; outline: none; 
       transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
     }
-    .pill-input:focus { border-color: var(--custom-bg, #6366f1); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
+    .pill-input:focus { border-color: var(--custom-bg, #0BEA38); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
     
     body.theme-light .pill-input { 
       background-color: #f8fafc !important; 
@@ -256,7 +260,7 @@
     
     /* === TOMBOL UTAMA === */
     .btn-modern { 
-      background: var(--custom-bg, linear-gradient(135deg, #6366f1, #3b82f6)); 
+      background: var(--custom-bg, linear-gradient(135deg, #0BEA38, #08b82b)); 
       color: #ffffff !important; border-radius: 1rem; transition: all 0.3s ease; 
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
       text-align: center; cursor: pointer; border: none; outline: none; 
@@ -437,7 +441,7 @@
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
-    window.BEESMART_INITIAL_THEME = {mode:'dark', color:'#f1f5f9'};
+    window.BEESMART_INITIAL_THEME = {mode:'dark', color:'#0BEA38'};
     window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#f1f5f9', logoUrl:''};
     window.BEESMART_BOOT_HABITS = [];
   </script>
@@ -447,7 +451,7 @@
   <script>
     (function(){
       try {
-        const cfg = window.BEESMART_INITIAL_THEME || {mode:'dark', color:'#f1f5f9'};
+        const cfg = window.BEESMART_INITIAL_THEME || {mode:'dark', color:'#0BEA38'};
         let mode = String(cfg.mode || 'dark').toLowerCase();
         if (mode === 'auto') {
           const hour = new Date().getHours();
@@ -459,6 +463,7 @@
         // Warna global wali kelas diterapkan pada mode siang maupun malam.
         if (cfg.color && /^#[0-9a-f]{6}$/i.test(String(cfg.color).trim())) {
           document.documentElement.style.setProperty('--custom-bg', String(cfg.color).trim());
+          document.documentElement.style.setProperty('--brand-accent', String(cfg.color).trim());
         }
         // Sinkronkan cache lokal dengan pengaturan global yang baru diterima dari server.
         localStorage.setItem('ehs_theme_mode', mode);
@@ -2507,8 +2512,8 @@ function simpanTargetSiswa(btn) {
          <div>
            <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Pilih Mode Tampilan Utama</label>
            <select id="settingModeTema" class="w-full pill-input p-4 text-xs outline-none cursor-pointer border focus:border-purple-500 font-bold bg-slate-800">
-             <option value="dark">Mode Malam (Ungu Paten EHS)</option>
-             <option value="light">Mode Siang (Modern Glassmorphism Terang)</option>
+             <option value="dark">Mode Gelap (Hijau BeeSmart)</option>
+             <option value="light">Mode Terang (Hijau BeeSmart)</option>
              <option value="auto">Mode Otomatis (Mengikuti Jam Siang/Malam)</option>
            </select>
          </div>
@@ -3887,11 +3892,10 @@ function applyTheme(mode, hexColor) {
   }
   // Warna pilihan wali kelas berlaku pada kedua mode. Mode malam sebelumnya
   // menghapus --custom-bg sehingga selalu kembali ke ungu bawaan.
-  if (hexColor && /^#[0-9a-f]{6}$/i.test(String(hexColor).trim())) {
-    document.documentElement.style.setProperty('--custom-bg', String(hexColor).trim());
-  } else {
-    document.documentElement.style.removeProperty('--custom-bg');
-  }
+  const accent = (hexColor && /^#[0-9a-f]{6}$/i.test(String(hexColor).trim())) ? String(hexColor).trim() : '#0BEA38';
+  document.documentElement.style.setProperty('--custom-bg', accent);
+  document.documentElement.style.setProperty('--brand-accent', accent);
+  document.documentElement.style.setProperty('--brand-on-accent', '#052e16');
 }
 
 function applyHeaderSettings_(s) {
