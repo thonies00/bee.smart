@@ -435,7 +435,7 @@
   <script src="beesmart-supabase.js?v=42"></script>
   <script src="beesmart-auth-bridge.js?v=42"></script>
   <script src="beesmart-student-read.js?v=42"></script>
-  <script src="beesmart-teacher-read.js?v=45"></script>
+  <script src="beesmart-teacher-read.js?v=46"></script>
   <script src="beesmart-public-read.js?v=42"></script>
   <script src="beesmart-gas-compat.js?v=42"></script>
   <script>
@@ -2813,10 +2813,12 @@ function setPuasaStatus(nisn, val) {
 function toggleGuruHabitReason(id) { const el = document.getElementById(id); if (el) el.classList.toggle('hidden'); }
 
 function fetchGuruDashboardData() {
+  const requestSeq = ++guruDashboardRequestSeq;
   const dateVal = document.getElementById('guruFilterDate').value;
   const filterNisn = document.getElementById('guruSelectSiswa').value;
   
   google.script.run.withSuccessHandler(res => {
+    if (requestSeq !== guruDashboardRequestSeq) return;
     document.getElementById('txtGuruTotalSiswa').innerText = res.totalSiswa;
     document.getElementById('txtGuruSudahMengisi').innerText = res.sudahMengisi;
     document.getElementById('txtGuruBelumMengisi').innerText = res.belumMengisi;
