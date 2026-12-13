@@ -49,7 +49,7 @@
   };
   const warnings=Array.isArray(normalized.readWarnings)?normalized.readWarnings.slice():[];
   if(charts.error||!chartData){warnings.push('Grafik agregat belum tersedia: '+(charts.error&&charts.error.message?charts.error.message:'RPC grafik belum mengembalikan data.'));}
-  return {...normalized,totalSiswa:total,sudahMengisi:completed,belumMengisi:Math.max(0,total-completed),habitsConfig:habits,fullScoreList:score,fullStreakList:streak,belumMengisiList:missing,totalSedekah:Math.max(0,Number(normalized.totalSedekah)||0),tables:safeTables,partial:!!normalized.partial||!chartData,readWarnings:warnings};
+  return {...normalized,totalSiswa:total,sudahMengisi:completed,belumMengisi:Math.max(0,total-completed),habitsConfig:habits,fullScoreList:score,fullStreakList:streak,belumMengisiList:missing,totalSedekah:Math.max(0,Number(normalized.totalSedekah)||0),tables:safeTables,chartData:chartData||null,partial:!!normalized.partial||!chartData,readWarnings:warnings};
  }
  w.BeeSmartPublicRead=Object.freeze({getDashboard,unwrap});
 })(window);

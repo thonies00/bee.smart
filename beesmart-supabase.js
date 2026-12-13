@@ -101,7 +101,9 @@
     }
     // Pesan tidak membocorkan apakah akun terdaftar, tetapi memberi petunjuk aman.
     if (lastError && /fetch|network|timeout|load failed/i.test(String(lastError.message || lastError))) {
-      throw new Error('Tidak dapat menghubungi layanan login Supabase. Periksa koneksi internet lalu coba lagi.');
+      // Diagnostik aman: jangan pernah mencatat username, password, access token, atau key.
+      try { console.error('[BeeSmart Auth] Koneksi Supabase gagal', { name: lastError.name || 'Error', message: String(lastError.message || lastError), status: lastError.status || null, code: lastError.code || null, project: CONFIG.SUPABASE_URL }); } catch (_) {}
+      throw new Error('Tidak dapat menghubungi layanan login Supabase. Periksa koneksi internet, pemuatan script, dan konfigurasi jaringan.');
     }
     throw new Error('Login gagal. Pastikan username/NISN sesuai dengan akun yang dipindahkan ke Supabase dan kata sandi benar. Jika tetap gagal, periksa pemetaan Auth pada TAHAP37_DIAGNOSTIK_AKUN_AUTH.sql.');
   }
