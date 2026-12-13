@@ -3543,7 +3543,7 @@ function kirimValidasiOrangTua() {
     // Server sudah menyimpan dan memverifikasi data. Perbarui seluruh state
     // dan komponen yang terlihat segera, tanpa menunggu refresh atau alert().
     const savedDate = String(res.tanggal || payload.tanggal);
-    const savedStatus = String(res.status || payload.status);
+    const savedStatus = String(res.validationStatus || payload.status);
     const savedRecord = {
       status: savedStatus,
       catatan: payload.catatan,

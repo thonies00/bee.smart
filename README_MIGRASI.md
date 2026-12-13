@@ -22,3 +22,23 @@ D. Orang tua, jurnal, validasi, sedekah, puasa, presensi.
 E. Ekspor, arsip, reset periode; wajib diuji dengan backup dan aturan retensi data.
 
 Jangan menaruh `service_role` key di HTML/JavaScript. Browser hanya boleh memakai publishable/anon key; operasi istimewa harus melalui RPC/Edge Function yang tervalidasi.
+
+## Tahap 27 — Adapter data operasional tambahan
+
+Perubahan pada tahap ini:
+- Adapter Supabase untuk `saveSiswaJournal`, `saveParentJournalResponse`, `saveTeacherNote`, `saveBatchPresensi`, `saveBatchPuasa`, `updatePuasaStatus`, `saveParentValidation`, dan `clearStreakNotif`.
+- Jurnal siswa diperbarui per pasangan siswa + tanggal aktif tanpa menimpa kolom jurnal lain.
+- Tanggapan orang tua hanya memperbarui kolom tanggapan pada jurnal anak yang terhubung ke akun orang tua.
+- Presensi dan puasa diperbarui berdasarkan periode + siswa + tanggal (serta jenis puasa), sehingga pengiriman ulang tidak menambah baris ganda pada pasangan yang sama.
+- Validasi orang tua menggunakan pasangan periode + siswa + tanggal; status validasi dikembalikan terpisah dari status keberhasilan API.
+- Perbaikan pemanggilan objek Supabase pada adapter dan perhitungan akhir bulan untuk pencatatan sedekah.
+
+### Langkah database wajib sebelum mengaktifkan Tahap 27
+1. Buka Supabase SQL Editor.
+2. Jalankan seluruh isi `TAHAP27_RLS_JOURNAL_NOTIF.sql`.
+3. Pastikan query selesai tanpa error.
+
+SQL tersebut memberi izin terbatas berbasis kolom untuk siswa mengubah bagian jurnal miliknya dan orang tua mengubah kolom tanggapan saja. Pembersihan notifikasi streak dilakukan melalui RPC yang memeriksa kepemilikan siswa/wali kelas; bukan membuka UPDATE langsung pada tabel `streak_status`.
+
+### Batas verifikasi
+Pemeriksaan pada paket ini mencakup pemeriksaan sintaks JavaScript dan pencocokan struktur/payload terhadap sumber Apps Script serta skema Supabase yang tersedia. Belum dilakukan uji transaksi langsung pada proyek Supabase atau pengujian akun siswa/orang tua/wali kelas di browser. Karena itu paket ini belum boleh dianggap rilis produksi sampai SQL Tahap 27 dijalankan dan skenario tiap role diuji.
