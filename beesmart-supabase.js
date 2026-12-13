@@ -26,7 +26,7 @@
         detectSessionInUrl: true,
         flowType: 'pkce'
       },
-      global: { headers: { 'x-client-info': 'beesmart-web/1.0-stage25' } }
+      global: { headers: { 'x-client-info': 'beesmart-web/1.0-stage46-migration' } }
     });
     return client;
   }
