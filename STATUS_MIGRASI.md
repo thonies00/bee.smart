@@ -66,3 +66,16 @@ Dari 36 nama fungsi Apps Script yang terdeteksi dipanggil oleh halaman, tujuh en
 - Semua inline script pada `index.html`, `JavaScript.html`, `WaliKelas.html`, `Siswa.html`, `OrangTua.html`, dan `DasborPublik.html`: lulus pemeriksaan sintaks.
 - ZIP: lulus `zip -T`.
 - Belum diuji terhadap transaksi nyata Supabase, pembukaan file di Excel/Adobe Reader, ataupun hak akses RLS akun sekolah. Tahap ini belum dinyatakan siap produksi.
+
+
+## Tahap 34 — dashboard orang tua, analitik siswa, dan penguncian reset legacy
+- [x] `getOrangTuaDashboardData` diarahkan ke Supabase dengan verifikasi role orang tua, relasi `isParent`, dan NISN anak yang sama dengan profil Auth.
+- [x] Kalender 30 hari, ringkasan status habit, validasi, jurnal, narasi habit, dan catatan wali kelas dibaca dari tabel Supabase.
+- [x] `getSiswaAnalyticsTables` diarahkan ke Supabase; hanya siswa pemilik data yang dapat membaca analitik.
+- [x] Grafik harian/mingguan/bulanan menghitung tanggal tanpa pengisian sebagai nol; distribusi jawaban habit memakai hari yang seluruh habit aktifnya lengkap.
+- [x] Perbaikan kolom periode modul siswa dari `start_date` menjadi `tanggal_mulai` sesuai skema tabel `beesmart.monitoring_periods`.
+- [x] `resetAllMonitoringData` ditangkap adapter dan ditolak secara eksplisit; pemanggilan legacy tidak diteruskan ke Google Apps Script dan tidak menghapus data.
+- [ ] Uji live akun siswa dan orang tua, termasuk RLS dan kecocokan jumlah/isi data dengan database produksi.
+- [ ] Reset tetap hanya boleh melalui RPC Supabase dengan receipt backup terverifikasi.
+
+Validasi lokal Tahap 34: `node --check` pada adapter dan modul siswa; pemeriksaan inline script HTML; integritas ZIP. Validasi lokal bukan pengganti uji transaksi Supabase.

@@ -11,11 +11,14 @@
  async function query(label,q){const r=await q;if(r.error)throw new Error(label+': '+r.error.message);return r.data||[];}
  async function optional(label,q){try{return {data:await query(label,q),error:null};}catch(e){return {data:[],error:e.message};}}
  const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
- async function getDashboard(){
+ async function getDashboard(parentMode){
    const auth=await w.BeeSmartDB.getCurrentSession();
-   if(!auth||!auth.profile||String(auth.profile.role).toLowerCase()!=='siswa'||!auth.profile.nisn)throw new Error('Dashboard ini hanya untuk akun siswa yang sudah login.');
+   const role=String(auth&&auth.profile&&auth.profile.role||'').toLowerCase();
+   const isStudent=role==='siswa';
+   const isAuthorizedParent=!!(parentMode&&auth&&auth.profile&&auth.profile.isParent&&auth.profile.nisn);
+   if(!auth||!auth.profile||(!isStudent&&!isAuthorizedParent)||!auth.profile.nisn)throw new Error('Dashboard ini hanya untuk akun siswa atau orang tua yang terhubung ke siswa.');
    const c=db(),nisn=String(auth.profile.nisn),t=today(),month=monthOf(t);
-   const periods=await query('Periode pemantauan gagal dibaca',c.from('monitoring_periods').select('*').order('start_date',{ascending:false}));
+   const periods=await query('Periode pemantauan gagal dibaca',c.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false}));
    const period=(periods||[]).find(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true)||null;
    if(!period)return {status:'success',profile:auth.profile,period:null,habits:[],history:[],streak:null,partial:true,notice:'Belum ada periode pemantauan aktif.'};
    // period_id adalah kunci relasi pada skema migrasi BeeSmart.
@@ -52,5 +55,6 @@
    const errors=[sedekah,journals,presensi,puasa,validations].filter(x=>x.error).map(x=>x.error);
    return {status:'success',profile:auth.profile,period,streakCount:num(streak&&streak.streak_count),streak:streak||null,notifLevel:streak&&streak.notif||'',isDimmed:false,missedDates:[],todayScore:todayRow?todayRow.totalSkor:0,rataSkorBulanIni:avg,history,habitsConfig:cfg,sedekahBulanIni:sedekahMap[month]||0,sedekahMonthLabel,riwayatSedekah:Object.keys(sedekahMap).sort().reverse().map(k=>({bulan:new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(k+'-01T12:00:00+07:00')),nominal:sedekahMap[k]})),pesanOrtu:Object.keys(validasiMap).sort().reverse().map(k=>({tgl:k,pesan:validasiMap[k].catatan})).filter(x=>x.pesan),validasiOrtu:validasiMap,jurnalBulanIni:jurnalBulanIni.reverse(),presensiBulanIni,statusHariIni:todayPresensi?todayPresensi.status:'',riwayatPresensi,tanggunganPuasa:puasaRows.filter(x=>String(x.status).toLowerCase().includes('tidak')).map(x=>({tgl:x.tgl,jenis:x.jenis})),riwayatPuasa:puasaRows.reverse(),today:t,completeToday,partial:errors.length>0,readWarnings:errors,analyticsAvailable:true};
  }
- w.BeeSmartStudentRead=Object.freeze({getDashboard});
+ async function getDashboardForParent(){return getDashboard(true);}
+ w.BeeSmartStudentRead=Object.freeze({getDashboard,getDashboardForParent});
 })(window);

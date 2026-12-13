@@ -18,9 +18,9 @@ Tanggal: 13 Desember 2026. Basis pemeriksaan: file HTML yang dipaketkan (`index.
 
 - `loginUser`: kompatibilitas lama diarahkan ke `BeeSmartAuth.login`; alur utama halaman sudah memakai Supabase Auth langsung.
 - `getSiswaDashboardScoreSummary`: handler Supabase ditambahkan melalui `BeeSmartStudentRead.getDashboard()`.
-- `getOrangTuaDashboardData`: belum dimigrasikan. Belum ada modul baca orang tua khusus di paket ini; jangan mengganti dengan query generik karena relasi akun orang tua ke anak dan RLS harus dipastikan.
-- `getSiswaAnalyticsTables`: belum dimigrasikan. Kontrak tabel analitik (termasuk rata-rata kelas) belum disediakan oleh modul baca siswa saat ini.
-- `resetAllMonitoringData`: tidak dimigrasikan dan tetap dikunci. Jangan mengaktifkan reset berbasis backup browser; RPC reset harus memverifikasi receipt backup server yang benar-benar dapat dibuktikan.
+- `getOrangTuaDashboardData`: dimigrasikan pada Tahap 34. Handler mensyaratkan role orang tua, flag `isParent`, dan NISN yang sama dengan profil Auth; data kalender, jurnal, validasi, dan catatan wali dibaca dari Supabase dengan RLS.
+- `getSiswaAnalyticsTables`: dimigrasikan pada Tahap 34. Handler hanya mengizinkan siswa membaca NISN miliknya; grafik memasukkan tanggal tanpa pengisian sebagai nol dan breakdown habit dihitung dari hari yang seluruh habit-nya lengkap.
+- `resetAllMonitoringData`: tetap sengaja dikunci. Pemanggilan legacy ditangkap adapter dan ditolak dengan pesan eksplisit; tidak diteruskan ke Google Apps Script dan tidak menghapus data. Gunakan RPC reset Supabase yang memerlukan receipt ekspor terverifikasi.
 
 ## Catatan keamanan dan akurasi
 
@@ -32,6 +32,13 @@ Tanggal: 13 Desember 2026. Basis pemeriksaan: file HTML yang dipaketkan (`index.
 6. Backup dihasilkan dan diunduh pada browser; belum ada upload ke Supabase Storage atau pencatatan receipt backup server. Karena itu reset tetap terkunci.
 7. Pengujian lokal hanya mencakup sintaks, bukan transaksi live, hasil RLS, validasi isi file pada aplikasi pembaca, atau kesesuaian angka terhadap seluruh data produksi.
 
+## Tahap 34 — migrasi endpoint dashboard tersisa
+
+- `getOrangTuaDashboardData` sekarang membaca dashboard anak melalui sesi Auth orang tua yang terhubung, bukan menerima NISN bebas. Kalender 30 hari, status habit, jurnal, validasi, catatan wali, dan narasi habit dibentuk dari data Supabase.
+- `getSiswaAnalyticsTables` sekarang membaca habit milik siswa sendiri pada periode aktif, mengelompokkan harian/mingguan/bulanan, memasukkan tanggal kosong sebagai skor nol, dan membentuk distribusi jawaban per habit dari hari lengkap.
+- Pembacaan periode pada modul siswa dibetulkan dari kolom yang tidak ada (`start_date`) ke kolom skema sebenarnya (`tanggal_mulai`).
+- `resetAllMonitoringData` dimasukkan ke daftar endpoint yang ditangkap adapter, tetapi selalu ditolak dengan pesan aman agar pemanggilan lama tidak jatuh kembali ke GAS. Reset hanya boleh melalui RPC Supabase dengan bukti ekspor terverifikasi.
+
 ## Kesimpulan
 
-Tujuh endpoint laporan sudah memiliki implementasi adapter, tetapi tahap ini belum siap produksi sebelum uji integrasi dengan tiga role, pemeriksaan jumlah baris dan total, serta validasi file hasil ekspor dilakukan pada proyek Supabase sekolah. Tiga endpoint sisa di atas masih memerlukan migrasi terpisah.
+Dua endpoint dashboard yang sebelumnya tertinggal kini memiliki handler Supabase. Satu endpoint destruktif lama sengaja tetap nonaktif dan dicegah agar tidak diteruskan ke Google Apps Script. Tahap 34 belum siap produksi sebelum uji akun siswa/orang tua, pemeriksaan RLS, dan pencocokan angka terhadap database aktual.

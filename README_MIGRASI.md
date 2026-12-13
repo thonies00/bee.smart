@@ -82,3 +82,7 @@ Ekspor seluruh riwayat kini tetap menyertakan siswa nonaktif/alumni dan memakai 
 Pembaruan ini menambahkan handler Supabase untuk backup XLSX seluruh/periode, rekap sedekah XLSX/PDF, laporan kelas XLSX/PDF, dan rapor karakter PDF per siswa/seluruh siswa. Data siswa ber-NISN termasuk nonaktif/alumni tetap dicantumkan. XLSX memakai SheetJS; PDF memakai jsPDF CDN yang dimuat saat diperlukan.
 
 Periksa `AUDIT_GOOGLE_APPS_SCRIPT_TAHAP33.md` dan `STATUS_MIGRASI.md` untuk daftar endpoint yang masih belum dimigrasikan. Reset legacy tetap dikunci karena backup browser belum memiliki receipt server yang diverifikasi RPC.
+
+
+## Tahap 34
+Endpoint `getOrangTuaDashboardData` dan `getSiswaAnalyticsTables` kini ditangani Supabase. `resetAllMonitoringData` sengaja diblokir oleh adapter agar tidak menjalankan reset lama melalui Google Apps Script. Pastikan berkas `beesmart-student-read.js`, `beesmart-gas-compat.js`, dan `index.html` diunggah bersama karena versi query string aset sudah dinaikkan. Jangan mengaktifkan reset sampai receipt ekspor server telah diuji.
