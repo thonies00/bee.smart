@@ -31,3 +31,12 @@
 - Pagination laporan memakai pengurutan sekunder berdasarkan `id` untuk hasil yang stabil saat banyak baris memiliki tanggal sama.
 - Validasi statis: `node --check beesmart-gas-compat.js` berhasil.
 - Belum dilakukan uji transaksi langsung terhadap Supabase produksi. Ekspor per-periode individual dan PDF laporan kelas/siswa masih perlu migrasi terpisah.
+
+
+### Tahap 31 — Kelengkapan direktori siswa
+- [x] Filter status aktif di pembacaan direktori wali kelas dihapus.
+- [x] Siswa nonaktif/alumni dengan NISN dan nama tetap masuk daftar.
+- [x] Status profil ditambahkan ke objek siswa sebagai `statusSiswa`.
+- [x] Fallback query profil memakai pagination 1.000 baris.
+- [ ] Jalankan SQL Tahap 31 di Supabase.
+- [ ] Cocokkan hasil diagnostik SQL dengan jumlah profil siswa yang diharapkan; belum dapat diverifikasi tanpa akses langsung ke database.
