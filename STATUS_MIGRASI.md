@@ -79,3 +79,14 @@ Dari 36 nama fungsi Apps Script yang terdeteksi dipanggil oleh halaman, tujuh en
 - [ ] Reset tetap hanya boleh melalui RPC Supabase dengan receipt backup terverifikasi.
 
 Validasi lokal Tahap 34: `node --check` pada adapter dan modul siswa; pemeriksaan inline script HTML; integritas ZIP. Validasi lokal bukan pengganti uji transaksi Supabase.
+
+## Tahap 35 — pagination grafik dan penguncian reset database
+
+- `getAdvancedChartData` kini membaca `habit_config`, `habit_entries`, dan profil siswa dengan pagination stabil melalui helper `allRows`, bukan query tunggal yang dapat terpotong pada batas hasil Supabase.
+- Denominator grafik kelas memakai semua profil ber-role siswa yang memiliki NISN, termasuk nonaktif/alumni, agar konsisten dengan direktori dan laporan. Tanggal tanpa entri tetap bernilai nol.
+- `resetMonitoringPeriodHistory` ditolak oleh adapter. Token yang diregistrasikan browser belum membuktikan file backup tersimpan utuh di server.
+- Ditambahkan `TAHAP35_KUNCI_RESET_DAN_PAGINATION_GRAFIK.sql` untuk mencabut hak EXECUTE `authenticated` pada RPC reset lama. SQL ini tidak menghapus atau mengubah data aplikasi.
+- Reset baru dapat dibuka setelah backup diunggah ke Supabase Storage/server, ukuran/hash/metadata diverifikasi server-side, dan RPC memvalidasi receipt tersebut.
+
+### Batas pengujian
+Pemeriksaan lokal mencakup sintaks JavaScript dan integritas ZIP. Belum dilakukan uji transaksi live, RLS produksi, pembandingan jumlah siswa aktual, atau pembukaan hasil XLSX/PDF pada aplikasi pembaca.

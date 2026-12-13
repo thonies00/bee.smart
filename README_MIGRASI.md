@@ -86,3 +86,10 @@ Periksa `AUDIT_GOOGLE_APPS_SCRIPT_TAHAP33.md` dan `STATUS_MIGRASI.md` untuk daft
 
 ## Tahap 34
 Endpoint `getOrangTuaDashboardData` dan `getSiswaAnalyticsTables` kini ditangani Supabase. `resetAllMonitoringData` sengaja diblokir oleh adapter agar tidak menjalankan reset lama melalui Google Apps Script. Pastikan berkas `beesmart-student-read.js`, `beesmart-gas-compat.js`, dan `index.html` diunggah bersama karena versi query string aset sudah dinaikkan. Jangan mengaktifkan reset sampai receipt ekspor server telah diuji.
+
+## Tahap 35 — pembaruan penting
+
+1. Grafik kelas menggunakan pagination untuk mencegah pemotongan hasil pada batas default Supabase.
+2. Denominator grafik kelas mencakup seluruh profil siswa ber-NISN, termasuk status nonaktif/alumni.
+3. Reset riwayat dikunci pada adapter dan perlu menjalankan `TAHAP35_KUNCI_RESET_DAN_PAGINATION_GRAFIK.sql` di Supabase SQL Editor. SQL hanya mencabut hak eksekusi RPC reset lama; tidak menghapus data.
+4. Jangan mengaktifkan reset sebelum backup benar-benar disimpan dan diverifikasi di sisi server.

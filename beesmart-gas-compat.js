@@ -211,11 +211,8 @@
       if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'resetMonitoringPeriodHistory') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mereset riwayat periode.');
-      const x=args[0]||{},reportKey=String(x.reportKey||'').trim();
-      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) return {status:'error',message:'Penanda ekspor tidak valid. Ekspor laporan seluruh periode terlebih dahulu.'};
-      const r=await db.schema('public').rpc('beesmart_reset_period_history',{p_report_key:reportKey});
-      if(r.error) throw r.error; return r.data||{status:'success',message:'Reset riwayat periode berhasil.'};
+      await current();
+      throw fail('Reset riwayat periode sementara dikunci. Registrasi ekspor saat ini hanya mencatat token dari browser, belum membuktikan bahwa file backup tersimpan utuh di penyimpanan server. Tidak ada data yang dihapus.');
     }
     if (method === 'getAdvancedChartData') {
       const timeframe=String(args[0]||'HARIAN').toUpperCase();
@@ -227,13 +224,15 @@
       const todayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
       const start=String(period.tanggal_mulai||'').slice(0,10);
       if(!validDate(start)) throw fail('Tanggal mulai periode aktif tidak valid.');
-      const [habitResult,entryResult,studentResult]=await Promise.all([
-        db.from('habit_config').select('id,label,pilihan_jawaban,skor_jawaban,is_active').order('created_at',{ascending:true}),
-        db.from('habit_entries').select('nisn,tanggal,habit_id,jawaban,skor').eq('period_id',period.period_id).gte('tanggal',start).lte('tanggal',todayKey),
-        (!nisnFilter || nisnFilter==='all') ? db.from('profiles').select('nisn,nama').ilike('role','%siswa%').in('status_siswa',['Aktif','aktif','Active','active']) : Promise.resolve({data:[],error:null})
+      // Ambil seluruh halaman agar grafik tidak terpotong pada batas default Supabase.
+      // Semua profil siswa ber-NISN menjadi denominator, termasuk nonaktif/alumni,
+      // sehingga grafik kelas konsisten dengan direktori dan laporan.
+      const [habitRows,entryRows,profileRows]=await Promise.all([
+        allRows('habit_config','created_at'),
+        allRows('habit_entries','tanggal'),
+        (!nisnFilter || nisnFilter==='all' || namaFilter) ? allRows('profiles','nama') : Promise.resolve([])
       ]);
-      if(habitResult.error)throw habitResult.error;if(entryResult.error)throw entryResult.error;if(studentResult.error)throw studentResult.error;
-      const habits=(habitResult.data||[]).filter(h=>h.is_active!==false).map(h=>{
+      const habits=(habitRows||[]).filter(h=>h.is_active!==false && String(h.is_active??'true').toLowerCase()!=='false').map(h=>{
         const labels=Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[];
         const scores=Array.isArray(h.skor_jawaban)?h.skor_jawaban:[];
         const options=labels.map((label,i)=>({label:String(label),score:Number(scores[i])||0}));
@@ -243,12 +242,13 @@
       const selectedHabit=habitId!=='all'?habits.find(h=>h.id.toLowerCase()===habitId.toLowerCase()):null;
       if(habitId!=='all'&&!selectedHabit) throw fail('Konfigurasi habit untuk grafik tidak ditemukan.');
       const scoreFor=(h,label)=>{const o=h.options.find(x=>x.label.toLowerCase()===String(label||'').trim().toLowerCase());return o?o.score:0;};
-      const rows=entryResult.data||[];
-      const studentSet=new Set((studentResult.data||[]).map(x=>String(x.nisn||'').trim()).filter(Boolean));
+      const rows=(entryRows||[]).filter(r=>String(r.period_id||'')===String(period.period_id)&&String(r.tanggal||'').slice(0,10)>=start&&String(r.tanggal||'').slice(0,10)<=todayKey);
+      const studentProfiles=(profileRows||[]).filter(x=>roleIs({role:x.role},'siswa')&&String(x.nisn||'').trim());
+      const studentSet=new Set(studentProfiles.map(x=>String(x.nisn||'').trim()));
       const filtered=rows.filter(r=>{
         const n=String(r.nisn||'').trim();
         if(nisnFilter&&nisnFilter!=='all'&&n.toLowerCase()!==nisnFilter.toLowerCase())return false;
-        if(namaFilter){const profile=(studentResult.data||[]).find(x=>String(x.nisn||'').trim()===n);if(!profile||String(profile.nama||'').toLowerCase().replace(/\s+/g,' ').trim()!==namaFilter)return false;}
+        if(namaFilter){const profile=studentProfiles.find(x=>String(x.nisn||'').trim()===n);if(!profile||String(profile.nama||'').toLowerCase().replace(/\s+/g,' ').trim()!==namaFilter)return false;}
         return true;
       });
       const denominator=(nisnFilter&&nisnFilter!=='all')||namaFilter?1:Math.max(1,studentSet.size);
