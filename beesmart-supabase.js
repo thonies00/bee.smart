@@ -70,20 +70,25 @@
     };
   }
   function candidateEmails(username) {
-    const u = cleanUsername(username);
+    const raw = String(username == null ? '' : username).trim();
+    const u = cleanUsername(raw);
     if (!u) return [];
-    return [
+    // Form menerima username/NISN dan juga email Auth bila admin menggunakannya.
+    if (u.includes('@')) return [u];
+    return Array.from(new Set([
       'siswa.' + u + '@login.beesmart.app',
       'ortu.' + u + '@login.beesmart.app',
       'wali.' + u + '@login.beesmart.app'
-    ];
+    ]));
   }
   async function signIn(username, password) {
     const sb = getClient();
     const u = cleanUsername(username);
     if (!u || password == null || String(password) === '') throw new Error('Username dan kata sandi wajib diisi.');
     let lastError = null;
-    for (const email of candidateEmails(u)) {
+    const candidates = candidateEmails(u);
+    if (!candidates.length) throw new Error('Masukkan username, NISN, atau email akun.');
+    for (const email of candidates) {
       const result = await sb.auth.signInWithPassword({ email: email, password: String(password) });
       if (result.error || !result.data || !result.data.user) { lastError = result.error; continue; }
       try {
@@ -94,8 +99,11 @@
         throw err;
       }
     }
-    // Pesan generik mencegah pembocoran apakah username/email tertentu terdaftar.
-    throw new Error('Username atau kata sandi tidak sesuai, atau akun belum aktif di BeeSmart baru.');
+    // Pesan tidak membocorkan apakah akun terdaftar, tetapi memberi petunjuk aman.
+    if (lastError && /fetch|network|timeout|load failed/i.test(String(lastError.message || lastError))) {
+      throw new Error('Tidak dapat menghubungi layanan login Supabase. Periksa koneksi internet lalu coba lagi.');
+    }
+    throw new Error('Login gagal. Pastikan username/NISN sesuai dengan akun yang dipindahkan ke Supabase dan kata sandi benar. Jika tetap gagal, periksa pemetaan Auth pada TAHAP37_DIAGNOSTIK_AKUN_AUTH.sql.');
   }
   async function getCurrentSession() {
     const sb = getClient();
