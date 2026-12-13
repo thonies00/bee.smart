@@ -18,6 +18,17 @@
     const validDate = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x||'').slice(0,10));
     const inPeriod = (d,p) => validDate(d) && String(d).slice(0,10)>=p.tanggal_mulai && (!p.tanggal_selesai || String(d).slice(0,10)<=p.tanggal_selesai);
     const requireTeacher = async () => { const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat membuat laporan.'); return a; };
+    const assertStudentNisns = async (values) => {
+      const wanted=[...new Set((values||[]).map(v=>String(v||'').trim()).filter(Boolean))];
+      if(!wanted.length) throw fail('Tidak ada NISN siswa yang valid.');
+      if(wanted.length>500) throw fail('Jumlah siswa dalam satu penyimpanan melebihi batas 500.');
+      const q=await db.from('profiles').select('nisn,role').in('nisn',wanted);
+      if(q.error) throw q.error;
+      const found=new Set((q.data||[]).filter(r=>roleIs({role:r.role},'siswa')).map(r=>String(r.nisn||'').trim()));
+      const missing=wanted.filter(n=>!found.has(n));
+      if(missing.length) throw fail('Penyimpanan dibatalkan. Ada '+missing.length+' NISN yang tidak cocok dengan profil siswa di database. Periksa daftar siswa terlebih dahulu.');
+      return wanted;
+    };
     const allRows = async (table, order='id') => { const out=[],size=1000; for(let from=0;;from+=size){let q=db.from(table).select('*'); if(order)q=q.order(order,{ascending:true}); if(order!=='id')q=q.order('id',{ascending:true}); q=q.range(from,from+size-1); const r=await q; if(r.error)throw r.error; const batch=r.data||[];out.push(...batch);if(batch.length<size)break;} return out; };
     const activePeriodRows = async () => { const q=await db.from('monitoring_periods').select('*').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1);if(q.error)throw q.error;const p=(q.data||[])[0];if(!p)throw fail('Tidak ada periode pemantauan aktif.');return p; };
     const xlsxBase64 = (sheets, filename) => { if(!w.XLSX)throw fail('Pustaka Excel belum dimuat. Muat ulang halaman dan periksa koneksi internet.');const wb=w.XLSX.utils.book_new();Object.keys(sheets).forEach(name=>{const rows=sheets[name]||[];const ws=w.XLSX.utils.aoa_to_sheet(rows.length?rows:[['Tidak ada data']]);w.XLSX.utils.book_append_sheet(wb,ws,String(name).slice(0,31));});return {status:'success',data:w.XLSX.write(wb,{bookType:'xlsx',type:'base64'}),filename,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}; };
@@ -287,6 +298,7 @@
       const period=await activePeriod();
       const clean=batch.map(x=>({nisn:String(x&&x.nisn||'').trim(),nama:String(x&&x.nama||'').trim(),tanggal:String(x&&x.tanggal||'').slice(0,10),nominal:Number(x&&x.nominal),catatan:String(x&&x.catatan||'-').trim()}));
       if(clean.some(x=>!x.nisn||!validDate(x.tanggal)||!Number.isFinite(x.nominal)||x.nominal<=0))return {status:'error',message:'Data sedekah tidak valid. Periksa NISN, tanggal, dan nominal.'};
+      await assertStudentNisns(clean.map(x=>x.nisn));
       if(clean.some(x=>!inPeriod(x.tanggal,period)))return {status:'error',message:'Ada tanggal sedekah di luar periode pemantauan aktif.'};
       // Menyamakan perilaku dengan Apps Script asli: satu catatan nominal per siswa per bulan.
       // Pembaruan dilakukan pada catatan bulanan terbaru; tidak membuat setoran ganda.
@@ -404,6 +416,7 @@
     if (method === 'saveTeacherNote') {
       const a=await current(),p=a.profile,x=args[0]||{}; if(!roleIs(p,'wali')) throw fail('Hanya wali kelas yang dapat mengirim catatan.');
       const nisn=String(x.nisn||'').trim(),period=await activePeriod(),d=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+      if(nisn) await assertStudentNisns([nisn]);
       const kategori=String(x.kategori||'').trim(),catatan=String(x.catatan||'').trim();if(!nisn||!inPeriod(d,period)) return {status:'error',message:'Identitas siswa atau periode pemantauan tidak valid.'};if(!catatan)return {status:'error',message:'Isi catatan sebelum mengirim.'};
       const r=await db.from('teacher_notes').insert({period_id:period.period_id,nisn,nama_siswa:String(x.namaSiswa||'').trim(),tanggal:d,kategori,catatan,created_by:p.id}).select('id').single();
       if(r.error)throw r.error;if(!r.data)throw fail('Catatan belum dapat diverifikasi tersimpan.'); return {status:'success',message:'Pesan terkirim ke Orang Tua.',id:r.data.id};
@@ -411,6 +424,7 @@
     if (method === 'saveBatchPresensi') {
       const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat mencatat presensi.');
       const batch=args[0],period=await activePeriod(); if(!Array.isArray(batch)||!batch.length)return {status:'error',message:'Tidak ada data presensi untuk disimpan.'};
+      await assertStudentNisns(batch.map(x=>x&&x.nisn));
       const latest=new Map();for(const x of batch){if(!x||!String(x.nisn||'').trim()||!String(x.status||'').trim()||!inPeriod(x.tanggal,period))return {status:'error',message:'Data presensi tidak lengkap atau tanggal di luar periode aktif.'};const d=String(x.tanggal).slice(0,10);latest.set(d+'|'+String(x.nisn).trim(),{period_id:period.period_id,nisn:String(x.nisn).trim(),nama:String(x.nama||'').trim(),tanggal:d,status:String(x.status).trim(),keterangan:String(x.keterangan||'-').trim(),updated_at:new Date().toISOString()});}
       let updated=0,inserted=0;for(const item of latest.values()){const q=await db.from('presensi_logs').select('id,created_at').eq('period_id',period.period_id).eq('nisn',item.nisn).eq('tanggal',item.tanggal).order('created_at',{ascending:false}).limit(1);if(q.error)throw q.error;if((q.data||[]).length){const u=await db.from('presensi_logs').update(item).eq('id',q.data[0].id).select('id').maybeSingle();if(u.error)throw u.error;if(!u.data)throw fail('Perubahan presensi belum terkonfirmasi tersimpan.');updated++;}else{const r=await db.from('presensi_logs').insert(item).select('id').single();if(r.error)throw r.error;if(!r.data)throw fail('Presensi belum terkonfirmasi tersimpan.');inserted++;}}
       return {status:'success',message:'Presensi tersimpan otomatis.',updated,inserted};
@@ -420,12 +434,14 @@
       const x=args[0]||{},period=await activePeriod(),d=String(x.tanggal||'').slice(0,10),jenis=String(x.jenis||'').trim();
       if(!inPeriod(d,period)||!jenis||!Array.isArray(x.data)||!x.data.length)return {status:'error',message:'Data atau tanggal puasa tidak valid.'};
       if(x.data.some(item=>!item||!String(item.nisn||'').trim()||!String(item.status||'').trim()))return {status:'error',message:'Ada siswa dengan NISN atau status puasa yang kosong. Tidak ada data yang disimpan.'};
+      await assertStudentNisns(x.data.map(item=>item.nisn));
       let updated=0,inserted=0;for(const item of x.data){const nisn=String(item.nisn).trim(),payload={period_id:period.period_id,nisn,nama:String(item.nama||'').trim(),tanggal:d,jenis_puasa:jenis,status:String(item.status).trim(),updated_at:new Date().toISOString()};const q=await db.from('puasa_logs').select('id,created_at').eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).eq('jenis_puasa',jenis).order('created_at',{ascending:false}).limit(1);if(q.error)throw q.error;if((q.data||[]).length){const u=await db.from('puasa_logs').update(payload).eq('id',q.data[0].id).select('id').maybeSingle();if(u.error)throw u.error;if(!u.data)throw fail('Perubahan catatan puasa belum terkonfirmasi tersimpan.');updated++;}else{const r=await db.from('puasa_logs').insert(payload).select('id').single();if(r.error)throw r.error;if(!r.data)throw fail('Catatan puasa belum terkonfirmasi tersimpan.');inserted++;}}
       return {status:'success',message:'Catatan puasa berhasil disimpan.',updated,inserted};
     }
     if (method === 'updatePuasaStatus') {
       const a=await current(); if(!roleIs(a.profile,'wali'))throw fail('Hanya wali kelas yang dapat memperbarui tanggungan puasa.');
       const x=args[0]||{},period=await activePeriod(),d=String(x.tanggal||'').slice(0,10),nisn=String(x.nisn||'').trim();if(!nisn||!inPeriod(d,period))return {status:'error',message:'Identitas siswa atau tanggal puasa tidak valid.'};
+      await assertStudentNisns([nisn]);
       const u=await db.from('puasa_logs').update({status:'Sudah Diganti',updated_at:new Date().toISOString()}).eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).select('id');if(u.error)throw u.error;if(!u.data||!u.data.length)return {status:'error',message:'Catatan puasa untuk siswa dan tanggal tersebut tidak ditemukan.'};return {status:'success',message:'Tanggungan berhasil diperbarui.',updated:u.data.length};
     }
     if (method === 'saveParentValidation') {
