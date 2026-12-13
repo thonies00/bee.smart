@@ -102,6 +102,7 @@
     .smart7-login-logo-frame > svg { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; }
 
     /* PENCEGAH FOUC MUTLAK (Menahan transisi saat render pertama) */
+    body.preload { visibility:hidden !important; }
     .preload * {
       -webkit-transition: none !important;
       -moz-transition: none !important;
@@ -459,19 +460,55 @@
     body.theme-light .glass-panel .text-slate-400,
     body.theme-light .glass-panel .text-slate-500 { color: #475569 !important; }
 
-  </style>
+
+    /* BeeSmart Tahap 37 — modern gradient dashboard inspired by the supplied reference. */
+    :root { --bs-gradient-a:#5579e8; --bs-gradient-b:#762ee8; --bs-accent:var(--custom-bg,#6c63ff); }
+    body { background-image:linear-gradient(135deg,var(--bs-gradient-a) 0%,#6658df 48%,var(--bs-gradient-b) 100%) !important; }
+    body::before { background:linear-gradient(145deg,rgba(35,55,140,.10),rgba(68,28,150,.22)) !important; }
+    .glass-header { background:linear-gradient(110deg,rgba(74,111,225,.96),rgba(111,49,205,.96)) !important; border:0 !important; box-shadow:0 12px 34px rgba(28,25,90,.20) !important; }
+    .glass-panel { background:rgba(255,255,255,.94) !important; color:#17213d !important; border:1px solid rgba(255,255,255,.58) !important; border-radius:26px !important; box-shadow:0 14px 36px rgba(31,42,100,.14) !important; backdrop-filter:blur(16px) !important; }
+    .glass-panel h1,.glass-panel h2,.glass-panel h3,.glass-panel label,.glass-panel p { color:inherit; }
+    .btn-modern,button[class*="bg-emerald"],button[class*="bg-green"] { border-radius:16px !important; }
+    .pill-input,select,input,textarea { border-radius:16px !important; }
+    body.theme-light { background-image:linear-gradient(135deg,#eaf0ff 0%,#e9e5ff 52%,#f4eaff 100%) !important; color:#17213d !important; }
+    body.theme-light .glass-panel { background:rgba(255,255,255,.96) !important; color:#17213d !important; }
+    body.theme-light .glass-header { background:linear-gradient(110deg,#5579e8,#762ee8) !important; }
+    body.theme-light .glass-footer { background:rgba(255,255,255,.88) !important; color:#334155 !important; }
+    body:not(.theme-light) { --text-main:#f8faff; --text-muted:#c8d0ee; background-image:linear-gradient(145deg,#17224b 0%,#25245e 52%,#3d1c65 100%) !important; }
+    body:not(.theme-light) .glass-panel { background:rgba(22,29,62,.88) !important; color:#f7f8ff !important; border-color:rgba(160,174,255,.20) !important; }
+    body:not(.theme-light) .glass-panel p,body:not(.theme-light) .glass-panel label,body:not(.theme-light) .glass-panel h1,body:not(.theme-light) .glass-panel h2,body:not(.theme-light) .glass-panel h3 { color:inherit !important; }
+    body:not(.theme-light) input,body:not(.theme-light) select,body:not(.theme-light) textarea { background:rgba(255,255,255,.10) !important; color:#fff !important; border-color:rgba(190,200,255,.24) !important; }
+    body:not(.theme-light) option { background:#20264d; color:#fff; }
+    /* Keep text readable while accent color remains user-selectable from wali kelas settings. */
+    .text-dynamic-muted { color:#66718f !important; }
+    body:not(.theme-light) .text-dynamic-muted { color:#c2cbed !important; }
+  
+    /* Tahap 37: desain dashboard gradient modern, tetap menghormati pilihan warna wali kelas. */
+    :root{--bs-gradient-a:#5579e8;--bs-gradient-b:#762ee8;}
+    body{background-image:linear-gradient(135deg,var(--bs-gradient-a) 0%,#6658df 48%,var(--bs-gradient-b) 100%)!important;}
+    .glass-header{background:linear-gradient(110deg,rgba(74,111,225,.97),rgba(111,49,205,.97))!important;border:0!important;box-shadow:0 12px 34px rgba(28,25,90,.2)!important;}
+    .glass-panel{background:rgba(255,255,255,.95)!important;color:#17213d!important;border:1px solid rgba(255,255,255,.58)!important;border-radius:26px!important;box-shadow:0 14px 36px rgba(31,42,100,.14)!important;backdrop-filter:blur(16px)!important;}
+    body.theme-light{background-image:linear-gradient(135deg,#eaf0ff 0%,#e9e5ff 52%,#f4eaff 100%)!important;color:#17213d!important;}
+    body.theme-light .glass-panel{background:rgba(255,255,255,.96)!important;color:#17213d!important;}
+    body.theme-light .glass-header{background:linear-gradient(110deg,#5579e8,#762ee8)!important;}
+    body:not(.theme-light){background-image:linear-gradient(145deg,#17224b 0%,#25245e 52%,#3d1c65 100%)!important;}
+    body:not(.theme-light) .glass-panel{background:rgba(22,29,62,.91)!important;color:#f7f8ff!important;border-color:rgba(160,174,255,.2)!important;}
+    body:not(.theme-light) input,body:not(.theme-light) select,body:not(.theme-light) textarea{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(190,200,255,.24)!important;}
+    body:not(.theme-light) option{background:#20264d;color:#fff;}
+    body.preload{visibility:hidden!important;}
+</style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="beesmart-supabase.js?v=25"></script>
   <script src="beesmart-auth-bridge.js?v=25"></script>
-<script src="beesmart-teacher-read.js?v=34"></script>
+<script src="beesmart-teacher-read.js?v=37"></script>
   <script src="beesmart-public-read.js?v=31"></script>
   <script src="beesmart-student-read.js?v=29"></script>
-  <script src="beesmart-gas-compat.js?v=35"></script>
+  <script src="beesmart-gas-compat.js?v=37"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
-    window.BEESMART_INITIAL_THEME = {mode:'dark', color:'#f1f5f9'};
+    (function(){let m='dark',c='#6c63ff';try{m=localStorage.getItem('ehs_theme_mode')||m;c=localStorage.getItem('ehs_theme_color')||c;}catch(e){}window.BEESMART_INITIAL_THEME={mode:m,color:c};window.BEESMART_BOOT_SETTINGS={appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:m,themeColor:c,logoUrl:''};})();
     window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#f1f5f9', logoUrl:''};
     window.BEESMART_BOOT_HABITS = [];
   </script>
@@ -498,10 +535,7 @@
         localStorage.setItem('ehs_theme_mode', mode);
         if (cfg.color) localStorage.setItem('ehs_theme_color', cfg.color);
       } catch(e) { /* fallback CSS default tetap aman */ }
-      setTimeout(function() {
-        const body = document.getElementById('appBody');
-        if (body) body.classList.remove('preload');
-      }, 100);
+      // Tampilan tetap ditahan sampai pengaturan global Supabase selesai dibaca.
     })();
   </script>
   <header class="glass-header sticky top-0 z-40">
@@ -3947,13 +3981,13 @@ function loadHeaderSettings() {
   // Payload boot hanya fallback bila koneksi belum tersedia, bukan sumber utama.
   const boot = window.BEESMART_BOOT_SETTINGS || {appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'light',themeColor:'#1b941d',logoUrl:''};
   if (window.BeeSmartGasCompat && typeof window.BeeSmartGasCompat.call === 'function') {
-    window.BeeSmartGasCompat.call('getAppSettings', []).then(applyHeaderSettings_).catch(err => {
+    window.BeeSmartGasCompat.call('getAppSettings', []).then(s => { applyHeaderSettings_(s); document.getElementById('appBody')?.classList.remove('preload'); }).catch(err => {
       console.error('[BeeSmart] Gagal memuat pengaturan lintas perangkat:', err);
-      applyHeaderSettings_(boot);
+      applyHeaderSettings_(boot); document.getElementById('appBody')?.classList.remove('preload');
     });
     return;
   }
-  google.script.run.withSuccessHandler(applyHeaderSettings_).withFailureHandler(() => applyHeaderSettings_(boot)).getAppSettings();
+  google.script.run.withSuccessHandler(s => { applyHeaderSettings_(s); document.getElementById('appBody')?.classList.remove('preload'); }).withFailureHandler(() => { applyHeaderSettings_(boot); document.getElementById('appBody')?.classList.remove('preload'); }).getAppSettings();
 }
 
 

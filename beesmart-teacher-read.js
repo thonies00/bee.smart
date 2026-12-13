@@ -19,7 +19,7 @@
   if(!period)return {status:'success',period:null,totalSiswa:0,sudahMengisi:0,belumMengisi:0,siswaList:[],partial:true,notice:'Belum ada periode pemantauan aktif.'};
   const pid=period.period_id||period.id;if(!pid)throw new Error('ID periode aktif tidak ditemukan.');
   const [profiles,habits,entries,streaks,sedekah,validations,journals,presensi,puasa]=await Promise.all([
-   rows('Profil siswa gagal dibaca',c.from('profiles').select('nisn,nama,role,status_siswa,auth_user_id').ilike('role','%siswa%').order('nama').limit(1000)),
+   rows('Daftar siswa gagal dibaca (RPC wali kelas)',c.schema('public').rpc('beesmart_teacher_student_directory')),
    rows('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
    rows('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('period_id',pid).eq('tanggal',date)),
    rows('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid)),
