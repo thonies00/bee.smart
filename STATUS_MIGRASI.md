@@ -40,3 +40,8 @@
 - [x] Fallback query profil memakai pagination 1.000 baris.
 - [ ] Jalankan SQL Tahap 31 di Supabase.
 - [ ] Cocokkan hasil diagnostik SQL dengan jumlah profil siswa yang diharapkan; belum dapat diverifikasi tanpa akses langsung ke database.
+
+
+## Audit endpoint laporan — 13 Desember 2026
+
+Audit lanjutan menemukan tujuh endpoint laporan yang masih dipanggil UI tetapi belum memiliki handler di `beesmart-gas-compat.js`: `exportMonitoringBackupExcel`, `generateSedekahRekapExcel`, `generateSedekahRekapPDF`, `generateLaporanKelasExcel`, `generateLaporanKelasPDF`, `generateRaporSiswaPDF`, dan `generateRaporSemuaSiswaPDF`. Karena itu, fitur-fitur tersebut belum dapat dinyatakan termigrasi/berfungsi. Rincian dan kriteria uji ada di `AUDIT_ENDPOINT_GOOGLE_APPS_SCRIPT.md`. Jangan menjalankan reset produksi sebelum backup XLSX benar-benar dibuat, diunduh, dan diverifikasi.
