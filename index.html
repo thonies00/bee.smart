@@ -2519,12 +2519,12 @@ function simpanTargetSiswa(btn) {
          </div>
          
          <div>
-           <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Warna Aksen Global BeeSmart (Hex Color)</label>
+           <label class="block text-[10px] text-purple-300 font-bold mb-2 uppercase tracking-widest">Warna Latar Mode Siang (Hex Color)</label>
            <div class="flex gap-2">
              <input type="color" id="settingColorPicker" class="h-[52px] w-16 p-1 rounded cursor-pointer bg-transparent border border-white/10" value="#0BEA38">
              <input type="text" id="settingColorHex" class="flex-1 pill-input px-4 py-4 text-xs uppercase font-bold text-white" placeholder="#0BEA38" value="#0BEA38">
            </div>
-           <p class="text-[9px] text-slate-400 mt-2 italic">*Catatan: Warna ini menjadi aksen global pada seluruh halaman dan perangkat.</p>
+           <p class="text-[9px] text-slate-400 mt-2 italic">*Catatan: Warna latar ini khusus saat aplikasi berjalan dalam Mode Siang.</p>
          </div>
        </div>
        <div class="flex flex-col justify-end items-end h-full">
@@ -2813,10 +2813,12 @@ function setPuasaStatus(nisn, val) {
 function toggleGuruHabitReason(id) { const el = document.getElementById(id); if (el) el.classList.toggle('hidden'); }
 
 function fetchGuruDashboardData() {
+  const requestSeq = ++guruDashboardRequestSeq;
   const dateVal = document.getElementById('guruFilterDate').value;
   const filterNisn = document.getElementById('guruSelectSiswa').value;
   
   google.script.run.withSuccessHandler(res => {
+    if (requestSeq !== guruDashboardRequestSeq) return;
     document.getElementById('txtGuruTotalSiswa').innerText = res.totalSiswa;
     document.getElementById('txtGuruSudahMengisi').innerText = res.sudahMengisi;
     document.getElementById('txtGuruBelumMengisi').innerText = res.belumMengisi;
@@ -3011,22 +3013,18 @@ function updatePuasaGanti(nisn, tgl) {
 // ================ PENGATURAN TEMA ================
 function simpanPengaturanTema() {
   let mode = document.getElementById('settingModeTema').value;
-  let color = String(document.getElementById('settingColorHex').value || '').trim();
-  let btn = document.getElementById('btnSaveTema');
-  if (!/^#[0-9a-f]{6}$/i.test(color)) return alert('Masukkan kode warna HEX yang valid, misalnya #0BEA38.');
-  btn.disabled = true; btn.innerText = "MENYIMPAN...";
-  google.script.run
-    .withSuccessHandler(res => {
-      btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
-      if (!res || res.status !== 'success') { alert(res && res.message || 'Pengaturan tema belum berhasil disimpan.'); return; }
-      applyTheme(mode, color);
-      alert(res.message || 'Tema global berhasil disimpan.');
-    })
-    .withFailureHandler(err => {
-      btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
-      alert('Gagal menyimpan tema: ' + (err && err.message ? err.message : err));
-    })
-    .saveThemeSettings(mode, color);
+  let color = document.getElementById('settingColorHex').value;
+  let btn = document.getElementById('btnSaveTema'); btn.disabled = true; btn.innerText = "MENYIMPAN...";
+  
+  google.script.run.withSuccessHandler(res => {
+    btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
+    if (!res || res.status === 'error') { alert((res && res.message) || 'Pengaturan tema gagal disimpan.'); return; }
+    alert(res.message || 'Tema berhasil disimpan.');
+    applyTheme(mode, color);
+  }).withFailureHandler(err => {
+    btn.disabled = false; btn.innerText = "TERAPKAN TEMA SEKARANG";
+    alert('Tema gagal disimpan ke server: ' + (err && err.message ? err.message : err));
+  }).saveThemeSettings(mode, color);
 }
 
 function renderParentEngagement(data) {
@@ -3921,34 +3919,35 @@ function applyHeaderSettings_(s) {
   if(clInput && s.themeColor) { clInput.value = s.themeColor; const hex = document.getElementById('settingColorHex'); if(hex) hex.value = s.themeColor; }
 }
 
-function startThemeRealtimeSync_() {
-  if (window.__beeSmartThemeRealtimeStarted) return;
-  window.__beeSmartThemeRealtimeStarted = true;
-  try {
-    const client = window.BeeSmartDB && window.BeeSmartDB.getClient();
-    if (!client || typeof client.channel !== 'function') return;
-    client.channel('beesmart-global-theme')
-      .on('postgres_changes', { event: '*', schema: 'beesmart', table: 'app_settings' }, function(payload) {
-        const row = payload && (payload.new || payload.old);
-        const key = String(row && (row.setting_key || row.key || row.name) || '').toUpperCase();
-        if (key === 'THEME_MODE' || key === 'THEME_COLOR') {
-          google.script.run.withSuccessHandler(applyHeaderSettings_).getAppSettings();
-        }
-      })
-      .subscribe(function(status) {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Realtime tema belum tersedia; nilai terbaru dimuat saat aplikasi dibuka.');
-      });
-  } catch (e) { console.warn('Realtime tema tidak tersedia:', e); }
+function loadHeaderSettings() {
+  // HTML statis GitHub Pages tidak dapat menyisipkan pengaturan terbaru saat build.
+  // Karena itu Supabase selalu menjadi sumber kebenaran; nilai boot hanya fallback awal.
+  const boot = Object.assign({appName:'BeeSmart',appSub:'Be Consistent, Be Better!',themeMode:'dark',themeColor:'#0BEA38',logoUrl:''}, window.BEESMART_BOOT_SETTINGS || {});
+  if (!boot.themeColor || String(boot.themeColor).toLowerCase() === '#f1f5f9') boot.themeColor = '#0BEA38';
+  applyHeaderSettings_(boot);
+  if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(function(settings){ if(settings) applyHeaderSettings_(settings); }).withFailureHandler(function(err){ console.warn('Pengaturan global belum dapat dimuat:', err); }).getAppSettings();
+  }
+  startGlobalThemeSync_();
 }
 
-function loadHeaderSettings() {
-  const boot = window.BEESMART_BOOT_SETTINGS || {appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'dark',themeColor:'#0BEA38',logoUrl:''};
-  applyHeaderSettings_(boot);
-  startThemeRealtimeSync_();
-  google.script.run
-    .withSuccessHandler(function(settings) { if (settings && typeof settings === 'object') applyHeaderSettings_(settings); })
-    .withFailureHandler(function(err) { console.warn('Pengaturan global belum dapat dimuat; menggunakan warna bawaan #0BEA38.', err); })
-    .getAppSettings();
+let _themeSyncStarted = false;
+function startGlobalThemeSync_() {
+  if (_themeSyncStarted || !window.BeeSmartDB) return;
+  _themeSyncStarted = true;
+  const refresh = function(){
+    if (!window.google || !google.script || !google.script.run) return;
+    google.script.run.withSuccessHandler(function(settings){ if(settings) applyHeaderSettings_(settings); }).withFailureHandler(function(err){ console.warn('Sinkronisasi tema tertunda:', err); }).getAppSettings();
+  };
+  // Realtime memperbarui perangkat yang sedang membuka aplikasi; polling menjadi cadangan.
+  try {
+    const client = BeeSmartDB.getClient();
+    client.channel('beesmart-global-app-settings')
+      .on('postgres_changes',{event:'*',schema:'beesmart',table:'app_settings'},refresh)
+      .subscribe();
+  } catch(e) { console.warn('Realtime tema tidak tersedia; polling tetap aktif.',e); }
+  window.setInterval(refresh, 30000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh(); });
 }
 
 
