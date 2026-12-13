@@ -4,7 +4,7 @@
 (function (w) {
   'use strict';
   const CONFIG = Object.freeze({
-    SUPABASE_URL: 'https://wiujktbztjiupyqqtqr.supabase.co',
+    SUPABASE_URL: 'https://wijuktbztiujpyqqtrqr.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable_QeNa8nPpmtpY3SkBFuMqpg_0mla1imo',
     SCHEMA: 'beesmart',
     TIME_ZONE: 'Asia/Jakarta'
