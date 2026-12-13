@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -47,9 +47,45 @@
       }
       return {status:'success',message:'Data sedekah bulanan berhasil disimpan.',count:clean.length};
     }
+    if (method === 'saveThemeSettings') {
+      const auth = await w.BeeSmartDB.getCurrentSession();
+      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
+      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengubah tema aplikasi.');
+      const mode = String(args[0] || '').toLowerCase();
+      const color = String(args[1] || '').trim();
+      if (!['light','dark','auto'].includes(mode)) return {status:'error',message:'Mode tema tidak valid.'};
+      if (!/^#[0-9a-f]{6}$/i.test(color)) return {status:'error',message:'Warna harus berupa kode HEX, misalnya #1b941d.'};
+      const rows = [{setting_key:'THEME_MODE',setting_value:mode},{setting_key:'THEME_COLOR',setting_value:color}];
+      const saved = await db.from('app_settings').upsert(rows,{onConflict:'setting_key'});
+      if (saved.error) throw saved.error;
+      return {status:'success',message:'Tema berhasil disimpan dan akan digunakan oleh seluruh pengguna.'};
+    }
+    if (method === 'saveLogoUrl') {
+      const auth = await w.BeeSmartDB.getCurrentSession();
+      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
+      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengubah logo aplikasi.');
+      const url = String(args[0] || '').trim();
+      if (url && !/^https:\/\//i.test(url) && !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(url)) return {status:'error',message:'Logo harus berupa URL HTTPS atau gambar yang diunggah.'};
+      const saved = await db.from('app_settings').upsert({setting_key:'LOGO_URL',setting_value:url},{onConflict:'setting_key'});
+      if (saved.error) throw saved.error;
+      return {status:'success',message:url?'Link logo berhasil disimpan.':'Logo bawaan BeeSmart berhasil diaktifkan kembali.',url:url};
+    }
+    if (method === 'uploadAppLogo') {
+      const auth = await w.BeeSmartDB.getCurrentSession();
+      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
+      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengunggah logo aplikasi.');
+      const dataUrl = String(args[0] || '');
+      const mime = String(args[2] || '').toLowerCase();
+      if (!/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(dataUrl)) return {status:'error',message:'Format gambar tidak didukung.'};
+      if (!['image/png','image/jpeg','image/webp','image/gif','image/svg+xml'].includes(mime)) return {status:'error',message:'Format gambar tidak didukung.'};
+      if (dataUrl.length > 2800000) return {status:'error',message:'Ukuran logo terlalu besar. Maksimal 2 MB.'};
+      const saved = await db.from('app_settings').upsert({setting_key:'LOGO_URL',setting_value:dataUrl},{onConflict:'setting_key'});
+      if (saved.error) throw saved.error;
+      return {status:'success',message:'Logo berhasil diunggah dan diterapkan.',url:dataUrl};
+    }
     if (method === 'getAppSettings') {
       const {data,error}=await db.from('app_settings').select('*'); if(error) throw error;
-      const out={appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'dark',themeColor:'#f1f5f9',logoUrl:''};
+      const out={appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'light',themeColor:'#1b941d',logoUrl:''};
       (data||[]).forEach(r=>{ const k=String(val(r,['setting_key','key','name','setting','config_key'], '')).trim().toUpperCase(); const v=val(r,['setting_value','value','data','config_value'],''); if(!k)return;
         if(k==='THEME_MODE')out.themeMode=v; else if(k==='THEME_COLOR')out.themeColor=v; else if(k==='LOGO_URL')out.logoUrl=v; else if(k==='APP_NAME')out.appName=v; else if(k==='APP_SUB')out.appSub=v;
       });
