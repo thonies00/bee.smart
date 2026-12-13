@@ -75,3 +75,10 @@ Ekspor seluruh riwayat kini tetap menyertakan siswa nonaktif/alumni dan memakai 
 - Fallback pembacaan `profiles` memakai pagination 1.000 baris dan pengurutan stabil nama + NISN.
 - Jalankan `TAHAP31_DIREKTORI_SEMUA_SISWA.sql` di Supabase SQL Editor untuk memperbarui RPC direktori agar tidak hanya mengembalikan siswa aktif.
 - SQL menampilkan diagnostik jumlah siswa aktif, nonaktif, dan total profil yang memiliki NISN serta nama.
+
+
+## Tahap 33 — Ekspor laporan dan audit GAS
+
+Pembaruan ini menambahkan handler Supabase untuk backup XLSX seluruh/periode, rekap sedekah XLSX/PDF, laporan kelas XLSX/PDF, dan rapor karakter PDF per siswa/seluruh siswa. Data siswa ber-NISN termasuk nonaktif/alumni tetap dicantumkan. XLSX memakai SheetJS; PDF memakai jsPDF CDN yang dimuat saat diperlukan.
+
+Periksa `AUDIT_GOOGLE_APPS_SCRIPT_TAHAP33.md` dan `STATUS_MIGRASI.md` untuk daftar endpoint yang masih belum dimigrasikan. Reset legacy tetap dikunci karena backup browser belum memiliki receipt server yang diverifikasi RPC.

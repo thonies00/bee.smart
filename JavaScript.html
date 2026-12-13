@@ -389,14 +389,12 @@ function handleAuthAction() {
 }
 function tutupModalLogin() { checkSession(); }
 
-function prosesLogin() {
+async function prosesLogin() {
   const u = document.getElementById('loginUser').value; const p = document.getElementById('loginPass').value; if (!u || !p) return;
-  document.querySelector('#loginForm button').innerText = 'MEMVERIFIKASI...';
-  google.script.run.withSuccessHandler(res => {
-    document.querySelector('#loginForm button').innerText = 'MASUK';
-    if (res && res.status === 'success') { localStorage.setItem('ehs_user_session', JSON.stringify(res.user)); document.getElementById('loginUser').value = ''; document.getElementById('loginPass').value = ''; checkSession(); } 
-    else { alert(res.message); }
-  }).loginUser(u, p);
+  const btn=document.querySelector('#loginForm button');if(btn){btn.innerText='MEMVERIFIKASI...';btn.disabled=true;}
+  try { await BeeSmartAuth.login(u,p);document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';checkSession(); }
+  catch(err){alert(err&&err.message?err.message:'Login gagal. Periksa username dan kata sandi.');}
+  finally{if(btn){btn.innerText='MASUK';btn.disabled=false;}}
 }
 
 function initPublicDashboard() {
@@ -648,7 +646,7 @@ function muatDaftarSiswaCetak() {
 function unduhLaporanKelasExcel() {
   const btn = document.getElementById('btnCetakExcel'); const load = document.getElementById('loadExcel');
   btn.disabled = true; load.classList.remove('hidden'); btn.classList.add('opacity-70');
-  google.script.run.withSuccessHandler(res => { btn.disabled = false; load.classList.add('hidden'); btn.classList.remove('opacity-70'); if(res.status === 'success') { window.open(res.url, '_blank'); alert('Laporan Excel berhasil dibuat!'); } }).withFailureHandler(err => { btn.disabled = false; load.classList.add('hidden'); btn.classList.remove('opacity-70'); alert("Gagal mencetak: " + err.message); }).generateLaporanKelasExcel();
+  google.script.run.withSuccessHandler(res => { btn.disabled = false; load.classList.add('hidden'); btn.classList.remove('opacity-70'); if(res.status === 'success') { if(res.data) downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); else if(res.url) window.open(res.url, '_blank'); alert('Laporan Excel berhasil dibuat!'); } }).withFailureHandler(err => { btn.disabled = false; load.classList.add('hidden'); btn.classList.remove('opacity-70'); alert("Gagal mencetak: " + err.message); }).generateLaporanKelasExcel();
 }
 
 function unduhLaporanKelasPdf() {

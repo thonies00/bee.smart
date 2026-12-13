@@ -45,3 +45,24 @@
 ## Audit endpoint laporan — 13 Desember 2026
 
 Audit lanjutan menemukan tujuh endpoint laporan yang masih dipanggil UI tetapi belum memiliki handler di `beesmart-gas-compat.js`: `exportMonitoringBackupExcel`, `generateSedekahRekapExcel`, `generateSedekahRekapPDF`, `generateLaporanKelasExcel`, `generateLaporanKelasPDF`, `generateRaporSiswaPDF`, dan `generateRaporSemuaSiswaPDF`. Karena itu, fitur-fitur tersebut belum dapat dinyatakan termigrasi/berfungsi. Rincian dan kriteria uji ada di `AUDIT_ENDPOINT_GOOGLE_APPS_SCRIPT.md`. Jangan menjalankan reset produksi sebelum backup XLSX benar-benar dibuat, diunduh, dan diverifikasi.
+
+
+## Tahap 33 — Laporan Supabase dan audit pemanggilan GAS
+
+### Implementasi adapter yang ditambahkan
+- `exportMonitoringBackupExcel(token, periodId)`: workbook XLSX dibuat di browser dari data Supabase; jika `periodId` diisi, tabel aktivitas difilter ke periode tersebut. Sheet tetap memiliki header meskipun tidak ada baris pada tabel. Daftar profil siswa menyertakan siswa aktif/nonaktif/alumni yang memiliki NISN.
+- `generateSedekahRekapExcel(monthStr)` dan `generateSedekahRekapPDF(monthStr)`: rekap per siswa dengan menjumlahkan semua baris setoran yang tercatat pada bulan tersebut; tidak menggabungkan/menimpa catatan yang berbeda.
+- `generateLaporanKelasExcel()` dan `generateLaporanKelasPDF()`: daftar seluruh profil siswa ber-NISN, termasuk yang tidak memiliki aktivitas (nilai nol), beserta ringkasan habit, streak, sedekah, puasa, dan presensi.
+- `generateRaporSiswaPDF(nisn, ...)` dan `generateRaporSemuaSiswaPDF(...)`: rapor berbasis periode aktif; rapor seluruh siswa memisahkan halaman per siswa dan tidak membuang siswa tanpa aktivitas.
+- `getSiswaDashboardScoreSummary()` memakai modul baca siswa Supabase; `loginUser()` diarahkan ke jembatan Auth Supabase untuk kompatibilitas halaman lama.
+- Ekspor XLSX memakai SheetJS yang sudah dimuat pada halaman; PDF memakai jsPDF yang dimuat saat diperlukan.
+- Tombol reset legacy tetap dikunci setelah backup browser karena ekspor lokal belum menghasilkan bukti backup server yang dapat diverifikasi oleh RPC reset. Jangan membuka reset sebelum mekanisme receipt/validasi backup disatukan.
+
+### Audit sisa `google.script.run`
+Dari 36 nama fungsi Apps Script yang terdeteksi dipanggil oleh halaman, tujuh endpoint laporan kini memiliki handler. `loginUser` dan `getSiswaDashboardScoreSummary` juga sudah diarahkan ke Supabase. Tiga endpoint masih belum dimigrasikan: `getOrangTuaDashboardData`, `getSiswaAnalyticsTables`, dan `resetAllMonitoringData`. `resetAllMonitoringData` sengaja tidak diaktifkan karena berpotensi menghapus data; reset aman yang tersedia adalah jalur RPC `resetMonitoringPeriodHistory` dengan prasyarat ekspor terdaftar. `getOrangTuaDashboardData` memerlukan implementasi pembacaan relasi orang tua-anak yang diverifikasi RLS; `getSiswaAnalyticsTables` memerlukan kontrak data analitik yang sama dengan UI.
+
+### Validasi lokal Tahap 33
+- `node --check beesmart-gas-compat.js`: lulus.
+- Semua inline script pada `index.html`, `JavaScript.html`, `WaliKelas.html`, `Siswa.html`, `OrangTua.html`, dan `DasborPublik.html`: lulus pemeriksaan sintaks.
+- ZIP: lulus `zip -T`.
+- Belum diuji terhadap transaksi nyata Supabase, pembukaan file di Excel/Adobe Reader, ataupun hak akses RLS akun sekolah. Tahap ini belum dinyatakan siap produksi.
