@@ -18,8 +18,8 @@
   const period=periods.find(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
   if(!period)return {status:'success',period:null,totalSiswa:0,sudahMengisi:0,belumMengisi:0,siswaList:[],partial:true,notice:'Belum ada periode pemantauan aktif.'};
   const pid=period.period_id||period.id;if(!pid)throw new Error('ID periode aktif tidak ditemukan.');
-  const [profiles,habits,entries,streaks,sedekah,validations,journals,presensi,puasa]=await Promise.all([
-   rows('Daftar siswa gagal dibaca (RPC wali kelas)',c.schema('public').rpc('beesmart_teacher_student_directory')),
+  const [profiles,habits,entries,streaks,sedekah,validations,journals,presensi,puasa,directoryDiagnostic]=await Promise.all([
+   rows('Direktori siswa RPC gagal. Periksa relasi profiles.auth_user_id untuk akun wali kelas',c.schema('public').rpc('beesmart_teacher_student_directory')),
    rows('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
    rows('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('period_id',pid).eq('tanggal',date)),
    rows('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid)),
@@ -27,12 +27,13 @@
    optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).gte('tanggal',month+'-01').lte('tanggal',date)),
    optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).gte('tanggal',month+'-01').lte('tanggal',date)),
    optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).eq('tanggal',date)),
-   optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).eq('tanggal',date))
+   optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).eq('tanggal',date)),
+   optional('Diagnostik direktori tidak tersedia',c.schema('public').rpc('beesmart_teacher_directory_diagnostic'))
   ]);
   const cfg=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
-  const activeProfiles=profiles.filter(p=>String(p.role||'').toLowerCase().replace(/\s+/g,'').includes('siswa') && (!p.status_siswa || ['aktif','active','1','true'].includes(String(p.status_siswa).trim().toLowerCase())) && String(p.nisn||'').trim() && String(p.nama||'').trim());
-  if (!profiles.length) throw new Error('RPC direktori mengembalikan 0 siswa. Periksa nilai role/status_siswa di profiles dan pastikan SQL Tahap 38 sudah dijalankan.');
-  if (!activeProfiles.length) throw new Error('Profil siswa terbaca ('+profiles.length+'), tetapi tidak ada yang lolos filter aktif. Periksa role/status_siswa.');
+  const activeProfiles=profiles.filter(p=>String(p.role||'siswa').toLowerCase().includes('siswa') && (!p.status_siswa || ['aktif','active'].includes(String(p.status_siswa).trim().toLowerCase())) && String(p.nisn||'').trim() && String(p.nama||'').trim());
+  if (!profiles.length) throw new Error('Direktori siswa kosong. RPC dapat dipanggil, tetapi tidak menemukan profil aktif. Periksa bahwa auth.uid() akun wali kelas cocok dengan profiles.auth_user_id dan role wali kelas benar. Jangan ubah RLS.');
+  if (!activeProfiles.length) throw new Error('RPC mengembalikan '+profiles.length+' baris, tetapi tidak ada profil siswa yang lolos filter. Periksa role berisi siswa, status_siswa aktif, NISN, dan nama.');
   const selected=nisnFilter&&nisnFilter!=='all'?activeProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):activeProfiles;
   const entryMap={};entries.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
   const streakMap={};streaks.forEach(s=>streakMap[String(s.nisn)]=s);
@@ -45,7 +46,8 @@
   const completeCount=siswaList.filter(s=>s.status==='Sudah Mengisi').length;
   const journalList=journals.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
   const errors=[sedekah,validations,journals,presensi,puasa].filter(x=>x.error).map(x=>x.error);
-  return {status:'success',period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:siswaList.length-completeCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:validations.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:month,parentEngagement:{totalSiswa:activeProfiles.length,siswaDenganValidasi:new Set(validations.data.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,activeProfiles.length-new Set(validations.data.map(x=>x.nisn)).size),daftar:[]},partial:errors.length>0,readWarnings:errors,readOnly:true};
+  const directoryDiag=directoryDiagnostic.data && directoryDiagnostic.data[0] ? directoryDiagnostic.data[0] : (directoryDiagnostic.data||null);
+  return {status:'success',directorySource:'beesmart_teacher_student_directory',directoryRows:profiles.length,directoryDiagnostic:directoryDiag,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:siswaList.length-completeCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:validations.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:month,parentEngagement:{totalSiswa:activeProfiles.length,siswaDenganValidasi:new Set(validations.data.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,activeProfiles.length-new Set(validations.data.map(x=>x.nisn)).size),daftar:[]},partial:errors.length>0,readWarnings:errors,readOnly:true};
  }
  w.BeeSmartTeacherRead=Object.freeze({getDashboard});
 })(window);

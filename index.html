@@ -461,70 +461,54 @@
     body.theme-light .glass-panel .text-slate-500 { color: #475569 !important; }
 
 
-    /* BeeSmart Tahap 37 — modern gradient dashboard inspired by the supplied reference. */
-    :root { --bs-gradient-a:#5579e8; --bs-gradient-b:#762ee8; --bs-accent:var(--custom-bg,#6c63ff); }
-    body { background-image:linear-gradient(135deg,var(--bs-gradient-a) 0%,#6658df 48%,var(--bs-gradient-b) 100%) !important; }
-    body::before { background:linear-gradient(145deg,rgba(35,55,140,.10),rgba(68,28,150,.22)) !important; }
-    .glass-header { background:linear-gradient(110deg,rgba(74,111,225,.96),rgba(111,49,205,.96)) !important; border:0 !important; box-shadow:0 12px 34px rgba(28,25,90,.20) !important; }
-    .glass-panel { background:rgba(255,255,255,.94) !important; color:#17213d !important; border:1px solid rgba(255,255,255,.58) !important; border-radius:26px !important; box-shadow:0 14px 36px rgba(31,42,100,.14) !important; backdrop-filter:blur(16px) !important; }
-    .glass-panel h1,.glass-panel h2,.glass-panel h3,.glass-panel label,.glass-panel p { color:inherit; }
-    .btn-modern,button[class*="bg-emerald"],button[class*="bg-green"] { border-radius:16px !important; }
-    .pill-input,select,input,textarea { border-radius:16px !important; }
-    body.theme-light { background-image:linear-gradient(135deg,#eaf0ff 0%,#e9e5ff 52%,#f4eaff 100%) !important; color:#17213d !important; }
-    body.theme-light .glass-panel { background:rgba(255,255,255,.96) !important; color:#17213d !important; }
-    body.theme-light .glass-header { background:linear-gradient(110deg,#5579e8,#762ee8) !important; }
-    body.theme-light .glass-footer { background:rgba(255,255,255,.88) !important; color:#334155 !important; }
-    body:not(.theme-light) { --text-main:#f8faff; --text-muted:#c8d0ee; background-image:linear-gradient(145deg,#17224b 0%,#25245e 52%,#3d1c65 100%) !important; }
-    body:not(.theme-light) .glass-panel { background:rgba(22,29,62,.88) !important; color:#f7f8ff !important; border-color:rgba(160,174,255,.20) !important; }
-    body:not(.theme-light) .glass-panel p,body:not(.theme-light) .glass-panel label,body:not(.theme-light) .glass-panel h1,body:not(.theme-light) .glass-panel h2,body:not(.theme-light) .glass-panel h3 { color:inherit !important; }
-    body:not(.theme-light) input,body:not(.theme-light) select,body:not(.theme-light) textarea { background:rgba(255,255,255,.10) !important; color:#fff !important; border-color:rgba(190,200,255,.24) !important; }
-    body:not(.theme-light) option { background:#20264d; color:#fff; }
-    /* Keep text readable while accent color remains user-selectable from wali kelas settings. */
-    .text-dynamic-muted { color:#66718f !important; }
-    body:not(.theme-light) .text-dynamic-muted { color:#c2cbed !important; }
-  
-    /* Tahap 37: desain dashboard gradient modern, tetap menghormati pilihan warna wali kelas. */
-    :root{--bs-gradient-a:#5579e8;--bs-gradient-b:#762ee8;}
-    body{background-image:linear-gradient(135deg,var(--bs-gradient-a) 0%,#6658df 48%,var(--bs-gradient-b) 100%)!important;}
-    .glass-header{background:linear-gradient(110deg,rgba(74,111,225,.97),rgba(111,49,205,.97))!important;border:0!important;box-shadow:0 12px 34px rgba(28,25,90,.2)!important;}
-    .glass-panel{background:rgba(255,255,255,.95)!important;color:#17213d!important;border:1px solid rgba(255,255,255,.58)!important;border-radius:26px!important;box-shadow:0 14px 36px rgba(31,42,100,.14)!important;backdrop-filter:blur(16px)!important;}
-    body.theme-light{background-image:linear-gradient(135deg,#eaf0ff 0%,#e9e5ff 52%,#f4eaff 100%)!important;color:#17213d!important;}
-    body.theme-light .glass-panel{background:rgba(255,255,255,.96)!important;color:#17213d!important;}
-    body.theme-light .glass-header{background:linear-gradient(110deg,#5579e8,#762ee8)!important;}
-    body:not(.theme-light){background-image:linear-gradient(145deg,#17224b 0%,#25245e 52%,#3d1c65 100%)!important;}
-    body:not(.theme-light) .glass-panel{background:rgba(22,29,62,.91)!important;color:#f7f8ff!important;border-color:rgba(160,174,255,.2)!important;}
-    body:not(.theme-light) input,body:not(.theme-light) select,body:not(.theme-light) textarea{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(190,200,255,.24)!important;}
-    body:not(.theme-light) option{background:#20264d;color:#fff;}
+    /* BeeSmart Tahap 38 — default green, readable contrast in every selected accent. */
+    :root{--bs-accent:#1b941d;--bs-accent-rgb:27,148,29;--bs-ink:#172033;--bs-muted:#5b6475;--bs-card:#ffffff;--bs-card-border:rgba(18,45,22,.10);--bs-input:#f7faf7;--bs-on-accent:#ffffff;}
+    body{background:linear-gradient(135deg,#e9f7e9 0%,#d9f0dc 52%,#edf8ee 100%)!important;color:var(--bs-ink)!important;}
+    body.theme-light{--bs-card:#ffffff;--bs-ink:#172033;--bs-muted:#596579;--bs-input:#f7faf7;background:linear-gradient(135deg,#e9f7e9 0%,#d9f0dc 52%,#edf8ee 100%)!important;color:var(--bs-ink)!important;}
+    body:not(.theme-light){--bs-card:#17251b;--bs-ink:#f7fff7;--bs-muted:#c5d7c7;--bs-input:#223327;background:linear-gradient(135deg,#102b16 0%,#173c20 52%,#102b16 100%)!important;color:var(--bs-ink)!important;}
+    .glass-header{background:linear-gradient(110deg,var(--bs-accent),color-mix(in srgb,var(--bs-accent),#111827 22%))!important;color:var(--bs-on-accent)!important;border:0!important;}
+    .glass-panel{background:var(--bs-card)!important;color:var(--bs-ink)!important;border:1px solid var(--bs-card-border)!important;border-radius:26px!important;box-shadow:0 12px 32px rgba(20,45,25,.12)!important;backdrop-filter:blur(14px)!important;}
+    .glass-panel :is(h1,h2,h3,h4,p,label,span,td,th,small,strong){color:inherit;}
+    .glass-panel :is(.text-slate-300,.text-slate-400,.text-gray-400){color:var(--bs-muted)!important;}
+    .glass-panel :is(input,select,textarea){background:var(--bs-input)!important;color:var(--bs-ink)!important;border:1px solid var(--bs-card-border)!important;}
+    .glass-panel select option{background:var(--bs-card);color:var(--bs-ink);}
+    .glass-footer{background:var(--bs-card)!important;color:var(--bs-ink)!important;}
+    button,.btn-modern{border-radius:16px;}
     body.preload{visibility:hidden!important;}
 
-    /* BeeSmart Tahap 38: tema hijau default + kontras otomatis untuk warna pilihan. */
-    body { background:var(--bs-page-bg,linear-gradient(135deg,#e9f8ed,#d9f0df)) !important; color:var(--bs-text,#173321) !important; }
-    body .glass-header { background:var(--bs-header,linear-gradient(110deg,#1b941d,#087b35)) !important; color:var(--bs-header-text,#fff) !important; }
-    body .glass-panel { background:var(--bs-card,rgba(255,255,255,.97)) !important; color:var(--bs-text,#173321) !important; border-color:var(--bs-border,rgba(20,100,45,.16)) !important; box-shadow:0 12px 32px rgba(10,70,30,.12) !important; }
-    body .glass-panel h1,body .glass-panel h2,body .glass-panel h3,body .glass-panel p,body .glass-panel label,body .glass-panel td,body .glass-panel th { color:var(--bs-text,#173321); }
-    body input,body select,body textarea,.pill-input { background:var(--bs-input,#fff) !important; color:var(--bs-text,#173321) !important; border-color:var(--bs-border,rgba(20,100,45,.22)) !important; }
-    body input::placeholder,body textarea::placeholder { color:var(--bs-muted,#64796b) !important; opacity:1; }
-    body select option { background:var(--bs-card,#fff) !important; color:var(--bs-text,#173321) !important; }
-    body .glass-footer { background:var(--bs-footer,rgba(255,255,255,.94)) !important; color:var(--bs-text,#173321) !important; }
-    body .btn-modern,body button[data-theme-accent="true"] { background:var(--bs-accent,#1b941d) !important; color:var(--bs-accent-text,#fff) !important; border-color:transparent !important; }
-    body.theme-light { color:var(--bs-text,#173321) !important; }
-    body:not(.theme-light) { color:var(--bs-text,#f4fff6) !important; }
-    body:not(.theme-light) .glass-panel { background:var(--bs-card,rgba(10,48,25,.94)) !important; }
-    body:not(.theme-light) input,body:not(.theme-light) select,body:not(.theme-light) textarea { background:var(--bs-input,rgba(255,255,255,.10)) !important; }
-    body.preload { visibility:hidden !important; }
-  </style>
+
+/* BeeSmart Tahap 39: theme tokens, accessible contrast, no flash. */
+:root{--bs-green:#147d3e;--bs-green-bright:#1b941d;--bs-green-deep:#075b25;--bs-page:#f6faf7;--bs-card:#ffffff;--bs-ink:#14251b;--bs-muted:#52665a;--bs-border:rgba(20,80,42,.14);--bs-control:#f4f8f5;--bs-accent:#1b941d;--bs-on-accent:#ffffff}
+body{background:var(--bs-page)!important;color:var(--bs-ink)!important}
+body.theme-light{--bs-page:#f5faf6;--bs-card:#ffffff;--bs-ink:#14251b;--bs-muted:#53665a;--bs-border:rgba(20,80,42,.14);--bs-control:#f3f8f4}
+body.theme-dark{--bs-page:#082b19;--bs-card:#103b25;--bs-ink:#f4fff6;--bs-muted:#c0d8c7;--bs-border:rgba(220,255,228,.14);--bs-control:#17452d}
+body.theme-light #appHeader,body.theme-light header{color:#14251b}
+body.theme-dark #appHeader,body.theme-dark header{color:#f4fff6}
+body :is(.glass-panel,.bg-white,.bg-slate-900,.bg-slate-800,.bg-black\/20,.bg-black\/30){background-color:var(--bs-card)!important;color:var(--bs-ink)!important;border-color:var(--bs-border)!important}
+body :is(.glass-panel,.rounded-xl,.rounded-2xl,.rounded-3xl) :is(h1,h2,h3,h4,p,label,td,th,small,strong){color:inherit}
+body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300){color:#14251b!important}
+body.theme-dark :is(.text-slate-900,.text-slate-800,.text-gray-900){color:#f4fff6!important}
+body :is(input,select,textarea){background:var(--bs-control)!important;color:var(--bs-ink)!important;border:1px solid var(--bs-border)!important}
+body select option{background:var(--bs-card);color:var(--bs-ink)}
+body :is(button,.btn-modern){border-radius:16px}
+body :is(.bg-emerald-500,.bg-green-600,.bg-green-700,.bg-blue-500,.bg-cyan-500,.bg-purple-600,.bg-indigo-600){color:#fff!important}
+body.theme-light .text-slate-400,body.theme-light .text-gray-400{color:#52665a!important}
+body.theme-dark .text-slate-400,body.theme-dark .text-gray-400{color:#c0d8c7!important}
+body .glass-panel{background:var(--bs-card)!important;color:var(--bs-ink)!important;border:1px solid var(--bs-border)!important;box-shadow:0 10px 30px rgba(12,55,28,.10)!important;backdrop-filter:blur(12px)}
+
+</style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="beesmart-supabase.js?v=25"></script>
   <script src="beesmart-auth-bridge.js?v=25"></script>
-<script src="beesmart-teacher-read.js?v=38"></script>
+<script src="beesmart-teacher-read.js?v=39"></script>
   <script src="beesmart-public-read.js?v=31"></script>
   <script src="beesmart-student-read.js?v=29"></script>
-  <script src="beesmart-gas-compat.js?v=38"></script>
+  <script src="beesmart-gas-compat.js?v=39"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
-    (function(){let m='light',c='#1b941d';try{m=localStorage.getItem('ehs_theme_mode')||m;c=localStorage.getItem('ehs_theme_color')||c;}catch(e){}window.BEESMART_INITIAL_THEME={mode:m,color:c};window.BEESMART_BOOT_SETTINGS={appName:'BeeSmart',appSub:'Be Consistent, Be Better!',themeMode:m,themeColor:c,logoUrl:''};})();
+    (function(){let m='light',c='#1b941d';try{m=localStorage.getItem('ehs_theme_mode')||m;c=localStorage.getItem('ehs_theme_color')||c;}catch(e){}window.BEESMART_INITIAL_THEME={mode:m,color:c};window.BEESMART_BOOT_SETTINGS={appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:m,themeColor:c,logoUrl:''};})();
     window.BEESMART_BOOT_HABITS = [];
   </script>
 </head>
@@ -3952,38 +3936,28 @@ function getStreakMascotHTML(streak, extraClass) {
 function applyTheme(mode, hexColor) {
   const savedMode = String(mode || 'light').toLowerCase();
   let finalMode = savedMode;
-  if (savedMode === 'auto') { const h=new Date().getHours(); finalMode=(h>=6&&h<18)?'light':'dark'; }
-  const hex = /^#[0-9a-f]{6}$/i.test(String(hexColor||'')) ? String(hexColor).trim() : '#1b941d';
-  try { localStorage.setItem('ehs_theme_mode',finalMode); localStorage.setItem('ehs_theme_color',hex); } catch(e) {}
-  const body=document.getElementById('appBody'); if(!body) return;
-  body.classList.toggle('theme-light',finalMode==='light');
-  const rgb=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
-  const luminance=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-  const contrast=luminance>.42?'#14251a':'#ffffff';
-  const muted=finalMode==='light'?'#536b59':'#c7ddcc';
-  const mix=(v,t)=>Math.round(v*(1-t)+t*255);
-  const pale='#'+rgb.map(v=>mix(v,.90).toString(16).padStart(2,'0')).join('');
-  const dark=rgb.map(v=>Math.round(v*.22));
-  const darkHex='#'+dark.map(v=>v.toString(16).padStart(2,'0')).join('');
+  if (savedMode === 'auto') { const h = new Date().getHours(); finalMode = (h >= 6 && h < 18) ? 'light' : 'dark'; }
+  const color = /^#[0-9a-f]{6}$/i.test(String(hexColor||'').trim()) ? String(hexColor).trim() : '#1b941d';
+  try { localStorage.setItem('ehs_theme_mode', finalMode); localStorage.setItem('ehs_theme_color', color); } catch(e) {}
+  const body=document.getElementById('appBody');
+  if(body){ body.classList.toggle('theme-light',finalMode==='light'); body.classList.toggle('theme-dark',finalMode!=='light'); }
+  const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  const luminance=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});
+  const L=.2126*luminance[0]+.7152*luminance[1]+.0722*luminance[2];
+  const onAccent=L>.48?'#142016':'#ffffff';
+  const muted=finalMode==='light'?'#52665a':'#c0d8c7';
   const root=document.documentElement;
-  root.style.setProperty('--custom-bg',hex); root.style.setProperty('--bs-accent',hex);
-  root.style.setProperty('--bs-accent-text',contrast);
-  if(finalMode==='light'){
-    root.style.setProperty('--bs-page-bg',`linear-gradient(135deg,${pale},#f3fbf5 58%,#e1f3e6)`);
-    root.style.setProperty('--bs-header',`linear-gradient(110deg,${hex},${darkHex})`);
-    root.style.setProperty('--bs-header-text',contrast);
-    root.style.setProperty('--bs-card','rgba(255,255,255,.97)'); root.style.setProperty('--bs-input','#ffffff');
-    root.style.setProperty('--bs-text','#172b1d'); root.style.setProperty('--bs-muted','#536b59');
-    root.style.setProperty('--bs-border','rgba(25,90,40,.18)'); root.style.setProperty('--bs-footer','rgba(255,255,255,.96)');
-  } else {
-    root.style.setProperty('--bs-page-bg',`linear-gradient(145deg,${darkHex},#102a1b 72%,#071b11)`);
-    root.style.setProperty('--bs-header',`linear-gradient(110deg,${darkHex},${hex})`);
-    root.style.setProperty('--bs-header-text','#ffffff'); root.style.setProperty('--bs-card','rgba(13,43,25,.96)');
-    root.style.setProperty('--bs-input','rgba(255,255,255,.10)'); root.style.setProperty('--bs-text','#f4fff6');
-    root.style.setProperty('--bs-muted',muted); root.style.setProperty('--bs-border','rgba(190,235,200,.22)');
-    root.style.setProperty('--bs-footer','rgba(9,35,20,.96)');
-  }
-  const meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute('content',hex);
+  root.style.setProperty('--custom-bg',color);
+  root.style.setProperty('--bs-accent',color);
+  root.style.setProperty('--bs-accent-rgb',rgb.join(','));
+  root.style.setProperty('--bs-on-accent',onAccent);
+  root.style.setProperty('--bs-muted',muted);
+  root.style.setProperty('--bs-ink',finalMode==='light'?'#172033':'#f7fff7');
+  root.style.setProperty('--bs-card',finalMode==='light'?'#ffffff':'#17251b');
+  root.style.setProperty('--bs-card-border',finalMode==='light'?'rgba(18,45,22,.10)':'rgba(211,238,214,.16)');
+  root.style.setProperty('--bs-input',finalMode==='light'?'#f7faf7':'#223327');
+  root.style.setProperty('--bs-gradient-a',color);
+  root.style.setProperty('--bs-gradient-b',color);
 }
 
 function applyHeaderSettings_(s) {
