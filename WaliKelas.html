@@ -680,8 +680,13 @@ function submitBatchSedekah() {
   document.querySelectorAll('.in-sedekah').forEach(i => { if (Number(i.value) > 0) b.push({ nisn: i.dataset.nisn, nama: i.dataset.nama, nominal: Number(i.value), tanggal: document.getElementById('guruFilterDate').value }); });
   if(b.length === 0) return alert('Ketik nominal sedekah minimal di satu siswa.');
   let btn = document.getElementById('btnSaveSedekah'); btn.disabled = true; btn.innerText = "MENYIMPAN...";
-  google.script.run.withSuccessHandler(res => { 
-    alert(res.message); btn.disabled = false; btn.innerText = "Simpan Inputan"; fetchGuruDashboardData(); 
+  google.script.run.withSuccessHandler(res => {
+    btn.disabled = false; btn.innerText = "Simpan Inputan";
+    if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Sedekah belum dapat dipastikan tersimpan.'); return; }
+    alert(res.message || 'Data sedekah berhasil disimpan.'); fetchGuruDashboardData();
+  }).withFailureHandler(err => {
+    btn.disabled = false; btn.innerText = "Simpan Inputan";
+    alert('Gagal menyimpan sedekah: ' + (err && err.message ? err.message : 'periksa koneksi lalu coba lagi.'));
   }).saveBatchSedekah(b);
 }
 function submitBatchPuasa() {
@@ -692,14 +697,22 @@ function submitBatchPuasa() {
   if(arr.length === 0) return alert("Belum ada status siswa yang dipilih.");
   let btn = document.getElementById('btnSavePuasa'); btn.disabled=true; btn.innerText="MEREKAM...";
   google.script.run.withSuccessHandler(res => {
-    alert(res.message); btn.disabled=false; btn.innerText="Simpan Data"; document.getElementById('puasaJenis').value='';
+    btn.disabled=false; btn.innerText="Simpan Data";
+    if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Catatan puasa belum dapat dipastikan tersimpan.'); return; }
+    alert(res.message || 'Catatan puasa berhasil disimpan.'); document.getElementById('puasaJenis').value='';
     document.querySelectorAll('.in-puasa-val').forEach(i=>i.value=''); document.querySelectorAll('[id^=btn_puasa_]').forEach(b=>{b.classList.remove('bg-cyan-500','bg-pink-500','text-white','shadow-md'); b.classList.add('bg-black/30','text-slate-400');});
     fetchGuruDashboardData();
+  }).withFailureHandler(err => {
+    btn.disabled=false; btn.innerText="Simpan Data";
+    alert('Gagal menyimpan catatan puasa: ' + (err && err.message ? err.message : 'periksa koneksi lalu coba lagi.'));
   }).saveBatchPuasa({ tanggal: t, jenis: j, data: arr });
 }
 function updatePuasaGanti(nisn, tgl) {
   if(!confirm("Yakin siswa ini sudah mengganti puasa?")) return;
-  google.script.run.withSuccessHandler(res => { alert(res.message); fetchGuruDashboardData(); }).updatePuasaStatus({nisn: nisn, tanggal: tgl});
+  google.script.run.withSuccessHandler(res => {
+    if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Status tanggungan belum diperbarui.'); return; }
+    alert(res.message || 'Tanggungan berhasil diperbarui.'); fetchGuruDashboardData();
+  }).withFailureHandler(err => alert('Gagal memperbarui tanggungan: ' + (err && err.message ? err.message : 'periksa koneksi.'))).updatePuasaStatus({nisn: nisn, tanggal: tgl});
 }
 // ================ PENGATURAN TEMA ================
 function simpanPengaturanTema() {

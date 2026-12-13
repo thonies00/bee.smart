@@ -13,7 +13,8 @@
     const db = sb();
     const current = async () => { const a = await w.BeeSmartDB.getCurrentSession(); if (!a || !a.profile) throw fail('Sesi login tidak ditemukan. Silakan login kembali.'); return a; };
     const activePeriod = async () => { const q=await db.from('monitoring_periods').select('period_id,tanggal_mulai,tanggal_selesai,status').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1); if(q.error) throw q.error; const p=(q.data||[])[0]; if(!p) throw fail('Tidak ada periode pemantauan aktif.'); return p; };
-    const roleIs = (p, part) => String(p && p.role || '').toLowerCase().includes(part);
+    const roleKey = p => String(p && p.role || '').toLowerCase().replace(/[\s_-]+/g,'');
+    const roleIs = (p, part) => roleKey(p).includes(String(part||'').toLowerCase().replace(/[\s_-]+/g,''));
     const validDate = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x||'').slice(0,10));
     const inPeriod = (d,p) => validDate(d) && String(d).slice(0,10)>=p.tanggal_mulai && (!p.tanggal_selesai || String(d).slice(0,10)<=p.tanggal_selesai);
     const requireTeacher = async () => { const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat membuat laporan.'); return a; };
@@ -281,29 +282,24 @@
       return {labels,data:values,isUp:last>=prev,delta,currentScore:last};
     }
     if (method === 'saveBatchSedekah') {
-      const auth = await w.BeeSmartDB.getCurrentSession();
-      if (!auth || !auth.profile || !String(auth.profile.role || '').toLowerCase().includes('wali')) throw fail('Hanya wali kelas yang dapat mencatat nominal sedekah.');
-      const batch = args[0];
-      if (!Array.isArray(batch) || !batch.length) return {status:'error', message:'Tidak ada data sedekah untuk disimpan.'};
-      const periods = await db.from('monitoring_periods').select('period_id,tanggal_mulai,tanggal_selesai,status').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1);
-      if (periods.error) throw periods.error;
-      const period = (periods.data || [])[0];
-      if (!period) return {status:'error',message:'Tidak ada periode pemantauan aktif.'};
-      const clean = batch.map(x => ({nisn:String(x.nisn||'').trim(),nama:String(x.nama||'').trim(),tanggal:String(x.tanggal||'').slice(0,10),nominal:Number(x.nominal),catatan:String(x.catatan||'-')}));
-      if (clean.some(x => !x.nisn || !/^\d{4}-\d{2}-\d{2}$/.test(x.tanggal) || !Number.isFinite(x.nominal) || x.nominal <= 0)) return {status:'error',message:'Data sedekah tidak valid. Periksa tanggal dan nominal.'};
-      if (clean.some(x => x.tanggal < period.tanggal_mulai || (period.tanggal_selesai && x.tanggal > period.tanggal_selesai))) return {status:'error',message:'Ada tanggal sedekah di luar periode pemantauan aktif.'};
-      const client=db;
-      for (const item of clean) {
-        const monthStart=item.tanggal.slice(0,7)+'-01';
-        const ym=item.tanggal.slice(0,7).split('-').map(Number);
-        const monthEnd=item.tanggal.slice(0,7)+'-'+String(new Date(ym[0],ym[1],0).getDate()).padStart(2,'0');
-        const found=await client.from('sedekah_logs').select('id,tanggal').eq('period_id',period.period_id).eq('nisn',item.nisn).gte('tanggal',monthStart).lte('tanggal',monthEnd).limit(1);
-        if(found.error) throw found.error;
+      const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat mencatat nominal sedekah.');
+      const batch=args[0]; if(!Array.isArray(batch)||!batch.length)return {status:'error',message:'Tidak ada data sedekah untuk disimpan.'};
+      const period=await activePeriod();
+      const clean=batch.map(x=>({nisn:String(x&&x.nisn||'').trim(),nama:String(x&&x.nama||'').trim(),tanggal:String(x&&x.tanggal||'').slice(0,10),nominal:Number(x&&x.nominal),catatan:String(x&&x.catatan||'-').trim()}));
+      if(clean.some(x=>!x.nisn||!validDate(x.tanggal)||!Number.isFinite(x.nominal)||x.nominal<=0))return {status:'error',message:'Data sedekah tidak valid. Periksa NISN, tanggal, dan nominal.'};
+      if(clean.some(x=>!inPeriod(x.tanggal,period)))return {status:'error',message:'Ada tanggal sedekah di luar periode pemantauan aktif.'};
+      // Menyamakan perilaku dengan Apps Script asli: satu catatan nominal per siswa per bulan.
+      // Pembaruan dilakukan pada catatan bulanan terbaru; tidak membuat setoran ganda.
+      let updated=0,inserted=0;
+      for(const item of clean){
+        const [yy,mm]=item.tanggal.split('-').map(Number);const monthStart=item.tanggal.slice(0,7)+'-01';const monthEnd=item.tanggal.slice(0,7)+'-'+String(new Date(yy,mm,0).getDate()).padStart(2,'0');
+        const found=await db.from('sedekah_logs').select('id,created_at').eq('period_id',period.period_id).eq('nisn',item.nisn).gte('tanggal',monthStart).lte('tanggal',monthEnd).order('created_at',{ascending:false}).limit(1);
+        if(found.error)throw found.error;
         const payload={period_id:period.period_id,nisn:item.nisn,nama:item.nama,tanggal:item.tanggal,nominal:item.nominal,catatan:item.catatan,updated_at:new Date().toISOString()};
-        if(found.data && found.data.length){ const up=await client.from('sedekah_logs').update(payload).eq('id',found.data[0].id); if(up.error)throw up.error; }
-        else { payload.created_at=new Date().toISOString(); const ins=await client.from('sedekah_logs').insert(payload); if(ins.error)throw ins.error; }
+        if(found.data&&found.data.length){const u=await db.from('sedekah_logs').update(payload).eq('id',found.data[0].id).select('id').maybeSingle();if(u.error)throw u.error;if(!u.data)throw fail('Perubahan sedekah belum terkonfirmasi tersimpan.');updated++;}
+        else{const ins=await db.from('sedekah_logs').insert({...payload,created_at:new Date().toISOString()}).select('id').single();if(ins.error)throw ins.error;if(!ins.data)throw fail('Setoran sedekah belum terkonfirmasi tersimpan.');inserted++;}
       }
-      return {status:'success',message:'Data sedekah bulanan berhasil disimpan.',count:clean.length};
+      return {status:'success',message:'Data sedekah berhasil disimpan.',count:clean.length,updated,inserted};
     }
     if (method === 'saveThemeSettings') {
       const auth = await w.BeeSmartDB.getCurrentSession();
@@ -388,8 +384,8 @@
       const old=(q.data||[])[0];
       const payload={period_id:period.period_id,nisn:p.nisn,nama:String(x.nama||p.nama||'').trim(),tanggal:d,timestamp:new Date().toISOString()};
       for(const k of keys){const col=k==='parentHelp'?'parent_help':k;if(Object.prototype.hasOwnProperty.call(x,k))payload[col]=String(x[k]??'').trim();else if(k==='parentHelp'&&Object.prototype.hasOwnProperty.call(x,'parent_help'))payload[col]=String(x.parent_help??'').trim();}
-      const saved=old?await db.from('journals').update(payload).eq('id',old.id):await db.from('journals').insert(payload);
-      if(saved.error) throw saved.error;
+      const saved=old?await db.from('journals').update(payload).eq('id',old.id).select('id').maybeSingle():await db.from('journals').insert(payload).select('id').single();
+      if(saved.error) throw saved.error; if(!saved.data)throw fail('Jurnal belum dapat diverifikasi tersimpan.');
       return {status:'success',message:old?'Perubahan berhasil disimpan tanpa menghapus bagian lainnya.':'Jurnal berhasil disimpan.',tanggal:d,updated:keys.filter(k=>Object.prototype.hasOwnProperty.call(x,k)||(k==='parentHelp'&&Object.prototype.hasOwnProperty.call(x,'parent_help')))};
     }
     if (method === 'saveParentJournalResponse') {
@@ -402,34 +398,35 @@
       const period=await activePeriod(); if(!inPeriod(d,period)) return {status:'error',message:'Tanggal berada di luar periode pemantauan aktif.'};
       const q=await db.from('journals').select('id').eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).order('timestamp',{ascending:false}).limit(1);
       if(q.error) throw q.error; if(!(q.data||[]).length) return {status:'error',message:'Jurnal anak pada tanggal tersebut tidak ditemukan.'};
-      const u=await db.from('journals').update({parent_response:response,parent_response_timestamp:new Date().toISOString()}).eq('id',q.data[0].id); if(u.error)throw u.error;
+      const u=await db.from('journals').update({parent_response:response,parent_response_timestamp:new Date().toISOString()}).eq('id',q.data[0].id).select('id').maybeSingle(); if(u.error)throw u.error;if(!u.data)throw fail('Tanggapan belum dapat diverifikasi tersimpan.');
       return {status:'success',message:'Tanggapan berhasil dikirim kepada anak.',tanggal:d,response};
     }
     if (method === 'saveTeacherNote') {
       const a=await current(),p=a.profile,x=args[0]||{}; if(!roleIs(p,'wali')) throw fail('Hanya wali kelas yang dapat mengirim catatan.');
       const nisn=String(x.nisn||'').trim(),period=await activePeriod(),d=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
-      if(!nisn||!inPeriod(d,period)) return {status:'error',message:'Identitas siswa atau periode pemantauan tidak valid.'};
-      const r=await db.from('teacher_notes').insert({period_id:period.period_id,nisn,nama_siswa:String(x.namaSiswa||'').trim(),tanggal:d,kategori:String(x.kategori||'').trim(),catatan:String(x.catatan||'').trim(),created_by:p.id});
-      if(r.error)throw r.error; return {status:'success',message:'Pesan terkirim ke Orang Tua.'};
+      const kategori=String(x.kategori||'').trim(),catatan=String(x.catatan||'').trim();if(!nisn||!inPeriod(d,period)) return {status:'error',message:'Identitas siswa atau periode pemantauan tidak valid.'};if(!catatan)return {status:'error',message:'Isi catatan sebelum mengirim.'};
+      const r=await db.from('teacher_notes').insert({period_id:period.period_id,nisn,nama_siswa:String(x.namaSiswa||'').trim(),tanggal:d,kategori,catatan,created_by:p.id}).select('id').single();
+      if(r.error)throw r.error;if(!r.data)throw fail('Catatan belum dapat diverifikasi tersimpan.'); return {status:'success',message:'Pesan terkirim ke Orang Tua.',id:r.data.id};
     }
     if (method === 'saveBatchPresensi') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mencatat presensi.');
+      const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat mencatat presensi.');
       const batch=args[0],period=await activePeriod(); if(!Array.isArray(batch)||!batch.length)return {status:'error',message:'Tidak ada data presensi untuk disimpan.'};
-      const latest=new Map(); for(const x of batch){if(!x||!x.nisn||!x.status||!inPeriod(x.tanggal,period))return {status:'error',message:'Data presensi tidak lengkap atau tanggal di luar periode aktif.'};const d=String(x.tanggal).slice(0,10);latest.set(d+'|'+String(x.nisn).trim(),{period_id:period.period_id,nisn:String(x.nisn).trim(),nama:String(x.nama||'').trim(),tanggal:d,status:String(x.status).trim(),keterangan:String(x.keterangan||'-').trim(),updated_at:new Date().toISOString()});}
-      let updated=0,inserted=0; for(const item of latest.values()){const q=await db.from('presensi_logs').select('id').eq('period_id',period.period_id).eq('nisn',item.nisn).eq('tanggal',item.tanggal).limit(1);if(q.error)throw q.error;if((q.data||[]).length){const u=await db.from('presensi_logs').update(item).eq('id',q.data[0].id);if(u.error)throw u.error;updated++;}else{const r=await db.from('presensi_logs').insert(item);if(r.error)throw r.error;inserted++;}}
+      const latest=new Map();for(const x of batch){if(!x||!String(x.nisn||'').trim()||!String(x.status||'').trim()||!inPeriod(x.tanggal,period))return {status:'error',message:'Data presensi tidak lengkap atau tanggal di luar periode aktif.'};const d=String(x.tanggal).slice(0,10);latest.set(d+'|'+String(x.nisn).trim(),{period_id:period.period_id,nisn:String(x.nisn).trim(),nama:String(x.nama||'').trim(),tanggal:d,status:String(x.status).trim(),keterangan:String(x.keterangan||'-').trim(),updated_at:new Date().toISOString()});}
+      let updated=0,inserted=0;for(const item of latest.values()){const q=await db.from('presensi_logs').select('id,created_at').eq('period_id',period.period_id).eq('nisn',item.nisn).eq('tanggal',item.tanggal).order('created_at',{ascending:false}).limit(1);if(q.error)throw q.error;if((q.data||[]).length){const u=await db.from('presensi_logs').update(item).eq('id',q.data[0].id).select('id').maybeSingle();if(u.error)throw u.error;if(!u.data)throw fail('Perubahan presensi belum terkonfirmasi tersimpan.');updated++;}else{const r=await db.from('presensi_logs').insert(item).select('id').single();if(r.error)throw r.error;if(!r.data)throw fail('Presensi belum terkonfirmasi tersimpan.');inserted++;}}
       return {status:'success',message:'Presensi tersimpan otomatis.',updated,inserted};
     }
     if (method === 'saveBatchPuasa') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mencatat puasa.');
+      const a=await current();if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru'))throw fail('Hanya wali kelas yang dapat mencatat puasa.');
       const x=args[0]||{},period=await activePeriod(),d=String(x.tanggal||'').slice(0,10),jenis=String(x.jenis||'').trim();
-      if(!inPeriod(d,period)||!jenis||!Array.isArray(x.data))return {status:'error',message:'Data atau tanggal puasa tidak valid.'};
-      let updated=0,inserted=0; for(const item of x.data){if(!item||!item.nisn||!item.status)continue;const payload={period_id:period.period_id,nisn:String(item.nisn).trim(),nama:String(item.nama||'').trim(),tanggal:d,jenis_puasa:jenis,status:String(item.status).trim(),updated_at:new Date().toISOString()};const q=await db.from('puasa_logs').select('id').eq('period_id',period.period_id).eq('nisn',payload.nisn).eq('tanggal',d).eq('jenis_puasa',jenis).limit(1);if(q.error)throw q.error;if((q.data||[]).length){const u=await db.from('puasa_logs').update(payload).eq('id',q.data[0].id);if(u.error)throw u.error;updated++;}else{const r=await db.from('puasa_logs').insert(payload);if(r.error)throw r.error;inserted++;}}
+      if(!inPeriod(d,period)||!jenis||!Array.isArray(x.data)||!x.data.length)return {status:'error',message:'Data atau tanggal puasa tidak valid.'};
+      if(x.data.some(item=>!item||!String(item.nisn||'').trim()||!String(item.status||'').trim()))return {status:'error',message:'Ada siswa dengan NISN atau status puasa yang kosong. Tidak ada data yang disimpan.'};
+      let updated=0,inserted=0;for(const item of x.data){const nisn=String(item.nisn).trim(),payload={period_id:period.period_id,nisn,nama:String(item.nama||'').trim(),tanggal:d,jenis_puasa:jenis,status:String(item.status).trim(),updated_at:new Date().toISOString()};const q=await db.from('puasa_logs').select('id,created_at').eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).eq('jenis_puasa',jenis).order('created_at',{ascending:false}).limit(1);if(q.error)throw q.error;if((q.data||[]).length){const u=await db.from('puasa_logs').update(payload).eq('id',q.data[0].id).select('id').maybeSingle();if(u.error)throw u.error;if(!u.data)throw fail('Perubahan catatan puasa belum terkonfirmasi tersimpan.');updated++;}else{const r=await db.from('puasa_logs').insert(payload).select('id').single();if(r.error)throw r.error;if(!r.data)throw fail('Catatan puasa belum terkonfirmasi tersimpan.');inserted++;}}
       return {status:'success',message:'Catatan puasa berhasil disimpan.',updated,inserted};
     }
     if (method === 'updatePuasaStatus') {
       const a=await current(); if(!roleIs(a.profile,'wali'))throw fail('Hanya wali kelas yang dapat memperbarui tanggungan puasa.');
       const x=args[0]||{},period=await activePeriod(),d=String(x.tanggal||'').slice(0,10),nisn=String(x.nisn||'').trim();if(!nisn||!inPeriod(d,period))return {status:'error',message:'Identitas siswa atau tanggal puasa tidak valid.'};
-      const u=await db.from('puasa_logs').update({status:'Sudah Diganti',updated_at:new Date().toISOString()}).eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d);if(u.error)throw u.error;return {status:'success',message:'Tanggungan berhasil diperbarui.'};
+      const u=await db.from('puasa_logs').update({status:'Sudah Diganti',updated_at:new Date().toISOString()}).eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).select('id');if(u.error)throw u.error;if(!u.data||!u.data.length)return {status:'error',message:'Catatan puasa untuk siswa dan tanggal tersebut tidak ditemukan.'};return {status:'success',message:'Tanggungan berhasil diperbarui.',updated:u.data.length};
     }
     if (method === 'saveParentValidation') {
       const a=await current(),p=a.profile,x=args[0]||{};if(!roleIs(p,'orang tua')&&!roleIs(p,'ortu'))throw fail('Validasi ini hanya dapat dikirim oleh akun orang tua.');
@@ -437,18 +434,25 @@
       if(!['Sesuai','Tidak Sesuai','Perlu Bimbingan'].includes(status))return {status:'error',message:'Pilihan status validasi tidak dikenali.'};const period=await activePeriod();if(!inPeriod(d,period))return {status:'error',message:'Tanggal validasi berada di luar periode pemantauan aktif.'};
       const q=await db.from('parent_validations').select('id').eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).order('created_at',{ascending:false}).limit(1);if(q.error)throw q.error;
       const payload={period_id:period.period_id,nisn,nama:String(x.nama||p.namaSiswa||p.nama||'').trim(),tanggal:d,status,catatan:String(x.catatan||'').trim(),keterangan_wali:String(x.keteranganWali||x.keterangan_wali||'').trim(),validated_by:p.authUserId,updated_at:new Date().toISOString()};
-      const r=(q.data||[]).length?await db.from('parent_validations').update(payload).eq('id',q.data[0].id):await db.from('parent_validations').insert(payload);if(r.error)throw r.error;return {status:'success',message:'Validasi tersimpan dan berhasil diverifikasi.',tanggal:d,validationStatus:status};
+      const r=(q.data||[]).length?await db.from('parent_validations').update(payload).eq('id',q.data[0].id).select('id,status').maybeSingle():await db.from('parent_validations').insert(payload).select('id,status').single();if(r.error)throw r.error;if(!r.data||String(r.data.status)!==status)throw fail('Validasi belum dapat diverifikasi tersimpan.');return {status:'success',message:'Validasi tersimpan dan berhasil diverifikasi.',tanggal:d,validationStatus:status};
     }
     if (method === 'clearStreakNotif') {
       const a=await current(),p=a.profile,nisn=String(args[0]||'').trim();if(!nisn||(!roleIs(p,'siswa')&& !roleIs(p,'wali'))||(roleIs(p,'siswa')&&nisn!==String(p.nisn||'').trim()))throw fail('Tidak memiliki akses untuk mengubah notifikasi streak ini.');
       const r=await db.schema('public').rpc('beesmart_clear_streak_notif',{p_nisn:nisn});if(r.error)throw r.error;return {status:'success'};
     }
     if (method === 'saveSiswaHabitLog') {
-      const p=profile(); if(!p||!p.nisn||String(p.role||'').toLowerCase().indexOf('siswa')<0)throw fail('Sesi siswa tidak valid. Silakan login kembali.');
-      if(!w.BeeSmartAPI||typeof w.BeeSmartAPI.saveDailyHabits!=='function')throw fail('API penyimpanan habit belum siap.');
-      const x=args[0]||{}; const result=await w.BeeSmartAPI.saveDailyHabits({tanggal:x.tanggal,habits:x.habits,reasons:x.reasons||{}});
-      if(!result||(result.status!=='success'&&result.success!==true))return {status:'error',message:result&&result.message||'Habit belum berhasil disimpan.'};
-      return {status:'success',message:result.message||'Habit berhasil disimpan.',streak:Number(result.streak)||0,notifLevel:result.notifLevel||'',isDimmed:!!result.isDimmed,level:Number(result.level)||0,period_id:result.period_id||null};
+      const a=await current(),p=a.profile;
+      if(!roleIs(p,'siswa')||!p.nisn)throw fail('Sesi siswa tidak valid. Silakan login kembali.');
+      const x=args[0]||{};
+      if(!x.habits||typeof x.habits!=='object'||Array.isArray(x.habits)||!Object.keys(x.habits).length)throw fail('Data habit tidak valid. Lengkapi seluruh habit sebelum menyimpan.');
+      if(!validDate(x.tanggal))throw fail('Tanggal pengisian tidak valid.');
+      // RPC SECURITY DEFINER memvalidasi auth.uid(), periode, seluruh habit aktif,
+      // jawaban, alasan wajib, skor, serta aturan streak secara atomik di database.
+      const rpc=await db.schema('public').rpc('save_daily_habits',{p_tanggal:String(x.tanggal).slice(0,10),p_habits:x.habits,p_reasons:x.reasons||{}});
+      if(rpc.error)throw rpc.error;
+      const result=rpc.data||{};
+      if(result.status!=='success'&&result.success!==true)throw fail(result.message||'Habit belum berhasil disimpan.');
+      return {status:'success',message:result.message||'Habit berhasil disimpan.',tanggal:result.tanggal||x.tanggal,skor:Number(result.skor??result.total_skor)||0,streak:Number(result.streak)||0,notifLevel:result.notifLevel||'',isDimmed:!!result.isDimmed,level:Number(result.level)||0,period_id:result.period_id||null};
     }
     if (method === 'exportMonitoringBackupExcel') {
       await requireTeacher(); const periodId=String(args[1]||'').trim();
