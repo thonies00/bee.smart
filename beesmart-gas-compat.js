@@ -49,8 +49,10 @@
       async function allRows(table, orderColumn) {
         const out=[];
         for(let from=0;;from+=pageSize){
-          let query=db.from(table).select('*').range(from,from+pageSize-1);
+          let query=db.from(table).select('*');
           if(orderColumn) query=query.order(orderColumn,{ascending:true});
+          // Tie-breaker stabil agar pagination tidak melewatkan baris dengan tanggal sama.
+          query=query.order('id',{ascending:true}).range(from,from+pageSize-1);
           const r=await query; if(r.error) throw r.error;
           const batch=r.data||[]; out.push(...batch);
           if(batch.length<pageSize) break;
@@ -64,7 +66,9 @@
         allRows('habit_config','created_at'),
         ...names.map(n=>allRows(n, n==='streak_status'?'last_update':(n==='streak_archive'?'data_diarsipkan':'tanggal')))
       ]);
-      const studentRows=(students||[]).filter(x=>roleIs({role:x.role},'siswa') && String(x.status_siswa||'aktif').toLowerCase()!=='nonaktif' && x.nisn).map(x=>({nisn:String(x.nisn).trim(),nama:String(x.nama||'')}));
+      // Laporan lintas periode wajib tetap memuat siswa nonaktif/alumni yang memiliki riwayat.
+      // Status aktif hanya digunakan untuk daftar operasional, bukan untuk menghapus sejarah laporan.
+      const studentRows=(students||[]).filter(x=>roleIs({role:x.role},'siswa') && x.nisn).map(x=>({nisn:String(x.nisn).trim(),nama:String(x.nama||'')}));
       const studentMap=new Map(studentRows.map(x=>[x.nisn,x.nama]));
       const knownHeaders={
         habit_entries:['id','nisn','tanggal','habit_id','jawaban','skor','alasan','timestamp','period_id'],

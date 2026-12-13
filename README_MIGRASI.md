@@ -64,3 +64,6 @@ Pemeriksaan sintaks JavaScript berhasil. Rumus agregasi diselaraskan dengan `get
 6. Reset hanya dilakukan setelah file diverifikasi. Reset mempertahankan data master siswa, konfigurasi habit, dan pengaturan aplikasi.
 
 Catatan: SQL/RPC Tahap 29 belum diuji langsung pada database produksi. Jangan jalankan reset produksi sebelum uji ekspor dan reset pada salinan/staging berhasil.
+
+### Tahap 30 — Perbaikan ketepatan ekspor
+Ekspor seluruh riwayat kini tetap menyertakan siswa nonaktif/alumni dan memakai pagination dengan tie-breaker `id`. Hal ini mencegah hilangnya riwayat siswa lama dari laporan sebelum reset. Pemeriksaan JavaScript dilakukan secara statis; uji database produksi tetap diperlukan.

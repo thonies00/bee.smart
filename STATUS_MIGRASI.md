@@ -25,3 +25,9 @@
 - Reset mensyaratkan periode tidak berstatus AKTIF serta penanda ekspor wali kelas yang belum kedaluwarsa (30 menit). Reset menghapus tabel aktivitas, status streak, arsip streak, dan daftar periode; mempertahankan `profiles`, `habit_config`, `app_settings`.
 - Akhir periode mengarsipkan status streak; periode baru membuat baseline streak 0 untuk siswa aktif.
 - Pengujian lokal hanya memeriksa sintaks JavaScript dan integritas paket. SQL/RPC belum dieksekusi pada proyek Supabase; lakukan ekspor percobaan dan periksa file sebelum mengizinkan reset produksi.
+
+## Tahap 30 — Ketepatan ekspor historis
+- Laporan lintas periode kini memasukkan seluruh profil siswa, termasuk siswa nonaktif/alumni, agar riwayat lama tidak hilang dari ekspor.
+- Pagination laporan memakai pengurutan sekunder berdasarkan `id` untuk hasil yang stabil saat banyak baris memiliki tanggal sama.
+- Validasi statis: `node --check beesmart-gas-compat.js` berhasil.
+- Belum dilakukan uji transaksi langsung terhadap Supabase produksi. Ekspor per-periode individual dan PDF laporan kelas/siswa masih perlu migrasi terpisah.
