@@ -4,11 +4,12 @@
 - Tahap 25: Supabase Auth dan pemetaan profil.
 - Tahap 27: adapter data operasional tambahan (jurnal, tanggapan orang tua, catatan wali, presensi, puasa, validasi orang tua, notifikasi streak).
 - Tahap 28: adapter grafik historis harian, mingguan, bulanan.
+- Tahap 29: alur ekspor seluruh riwayat periode ke XLSX di browser, registrasi bukti ekspor, akhir periode, pembuatan periode baru, dan reset riwayat melalui RPC Supabase yang dibatasi untuk wali kelas.
 - Dashboard siswa, wali kelas, dan publik menggunakan modul baca Supabase pada paket ini.
 
 ## Belum dimigrasikan / belum layak diaktifkan
-- Ekspor laporan PDF/Excel dan backup periode.
-- Reset periode dan pengarsipan historis melalui prosedur Supabase yang aman.
+- Ekspor PDF/Excel laporan bulanan, rapor siswa, dan backup per-periode selain workbook ekspor seluruh riwayat.
+- Uji runtime RPC Tahap 29 dan verifikasi constraint/foreign key pada proyek Supabase sekolah.
 - Sebagian menu pengaturan dan operasi administrasi lama.
 - Uji transaksi nyata, uji browser tiga role, serta pemeriksaan constraint unik database.
 
@@ -17,3 +18,10 @@
 - Jangan menonaktifkan RLS.
 - Jangan menjalankan reset/perubahan massal sebelum ekspor dan backup tervalidasi.
 - Tahap ini bukan pernyataan siap produksi.
+
+## Tahap 29 — prasyarat dan batas pengujian
+- Jalankan `TAHAP29_EKSPOR_RESET_PERIODE.sql` satu kali di SQL Editor Supabase sebelum memakai menu Periode & Reset.
+- Workbook mengambil seluruh baris tabel aktivitas melalui pagination 1.000 baris, bukan hanya halaman pertama. Sheet mencakup habit, presensi, puasa, sedekah, validasi, jurnal, catatan wali, status streak, arsip streak, daftar siswa, konfigurasi habit, dan periode.
+- Reset mensyaratkan periode tidak berstatus AKTIF serta penanda ekspor wali kelas yang belum kedaluwarsa (30 menit). Reset menghapus tabel aktivitas, status streak, arsip streak, dan daftar periode; mempertahankan `profiles`, `habit_config`, `app_settings`.
+- Akhir periode mengarsipkan status streak; periode baru membuat baseline streak 0 untuk siswa aktif.
+- Pengujian lokal hanya memeriksa sintaks JavaScript dan integritas paket. SQL/RPC belum dieksekusi pada proyek Supabase; lakukan ekspor percobaan dan periksa file sebelum mengizinkan reset produksi.

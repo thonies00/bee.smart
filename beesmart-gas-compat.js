@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','resetMonitoringPeriodHistory']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -27,6 +27,113 @@
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
       return await w.BeeSmartPublicRead.getDashboard();
+    }
+    if (method === 'createMonitoringPeriod') {
+      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat membuat periode.');
+      const x=args[0]||{},name=String(x.name||'').trim(),startDate=String(x.startDate||'').slice(0,10);
+      if(!name||!validDate(startDate)) return {status:'error',message:'Nama periode dan tanggal mulai wajib diisi.'};
+      const r=await db.schema('public').rpc('beesmart_create_monitoring_period',{p_name:name,p_start_date:startDate});
+      if(r.error) throw r.error; return r.data||{status:'success',message:'Periode baru berhasil dibuat.'};
+    }
+    if (method === 'endMonitoringPeriod') {
+      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mengakhiri periode.');
+      const x=args[0]||{},endDate=x.endDate?String(x.endDate).slice(0,10):new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+      if(!validDate(endDate)) return {status:'error',message:'Tanggal akhir periode tidak valid.'};
+      const r=await db.schema('public').rpc('beesmart_end_monitoring_period',{p_end_date:endDate});
+      if(r.error) throw r.error; return r.data||{status:'success',message:'Periode berhasil diakhiri.'};
+    }
+    if (method === 'getPeriodReportData') {
+      const a=await current();
+      if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mengekspor laporan seluruh periode.');
+      const pageSize=1000;
+      async function allRows(table, orderColumn) {
+        const out=[];
+        for(let from=0;;from+=pageSize){
+          let query=db.from(table).select('*').range(from,from+pageSize-1);
+          if(orderColumn) query=query.order(orderColumn,{ascending:true});
+          const r=await query; if(r.error) throw r.error;
+          const batch=r.data||[]; out.push(...batch);
+          if(batch.length<pageSize) break;
+        }
+        return out;
+      }
+      const names=['habit_entries','presensi_logs','puasa_logs','sedekah_logs','parent_validations','journals','teacher_notes','streak_status','streak_archive'];
+      const [periods,students,habits,...activity]=await Promise.all([
+        allRows('monitoring_periods','tanggal_mulai'),
+        allRows('profiles','nama'),
+        allRows('habit_config','created_at'),
+        ...names.map(n=>allRows(n, n==='streak_status'?'last_update':(n==='streak_archive'?'data_diarsipkan':'tanggal')))
+      ]);
+      const studentRows=(students||[]).filter(x=>roleIs({role:x.role},'siswa') && String(x.status_siswa||'aktif').toLowerCase()!=='nonaktif' && x.nisn).map(x=>({nisn:String(x.nisn).trim(),nama:String(x.nama||'')}));
+      const studentMap=new Map(studentRows.map(x=>[x.nisn,x.nama]));
+      const knownHeaders={
+        habit_entries:['id','nisn','tanggal','habit_id','jawaban','skor','alasan','timestamp','period_id'],
+        presensi_logs:['id','period_id','nisn','nama','tanggal','status','keterangan','created_at','updated_at'],
+        puasa_logs:['id','period_id','nisn','nama','tanggal','jenis_puasa','status','created_at','updated_at'],
+        sedekah_logs:['id','period_id','nisn','nama','tanggal','nominal','catatan','created_at','updated_at'],
+        parent_validations:['id','period_id','nisn','nama','tanggal','status','catatan','keterangan_wali','validated_by','created_at','updated_at'],
+        journals:['id','timestamp','nisn','nama','kebaikan','kesalahan','target','parent_help','tanggal','parent_response','parent_response_timestamp','period_id'],
+        teacher_notes:['id','period_id','nisn','nama_siswa','tanggal','kategori','catatan','created_by','created_at'],
+        streak_status:['id','nisn','period_id','streak_count','sisa_pulih','multiplier','level','missed_run','last_update','last_evaluated_date','level_anchor_streak','penalty_applied','notif'],
+        streak_archive:['id','period_id','nama_periode','data_diarsipkan','nisn','nama','streak_count','sisa_pulih','last_update','notif'],
+        habit_config:['id','label','pilihan_jawaban','skor_jawaban','has_reason','trigger_condition','is_active','created_at']
+      };
+      const headersFor=(rows,table)=>rows.length?Object.keys(rows[0]):(knownHeaders[table]||[]);
+      const toSheet=(table,rows)=>{
+        const headers=headersFor(rows,table);
+        const extra=['NISN','NAMA SISWA'];
+        const output=[extra.concat(headers)];
+        for(const row of rows){
+          const nisn=String(row.nisn||'').trim();
+          output.push([nisn,studentMap.get(nisn)||String(row.nama||row.nama_siswa||''),...headers.map(k=>row[k] instanceof Date?row[k].toISOString():row[k]??'')]);
+        }
+        return output;
+      };
+      const tableRows={}; names.forEach((n,i)=>{tableRows[n]=activity[i]||[];});
+      const monthly=new Map();
+      for(const table of ['habit_entries','presensi_logs','puasa_logs','sedekah_logs','parent_validations','journals']){
+        for(const row of tableRows[table]){
+          const nisn=String(row.nisn||'').trim(),date=String(row.tanggal||'').slice(0,10);
+          if(!nisn||!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+          const key=nisn+'|'+date.slice(0,7);
+          if(!monthly.has(key)) monthly.set(key,{nisn,nama:studentMap.get(nisn)||String(row.nama||''),bulan:date.slice(0,7),habit:0,presensi:0,puasa:0,validasi:0,sedekah:0,jurnal:0});
+          const item=monthly.get(key);
+          if(table==='habit_entries')item.habit++; if(table==='presensi_logs')item.presensi++; if(table==='puasa_logs')item.puasa++;
+          if(table==='parent_validations')item.validasi++; if(table==='sedekah_logs')item.sedekah++; if(table==='journals')item.jurnal++;
+        }
+      }
+      const periodHeaders=['period_id','nama_periode','tanggal_mulai','tanggal_selesai','status','dibuat_pada'];
+      const sheets={
+        MONITORING_PERIODS:[periodHeaders,...periods.map(r=>periodHeaders.map(k=>r[k]??''))],
+        DAFTAR_SISWA:[['NISN','NAMA SISWA'],...studentRows.sort((x,y)=>x.nama.localeCompare(y.nama,'id')).map(x=>[x.nisn,x.nama])],
+        REKAP_BULANAN:[['NISN','NAMA SISWA','BULAN','JUMLAH CATATAN HABIT','JUMLAH PRESENSI','JUMLAH PUASA','JUMLAH VALIDASI ORANG TUA','JUMLAH CATATAN SEDEKAH','JUMLAH JURNAL'],...Array.from(monthly.values()).sort((x,y)=>x.nama.localeCompare(y.nama,'id')||x.bulan.localeCompare(y.bulan)).map(x=>[x.nisn,x.nama,x.bulan,x.habit,x.presensi,x.puasa,x.validasi,x.sedekah,x.jurnal])],
+        HABIT_LOGS:toSheet('habit_entries',tableRows.habit_entries),
+        PRESENSI_LOGS:toSheet('presensi_logs',tableRows.presensi_logs),
+        PUASA_LOGS:toSheet('puasa_logs',tableRows.puasa_logs),
+        SEDEKAH_LOGS:toSheet('sedekah_logs',tableRows.sedekah_logs),
+        PARENT_VALIDATIONS:toSheet('parent_validations',tableRows.parent_validations),
+        JOURNALS:toSheet('journals',tableRows.journals),
+        TEACHER_NOTES:toSheet('teacher_notes',tableRows.teacher_notes),
+        STREAK_LOGS:toSheet('streak_status',tableRows.streak_status),
+        STREAK_ARCHIVE:toSheet('streak_archive',tableRows.streak_archive),
+        KONFIGURASI_HABIT:[headersFor(habits,'habit_config'),...habits.map(r=>headersFor(habits,'habit_config').map(k=>r[k]??''))]
+      };
+      const stamp=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jakarta'});
+      return {status:'success',generatedAt:stamp,school:'SMP Birrul Walidain Muhammadiyah Sragen',sheets,filename:'BeeSmart_Laporan_Seluruh_Periode_'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).replaceAll('-','')+'.xlsx'};
+    }
+    if (method === 'registerPeriodReportExport') {
+      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mendaftarkan hasil ekspor.');
+      const reportKey=String(args[1]||'').trim();
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Penanda ekspor laporan tidak valid.');
+      const r=await db.schema('public').rpc('beesmart_register_period_report_export',{p_report_key:reportKey});
+      if(r.error) throw r.error; return r.data||{status:'success'};
+    }
+    if (method === 'resetMonitoringPeriodHistory') {
+      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mereset riwayat periode.');
+      const x=args[0]||{},reportKey=String(x.reportKey||'').trim();
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) return {status:'error',message:'Penanda ekspor tidak valid. Ekspor laporan seluruh periode terlebih dahulu.'};
+      const r=await db.schema('public').rpc('beesmart_reset_period_history',{p_report_key:reportKey});
+      if(r.error) throw r.error; return r.data||{status:'success',message:'Reset riwayat periode berhasil.'};
     }
     if (method === 'getAdvancedChartData') {
       const timeframe=String(args[0]||'HARIAN').toUpperCase();
@@ -179,7 +286,7 @@
     if (method === 'getMonitoringPeriods') {
       const {data,error}=await db.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false}); if(error) throw error;
       const rows=data||[]; const active=rows.find(r=>String(val(r,['status'],'')).toLowerCase()==='aktif' || val(r,['is_active'],false)===true);
-      const fmt=r=>({id:val(r,['id','period_id']),name:val(r,['nama_periode','name','nama'],'Periode'),start:val(r,['tanggal_mulai','start_date']),end:val(r,['tanggal_selesai','end_date']),status:val(r,['status'],active&&r===active?'AKTIF':'SELESAI')});
+      const fmt=r=>({id:val(r,['period_id','id']),name:val(r,['nama_periode','name','nama'],'Periode'),start:val(r,['tanggal_mulai','start_date']),end:val(r,['tanggal_selesai','end_date']),status:val(r,['status'],active&&r===active?'AKTIF':'SELESAI')});
       return {status:'success',active:active?fmt(active):{inactive:true},periods:rows.map(fmt)};
     }
     if (method === 'getStreakMascotAssets') {

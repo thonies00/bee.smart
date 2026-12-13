@@ -53,3 +53,14 @@ Pemeriksaan pada paket ini mencakup pemeriksaan sintaks JavaScript dan pencocoka
 
 ### Batas verifikasi Tahap 28
 Pemeriksaan sintaks JavaScript berhasil. Rumus agregasi diselaraskan dengan `getAdvancedChartData` Apps Script asli (skor label, skala habit, rata-rata per siswa, dan pengelompokan waktu). Belum dilakukan uji visual langsung di browser atau uji query dengan akun nyata. Karena itu, verifikasi hasil grafik tetap harus dilakukan pada tiga jenis akun sebelum rilis.
+
+
+## Tahap 29 — ekspor dan reset riwayat periode
+1. Buka Supabase SQL Editor pada proyek BeeSmart.
+2. Jalankan seluruh isi `TAHAP29_EKSPOR_RESET_PERIODE.sql` satu kali.
+3. Pastikan `beesmart-gas-compat.js` terbaru dan `WaliKelas.html` dari paket yang sama terunggah.
+4. Login sebagai wali kelas, buka menu **Periode & Reset**, lalu uji **Akhiri Periode** (jika ada periode aktif).
+5. Ekspor seluruh laporan XLSX. Periksa sheet dan pastikan file benar-benar tersimpan di perangkat.
+6. Reset hanya dilakukan setelah file diverifikasi. Reset mempertahankan data master siswa, konfigurasi habit, dan pengaturan aplikasi.
+
+Catatan: SQL/RPC Tahap 29 belum diuji langsung pada database produksi. Jangan jalankan reset produksi sebelum uji ekspor dan reset pada salinan/staging berhasil.
