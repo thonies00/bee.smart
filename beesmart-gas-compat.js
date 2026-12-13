@@ -52,7 +52,7 @@
       const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
       if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengubah tema aplikasi.');
       const mode = String(args[0] || '').toLowerCase();
-      const color = String(args[1] || '#0BEA38').trim();
+      const color = String(args[1] || '').trim();
       if (!['light','dark','auto'].includes(mode)) return {status:'error',message:'Mode tema tidak valid.'};
       if (!/^#[0-9a-f]{6}$/i.test(color)) return {status:'error',message:'Warna harus berupa kode HEX, misalnya #0BEA38.'};
       const rows = [{setting_key:'THEME_MODE',setting_value:mode},{setting_key:'THEME_COLOR',setting_value:color}];
@@ -87,12 +87,8 @@
       const {data,error}=await db.from('app_settings').select('*'); if(error) throw error;
       const out={appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'dark',themeColor:'#0BEA38',logoUrl:''};
       const raw={}; (data||[]).forEach(r=>{ const k=String(val(r,['setting_key','key','name','setting','config_key'], '')).trim().toUpperCase(); const v=val(r,['setting_value','value','data','config_value'],''); if(k)raw[k]=v; });
-      out.themeMode=['light','dark','auto'].includes(String(raw.THEME_MODE||'').toLowerCase()) ? String(raw.THEME_MODE).toLowerCase() : out.themeMode;
-      const storedThemeColor=String(raw.THEME_COLOR||'').trim();
-      const legacyDefaultColors=['#f1f5f9','#1b941d'];
-      out.themeColor=(/^#[0-9a-f]{6}$/i.test(storedThemeColor))
-        ? (legacyDefaultColors.includes(storedThemeColor.toLowerCase()) ? '#0BEA38' : storedThemeColor)
-        : out.themeColor;
+      out.themeMode=raw.THEME_MODE||out.themeMode; out.themeColor=raw.THEME_COLOR||out.themeColor;
+      if(String(out.themeColor).toLowerCase()==='#f1f5f9' || String(out.themeColor).toLowerCase()==='#1b941d') out.themeColor='#0BEA38';
       out.appName=raw.APP_NAME||out.appName; out.appSub=raw.APP_SUBTITLE||raw.APP_SUB||out.appSub;
       out.logoUrl=raw.LOGO_URL||'';
       const count=Math.max(0,Math.min(100,Number(raw.LOGO_DATA_PARTS)||0));

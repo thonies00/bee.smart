@@ -1,21 +1,22 @@
-# BeeSmart — Paket Integrasi Terpadu Langkah 1
+# BeeSmart — Migrasi Terpadu Langkah 2
 
-## Isi paket
-- Frontend/index dan adapter pembacaan wali kelas dari Tahap 46 (baseline yang telah dikonfirmasi bekerja).
-- Berkas autentikasi dan bridge Supabase dari Tahap 25.
-- Konfigurasi Supabase diarahkan ke project ref `wiujktbztjiupyqqtqr` dengan schema `beesmart`.
-- Publishable key menggunakan nilai yang diberikan pemilik proyek; tidak ada service_role key.
+## Isi perubahan
+- Melengkapi tiga adapter yang dirujuk oleh `index.html` tetapi tidak ikut pada paket Langkah 1: `beesmart-student-read.js`, `beesmart-public-read.js`, dan `beesmart-gas-compat.js`.
+- Mempertahankan Supabase project `wiujktbztjiupyqqtqr`, schema `beesmart`, dan baseline UI Tahap 46.
+- Memperbaiki adapter wali kelas agar tidak menganggap status profil kosong sebagai siswa aktif.
+- Menghentikan dashboard jika ditemukan lebih dari satu periode aktif agar rekap tidak mencampur periode.
+- Memperbaiki alias `jurnalList` agar tidak mengalami deklarasi mandiri yang menyebabkan temporal-dead-zone.
+- Memperbarui cache-buster script menjadi v47.
 
-## Penting
-Paket ini adalah baseline integrasi yang dikoreksi, bukan klaim bahwa seluruh 125 fungsi Apps Script sudah dimigrasikan. Jangan mematikan Apps Script atau melakukan reset data.
+## Batasan
+Paket ini memperbaiki dan melengkapi jalur adapter baca yang tersedia. Ini BELUM memigrasikan seluruh 125 fungsi Apps Script. Fungsi yang belum memiliki implementasi Supabase tetap harus dipindahkan sebelum Apps Script dapat dihentikan.
 
-## Verifikasi sebelum unggah
-1. Pastikan file berada di root branch `tahap-25-auth`.
-2. Pastikan `index.html`, `beesmart-supabase.js`, `beesmart-auth-bridge.js`, `beesmart-teacher-read.js`, serta seluruh HTML pendukung berada di root.
-3. Setelah deploy, periksa login, direktori wali kelas, dan dashboard sebelum melanjutkan migrasi write-path.
+## Pemasangan
+Unggah seluruh isi folder ini ke root branch `tahap-25-auth`, timpa file yang sama, dan tambahkan file JS baru. Jangan menghapus Apps Script atau menjalankan reset periode.
 
-## Konfigurasi
-- Supabase URL: `https://wiujktbztjiupyqqtqr.supabase.co`
-- Schema: `beesmart`
-- Zona waktu: `Asia/Jakarta`
-- Kunci browser: publishable key (bukan secret/service_role).
+## Uji minimum setelah deploy
+1. Login siswa, wali kelas, dan orang tua.
+2. Buka dashboard tiap peran.
+3. Pastikan daftar siswa dan totalnya sesuai data `profiles` aktif.
+4. Pastikan hanya ada satu periode aktif.
+5. Bandingkan rekap habit, sedekah, jurnal, presensi, dan puasa dengan tabel `beesmart` untuk periode yang sama.

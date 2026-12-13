@@ -25,7 +25,7 @@
    const role=String(get(['role','user_role','jenis_akun','account_type'],'siswa')).trim();
    let status=String(get(['status_siswa','status','student_status','active_status'],'')).trim();
    if(!status&&typeof(p&&p.is_active)==='boolean')status=p.is_active?'aktif':'nonaktif';
-   if(!status)status='aktif';
+   if(!status)status='unknown';
    return {nisn,nama,role,status_siswa:status};
  }
  async function getDirectory(client){
@@ -54,7 +54,9 @@
   if(!auth||!auth.profile||!String(auth.profile.role||'').toLowerCase().includes('wali'))throw new Error('Dashboard ini hanya untuk akun wali kelas.');
   const c=db(),date=iso(dateFilter)||today(),month=monthOf(date);
   const [periods,directory]=await Promise.all([rows('Periode gagal dibaca',c.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false})),getDirectory(c)]);
-  const profiles=directory.rows,period=periods.find(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
+  const profiles=directory.rows,activePeriods=periods.filter(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
+  if(activePeriods.length>1)throw new Error('Terdapat lebih dari satu periode aktif. Dashboard dihentikan agar data tidak tercampur.');
+  const period=activePeriods[0]||null;
   if(!period)return {status:'success',period:null,totalSiswa:profiles.length,sudahMengisi:0,belumMengisi:profiles.length,siswaList:profiles.map(p=>({nisn:p.nisn,nama:p.nama,status:'Menunggu Pengisian',habitTerisi:0,totalHabit:0,skorTotal:0,streak:0,level:0,nominalSedekah:0})),directoryRows:profiles.length,directorySource:directory.source,directoryDiagnostic:directory.diagnostic,partial:true,notice:'Belum ada periode pemantauan aktif.',tables:{classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]}};
   const pid=period.period_id||period.id;if(!pid)throw new Error('ID periode aktif tidak ditemukan.');
   const [habits,entries,streaks,sedekah,validations,journals,presensi,puasa]=await Promise.all([
@@ -82,9 +84,8 @@
   // Nama properti mengikuti kontrak yang dibaca index.html: res.jurnalList.
   // Sebelumnya variabel journalList dideklarasikan, tetapi jurnalList yang dikembalikan tidak ada.
   const jurnalList=journals.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
-  const journalList=jurnalList; // alias kompatibilitas ejaan lama
   const errors=[sedekah,validations,journals,presensi,puasa].filter(x=>x.error).map(x=>x.error);
-  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:siswaList.length-completeCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:validations.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:month,parentEngagement:{totalSiswa:activeProfiles.length,siswaDenganValidasi:new Set(validations.data.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,activeProfiles.length-new Set(validations.data.map(x=>x.nisn)).size),daftar:[]},tables:{classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]},partial:errors.length>0,readWarnings:errors,readOnly:true};
+  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:siswaList.length-completeCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:validations.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:month,parentEngagement:{totalSiswa:activeProfiles.length,siswaDenganValidasi:new Set(validations.data.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,activeProfiles.length-new Set(validations.data.map(x=>x.nisn)).size),daftar:[]},tables:{classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]},partial:errors.length>0,readWarnings:errors,readOnly:true};
  }
  w.BeeSmartTeacherRead=Object.freeze({getDashboard});
 })(window);
