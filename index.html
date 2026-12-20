@@ -1270,6 +1270,16 @@ function loadSpecificChartPub() {
     </div>
   </div>
   
+  <section id="s7PermanentBadgeSection" class="glass-panel p-4 md:p-5 border border-yellow-500/20 shadow-lg" aria-live="polite">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div><div class="text-[10px] font-extrabold tracking-widest uppercase text-yellow-300">Perjalanan Pencapaian</div><h3 class="text-base md:text-lg font-black text-white">Koleksi Lencana</h3></div>
+      <div id="s7PermanentBadgeCount" class="rounded-full px-3 py-1 text-xs font-black bg-yellow-500/15 text-yellow-300">0 Lencana</div>
+    </div>
+    <div id="s7PermanentBadgeList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+      <div class="col-span-full text-xs text-slate-400">Memuat koleksi lencana…</div>
+    </div>
+    <p class="text-[10px] text-slate-400 mt-3">Lencana yang pernah diperoleh tetap menjadi milikmu meskipun level streak saat ini turun.</p>
+  </section>
   <div id="txtMissedAlert" class="text-xs font-semibold"></div>
   <div id="txtPuasaAlert" class="text-xs font-semibold"></div>
   
@@ -1911,6 +1921,43 @@ function showGiantFlameAnimation(levelOverride) {
   window.setTimeout(() => burst.remove(), 2050);
 }
 
+function renderS7PermanentBadges_(badges) {
+  const list = document.getElementById('s7PermanentBadgeList');
+  const count = document.getElementById('s7PermanentBadgeCount');
+  if (!list || !count) return;
+  const rows = Array.isArray(badges) ? badges.slice().sort((a,b) => Number(a.level||0)-Number(b.level||0)) : [];
+  count.textContent = `${rows.length} Lencana`;
+  if (!rows.length) {
+    list.innerHTML = '<div class="col-span-full rounded-xl border border-white/10 bg-black/10 p-4 text-xs text-slate-400">Belum ada lencana yang tercatat. Terus bangun kebiasaan baikmu!</div>';
+    return;
+  }
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  list.innerHTML = rows.map(b => {
+    const level = Math.max(1, Number(b.level)||1);
+    const name = esc(b.level_name || `Level ${level}`);
+    const date = b.awarded_at ? new Date(b.awarded_at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : 'Tanggal tidak tersedia';
+    const streak = Math.max(0, Number(b.streak_at_award)||0);
+    return `<article class="rounded-xl border border-yellow-500/20 bg-gradient-to-br from-yellow-500/10 to-transparent p-3 min-w-0"><div class="flex items-center gap-2 mb-2"><span class="w-8 h-8 rounded-full flex items-center justify-center bg-yellow-400/15 text-yellow-300 font-black text-sm">${level}</span><span class="text-[9px] uppercase tracking-wider text-yellow-300 font-bold">Level ${level}</span></div><div class="text-xs font-extrabold text-white leading-snug break-words">${name}</div><div class="text-[10px] text-slate-400 mt-2">${streak} hari saat diraih</div><div class="text-[9px] text-slate-500 mt-1">${esc(date)}</div></article>`;
+  }).join('');
+}
+
+function loadS7PermanentBadges_() {
+  const list = document.getElementById('s7PermanentBadgeList');
+  if (!list || window.S7_PERMANENT_BADGES_LOADING) return;
+  if (!window.BeeSmartStudentRead || typeof window.BeeSmartStudentRead.getDashboard !== 'function') {
+    list.innerHTML = '<div class="col-span-full text-xs text-amber-300">Pembacaan koleksi lencana belum tersedia. Periksa adapter Tahap 53.</div>';
+    return;
+  }
+  window.S7_PERMANENT_BADGES_LOADING = true;
+  window.BeeSmartStudentRead.getDashboard().then(data => {
+    if (!data || data.status !== 'success') throw new Error('Data koleksi tidak valid.');
+    renderS7PermanentBadges_(data.streakBadges || []);
+  }).catch(err => {
+    console.warn('Koleksi lencana belum dapat dimuat:', err);
+    list.innerHTML = '<div class="col-span-full text-xs text-amber-300">Koleksi lencana belum dapat dimuat. Data streak utama tetap dapat digunakan.</div>';
+  }).finally(() => { window.S7_PERMANENT_BADGES_LOADING = false; });
+}
+
 function fetchSiswaLogsData() {
   S7_SISWA_TABLES_READY = false;
   globalSiswaTables = null;
@@ -1942,6 +1989,8 @@ function fetchSiswaLogsData() {
       if (avgEl) avgEl.innerText = '— Pt';
       return;
     }
+    // Koleksi lencana dibaca terpisah melalui adapter Supabase Tahap 53.
+    loadS7PermanentBadges_();
     // Fallback konfigurasi dari payload dashboard jika RPC skor ringan gagal.
     if (Array.isArray(res.habitsConfig)) applySiswaHabitConfig_(res.habitsConfig);
     // 🔥 PEMICU NOTIFIKASI NAIK/TURUN LEVEL DARI SERVER (GLOBAL JAVASCRIPT)
@@ -4188,7 +4237,7 @@ async function prosesLogin() {
   } finally { btn.innerText = 'MASUK'; btn.disabled = false; }
 }
 
-function initPublicDashboardLegacy_() {
+function initPublicDashboard() {
   google.script.run.withSuccessHandler(res => {
     if(!res) return;
     
