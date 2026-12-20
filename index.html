@@ -1270,16 +1270,6 @@ function loadSpecificChartPub() {
     </div>
   </div>
   
-  <section id="s7PermanentBadgeSection" class="glass-panel p-4 md:p-5 border border-yellow-500/20 shadow-lg" aria-live="polite">
-    <div class="flex items-center justify-between gap-3 mb-3">
-      <div><div class="text-[10px] font-extrabold tracking-widest uppercase text-yellow-300">Perjalanan Pencapaian</div><h3 class="text-base md:text-lg font-black text-white">Koleksi Lencana</h3></div>
-      <div id="s7PermanentBadgeCount" class="rounded-full px-3 py-1 text-xs font-black bg-yellow-500/15 text-yellow-300">0 Lencana</div>
-    </div>
-    <div id="s7PermanentBadgeList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-      <div class="col-span-full text-xs text-slate-400">Memuat koleksi lencana…</div>
-    </div>
-    <p class="text-[10px] text-slate-400 mt-3">Lencana yang pernah diperoleh tetap menjadi milikmu meskipun level streak saat ini turun.</p>
-  </section>
   <div id="txtMissedAlert" class="text-xs font-semibold"></div>
   <div id="txtPuasaAlert" class="text-xs font-semibold"></div>
   
@@ -1288,6 +1278,7 @@ function loadSpecificChartPub() {
     <button onclick="switchSiswaTab('habit')" id="btnSiswaTab_habit" class="btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md">📝 Isi Habit & Jurnal</button>
     <button onclick="switchSiswaTab('grafik')" id="btnSiswaTab_grafik" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📈 Grafik Kinerja</button>
     <button onclick="switchSiswaTab('rekap')" id="btnSiswaTab_rekap" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📂 Lihat Rekapku</button>
+     <button onclick="switchSiswaTab('lencana')" id="btnSiswaTab_lencana" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">🏆 Koleksi Lencana</button>
   </div>
   
   <!-- TAB 1: ISI HABIT & JURNAL (Di Depan) -->
@@ -1446,6 +1437,18 @@ function loadSpecificChartPub() {
       </div>
     </div>
   </div>
+  <div id="panelSiswa_lencana" class="hidden space-y-6 animate-fade-in">
+    <section id="s7PermanentBadgeSection" class="glass-panel p-4 md:p-6 border border-yellow-500/20 shadow-lg" aria-live="polite">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div><div class="text-[10px] font-extrabold tracking-widest uppercase text-yellow-300">Perjalanan Pencapaian</div><h2 class="text-lg md:text-xl font-black text-white">Koleksi Lencana</h2></div>
+        <div id="s7PermanentBadgeCount" class="rounded-full px-3 py-1.5 text-xs font-black bg-yellow-500/15 text-yellow-300">Memuat…</div>
+      </div>
+      <div id="s7PermanentBadgeList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <div class="col-span-full text-sm text-slate-400">Memuat koleksi lencana…</div>
+      </div>
+      <p class="text-xs text-slate-400 mt-4">Lencana yang pernah diperoleh tetap menjadi milikmu meskipun level streak saat ini turun.</p>
+    </section>
+  </div>
 </div>
 
 <style>
@@ -1592,7 +1595,7 @@ window.S7_RENDER_CURRENT_STREAK_MASCOT = function() {
 };
 
 function switchSiswaTab(tabId) {
-  ['habit', 'grafik', 'rekap'].forEach(t => {
+  ['habit', 'grafik', 'rekap', 'lencana'].forEach(t => {
     const panel = document.getElementById('panelSiswa_' + t);
     const btn = document.getElementById('btnSiswaTab_' + t);
     if(t === tabId) {
@@ -1606,6 +1609,7 @@ function switchSiswaTab(tabId) {
   const activePanel = document.getElementById('panelSiswa_' + tabId);
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
   if(tabId === 'grafik') { if (!s7SiswaChartsLoaded) renderBothCharts(); loadSiswaAnalyticsTables_(); renderSiswaTables(); }
+  if(tabId === 'lencana') loadS7PermanentBadges_();
 }
 
 function getSiswaNisn() { return JSON.parse(localStorage.getItem('ehs_user_session') || '{}').nisn || ''; }
@@ -2016,11 +2020,12 @@ function fetchSiswaLogsData() {
     renderSiswaStreakMascot_(streak, isDimmed);
     
     const alertBox = document.getElementById('txtMissedAlert');
-    if (res.missedDates && res.missedDates.length > 0) {
-      let linksHtml = res.missedDates.map(d => `<button type="button" onclick="selectHabitDate('${d}')" class="underline hover:text-white font-bold">${d}</button>`).join(', ');
-      alertBox.innerHTML = `<div class="bg-pink-900/40 border border-pink-500/30 text-white p-4 rounded-xl flex gap-3 items-center shadow-lg"><span class="text-2xl">⚠️</span><span class="text-sm"><b>Kamu belum melengkapi habit pada tanggal:</b> ${linksHtml}. Segera lengkapi!</span></div>`;
-    } else { 
-      alertBox.innerHTML = ''; 
+    if (alertBox && res.missedDates && res.missedDates.length > 0) {
+      const dates = res.missedDates.slice().sort();
+      const linksHtml = dates.map(d => `<button type="button" onclick="selectHabitDate('${d}')" class="px-2.5 py-1.5 rounded-lg border border-amber-300/25 bg-amber-300/10 text-amber-50 text-xs font-bold hover:bg-amber-300/20 focus:outline-none focus:ring-2 focus:ring-amber-300" aria-label="Lengkapi habit tanggal ${d}">${new Date(d+'T12:00:00+07:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</button>`).join('');
+      alertBox.innerHTML = `<section class="rounded-2xl border border-amber-400/35 bg-amber-950/45 text-amber-50 p-4 shadow-lg" role="status"><div class="flex items-start gap-3"><span class="text-2xl" aria-hidden="true">⚠️</span><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><b class="text-sm md:text-base">Tanggungan habit</b><span class="rounded-full bg-amber-300/15 px-2.5 py-1 text-xs font-extrabold">${dates.length} tanggal</span></div><p class="text-xs md:text-sm text-amber-100/90 mt-1 mb-3">Pilih tanggal untuk melengkapi habit yang tertinggal.</p><div class="flex flex-wrap gap-2">${linksHtml}</div></div></div></section>`;
+    } else if (alertBox) {
+      alertBox.innerHTML = '';
     }
     
     const puasaBox = document.getElementById('txtPuasaAlert');
