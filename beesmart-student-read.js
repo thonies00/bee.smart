@@ -24,7 +24,7 @@
    // period_id adalah kunci relasi pada skema migrasi BeeSmart.
    const periodId=period.period_id||period.id;
    if(!periodId)throw new Error('ID periode aktif tidak ditemukan.');
-   const [habits,entries,streak,sedekah,journals,presensi,puasa,validations]=await Promise.all([
+   const [habits,entries,streak,sedekah,journals,presensi,puasa,validations,badges]=await Promise.all([
      query('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
      query('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      query('Status streak gagal dibaca',c.from('streak_status').select('*').eq('nisn',nisn).eq('period_id',periodId).maybeSingle()),
@@ -32,7 +32,8 @@
      optional('Data jurnal gagal dibaca',c.from('journals').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Data presensi gagal dibaca',c.from('presensi_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Data puasa gagal dibaca',c.from('puasa_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}))
+     optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
+     optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('nisn',nisn).order('level',{ascending:true}))
    ]);
    const activeHabits=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
    const cfg=activeHabits.map(h=>({id:String(h.id??h.habit_id??''),label:String(h.label??h.nama_habit??h.habit_name??h.id??''),options:Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[],scores:Array.isArray(h.skor_jawaban)?h.skor_jawaban:[],has_reason:['true','1','ya'].includes(String(h.has_reason||'').toLowerCase()),trigger_condition:h.trigger_condition||''})).filter(h=>h.id);
@@ -52,8 +53,8 @@
    const todayPresensi=riwayatPresensi.find(x=>x.tgl===t);
    const monthHistory=history.filter(x=>monthOf(x.tanggal)===month);
    const avg=monthHistory.length?Math.round(monthHistory.reduce((s,x)=>s+x.totalSkor,0)/new Date(t+'T12:00:00+07:00').getDate()):0;
-   const errors=[sedekah,journals,presensi,puasa,validations].filter(x=>x.error).map(x=>x.error);
-   return {status:'success',profile:auth.profile,period,streakCount:num(streak&&streak.streak_count),streak:streak||null,notifLevel:streak&&streak.notif||'',isDimmed:false,missedDates:[],todayScore:todayRow?todayRow.totalSkor:0,rataSkorBulanIni:avg,history,habitsConfig:cfg,sedekahBulanIni:sedekahMap[month]||0,sedekahMonthLabel,riwayatSedekah:Object.keys(sedekahMap).sort().reverse().map(k=>({bulan:new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(k+'-01T12:00:00+07:00')),nominal:sedekahMap[k]})),pesanOrtu:Object.keys(validasiMap).sort().reverse().map(k=>({tgl:k,pesan:validasiMap[k].catatan})).filter(x=>x.pesan),validasiOrtu:validasiMap,jurnalBulanIni:jurnalBulanIni.reverse(),presensiBulanIni,statusHariIni:todayPresensi?todayPresensi.status:'',riwayatPresensi,tanggunganPuasa:puasaRows.filter(x=>String(x.status).toLowerCase().includes('tidak')).map(x=>({tgl:x.tgl,jenis:x.jenis})),riwayatPuasa:puasaRows.reverse(),today:t,completeToday,partial:errors.length>0,readWarnings:errors,analyticsAvailable:true};
+   const errors=[sedekah,journals,presensi,puasa,validations,badges].filter(x=>x.error).map(x=>x.error);
+   return {status:'success',profile:auth.profile,period,streakBadges:badges.data,streakBadgeCount:badges.data.length,streakCount:num(streak&&streak.streak_count),streak:streak||null,notifLevel:streak&&streak.notif||'',isDimmed:false,missedDates:[],todayScore:todayRow?todayRow.totalSkor:0,rataSkorBulanIni:avg,history,habitsConfig:cfg,sedekahBulanIni:sedekahMap[month]||0,sedekahMonthLabel,riwayatSedekah:Object.keys(sedekahMap).sort().reverse().map(k=>({bulan:new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(k+'-01T12:00:00+07:00')),nominal:sedekahMap[k]})),pesanOrtu:Object.keys(validasiMap).sort().reverse().map(k=>({tgl:k,pesan:validasiMap[k].catatan})).filter(x=>x.pesan),validasiOrtu:validasiMap,jurnalBulanIni:jurnalBulanIni.reverse(),presensiBulanIni,statusHariIni:todayPresensi?todayPresensi.status:'',riwayatPresensi,tanggunganPuasa:puasaRows.filter(x=>String(x.status).toLowerCase().includes('tidak')).map(x=>({tgl:x.tgl,jenis:x.jenis})),riwayatPuasa:puasaRows.reverse(),today:t,completeToday,partial:errors.length>0,readWarnings:errors,analyticsAvailable:true};
  }
  async function getDashboardForParent(){return getDashboard(true);}
  w.BeeSmartStudentRead=Object.freeze({getDashboard,getDashboardForParent});
