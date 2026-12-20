@@ -431,6 +431,23 @@
       const r=await db.schema('public').rpc('beesmart_save_batch_puasa',{p_tanggal:d,p_jenis:jenis,p_batch:clean});
       if(r.error) throw r.error; if(!r.data||r.data.status!=='success') throw fail(r.data&&r.data.message||'Batch puasa gagal disimpan.'); return r.data;
     }
+    if (method === 'updatePuasaStatus') {
+      const a=await requireTeacher(),x=args[0]||{};
+      const nisn=String(x.nisn||'').trim(),d=String(x.tanggal||'').slice(0,10);
+      if(!nisn||!validDate(d)) return {status:'error',message:'Identitas siswa atau tanggal puasa tidak valid.'};
+      await assertStudentNisns([nisn]);
+      const period=await activePeriod();
+      if(!inPeriod(d,period)) return {status:'error',message:'Tanggal tanggungan berada di luar periode pemantauan aktif.'};
+      const q=await db.from('puasa_logs').select('id,status').eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).ilike('status','Tidak Puasa');
+      if(q.error) throw q.error;
+      if(!q.data||!q.data.length) return {status:'error',message:'Tanggungan puasa tidak ditemukan atau sudah ditandai diganti.'};
+      const ids=q.data.map(r=>r.id).filter(Boolean);
+      if(!ids.length) throw fail('ID catatan puasa tidak tersedia; tidak ada data yang diubah.');
+      const u=await db.from('puasa_logs').update({status:'Sudah Diganti',updated_at:new Date().toISOString()}).in('id',ids).select('id,status');
+      if(u.error) throw u.error;
+      if(!u.data||u.data.length!==ids.length||u.data.some(r=>r.status!=='Sudah Diganti')) throw fail('Perubahan status belum dapat diverifikasi tersimpan.');
+      return {status:'success',message:'Tanggungan puasa berhasil ditandai sudah diganti.',updated:u.data.length};
+    }
     if (method === 'saveParentValidation') {
       const a=await current(),p=a.profile,x=args[0]||{};if(!roleIs(p,'orang tua')&&!roleIs(p,'ortu'))throw fail('Validasi ini hanya dapat dikirim oleh akun orang tua.');
       const nisn=String(x.nisn||'').trim(),d=String(x.tanggal||'').slice(0,10),status=String(x.status||'Sesuai').trim();if(!nisn||nisn!==String(p.nisn||'').trim()||!validDate(d))return {status:'error',message:'Identitas siswa atau tanggal validasi tidak valid.'};
