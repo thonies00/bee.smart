@@ -397,7 +397,7 @@ async function prosesLogin() {
   finally{if(btn){btn.innerText='MASUK';btn.disabled=false;}}
 }
 
-function initPublicDashboard() {
+function initPublicDashboardLegacy_() {
   google.script.run.withSuccessHandler(res => {
     if(!res) return;
     

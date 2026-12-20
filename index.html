@@ -4188,7 +4188,7 @@ async function prosesLogin() {
   } finally { btn.innerText = 'MASUK'; btn.disabled = false; }
 }
 
-function initPublicDashboard() {
+function initPublicDashboardLegacy_() {
   google.script.run.withSuccessHandler(res => {
     if(!res) return;
     
