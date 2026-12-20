@@ -1270,7 +1270,19 @@ function loadSpecificChartPub() {
     </div>
   </div>
   
-  <section id="s7PermanentBadgeSection" class="glass-panel p-4 md:p-5 border border-yellow-500/20 shadow-lg" aria-live="polite">
+  
+  <div id="txtMissedAlert" class="text-xs font-semibold"></div>
+  <div id="txtPuasaAlert" class="text-xs font-semibold"></div>
+  
+  <!-- URUTAN TAB MENU SISWA -->
+  <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3 mt-4">
+    <button onclick="switchSiswaTab('habit')" id="btnSiswaTab_habit" class="btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md">📝 Isi Habit & Jurnal</button>
+    <button onclick="switchSiswaTab('grafik')" id="btnSiswaTab_grafik" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📈 Grafik Kinerja</button>
+    <button onclick="switchSiswaTab('rekap')" id="btnSiswaTab_rekap" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📂 Lihat Rekapku</button>
+    <button onclick="switchSiswaTab('pencapaian')" id="btnSiswaTab_pencapaian" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">🏅 Pencapaian</button>
+  </div>
+  <div id="panelSiswa_pencapaian" class="hidden space-y-6 animate-fade-in mt-4">
+<section id="s7PermanentBadgeSection" class="glass-panel p-4 md:p-5 border border-yellow-500/20 shadow-lg" aria-live="polite">
     <div class="flex items-center justify-between gap-3 mb-3">
       <div><div class="text-[10px] font-extrabold tracking-widest uppercase text-yellow-300">Perjalanan Pencapaian</div><h3 class="text-base md:text-lg font-black text-white">Koleksi Lencana</h3></div>
       <div id="s7PermanentBadgeCount" class="rounded-full px-3 py-1 text-xs font-black bg-yellow-500/15 text-yellow-300">0 Lencana</div>
@@ -1280,15 +1292,8 @@ function loadSpecificChartPub() {
     </div>
     <p class="text-[10px] text-slate-400 mt-3">Lencana yang pernah diperoleh tetap menjadi milikmu meskipun level streak saat ini turun.</p>
   </section>
-  <div id="txtMissedAlert" class="text-xs font-semibold"></div>
-  <div id="txtPuasaAlert" class="text-xs font-semibold"></div>
-  
-  <!-- URUTAN TAB MENU SISWA -->
-  <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3 mt-4">
-    <button onclick="switchSiswaTab('habit')" id="btnSiswaTab_habit" class="btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md">📝 Isi Habit & Jurnal</button>
-    <button onclick="switchSiswaTab('grafik')" id="btnSiswaTab_grafik" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📈 Grafik Kinerja</button>
-    <button onclick="switchSiswaTab('rekap')" id="btnSiswaTab_rekap" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📂 Lihat Rekapku</button>
   </div>
+
   
   <!-- TAB 1: ISI HABIT & JURNAL (Di Depan) -->
   <div id="panelSiswa_habit" class="space-y-6 animate-fade-in">
@@ -1592,7 +1597,7 @@ window.S7_RENDER_CURRENT_STREAK_MASCOT = function() {
 };
 
 function switchSiswaTab(tabId) {
-  ['habit', 'grafik', 'rekap'].forEach(t => {
+  ['habit', 'grafik', 'rekap', 'pencapaian'].forEach(t => {
     const panel = document.getElementById('panelSiswa_' + t);
     const btn = document.getElementById('btnSiswaTab_' + t);
     if(t === tabId) {
@@ -2212,19 +2217,8 @@ function submitFormSiswa(event) {
         showGiantFlameAnimation(res.streak);
         // Respons simpan membawa hasil evaluasi streak terbaru. Tampilkan lencana
         // sekarang juga; jangan menunggu fetch dashboard yang membaca banyak sheet.
-        const notifLevelNow = res.notifLevel || res.notif_level || '';
-        if (notifLevelNow && window.cekNotifLencanaSiswa) {
-          window.cekNotifLencanaSiswa({
-            notifLevel: notifLevelNow,
-            streak: Number(res.streak ?? res.streak_count ?? res.streakCount) || 0,
-            isDimmed: !!(res.isDimmed ?? res.is_dimmed)
-          }, getSiswaNisn());
-        }
-        // Koleksi lencana permanen ikut disegarkan setelah transaksi simpan sukses.
-        // Reset guard agar pemuatan dashboard yang sedang berlangsung tidak menahan refresh ini.
-        if (typeof loadS7PermanentBadges_ === 'function') {
-          window.S7_PERMANENT_BADGES_LOADING = false;
-          loadS7PermanentBadges_();
+        if (res.notifLevel && window.cekNotifLencanaSiswa) {
+          window.cekNotifLencanaSiswa({notifLevel:res.notifLevel, streak:res.streak, isDimmed:res.isDimmed}, getSiswaNisn());
         }
         if (navigator.vibrate) { try { navigator.vibrate([80, 40, 120]); } catch(e) {} }
         if (typeof ensureS7Confetti_ === 'function') ensureS7Confetti_().then(() => { if (typeof confetti === 'function') confetti({ particleCount: 110, spread: 72, origin: { y: 0.62 }, colors: ['#a855f7', '#3b82f6', '#06b6d4', '#ffffff'] }); }).catch(err => console.warn(err));
@@ -3877,41 +3871,49 @@ function ensureS7Confetti_() { return loadS7Script_('confetti', 'https://cdn.jsd
 let S7_PUBLIC_DASHBOARD_STARTED = false;
 let S7_PUBLIC_CHARTS_SCHEDULED = false;
 function ensureStreakMascotsLoaded_(callback) {
-  if (window.S7_STREAK_MASCOTS && window.S7_STREAK_MASCOTS.length === 16) { if (callback) callback(); return; }
-  if (window.S7_MASCOTS_LOADING) {
-    window.S7_MASCOTS_WAITERS = window.S7_MASCOTS_WAITERS || [];
-    if (callback) window.S7_MASCOTS_WAITERS.push(callback);
+  if (window.S7_STREAK_MASCOTS && window.S7_STREAK_MASCOTS.length === 16) {
+    if (callback) callback();
     return;
   }
+  window.S7_MASCOTS_WAITERS = window.S7_MASCOTS_WAITERS || [];
+  if (callback) window.S7_MASCOTS_WAITERS.push(callback);
+  if (window.S7_MASCOTS_LOADING) return;
   window.S7_MASCOTS_LOADING = true;
-  window.S7_MASCOTS_WAITERS = callback ? [callback] : [];
-  const finish = (assets) => {
-    const list = Array.isArray(assets) ? assets : [];
-    if (list.length !== 16 || list.some(x => typeof x !== 'string' || !x.startsWith('data:image/'))) {
-      throw new Error('Daftar maskot tidak valid (harus 16 aset gambar).');
-    }
+  const files = [
+    'streak_00_abu_padam.webp','streak_01_kuning_awal.webp',
+    'streak_02_emas_muda.webp','streak_03_oranye_streak.webp',
+    'streak_04_bara_jingga.webp','streak_05_api_merah_kardinal.webp',
+    'streak_06_bara_merah_pekat.webp','streak_07_bara_emas_panas.webp',
+    'streak_08_hijau_duolingo.webp','streak_09_hijau_bara_pekat.webp',
+    'streak_10_biru_macaw.webp','streak_11_biru_bara_dalam.webp',
+    'streak_12_ungu_beetle.webp','streak_13_ungu_bara_pekat.webp',
+    'streak_14_merah_muda_duo.webp','streak_15_bara_merah_emas.webp'
+  ];
+  const base = new URL('/MascotAssets/', window.location.origin);
+  const urls = files.map(name => new URL(name, base).toString());
+  Promise.all(urls.map(url => fetch(url, {cache:'force-cache'}).then(r => {
+    if (!r.ok) throw new Error('Gagal memuat maskot: ' + url + ' (' + r.status + ')');
+    return r.blob().then(blob => new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    }));
+  }))).then(list => {
     window.S7_STREAK_MASCOTS = list;
-    if (typeof S7_STREAK_MASCOTS !== 'undefined') S7_STREAK_MASCOTS = list;
-    window.S7_MASCOTS_LOADING = false;
+    S7_STREAK_MASCOTS = list;
     window.S7_MASCOTS_LOAD_FAILED = false;
-    const waiters = window.S7_MASCOTS_WAITERS || []; window.S7_MASCOTS_WAITERS = [];
-    waiters.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
-    if (typeof window.S7_RENDER_CURRENT_STREAK_MASCOT === 'function') window.S7_RENDER_CURRENT_STREAK_MASCOT();
-  };
-  // Gunakan URL absolut dari root domain Vercel agar tidak bergantung pada
-  // path halaman/menu yang sedang aktif. Cache-busting menghindari JSON lama.
-  fetch(new URL('/Mascots.html?v=28', window.location.origin).toString(), {
-    cache: 'no-store',
-    credentials: 'same-origin'
-  }).then(response => {
-    if (!response.ok) throw new Error('HTTP ' + response.status + ' saat memuat /Mascots.html');
-    return response.json();
-  }).then(finish).catch(err => {
-    window.S7_MASCOTS_LOADING = false;
+  }).catch(err => {
     window.S7_MASCOTS_LOAD_FAILED = true;
-    console.error('Aset maskot tidak berhasil dimuat:', err);
-    const waiters = window.S7_MASCOTS_WAITERS || []; window.S7_MASCOTS_WAITERS = [];
+    console.error('Aset maskot BeeSmart gagal dimuat:', err);
+  }).finally(() => {
+    window.S7_MASCOTS_LOADING = false;
+    const waiters = window.S7_MASCOTS_WAITERS || [];
+    window.S7_MASCOTS_WAITERS = [];
     waiters.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+    if (typeof window.S7_RENDER_CURRENT_STREAK_MASCOT === 'function') {
+      window.S7_RENDER_CURRENT_STREAK_MASCOT();
+    }
   });
 }
 
