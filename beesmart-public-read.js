@@ -47,22 +47,25 @@
   }
   const missingMap=new Map();
   baseMissing.forEach(row=>{
-   const key=String(row.nama||'').trim().toLowerCase();
+   const key=String(row.nisn||row.nama||'').trim().toLowerCase();
    if(key) missingMap.set(key,{...row,missedDaysOverall:row.missedDaysOverall==null?null:Math.max(0,Number(row.missedDaysOverall)||0)});
   });
   missedRows.forEach(row=>{
-   const key=String(row.nama||'').trim().toLowerCase();
+   const key=String(row.nisn||row.nama||'').trim().toLowerCase();
    if(key) missingMap.set(key,{...(missingMap.get(key)||{}),...row,missedDaysOverall:row.missedDaysOverall==null?null:Math.max(0,Number(row.missedDaysOverall)||0)});
   });
   const missing=missedRpc.error?baseMissing:[...missingMap.values()].filter(row=>Number(row.missedDaysOverall)>0)
    .sort((a,b)=>Number(b.missedDaysOverall)-Number(a.missedDaysOverall)||String(a.nama||'').localeCompare(String(b.nama||''),'id'));
   const tables=normalized.tables&&typeof normalized.tables==='object'?normalized.tables:{};
   const chartData=!charts.error?unwrap(charts.data):null;
-  const chartAverages=chartData&&chartData.classAverages?chartData.classAverages:null;
-  const averages=chartAverages||(tables.classAverages&&typeof tables.classAverages==='object'?tables.classAverages:{});
+  const chartAverages=chartData&&chartData.classAverages&&typeof chartData.classAverages==='object'?chartData.classAverages:{};
+  const tableAverages=tables.classAverages&&typeof tables.classAverages==='object'?tables.classAverages:{};
+  // Jangan biarkan objek chart yang ada tetapi berisi array kosong menimpa tabel
+  // yang sudah disediakan RPC dashboard utama.
+  const chooseRows=(a,b)=>Array.isArray(a)&&a.length?a:(Array.isArray(b)?b:[]);
   const safeTables={
-   classAverages:{harian:Array.isArray(averages.harian)?averages.harian:[],mingguan:Array.isArray(averages.mingguan)?averages.mingguan:[],bulanan:Array.isArray(averages.bulanan)?averages.bulanan:[]},
-   habitAverages:chartData&&Array.isArray(chartData.habitAverages)?chartData.habitAverages:(Array.isArray(tables.habitAverages)?tables.habitAverages:[])
+   classAverages:{harian:chooseRows(chartAverages.harian,tableAverages.harian),mingguan:chooseRows(chartAverages.mingguan,tableAverages.mingguan),bulanan:chooseRows(chartAverages.bulanan,tableAverages.bulanan)},
+   habitAverages:chooseRows(chartData&&chartData.habitAverages,tables.habitAverages)
   };
   const warnings=Array.isArray(normalized.readWarnings)?normalized.readWarnings.slice():[];
   if(charts.error||!chartData){warnings.push('Grafik agregat belum tersedia: '+(charts.error&&charts.error.message?charts.error.message:'RPC grafik belum mengembalikan data.'));}

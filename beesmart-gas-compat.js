@@ -316,6 +316,7 @@
       const rows = [{setting_key:'THEME_MODE',setting_value:mode},{setting_key:'THEME_COLOR',setting_value:color}];
       const saved = await db.from('app_settings').upsert(rows,{onConflict:'setting_key'});
       if (saved.error) throw saved.error;
+      try { w.localStorage.setItem('beesmart_global_settings_cache', JSON.stringify({themeMode:mode,themeColor:color,logoUrl:''})); } catch (_) {}
       return {status:'success',message:'Tema berhasil disimpan dan akan digunakan oleh seluruh pengguna.'};
     }
     if (method === 'saveLogoUrl') {
