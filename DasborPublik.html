@@ -99,7 +99,7 @@ function initPublicDashboard() {
 function fetchPublicData(force) {
   if (s7PublicFetchPending) { if (force) window.S7_PUBLIC_REFRESH_QUEUED = true; return; }
   s7PublicFetchPending = true;
-  google.script.run.withSuccessHandler(res => {
+  const handleSuccess = res => {
     s7PublicFetchPending = false;
     if (window.S7_PUBLIC_REFRESH_QUEUED) { window.S7_PUBLIC_REFRESH_QUEUED = false; setTimeout(() => fetchPublicData(true), 150); }
     if (!res) return;
@@ -156,11 +156,22 @@ function fetchPublicData(force) {
     document.getElementById('selectHabitForChartPub').innerHTML = htmlOpts;
     
     loadOverallChartPub(); loadSpecificChartPub();
-  }).withFailureHandler(err => {
+  };
+  const handleFailure = err => {
     s7PublicFetchPending = false;
     console.warn('Pembaruan dasbor publik gagal:', err);
     // Siklus berikutnya dapat mencoba kembali tanpa refresh manual.
-  }).getPublicDashboardFull();
+  };
+
+  // Gunakan adapter Supabase publik yang juga mengambil RPC grafik.
+  // GAS dipertahankan sebagai fallback kompatibilitas bila adapter belum tersedia.
+  if (window.BeeSmartPublicRead && typeof window.BeeSmartPublicRead.getDashboard === 'function') {
+    window.BeeSmartPublicRead.getDashboard().then(handleSuccess).catch(handleFailure);
+  } else if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(handleSuccess).withFailureHandler(handleFailure).getPublicDashboardFull();
+  } else {
+    handleFailure(new Error('Sumber data dashboard publik tidak tersedia.'));
+  }
 }
 function bukaModalPeringkat(tipe) {
   let h = '';
