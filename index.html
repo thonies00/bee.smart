@@ -435,8 +435,8 @@
   <script src="beesmart-supabase.js?v=50"></script>
   <script src="beesmart-auth-bridge.js?v=50"></script>
   <script src="beesmart-student-read.js?v=50"></script>
-  <script src="beesmart-teacher-read.js?v=50"></script>
-  <script src="beesmart-public-read.js?v=50"></script>
+  <script src="beesmart-teacher-read.js?v=52"></script>
+  <script src="beesmart-public-read.js?v=52"></script>
   <script src="beesmart-gas-compat.js?v=51"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
@@ -2465,18 +2465,7 @@ function simpanTargetSiswa(btn) {
     <section id="viewWaliKelas" class="hidden"> 
 <!-- BEGIN WaliKelas -->
 <div class="space-y-6">
-  <div class="glass-panel p-5 md:p-6 flex flex-col md:flex-row justify-between gap-5 border-t-2 border-t-purple-500">
-    <div class="flex-1">
-      <h1 class="text-xl font-black text-white">Dasbor Wali Kelas</h1>
-      <select id="guruSelectSiswa" onchange="onGuruSiswaSelected()" class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl mt-3 outline-none cursor-pointer w-full md:w-64 font-bold shadow-md">
-        <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
-      </select>
-    </div>
-    <div class="w-full md:w-auto text-left md:text-right">
-      <label class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
-      <input type="date" id="guruFilterDate" onchange="fetchGuruDashboardData()" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full md:w-auto border focus:border-cyan-500 font-bold text-cyan-400">
-    </div>
-  </div>
+<div class="space-y-6">
   <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-white/5">
       <span class="text-[10px] text-purple-300 font-bold uppercase tracking-widest">Total Siswa</span>
@@ -2493,6 +2482,18 @@ function simpanTargetSiswa(btn) {
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-yellow-500/30">
       <span class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest" id="lblBulanSedekah">Sedekah Bln Ini</span>
       <h3 id="txtGuruTotalSedekah" class="text-xl md:text-2xl font-black text-yellow-400 mt-2 truncate">Rp 0</h3>
+    </div>
+  </div>
+  <div class="glass-panel p-4 md:p-5 flex flex-col sm:flex-row justify-between gap-4 border-t border-white/5">
+    <div class="w-full sm:flex-1">
+      <label for="guruSelectSiswa" class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Analisis Siswa</label>
+      <select id="guruSelectSiswa" onchange="onGuruSiswaSelected()" class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl outline-none cursor-pointer w-full font-bold shadow-md">
+        <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
+      </select>
+    </div>
+    <div class="w-full sm:flex-1">
+      <label for="guruFilterDate" class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
+      <input type="date" id="guruFilterDate" onchange="fetchGuruDashboardData()" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full border focus:border-cyan-500 font-bold text-cyan-400">
     </div>
   </div>
   <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3">
@@ -3665,14 +3666,15 @@ function gantiTanggalValidasiOrtu() {
     if (statusInfo) statusInfo.innerHTML = `<div class="rounded-lg border border-amber-500/20 bg-amber-900/20 p-3 text-[10px] text-amber-200">Laporan ini belum divalidasi.</div>`;
   }
   
-  let tLog = (globalOrtuData.logs || []).find(l => l.tanggal === tgl);
+  let tLog = (globalOrtuData.logs || []).find(l => String(l.tanggal || '').slice(0, 10) === String(tgl || '').slice(0, 10));
   let thHtml = '';
   document.getElementById('ortuHariIniStatusAlert').innerHTML = '';
   
   if(tLog && tLog.habits) { 
     globalOrtuData.habitsConfig.forEach(h => { 
       const hasReason = h && (h.has_reason === true || String(h.has_reason).toLowerCase() === 'true' || String(h.has_reason) === '1');
-      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n => String(n.habit) === String(h.label) && String(n.uraian || '').trim() !== '') : [];
+      const selectedDate = String(tgl || '').slice(0, 10);
+      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n => String(n.habit) === String(h.label) && String(n.tanggal || '').slice(0, 10) === selectedDate && String(n.uraian || '').trim() !== '') : [];
       const detailId = 'ortuReason_' + String(h.id).replace(/[^a-zA-Z0-9_-]/g, '_');
       const detailHtml = (hasReason && entries.length > 0) ? `<button type="button" onclick="toggleOrtuHabitReason('${detailId}')" class="mt-2 text-[9px] font-bold text-emerald-300 underline underline-offset-2">Detail Jawaban (${entries.length})</button><div id="${detailId}" class="hidden mt-2 space-y-2">${entries.map(n => `<article class="rounded-lg border border-emerald-500/15 bg-black/20 p-2"><div class="text-[9px] text-slate-400 mb-1">${escapeOrtuHtml(n.tanggal)} · ${escapeOrtuHtml(n.jawaban)}</div><p class="text-[10px] text-slate-200 leading-relaxed whitespace-pre-wrap break-words">${escapeOrtuHtml(n.uraian)}</p></article>`).join('') || '<p class="text-[9px] text-slate-500">Belum ada jawaban uraian.</p>'}</div>` : '';
       thHtml += `<div class="bg-black/20 border border-white/5 p-3 rounded-xl shadow-inner"><span class="block text-[9px] text-slate-400 mb-1 leading-tight">${escapeOrtuHtml(h.label)}</span><span class="font-bold text-cyan-400 text-xs">${escapeOrtuHtml(tLog.habits[h.id]||'-')}</span>${detailHtml}</div>`; 

@@ -1,16 +1,5 @@
 <div class="space-y-6">
-  <div class="glass-panel p-5 md:p-6 flex flex-col md:flex-row justify-between gap-5 border-t-2 border-t-purple-500">
-    <div class="flex-1">
-      <h1 class="text-xl font-black text-white">Dasbor Wali Kelas</h1>
-      <select id="guruSelectSiswa" onchange="onGuruSiswaSelected()" class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl mt-3 outline-none cursor-pointer w-full md:w-64 font-bold shadow-md">
-        <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
-      </select>
-    </div>
-    <div class="w-full md:w-auto text-left md:text-right">
-      <label class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
-      <input type="date" id="guruFilterDate" onchange="fetchGuruDashboardData()" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full md:w-auto border focus:border-cyan-500 font-bold text-cyan-400">
-    </div>
-  </div>
+<div class="space-y-6">
   <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-white/5">
       <span class="text-[10px] text-purple-300 font-bold uppercase tracking-widest">Total Siswa</span>
@@ -27,6 +16,18 @@
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-yellow-500/30">
       <span class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest" id="lblBulanSedekah">Sedekah Bln Ini</span>
       <h3 id="txtGuruTotalSedekah" class="text-xl md:text-2xl font-black text-yellow-400 mt-2 truncate">Rp 0</h3>
+    </div>
+  </div>
+  <div class="glass-panel p-4 md:p-5 flex flex-col sm:flex-row justify-between gap-4 border-t border-white/5">
+    <div class="w-full sm:flex-1">
+      <label for="guruSelectSiswa" class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Analisis Siswa</label>
+      <select id="guruSelectSiswa" onchange="onGuruSiswaSelected()" class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl outline-none cursor-pointer w-full font-bold shadow-md">
+        <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
+      </select>
+    </div>
+    <div class="w-full sm:flex-1">
+      <label for="guruFilterDate" class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
+      <input type="date" id="guruFilterDate" onchange="fetchGuruDashboardData()" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full border focus:border-cyan-500 font-bold text-cyan-400">
     </div>
   </div>
   <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3">
