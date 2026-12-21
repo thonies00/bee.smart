@@ -32,12 +32,13 @@
    const maxFor=h=>Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(num):[]));
    const maxTotal=habits.reduce((a,h)=>a+maxFor(h),0);
    if(maxTotal<=0)return {classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]};
-   const byStudentDate=new Map(), byHabitAnswer=new Map();
+   const byStudentDate=new Map(), byHabitAnswer=new Map(), activeStudentDates=new Set();
    entries.forEach(e=>{
      const date=iso(e.tanggal),nisn=String(e.nisn||'').trim(),habit=habits.find(h=>String(h.id)===String(e.habit_id));
      if(!date||date<start||date>last||!nisn||!habit)return;
      const key=nisn+'|'+date;
      byStudentDate.set(key,(byStudentDate.get(key)||0)+scoreFor(habit,e.jawaban));
+     if(String(e.jawaban||'').trim())activeStudentDates.add(key);
      const answer=String(e.jawaban||'').trim();
      if(answer){const hk=String(habit.id)+'|'+answer;byHabitAnswer.set(hk,(byHabitAnswer.get(hk)||0)+1);}
    });
@@ -50,7 +51,7 @@
      daily.push({date,score:sum/students.length});
    }
    const fmtDaily=d=>new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'short',timeZone:'UTC'}).format(parse(d));
-   const dailyRows=daily.map(x=>({label:fmtDaily(x.date),jumlahSiswa:students.length,rataSkor:Math.round(x.score*10)/10}));
+   const dailyRows=daily.map(x=>({label:fmtDaily(x.date),jumlahSiswa:students.reduce((n,st)=>n+(activeStudentDates.has(String(st.nisn)+'|'+x.date)?1:0),0),rataSkor:Math.round(x.score*10)/10}));
    const groupRows=(kind)=>{
      const groups=new Map();
      daily.forEach(x=>{
@@ -62,9 +63,9 @@
        }else{
          k=x.date.slice(0,7);label=new Intl.DateTimeFormat('id-ID',{month:'short',year:'numeric',timeZone:'UTC'}).format(parse(k+'-01'));
        }
-       const g=groups.get(k)||{sum:0,n:0,label};g.sum+=x.score;g.n++;groups.set(k,g);
+       const g=groups.get(k)||{sum:0,n:0,label,participants:new Set()};g.sum+=x.score;g.n++;students.forEach(st=>{if(activeStudentDates.has(String(st.nisn)+'|'+x.date))g.participants.add(String(st.nisn));});groups.set(k,g);
      });
-     return [...groups.values()].map(g=>({label:g.label,jumlahSiswa:students.length,rataSkor:Math.round(g.sum/g.n*10)/10}));
+     return [...groups.values()].map(g=>({label:g.label,jumlahSiswa:g.participants.size,rataSkor:Math.round(g.sum/g.n*10)/10}));
    };
    const habitAverages=habits.map(h=>{
      const total=entries.filter(e=>String(e.habit_id)===String(h.id)&&iso(e.tanggal)>=start&&iso(e.tanggal)<=last&&String(e.jawaban||'').trim()).length;
