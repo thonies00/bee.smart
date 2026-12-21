@@ -789,9 +789,12 @@ function getPublicRpcChartSeries_(kind, timeframe, habitId) {
   if (kind === 'overall') {
     rows = root.classAverages && Array.isArray(root.classAverages[tf]) ? root.classAverages[tf] : [];
   } else {
-    if (!habitId || habitId === 'all') return null;
-    const item = (Array.isArray(root.habitTrends) ? root.habitTrends : []).find(x => String(x.id) === String(habitId));
-    rows = item && Array.isArray(item[tf]) ? item[tf] : [];
+    if (!habitId || habitId === 'all') {
+      rows = root.classAverages && Array.isArray(root.classAverages[tf]) ? root.classAverages[tf] : [];
+    } else {
+      const item = (Array.isArray(root.habitTrends) ? root.habitTrends : []).find(x => String(x.id) === String(habitId));
+      rows = item && Array.isArray(item[tf]) ? item[tf] : [];
+    }
   }
   const labels = rows.map(x => String(x.label || ''));
   const data = rows.map(x => Number(x.rataSkor) || 0);
@@ -4337,6 +4340,20 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
       interaction: { mode: 'index', intersect: false }
     }
   });
+
+  // Chart.js dapat menerima ukuran 0 ketika panel masih tersembunyi.
+  // Resize otomatis ketika panel/canvas benar-benar terlihat.
+  if (canvas._s7ChartResizeObserver) canvas._s7ChartResizeObserver.disconnect();
+  if (typeof ResizeObserver !== 'undefined') {
+    canvas._s7ChartResizeObserver = new ResizeObserver(entries => {
+      const rect = entries && entries[0] && entries[0].contentRect;
+      if (rect && rect.width > 20 && rect.height > 20 && canvas.chartInstance) {
+        canvas.chartInstance.resize();
+        canvas.chartInstance.update('none');
+      }
+    });
+    canvas._s7ChartResizeObserver.observe(canvas.parentElement || canvas);
+  }
 }
 
 async function handleAuthAction() {
@@ -4369,10 +4386,20 @@ async function prosesLogin() {
 function initPublicDashboard() {
   google.script.run.withSuccessHandler(res => {
     if(!res) return;
-    
+
+    // Deklarasi initPublicDashboard terakhir adalah yang aktif saat runtime.
+    // Renderer publik membaca window.globalPubChartData; pastikan respons RPC
+    // grafik benar-benar disalurkan ke properti yang dipakai renderer.
+    window.globalPubChartData = (res.chartData && res.chartData.status === 'success')
+      ? res.chartData
+      : { status:'success', classAverages:(res.tables && res.tables.classAverages) || {harian:[],mingguan:[],bulanan:[]}, habitTrends:[] };
+    window.globalPubTables = res.tables || {
+      classAverages:window.globalPubChartData.classAverages || {harian:[],mingguan:[],bulanan:[]},
+      habitAverages:window.globalPubChartData.habitAverages || []
+    };
     window.glScoreList = res.fullScoreList || [];
     window.glStreakList = res.fullStreakList || [];
-    window.globalPubTables = res.tables;
+    window.globalPubTables = res.tables || window.globalPubTables;
     
     try {
         const setText = (id, txt) => { let el = document.getElementById(id); if(el) el.innerText = txt; };
@@ -4449,15 +4476,12 @@ function initPublicDashboard() {
     
     try {
         if(typeof renderPublicTables === 'function') renderPublicTables();
-        if (!S7_PUBLIC_CHARTS_SCHEDULED) {
-          S7_PUBLIC_CHARTS_SCHEDULED = true;
-          const loadCharts = () => {
-            if (typeof loadOverallChartPub === 'function') loadOverallChartPub();
-            if (typeof loadSpecificChartPub === 'function') loadSpecificChartPub();
-          };
-          // Render grafik segera setelah data siap; jangan menunggu browser idle.
-          setTimeout(loadCharts, 0);
-        }
+        const loadCharts = () => {
+          if (typeof loadOverallChartPub === 'function') loadOverallChartPub();
+          if (typeof loadSpecificChartPub === 'function') loadSpecificChartPub();
+        };
+        // Render ulang setiap kali respons data terbaru tiba.
+        requestAnimationFrame(() => requestAnimationFrame(loadCharts));
     } catch(e) { console.error(e); }
   }).getPublicDashboardFull();
 }
