@@ -227,74 +227,220 @@
       throw fail('Reset riwayat periode sementara dikunci. Registrasi ekspor saat ini hanya mencatat token dari browser, belum membuktikan bahwa file backup tersimpan utuh di penyimpanan server. Tidak ada data yang dihapus.');
     }
     if (method === 'getAdvancedChartData') {
-      const timeframe=String(args[0]||'HARIAN').toUpperCase();
-      const habitId=String(args[1]||'all');
-      const nisnFilter=String(args[2]||'').trim();
-      const namaFilter=String(args[3]||'').toLowerCase().replace(/\s+/g,' ').trim();
-      if(!['HARIAN','MINGGUAN','BULANAN'].includes(timeframe)) throw fail('Rentang grafik tidak dikenali.');
-      const period=await activePeriod();
-      const todayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-      const start=String(period.tanggal_mulai||'').slice(0,10);
-      if(!validDate(start)) throw fail('Tanggal mulai periode aktif tidak valid.');
-      // Ambil seluruh halaman agar grafik tidak terpotong pada batas default Supabase.
-      // Semua profil siswa ber-NISN menjadi denominator, termasuk nonaktif/alumni,
-      // sehingga grafik kelas konsisten dengan direktori dan laporan.
-      const [habitRows,entryRows,profileRows]=await Promise.all([
-        allRows('habit_config','created_at'),
-        allRows('habit_entries','tanggal'),
-        (!nisnFilter || nisnFilter==='all' || namaFilter) ? allRows('profiles','nama') : Promise.resolve([])
+      const timeframe = String(args[0] || 'HARIAN').toUpperCase();
+      const habitId = String(args[1] || 'all');
+      const nisnFilter = String(args[2] || '').trim();
+      const namaFilter = String(args[3] || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (!['HARIAN', 'MINGGUAN', 'BULANAN'].includes(timeframe)) {
+        throw fail('Rentang grafik tidak dikenali.');
+      }
+
+      const period = await activePeriod();
+      const start = String(period.tanggal_mulai || '').slice(0, 10);
+      if (!validDate(start)) throw fail('Tanggal mulai periode aktif tidak valid.');
+
+      // Tanggal dihitung sebagai tanggal kalender UTC agar tidak bergeser karena
+      // zona waktu perangkat/server. Hari ini tetap mengikuti WIB.
+      const now = new Date();
+      const wibParts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(now);
+      const part = type => wibParts.find(x => x.type === type)?.value || '';
+      const todayKey = `${part('year')}-${part('month')}-${part('day')}`;
+      if (todayKey < start) return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
+
+      // Ambil hanya kolom dan rentang yang diperlukan. Hindari memindai seluruh
+      // riwayat lintas periode pada setiap pergantian grafik.
+      const fetchPaged = async (table, columns, configure, orderBy) => {
+        const out = [];
+        const size = 1000;
+        for (let offset = 0; ; offset += size) {
+          let q = db.from(table).select(columns);
+          q = configure(q);
+          if (orderBy && orderBy !== 'id') q = q.order(orderBy, { ascending: true });
+          q = q.order('id', { ascending: true }).range(offset, offset + size - 1);
+          const result = await q;
+          if (result.error) throw result.error;
+          const batch = result.data || [];
+          out.push(...batch);
+          if (batch.length < size) break;
+        }
+        return out;
+      };
+
+      const needProfiles = (!nisnFilter || nisnFilter.toLowerCase() === 'all' || !!namaFilter);
+      const [habitRows, entryRows, profileRows] = await Promise.all([
+        fetchPaged('habit_config', '*', q => q, 'created_at'),
+        fetchPaged(
+          'habit_entries',
+          'id,period_id,nisn,tanggal,habit_id,jawaban',
+          q => q.eq('period_id', period.period_id).gte('tanggal', start).lte('tanggal', todayKey),
+          'tanggal'
+        ),
+        needProfiles
+          ? fetchPaged('profiles', 'id,nisn,nama,role', q => q, 'nama')
+          : Promise.resolve([])
       ]);
-      const habits=(habitRows||[]).filter(h=>h.is_active!==false && String(h.is_active??'true').toLowerCase()!=='false').map(h=>{
-        const labels=Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[];
-        const scores=Array.isArray(h.skor_jawaban)?h.skor_jawaban:[];
-        const options=labels.map((label,i)=>({label:String(label),score:Number(scores[i])||0}));
-        return {id:String(h.id),options,maxScore:options.reduce((m,o)=>Math.max(m,o.score),0)};
-      });
-      if(!habits.length) return {labels:[],data:[],isUp:true,delta:'0',currentScore:0};
-      const selectedHabit=habitId!=='all'?habits.find(h=>h.id.toLowerCase()===habitId.toLowerCase()):null;
-      if(habitId!=='all'&&!selectedHabit) throw fail('Konfigurasi habit untuk grafik tidak ditemukan.');
-      const scoreFor=(h,label)=>{const o=h.options.find(x=>x.label.toLowerCase()===String(label||'').trim().toLowerCase());return o?o.score:0;};
-      // Grafik keseluruhan harus berupa persentase 0-100, bukan jumlah mentah
-      // skor 22 habit yang dapat melampaui batas sumbu Y dan membuat garis hilang.
-      const allHabitsMaxScore = habits.reduce((sum,h)=>sum + Math.max(0, Number(h.maxScore)||0), 0);
-      const rows=(entryRows||[]).filter(r=>String(r.period_id||'')===String(period.period_id)&&String(r.tanggal||'').slice(0,10)>=start&&String(r.tanggal||'').slice(0,10)<=todayKey);
-      const studentProfiles=(profileRows||[]).filter(x=>roleIs({role:x.role},'siswa')&&String(x.nisn||'').trim());
-      const studentSet=new Set(studentProfiles.map(x=>String(x.nisn||'').trim()));
-      const filtered=rows.filter(r=>{
-        const n=String(r.nisn||'').trim();
-        if(nisnFilter&&nisnFilter!=='all'&&n.toLowerCase()!==nisnFilter.toLowerCase())return false;
-        if(namaFilter){const profile=studentProfiles.find(x=>String(x.nisn||'').trim()===n);if(!profile||String(profile.nama||'').toLowerCase().replace(/\s+/g,' ').trim()!==namaFilter)return false;}
+
+      const habits = (habitRows || [])
+        .filter(h => h.is_active !== false && String(h.is_active ?? 'true').toLowerCase() !== 'false')
+        .map(h => {
+          const labels = Array.isArray(h.pilihan_jawaban) ? h.pilihan_jawaban : [];
+          const scores = Array.isArray(h.skor_jawaban) ? h.skor_jawaban : [];
+          const options = labels.map((label, i) => ({
+            label: String(label),
+            score: Number.isFinite(Number(scores[i])) ? Number(scores[i]) : 0
+          }));
+          return {
+            id: String(h.id),
+            options,
+            maxScore: options.reduce((max, option) => Math.max(max, option.score), 0)
+          };
+        });
+
+      if (!habits.length) {
+        return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
+      }
+
+      const selectedHabit = habitId.toLowerCase() !== 'all'
+        ? habits.find(h => h.id.toLowerCase() === habitId.toLowerCase())
+        : null;
+      if (habitId.toLowerCase() !== 'all' && !selectedHabit) {
+        throw fail('Konfigurasi habit untuk grafik tidak ditemukan.');
+      }
+      if (selectedHabit && selectedHabit.maxScore <= 0) {
+        throw fail('Skor maksimal habit ini belum dikonfigurasi dengan benar.');
+      }
+
+      const scoreFor = (habit, answer) => {
+        const normalized = String(answer ?? '').trim().toLowerCase();
+        const option = habit.options.find(x => x.label.trim().toLowerCase() === normalized);
+        return option ? option.score : 0;
+      };
+      const allHabitsMaxScore = habits.reduce((sum, h) => sum + Math.max(0, h.maxScore), 0);
+      const scoreDenominator = selectedHabit ? 100 : allHabitsMaxScore;
+      if (scoreDenominator <= 0) {
+        throw fail('Skor maksimal konfigurasi habit tidak valid.');
+      }
+
+      const studentProfiles = (profileRows || []).filter(x =>
+        roleIs({ role: x.role }, 'siswa') && String(x.nisn || '').trim()
+      );
+      const studentSet = new Set(studentProfiles.map(x => String(x.nisn).trim()));
+      const normalizedNisn = nisnFilter.toLowerCase();
+      const filteredRows = (entryRows || []).filter(row => {
+        const nisn = String(row.nisn || '').trim();
+        if (nisnFilter && normalizedNisn !== 'all' && nisn.toLowerCase() !== normalizedNisn) return false;
+        if (namaFilter) {
+          const profile = studentProfiles.find(x => String(x.nisn || '').trim() === nisn);
+          if (!profile || String(profile.nama || '').toLowerCase().replace(/\s+/g, ' ').trim() !== namaFilter) return false;
+        }
         return true;
       });
-      const denominator=(nisnFilter&&nisnFilter!=='all')||namaFilter?1:Math.max(1,studentSet.size);
-      const perDate=Object.create(null);
-      filtered.forEach(r=>{
-        const d=String(r.tanggal||'').slice(0,10);if(!validDate(d)||d>todayKey)return;
-        const h=habits.find(x=>x.id===String(r.habit_id));if(!h)return;
-        const score=selectedHabit?(h.id.toLowerCase()===selectedHabit.id.toLowerCase()?Math.round(scoreFor(h,r.jawaban)/(selectedHabit.maxScore||1)*100):0):scoreFor(h,r.jawaban);
-        perDate[d]=(perDate[d]||0)+score;
+
+      const isIndividual = (!!nisnFilter && normalizedNisn !== 'all') || !!namaFilter;
+      const studentDenominator = isIndividual ? 1 : Math.max(1, studentSet.size);
+      const habitById = new Map(habits.map(h => [h.id.toLowerCase(), h]));
+      const perDate = Object.create(null);
+
+      filteredRows.forEach(row => {
+        const dateKey = String(row.tanggal || '').slice(0, 10);
+        if (!validDate(dateKey) || dateKey < start || dateKey > todayKey) return;
+        const habit = habitById.get(String(row.habit_id || '').toLowerCase());
+        if (!habit) return;
+
+        let score = 0;
+        if (selectedHabit) {
+          if (habit.id.toLowerCase() !== selectedHabit.id.toLowerCase()) return;
+          // Skor satu habit dinormalisasi langsung menjadi 0–100.
+          score = selectedHabit.maxScore > 0
+            ? (scoreFor(habit, row.jawaban) / selectedHabit.maxScore) * 100
+            : 0;
+        } else {
+          score = scoreFor(habit, row.jawaban);
+        }
+        perDate[dateKey] = (perDate[dateKey] || 0) + score;
       });
-      const parseDate=d=>{const [y,m,day]=d.split('-').map(Number);return new Date(y,m-1,day);};
-      const fmt=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-      const first=parseDate(start),today=parseDate(todayKey),labels=[],values=[];
-      if(timeframe==='HARIAN'){
-        const days=Math.max(1,Math.floor((today-first)/86400000)+1);
-        for(let i=0;i<days;i++){const d=new Date(first);d.setDate(first.getDate()+i);const key=fmt(d);labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(d));values.push(Math.round(allHabitsMaxScore>0?((perDate[key]||0)/denominator/allHabitsMaxScore)*100:0));}
-      } else if(timeframe==='MINGGUAN'){
-        const firstWeek=new Date(first);firstWeek.setDate(first.getDate()-((first.getDay()+6)%7));
-        const currentWeek=new Date(today);currentWeek.setDate(today.getDate()-((today.getDay()+6)%7));
-        const weeks=Math.max(1,Math.floor((currentWeek-firstWeek)/(7*86400000))+1);
-        for(let i=0;i<weeks;i++){const ws=new Date(firstWeek);ws.setDate(firstWeek.getDate()+i*7);const we=new Date(ws);we.setDate(ws.getDate()+6);let total=0,count=0;for(let j=0;j<7;j++){const d=new Date(ws);d.setDate(ws.getDate()+j);if(d>today)break;total+=(allHabitsMaxScore>0?((perDate[fmt(d)]||0)/denominator/allHabitsMaxScore)*100:0);count++;}labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',timeZone:'Asia/Jakarta'}).format(ws)+'–'+new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(we));values.push(count?Math.round(total/count):0);}
+
+      const parseKey = key => {
+        const [year, month, day] = key.split('-').map(Number);
+        return new Date(Date.UTC(year, month - 1, day));
+      };
+      const keyOf = date => [
+        date.getUTCFullYear(),
+        String(date.getUTCMonth() + 1).padStart(2, '0'),
+        String(date.getUTCDate()).padStart(2, '0')
+      ].join('-');
+      const formatDay = date => new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC'
+      }).format(date);
+      const first = parseKey(start);
+      const today = parseKey(todayKey);
+      const values = [];
+      const labels = [];
+      const dailyPercent = key => {
+        const raw = (perDate[key] || 0) / studentDenominator / scoreDenominator * 100;
+        return Math.max(0, Math.min(100, raw));
+      };
+
+      if (timeframe === 'HARIAN') {
+        for (let date = new Date(first); date <= today; date.setUTCDate(date.getUTCDate() + 1)) {
+          const key = keyOf(date);
+          labels.push(formatDay(date));
+          values.push(Math.round(dailyPercent(key) * 10) / 10);
+        }
+      } else if (timeframe === 'MINGGUAN') {
+        const firstWeek = new Date(first);
+        firstWeek.setUTCDate(firstWeek.getUTCDate() - ((firstWeek.getUTCDay() + 6) % 7));
+        const currentWeek = new Date(today);
+        currentWeek.setUTCDate(currentWeek.getUTCDate() - ((currentWeek.getUTCDay() + 6) % 7));
+
+        for (let week = new Date(firstWeek); week <= currentWeek; week.setUTCDate(week.getUTCDate() + 7)) {
+          let total = 0;
+          let days = 0;
+          for (let offset = 0; offset < 7; offset++) {
+            const date = new Date(week);
+            date.setUTCDate(date.getUTCDate() + offset);
+            if (date < first || date > today) continue;
+            total += dailyPercent(keyOf(date));
+            days++;
+          }
+          const weekEnd = new Date(week);
+          weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
+          labels.push(
+            new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(week)
+            + '–' +
+            new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC' }).format(weekEnd)
+          );
+          values.push(days ? Math.round((total / days) * 10) / 10 : 0);
+        }
       } else {
-        const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-        const firstMonth=new Date(first.getFullYear(),first.getMonth(),1),lastMonth=new Date(today.getFullYear(),today.getMonth(),1);
-        const count=(lastMonth.getFullYear()-firstMonth.getFullYear())*12+lastMonth.getMonth()-firstMonth.getMonth()+1;
-        for(let i=0;i<Math.max(1,count);i++){const m=new Date(firstMonth.getFullYear(),firstMonth.getMonth()+i,1);labels.push(months[m.getMonth()]+' '+m.getFullYear());const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let total=0,n=0;for(let d=1;d<=days;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d);if(dt>today)break;total+=(allHabitsMaxScore>0?((perDate[fmt(dt)]||0)/denominator/allHabitsMaxScore)*100:0);n++;}values.push(n?Math.round(total/n):0);}
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const firstMonth = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1));
+        const lastMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+        for (let month = new Date(firstMonth); month <= lastMonth; month.setUTCMonth(month.getUTCMonth() + 1)) {
+          let total = 0;
+          let days = 0;
+          const daysInMonth = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
+          for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), day));
+            if (date < first || date > today) continue;
+            total += dailyPercent(keyOf(date));
+            days++;
+          }
+          labels.push(`${monthNames[month.getUTCMonth()]} ${month.getUTCFullYear()}`);
+          values.push(days ? Math.round((total / days) * 10) / 10 : 0);
+        }
       }
-      const last=values.length?values[values.length-1]:0,prev=values.length>1?values[values.length-2]:0;
-      const delta=prev>0?((Math.abs(last-prev)/prev)*100).toFixed(1):(last>0?'100':'0');
-      return {labels,data:values,isUp:last>=prev,delta,currentScore:last};
+
+      const last = values.length ? values[values.length - 1] : 0;
+      const previous = values.length > 1 ? values[values.length - 2] : 0;
+      const delta = previous > 0
+        ? (Math.abs(last - previous) / previous * 100).toFixed(1)
+        : (last > 0 ? '100' : '0');
+      return { labels, data: values, isUp: last >= previous, delta, currentScore: last };
     }
+
     if (method === 'saveBatchSedekah') {
       const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat mencatat nominal sedekah.');
       const batch=args[0]; if(!Array.isArray(batch)||!batch.length)return {status:'error',message:'Tidak ada data sedekah untuk disimpan.'};
@@ -316,7 +462,6 @@
       const rows = [{setting_key:'THEME_MODE',setting_value:mode},{setting_key:'THEME_COLOR',setting_value:color}];
       const saved = await db.from('app_settings').upsert(rows,{onConflict:'setting_key'});
       if (saved.error) throw saved.error;
-      try { w.localStorage.setItem('beesmart_global_settings_cache', JSON.stringify({themeMode:mode,themeColor:color,logoUrl:''})); } catch (_) {}
       return {status:'success',message:'Tema berhasil disimpan dan akan digunakan oleh seluruh pengguna.'};
     }
     if (method === 'saveLogoUrl') {
