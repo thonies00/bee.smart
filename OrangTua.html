@@ -344,11 +344,7 @@ function gantiTanggalValidasiOrtu() {
     globalOrtuData.habitsConfig.forEach(h => { 
       const hasReason = h && (h.has_reason === true || String(h.has_reason).toLowerCase() === 'true' || String(h.has_reason) === '1');
       const selectedDate = String(tgl || '').slice(0, 10);
-      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n =>
-        String(n.habit) === String(h.label) &&
-        String(n.tanggal || '').slice(0, 10) === selectedDate &&
-        String(n.uraian || '').trim() !== ''
-      ) : [];
+      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n => String(n.habit) === String(h.label) && String(n.tanggal || '').slice(0, 10) === selectedDate && String(n.uraian || '').trim() !== '') : [];
       const detailId = 'ortuReason_' + String(h.id).replace(/[^a-zA-Z0-9_-]/g, '_');
       const detailHtml = (hasReason && entries.length > 0) ? `<button type="button" onclick="toggleOrtuHabitReason('${detailId}')" class="mt-2 text-[9px] font-bold text-emerald-300 underline underline-offset-2">Detail Jawaban (${entries.length})</button><div id="${detailId}" class="hidden mt-2 space-y-2">${entries.map(n => `<article class="rounded-lg border border-emerald-500/15 bg-black/20 p-2"><div class="text-[9px] text-slate-400 mb-1">${escapeOrtuHtml(n.tanggal)} · ${escapeOrtuHtml(n.jawaban)}</div><p class="text-[10px] text-slate-200 leading-relaxed whitespace-pre-wrap break-words">${escapeOrtuHtml(n.uraian)}</p></article>`).join('') || '<p class="text-[9px] text-slate-500">Belum ada jawaban uraian.</p>'}</div>` : '';
       thHtml += `<div class="bg-black/20 border border-white/5 p-3 rounded-xl shadow-inner"><span class="block text-[9px] text-slate-400 mb-1 leading-tight">${escapeOrtuHtml(h.label)}</span><span class="font-bold text-cyan-400 text-xs">${escapeOrtuHtml(tLog.habits[h.id]||'-')}</span>${detailHtml}</div>`; 

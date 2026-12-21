@@ -22,6 +22,10 @@
   
   <!-- Injeksi Manifest PWA Mutlak (Data URI) Untuk Menembus Iframe GAS -->
   <script>
+function escapeHtmlPublic_(value) {
+  return String(value == null ? '' : value).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+}
+
     document.addEventListener('DOMContentLoaded', function() {
       let topUrl = window.location.href;
       try { if (window.top && window.top.location.href) topUrl = window.top.location.href; } catch(e) {}
@@ -442,9 +446,48 @@
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
     window.BEESMART_INITIAL_THEME = {mode:'dark', color:'#0BEA38'};
-    window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#0BEA38', logoUrl:''};
+    window.BEESMART_BOOT_SETTINGS = null; // Tema final selalu dibaca dari app_settings, bukan nilai bawaan yang menimpa pilihan wali kelas.
     window.BEESMART_BOOT_HABITS = [];
   </script>
+
+<style id="beesmart-accessible-light-contrast">
+/* Tahap 64: pastel text must remain readable on light/pastel panels. */
+body.theme-light .text-cyan-100,
+body.theme-light .text-sky-100 { color:#075985 !important; }
+body.theme-light .text-cyan-200,
+body.theme-light .text-sky-200 { color:#0e7490 !important; }
+body.theme-light .text-emerald-100,
+body.theme-light .text-green-100 { color:#166534 !important; }
+body.theme-light .text-emerald-200,
+body.theme-light .text-green-200 { color:#166534 !important; }
+body.theme-light .text-amber-100,
+body.theme-light .text-yellow-100 { color:#854d0e !important; }
+body.theme-light .text-amber-200,
+body.theme-light .text-yellow-200 { color:#92400e !important; }
+body.theme-light .text-amber-300,
+body.theme-light .text-yellow-300 { color:#a16207 !important; }
+body.theme-light .text-pink-100,
+body.theme-light .text-rose-100 { color:#9f1239 !important; }
+body.theme-light .text-pink-200,
+body.theme-light .text-rose-200 { color:#9f1239 !important; }
+body.theme-light .text-violet-100,
+body.theme-light .text-purple-100 { color:#6b21a8 !important; }
+body.theme-light .text-violet-200,
+body.theme-light .text-purple-200 { color:#6b21a8 !important; }
+body.theme-light .text-indigo-100 { color:#3730a3 !important; }
+body.theme-light .text-slate-300 { color:#334155 !important; }
+body.theme-light .text-slate-400 { color:#475569 !important; }
+body.theme-light .text-slate-500 { color:#475569 !important; }
+/* Keep explicitly colored buttons and badges readable when disabled. */
+body.theme-light button:disabled,
+body.theme-light [role="button"][aria-disabled="true"] { opacity:.72; }
+body.theme-light #bsPeriodReportState,
+body.theme-light #bsResetBackupState { color:#854d0e !important; font-weight:700; }
+body.theme-light #bsPeriodResetBtn:disabled,
+body.theme-light #bsResetConfirmBtn:disabled { color:#334155 !important; }
+body.theme-light .s7-toast-item { color:#0f172a !important; }
+</style>
+
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -605,7 +648,7 @@
 </div>
 <script>
 function escapePublicHtml(v) { return String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])); }
-let globalPubTables = null, pubTfOverall = 'MINGGUAN', pubTfSpecific = 'MINGGUAN', glScoreList = [], glStreakList = [];
+let globalPubTables = null, globalPubChartData = null, pubTfOverall = 'MINGGUAN', pubTfSpecific = 'MINGGUAN', glScoreList = [], glStreakList = [];
 let s7PublicRefreshTimer = null, s7PublicFetchPending = false;
 function initPublicDashboard() {
   fetchPublicData(true);
@@ -620,6 +663,7 @@ function fetchPublicData(force) {
     s7PublicFetchPending = false;
     if (window.S7_PUBLIC_REFRESH_QUEUED) { window.S7_PUBLIC_REFRESH_QUEUED = false; setTimeout(() => fetchPublicData(true), 150); }
     if (!res) return;
+    window.globalPubChartData = res.chartData || null;
     document.getElementById('pubTotalSiswa').innerText = res.totalSiswa;
     document.getElementById('pubSudahMengisi').innerText = res.sudahMengisi;
     document.getElementById('pubBelumMengisi').innerText = res.belumMengisi; 
@@ -663,7 +707,7 @@ function fetchPublicData(force) {
     
     let htmlUnfilled = '';
     (res.belumMengisiList || []).forEach(s => { 
-      htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="text-slate-200 font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${Number.isFinite(Number(s.missedDaysOverall)) ? Number(s.missedDaysOverall) + ' hari' : 'hari ini'}</span></div>`; 
+      htmlUnfilled += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-slate-200 font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     document.getElementById('pubUnfilledList').innerHTML = htmlUnfilled || '<div class="p-5 bg-cyan-900/20 text-cyan-400 rounded-xl border border-cyan-500/20 text-center text-sm font-bold shadow-sm">✨ Sempurna! Seluruh siswa aktif mengisi habit.</div>';
     
@@ -739,18 +783,51 @@ function changeChartTimeframePub(type, tf, btnId) {
     document.getElementById(btnId).className = 'pub-btn-s px-3 py-1 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition';
   }
 }
-function loadOverallChartPub() {
-  google.script.run.withSuccessHandler(res => {
-    document.getElementById('chartPubOverall_trend').innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-    renderStockbitLineChart('chartPubOverall', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
-  }).getAdvancedChartData(pubTfOverall, 'all', '');
+
+// Grafik publik memakai hasil RPC agregat Supabase yang sudah dibaca BeeSmartPublicRead.
+function getPublicRpcChartSeries_(kind, timeframe, habitId) {
+  const root = window.globalPubChartData;
+  if (!root || root.status !== 'success') return null;
+  const tf = ({HARIAN:'harian', MINGGUAN:'mingguan', BULANAN:'bulanan'})[String(timeframe || '').toUpperCase()] || 'harian';
+  let rows = [];
+  if (kind === 'overall' || !habitId || habitId === 'all') {
+    rows = root.classAverages && Array.isArray(root.classAverages[tf]) ? root.classAverages[tf] : [];
+  } else {
+    const item = (Array.isArray(root.habitTrends) ? root.habitTrends : []).find(x => String(x.id) === String(habitId));
+    rows = item && Array.isArray(item[tf]) ? item[tf] : [];
+  }
+  const labels = rows.map(x => String(x.label || ''));
+  const data = rows.map(x => Number(x.rataSkor) || 0);
+  const last = data.length ? data[data.length - 1] : 0;
+  const prev = data.length > 1 ? data[data.length - 2] : 0;
+  const delta = prev > 0 ? ((Math.abs(last - prev) / prev) * 100).toFixed(1) : (last > 0 ? '100' : '0');
+  return { labels, data, isUp: last >= prev, delta, currentScore: last, rows };
 }
+
+function loadOverallChartPub() {
+  const res = getPublicRpcChartSeries_('overall', pubTfOverall, 'all');
+  const trend = document.getElementById('chartPubOverall_trend');
+  if (!res || !res.labels.length) {
+    if (trend) trend.textContent = 'Data grafik belum tersedia.';
+    renderStockbitLineChart('chartPubOverall', [], [], '#a855f7');
+    return;
+  }
+  if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+  renderStockbitLineChart('chartPubOverall', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
+}
+
 function loadSpecificChartPub() {
-  let hId = document.getElementById('selectHabitForChartPub').value; if(!hId) hId = 'all';
-  google.script.run.withSuccessHandler(res => {
-    document.getElementById('chartPubSpecific_trend').innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-    renderStockbitLineChart('chartPubSpecific', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
-  }).getAdvancedChartData(pubTfSpecific, hId, '');
+  const select = document.getElementById('selectHabitForChartPub');
+  let hId = select && select.value ? select.value : 'all';
+  const res = getPublicRpcChartSeries_('specific', pubTfSpecific, hId);
+  const trend = document.getElementById('chartPubSpecific_trend');
+  if (!res || !res.labels.length) {
+    if (trend) trend.textContent = 'Pilih habit untuk melihat tren.';
+    renderStockbitLineChart('chartPubSpecific', [], [], '#06b6d4');
+    return;
+  }
+  if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+  renderStockbitLineChart('chartPubSpecific', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
 }
 </script>
 
@@ -1236,6 +1313,7 @@ function loadSpecificChartPub() {
     </div>
   </div>
   
+  
   <div id="txtMissedAlert" class="text-xs font-semibold"></div>
   <div id="txtPuasaAlert" class="text-xs font-semibold"></div>
   
@@ -1244,7 +1322,21 @@ function loadSpecificChartPub() {
     <button onclick="switchSiswaTab('habit')" id="btnSiswaTab_habit" class="btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md">📝 Isi Habit & Jurnal</button>
     <button onclick="switchSiswaTab('grafik')" id="btnSiswaTab_grafik" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📈 Grafik Kinerja</button>
     <button onclick="switchSiswaTab('rekap')" id="btnSiswaTab_rekap" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">📂 Lihat Rekapku</button>
+    <button onclick="switchSiswaTab('pencapaian')" id="btnSiswaTab_pencapaian" class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap">🏅 Pencapaian</button>
   </div>
+  <div id="panelSiswa_pencapaian" class="hidden space-y-6 animate-fade-in mt-4">
+<section id="s7PermanentBadgeSection" class="glass-panel p-4 md:p-5 border border-yellow-500/20 shadow-lg" aria-live="polite">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div><div class="text-[10px] font-extrabold tracking-widest uppercase text-yellow-300">Perjalanan Pencapaian</div><h3 class="text-base md:text-lg font-black text-white">Koleksi Lencana</h3></div>
+      <div id="s7PermanentBadgeCount" class="rounded-full px-3 py-1 text-xs font-black bg-yellow-500/15 text-yellow-300">0 Lencana</div>
+    </div>
+    <div id="s7PermanentBadgeList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+      <div class="col-span-full text-xs text-slate-400">Memuat koleksi lencana…</div>
+    </div>
+    <p class="text-[10px] text-slate-400 mt-3">Lencana yang pernah diperoleh tetap menjadi milikmu meskipun level streak saat ini turun.</p>
+  </section>
+  </div>
+
   
   <!-- TAB 1: ISI HABIT & JURNAL (Di Depan) -->
   <div id="panelSiswa_habit" class="space-y-6 animate-fade-in">
@@ -1500,6 +1592,28 @@ function loadSpecificChartPub() {
  .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:10px!important;}
 }
 
+
+    .s7-badge-mascot-wrap{height:66px;display:flex;align-items:center;justify-content:center;margin:2px 0 8px;overflow:visible}
+    .s7-streak-art.s7-badge-mascot{width:62px!important;height:62px!important;max-height:62px!important;object-fit:contain!important;filter:drop-shadow(0 3px 5px rgba(15,23,42,.12))!important}
+    .s7-toast-item{max-width:100%;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.25);background:rgba(15,23,42,.96);color:#fff}
+    .s7-toast-success{border-color:rgba(34,197,94,.35)}
+    .s7-toast-error{background:rgba(127,29,29,.97);border-color:rgba(251,113,133,.45)}
+    body.theme-light .s7-toast-item{background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;box-shadow:0 12px 32px rgba(15,23,42,.16)}
+    body.theme-light .s7-toast-success{background:#f0fdf4;color:#166534;border-color:#86efac}
+    body.theme-light .s7-toast-error{background:#fff1f2;color:#9f1239;border-color:#fda4af}
+    body.theme-light .text-emerald-300{color:#047857!important}
+    body.theme-light .text-cyan-300,body.theme-light .text-sky-300{color:#0369a1!important}
+    body.theme-light .text-yellow-300,body.theme-light .text-amber-300{color:#a16207!important}
+    body.theme-light .text-pink-300{color:#be123c!important}
+    body.theme-light .text-violet-300,body.theme-light .text-purple-300{color:#6d28d9!important}
+    body.theme-light .text-indigo-300{color:#4338ca!important}
+    body.theme-light .text-orange-300{color:#c2410c!important}
+    body.theme-light .text-lime-300{color:#3f6212!important}
+    body.theme-light .text-pink-100{color:#9f1239!important}
+    body.theme-light .s7-badge-card{background:#fffdf5!important;border-color:#f3df9b!important}
+    body.theme-light .s7-badge-card .text-yellow-300{color:#92400e!important}
+    body.theme-light .s7-badge-card .text-white{color:#1e293b!important}
+    body.theme-light .s7-badge-card .text-slate-600{color:#475569!important}
 </style>
 
 <script>
@@ -1548,7 +1662,7 @@ window.S7_RENDER_CURRENT_STREAK_MASCOT = function() {
 };
 
 function switchSiswaTab(tabId) {
-  ['habit', 'grafik', 'rekap'].forEach(t => {
+  ['habit', 'grafik', 'rekap', 'pencapaian'].forEach(t => {
     const panel = document.getElementById('panelSiswa_' + t);
     const btn = document.getElementById('btnSiswaTab_' + t);
     if(t === tabId) {
@@ -1670,7 +1784,9 @@ function loadSiswaDashboard() {
   ensureStreakMascotsLoaded_();
   const dateInput = document.getElementById('habitLogDate');
   const todayStr = getLocalYYYYMMDD(new Date());
-  if (!dateInput.value) dateInput.value = todayStr;
+  // Saat akun siswa dibuka, mulai dari tanggal hari ini.
+  // Rapel tetap dapat dilakukan dengan memilih tanggal lampau secara manual.
+  dateInput.value = todayStr;
   dateInput.max = todayStr;
 
   const container = document.getElementById('dynamicHabitContainer');
@@ -1877,6 +1993,46 @@ function showGiantFlameAnimation(levelOverride) {
   window.setTimeout(() => burst.remove(), 2050);
 }
 
+function renderS7PermanentBadges_(badges) {
+  const list = document.getElementById('s7PermanentBadgeList');
+  const count = document.getElementById('s7PermanentBadgeCount');
+  if (!list || !count) return;
+  const rows = Array.isArray(badges) ? badges.slice().sort((a,b) => Number(a.level||0)-Number(b.level||0)) : [];
+  count.textContent = `${rows.length} Lencana`;
+  if (!rows.length) {
+    list.innerHTML = '<div class="col-span-full rounded-xl border border-white/10 bg-black/10 p-4 text-xs text-slate-400">Belum ada lencana yang tercatat. Terus bangun kebiasaan baikmu!</div>';
+    return;
+  }
+  window.S7_BADGE_ROWS = rows;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const thresholds = [0,1,3,6,10,15,21,28,36,45,55,67,81,98,120,180];
+  list.innerHTML = rows.map(b => {
+    const level = Math.max(1, Math.min(15, Number(b.level)||1));
+    const name = esc(b.level_name || `Level ${level}`);
+    const date = b.awarded_at ? new Date(b.awarded_at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : 'Tanggal tidak tersedia';
+    const streak = Math.max(0, Number(b.streak_at_award)||0);
+    const mascot = getStreakMascotHTML(Math.max(streak, thresholds[level] || 0), 's7-badge-mascot');
+    return `<article class="s7-badge-card rounded-xl border border-yellow-500/20 bg-gradient-to-br from-yellow-500/10 to-transparent p-3 min-w-0"><div class="flex items-center justify-between gap-2 mb-1"><span class="w-8 h-8 rounded-full flex items-center justify-center bg-yellow-400/15 text-yellow-300 font-black text-sm">${level}</span><span class="text-[9px] uppercase tracking-wider text-yellow-300 font-bold">Level ${level}</span></div><div class="s7-badge-mascot-wrap">${mascot}</div><div class="text-xs font-extrabold text-white leading-snug break-words">${name}</div><div class="text-[10px] text-slate-600 mt-2">${streak} hari saat diraih</div><div class="text-[9px] text-slate-500 mt-1">${esc(date)}</div></article>`;
+  }).join('');
+}
+
+function loadS7PermanentBadges_() {
+  const list = document.getElementById('s7PermanentBadgeList');
+  if (!list || window.S7_PERMANENT_BADGES_LOADING) return;
+  if (!window.BeeSmartStudentRead || typeof window.BeeSmartStudentRead.getDashboard !== 'function') {
+    list.innerHTML = '<div class="col-span-full text-xs text-amber-300">Pembacaan koleksi lencana belum tersedia. Periksa adapter Tahap 53.</div>';
+    return;
+  }
+  window.S7_PERMANENT_BADGES_LOADING = true;
+  window.BeeSmartStudentRead.getDashboard().then(data => {
+    if (!data || data.status !== 'success') throw new Error('Data koleksi tidak valid.');
+    renderS7PermanentBadges_(data.streakBadges || []);
+  }).catch(err => {
+    console.warn('Koleksi lencana belum dapat dimuat:', err);
+    list.innerHTML = '<div class="col-span-full text-xs text-amber-300">Koleksi lencana belum dapat dimuat. Data streak utama tetap dapat digunakan.</div>';
+  }).finally(() => { window.S7_PERMANENT_BADGES_LOADING = false; });
+}
+
 function fetchSiswaLogsData() {
   S7_SISWA_TABLES_READY = false;
   globalSiswaTables = null;
@@ -1908,12 +2064,18 @@ function fetchSiswaLogsData() {
       if (avgEl) avgEl.innerText = '— Pt';
       return;
     }
+    // Koleksi lencana dibaca terpisah melalui adapter Supabase Tahap 53.
+    loadS7PermanentBadges_();
     // Fallback konfigurasi dari payload dashboard jika RPC skor ringan gagal.
     if (Array.isArray(res.habitsConfig)) applySiswaHabitConfig_(res.habitsConfig);
     // 🔥 PEMICU NOTIFIKASI NAIK/TURUN LEVEL DARI SERVER (GLOBAL JAVASCRIPT)
     if (window.cekNotifLencanaSiswa) window.cekNotifLencanaSiswa(res, getSiswaNisn());
     
-    const streak = Number(res.streak) || 0;
+    // Adapter Supabase mengirim streakCount sebagai angka dan streak sebagai objek.
+    // Tetap kompatibel dengan respons GAS lama yang mengirim streak berupa angka.
+    const streakValue = res.streakCount ??
+      (res.streak && typeof res.streak === 'object' ? res.streak.streak_count : res.streak);
+    const streak = Math.max(0, Number(streakValue) || 0);
     const isDimmed = res.isDimmed || false;
     const streakCountEl = document.getElementById('siswaStreakCount');
     if (streakCountEl) {
@@ -3513,7 +3675,8 @@ function gantiTanggalValidasiOrtu() {
   if(tLog && tLog.habits) { 
     globalOrtuData.habitsConfig.forEach(h => { 
       const hasReason = h && (h.has_reason === true || String(h.has_reason).toLowerCase() === 'true' || String(h.has_reason) === '1');
-      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n => String(n.habit) === String(h.label) && String(n.uraian || '').trim() !== '') : [];
+      const selectedDate = String(tgl || '').slice(0, 10);
+      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n => String(n.habit) === String(h.label) && String(n.tanggal || '').slice(0, 10) === selectedDate && String(n.uraian || '').trim() !== '') : [];
       const detailId = 'ortuReason_' + String(h.id).replace(/[^a-zA-Z0-9_-]/g, '_');
       const detailHtml = (hasReason && entries.length > 0) ? `<button type="button" onclick="toggleOrtuHabitReason('${detailId}')" class="mt-2 text-[9px] font-bold text-emerald-300 underline underline-offset-2">Detail Jawaban (${entries.length})</button><div id="${detailId}" class="hidden mt-2 space-y-2">${entries.map(n => `<article class="rounded-lg border border-emerald-500/15 bg-black/20 p-2"><div class="text-[9px] text-slate-400 mb-1">${escapeOrtuHtml(n.tanggal)} · ${escapeOrtuHtml(n.jawaban)}</div><p class="text-[10px] text-slate-200 leading-relaxed whitespace-pre-wrap break-words">${escapeOrtuHtml(n.uraian)}</p></article>`).join('') || '<p class="text-[9px] text-slate-500">Belum ada jawaban uraian.</p>'}</div>` : '';
       thHtml += `<div class="bg-black/20 border border-white/5 p-3 rounded-xl shadow-inner"><span class="block text-[9px] text-slate-400 mb-1 leading-tight">${escapeOrtuHtml(h.label)}</span><span class="font-bold text-cyan-400 text-xs">${escapeOrtuHtml(tLog.habits[h.id]||'-')}</span>${detailHtml}</div>`; 
@@ -3783,27 +3946,51 @@ function ensureS7Confetti_() { return loadS7Script_('confetti', 'https://cdn.jsd
 let S7_PUBLIC_DASHBOARD_STARTED = false;
 let S7_PUBLIC_CHARTS_SCHEDULED = false;
 function ensureStreakMascotsLoaded_(callback) {
-  if (window.S7_STREAK_MASCOTS && window.S7_STREAK_MASCOTS.length === 16) { if (callback) callback(); return; }
-  if (window.S7_MASCOTS_LOADING) {
-    window.S7_MASCOTS_WAITERS = window.S7_MASCOTS_WAITERS || [];
-    if (callback) window.S7_MASCOTS_WAITERS.push(callback);
+  if (window.S7_STREAK_MASCOTS && window.S7_STREAK_MASCOTS.length === 16) {
+    if (callback) callback();
     return;
   }
+  window.S7_MASCOTS_WAITERS = window.S7_MASCOTS_WAITERS || [];
+  if (callback) window.S7_MASCOTS_WAITERS.push(callback);
+  if (window.S7_MASCOTS_LOADING) return;
   window.S7_MASCOTS_LOADING = true;
-  window.S7_MASCOTS_WAITERS = callback ? [callback] : [];
-  google.script.run.withSuccessHandler(assets => {
-    const list = Array.isArray(assets) ? assets : [];
+  const files = [
+    'streak_00_abu_padam.webp','streak_01_kuning_awal.webp',
+    'streak_02_emas_muda.webp','streak_03_oranye_streak.webp',
+    'streak_04_bara_jingga.webp','streak_05_api_merah_kardinal.webp',
+    'streak_06_bara_merah_pekat.webp','streak_07_bara_emas_panas.webp',
+    'streak_08_hijau_duolingo.webp','streak_09_hijau_bara_pekat.webp',
+    'streak_10_biru_macaw.webp','streak_11_biru_bara_dalam.webp',
+    'streak_12_ungu_beetle.webp','streak_13_ungu_bara_pekat.webp',
+    'streak_14_merah_muda_duo.webp','streak_15_bara_merah_emas.webp'
+  ];
+  const base = new URL('/MascotAssets/', window.location.origin);
+  const urls = files.map(name => new URL(name, base).toString());
+  Promise.all(urls.map(url => fetch(url, {cache:'force-cache'}).then(r => {
+    if (!r.ok) throw new Error('Gagal memuat maskot: ' + url + ' (' + r.status + ')');
+    return r.blob().then(blob => new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    }));
+  }))).then(list => {
     window.S7_STREAK_MASCOTS = list;
-    if (typeof S7_STREAK_MASCOTS !== 'undefined') S7_STREAK_MASCOTS = list;
+    S7_STREAK_MASCOTS = list;
+    window.S7_MASCOTS_LOAD_FAILED = false;
+  }).catch(err => {
+    window.S7_MASCOTS_LOAD_FAILED = true;
+    console.error('Aset maskot BeeSmart gagal dimuat:', err);
+  }).finally(() => {
     window.S7_MASCOTS_LOADING = false;
-    const waiters = window.S7_MASCOTS_WAITERS || []; window.S7_MASCOTS_WAITERS = [];
+    const waiters = window.S7_MASCOTS_WAITERS || [];
+    window.S7_MASCOTS_WAITERS = [];
     waiters.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
-    if (typeof window.S7_RENDER_CURRENT_STREAK_MASCOT === 'function') window.S7_RENDER_CURRENT_STREAK_MASCOT();
-  }).withFailureHandler(err => {
-    window.S7_MASCOTS_LOADING = false; console.warn('Aset maskot tidak berhasil dimuat:', err);
-    const waiters = window.S7_MASCOTS_WAITERS || []; window.S7_MASCOTS_WAITERS = [];
-    waiters.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
-  }).getStreakMascotAssets();
+    if (typeof window.S7_RENDER_CURRENT_STREAK_MASCOT === 'function') {
+      window.S7_RENDER_CURRENT_STREAK_MASCOT();
+    }
+    if (Array.isArray(window.S7_BADGE_ROWS)) renderS7PermanentBadges_(window.S7_BADGE_ROWS);
+  });
 }
 
 function ensurePublicDashboardLoaded_() {
@@ -3923,7 +4110,8 @@ function applyTheme(mode, hexColor) {
 }
 
 function applyHeaderSettings_(s) {
-  if (!s) return;
+  if (!s || typeof s !== 'object') return;
+  try { localStorage.setItem('beesmart_global_settings_cache', JSON.stringify({themeMode:s.themeMode||'dark',themeColor:s.themeColor||'#0BEA38',logoUrl:s.logoUrl||''})); } catch (_) {}
   if(document.getElementById('appHeaderTitle')) document.getElementById('appHeaderTitle').innerText = 'BeeSmart';
   // Subjudul aplikasi dipertahankan sesuai identitas BeeSmart.
   if(document.getElementById('appHeaderSub')) document.getElementById('appHeaderSub').innerText = "Be Consistent, Be Better!";
@@ -3943,7 +4131,7 @@ function startThemeRealtimeSync_() {
     const client = window.BeeSmartDB && window.BeeSmartDB.getClient();
     if (!client || typeof client.channel !== 'function') return;
     client.channel('beesmart-global-theme')
-      .on('postgres_changes', { event: '*', schema: 'beesmart', table: 'app_settings' }, function(payload) {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, function(payload) {
         const row = payload && (payload.new || payload.old);
         const key = String(row && (row.setting_key || row.key || row.name) || '').toUpperCase();
         if (key === 'THEME_MODE' || key === 'THEME_COLOR') {
@@ -3957,12 +4145,15 @@ function startThemeRealtimeSync_() {
 }
 
 function loadHeaderSettings() {
-  const boot = window.BEESMART_BOOT_SETTINGS || {appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'dark',themeColor:'#0BEA38',logoUrl:''};
-  applyHeaderSettings_(boot);
+  // Cache hanya untuk menghindari kilatan tema bawaan; Supabase tetap sumber kebenaran.
+  try {
+    const cached = JSON.parse(localStorage.getItem('beesmart_global_settings_cache') || 'null');
+    if (cached && ['light','dark','auto'].includes(String(cached.themeMode||'').toLowerCase()) && /^#[0-9a-f]{6}$/i.test(String(cached.themeColor||''))) applyHeaderSettings_(cached);
+  } catch (_) {}
   startThemeRealtimeSync_();
   google.script.run
     .withSuccessHandler(function(settings) { if (settings && typeof settings === 'object') applyHeaderSettings_(settings); })
-    .withFailureHandler(function(err) { console.warn('Pengaturan global belum dapat dimuat; menggunakan warna bawaan #0BEA38.', err); })
+    .withFailureHandler(function(err) { console.warn('Pengaturan global gagal dimuat; cache terakhir dipertahankan.', err); })
     .getAppSettings();
 }
 
@@ -3976,10 +4167,9 @@ function showToastS7_(message, type) {
     document.body.appendChild(host);
   }
   const item = document.createElement('div');
+  item.className = 's7-toast-item ' + (type === 'error' ? 's7-toast-error' : 's7-toast-success');
   item.textContent = String(message || '');
-  item.style.cssText = 'max-width:100%;padding:11px 16px;border-radius:14px;background:' +
-    (type === 'error' ? 'rgba(127,29,29,.96)' : 'rgba(15,23,42,.96)') +
-    ';color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:12px;font-weight:700;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease';
+  item.style.cssText = 'max-width:100%;padding:12px 16px;border-radius:14px;font-size:12px;font-weight:800;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease';
   host.appendChild(item);
   requestAnimationFrame(() => { item.style.opacity = '1'; item.style.transform = 'translateY(0)'; });
   setTimeout(() => {
@@ -4066,6 +4256,11 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  labels = Array.isArray(labels) ? labels : [];
+  dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+  }) : [];
   const isLight = document.body.classList.contains('theme-light');
   const gridColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
   const tickColor = isLight ? '#0f172a' : '#94a3b8';
@@ -4088,7 +4283,7 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
         backgroundColor: bgGradient,
         fill: true,
         tension: 0,
-        pointRadius: 0,
+        pointRadius: dataPoints.length <= 2 ? 3 : 1.5,
         pointHoverRadius: 4,
         pointHitRadius: 8,
         spanGaps: false
@@ -4216,7 +4411,7 @@ function initPublicDashboard() {
           
           unfilledData.slice(0, 3).forEach(s => { 
             // text-slate-200 diubah ke text-white agar sinkron gelap/terang
-            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${Number.isFinite(Number(s.missedDaysOverall)) ? Number(s.missedDaysOverall) + ' hari' : 'hari ini'}</span></div>`; 
+            htmlUnfilled += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
           });
           
           if(unfilledData.length > 3) {
@@ -4243,8 +4438,8 @@ function initPublicDashboard() {
             if (typeof loadOverallChartPub === 'function') loadOverallChartPub();
             if (typeof loadSpecificChartPub === 'function') loadSpecificChartPub();
           };
-          if ('requestIdleCallback' in window) requestIdleCallback(loadCharts, { timeout: 1800 });
-          else setTimeout(loadCharts, 900);
+          // Mulai setelah data utama dan tabel siap; jangan menunggu idle hingga 1,8 detik.
+          setTimeout(loadCharts, 0);
         }
     } catch(e) { console.error(e); }
   }).getPublicDashboardFull();
@@ -4277,7 +4472,7 @@ function bukaModalData(tipe) {
   else if (tipe === 'unfilled') {
     title = '⚠️ Siswa Perlu Perhatian';
     (window.globalPubUnfilledList || []).forEach(s => { 
-      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${Number.isFinite(Number(s.missedDaysOverall)) ? Number(s.missedDaysOverall) + ' hari' : 'hari ini'}</span></div>`; 
+      h += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     if(!h) h = '<div class="p-5 text-center text-slate-500 font-bold">Semua siswa aktif.</div>';
   }
@@ -4372,18 +4567,29 @@ function changeChartTimeframePub(type, tf, btnId) {
 }
 
 function loadOverallChartPub() {
-  google.script.run.withSuccessHandler(res => {
-    document.getElementById('chartPubOverall_trend').innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-    renderStockbitLineChart('chartPubOverall', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
-  }).getAdvancedChartData(pubTfOverall, 'all', '');
+  const res = getPublicRpcChartSeries_('overall', pubTfOverall, 'all');
+  const trend = document.getElementById('chartPubOverall_trend');
+  if (!res || !res.labels.length) {
+    if (trend) trend.textContent = 'Data grafik belum tersedia.';
+    renderStockbitLineChart('chartPubOverall', [], [], '#a855f7');
+    return;
+  }
+  if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+  renderStockbitLineChart('chartPubOverall', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
 }
 
 function loadSpecificChartPub() {
-  let hId = document.getElementById('selectHabitForChartPub').value; if(!hId) hId = 'all';
-  google.script.run.withSuccessHandler(res => {
-    document.getElementById('chartPubSpecific_trend').innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-    renderStockbitLineChart('chartPubSpecific', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
-  }).getAdvancedChartData(pubTfSpecific, hId, '');
+  const select = document.getElementById('selectHabitForChartPub');
+  let hId = select && select.value ? select.value : 'all';
+  const res = getPublicRpcChartSeries_('specific', pubTfSpecific, hId);
+  const trend = document.getElementById('chartPubSpecific_trend');
+  if (!res || !res.labels.length) {
+    if (trend) trend.textContent = 'Pilih habit untuk melihat tren.';
+    renderStockbitLineChart('chartPubSpecific', [], [], '#06b6d4');
+    return;
+  }
+  if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-2 py-1 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+  renderStockbitLineChart('chartPubSpecific', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
 }
 
 // --- MODUL CETAK LAPORAN TERINTEGRASI ---
