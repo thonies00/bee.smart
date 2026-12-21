@@ -22,10 +22,6 @@
   
   <!-- Injeksi Manifest PWA Mutlak (Data URI) Untuk Menembus Iframe GAS -->
   <script>
-function escapeHtmlPublic_(value) {
-  return String(value == null ? '' : value).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
-}
-
     document.addEventListener('DOMContentLoaded', function() {
       let topUrl = window.location.href;
       try { if (window.top && window.top.location.href) topUrl = window.top.location.href; } catch(e) {}
@@ -446,7 +442,7 @@ function escapeHtmlPublic_(value) {
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
     window.BEESMART_INITIAL_THEME = {mode:'dark', color:'#0BEA38'};
-    window.BEESMART_BOOT_SETTINGS = null; // Tema final selalu dibaca dari app_settings, bukan nilai bawaan yang menimpa pilihan wali kelas.
+    window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#0BEA38', logoUrl:''};
     window.BEESMART_BOOT_HABITS = [];
   </script>
 
@@ -663,7 +659,7 @@ function fetchPublicData(force) {
     s7PublicFetchPending = false;
     if (window.S7_PUBLIC_REFRESH_QUEUED) { window.S7_PUBLIC_REFRESH_QUEUED = false; setTimeout(() => fetchPublicData(true), 150); }
     if (!res) return;
-    window.globalPubChartData = res.chartData || null;
+    window.globalPubChartData = res.chartData || { status: 'success', classAverages: (res.tables && res.tables.classAverages) || {}, habitTrends: [] };
     document.getElementById('pubTotalSiswa').innerText = res.totalSiswa;
     document.getElementById('pubSudahMengisi').innerText = res.sudahMengisi;
     document.getElementById('pubBelumMengisi').innerText = res.belumMengisi; 
@@ -707,7 +703,7 @@ function fetchPublicData(force) {
     
     let htmlUnfilled = '';
     (res.belumMengisiList || []).forEach(s => { 
-      htmlUnfilled += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-slate-200 font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+      htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="text-slate-200 font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     document.getElementById('pubUnfilledList').innerHTML = htmlUnfilled || '<div class="p-5 bg-cyan-900/20 text-cyan-400 rounded-xl border border-cyan-500/20 text-center text-sm font-bold shadow-sm">✨ Sempurna! Seluruh siswa aktif mengisi habit.</div>';
     
@@ -790,9 +786,10 @@ function getPublicRpcChartSeries_(kind, timeframe, habitId) {
   if (!root || root.status !== 'success') return null;
   const tf = ({HARIAN:'harian', MINGGUAN:'mingguan', BULANAN:'bulanan'})[String(timeframe || '').toUpperCase()] || 'harian';
   let rows = [];
-  if (kind === 'overall' || !habitId || habitId === 'all') {
+  if (kind === 'overall') {
     rows = root.classAverages && Array.isArray(root.classAverages[tf]) ? root.classAverages[tf] : [];
   } else {
+    if (!habitId || habitId === 'all') return null;
     const item = (Array.isArray(root.habitTrends) ? root.habitTrends : []).find(x => String(x.id) === String(habitId));
     rows = item && Array.isArray(item[tf]) ? item[tf] : [];
   }
@@ -3675,8 +3672,7 @@ function gantiTanggalValidasiOrtu() {
   if(tLog && tLog.habits) { 
     globalOrtuData.habitsConfig.forEach(h => { 
       const hasReason = h && (h.has_reason === true || String(h.has_reason).toLowerCase() === 'true' || String(h.has_reason) === '1');
-      const selectedDate = String(tgl || '').slice(0, 10);
-      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n => String(n.habit) === String(h.label) && String(n.tanggal || '').slice(0, 10) === selectedDate && String(n.uraian || '').trim() !== '') : [];
+      const entries = hasReason ? (globalOrtuData.habitNarratives || []).filter(n => String(n.habit) === String(h.label) && String(n.uraian || '').trim() !== '') : [];
       const detailId = 'ortuReason_' + String(h.id).replace(/[^a-zA-Z0-9_-]/g, '_');
       const detailHtml = (hasReason && entries.length > 0) ? `<button type="button" onclick="toggleOrtuHabitReason('${detailId}')" class="mt-2 text-[9px] font-bold text-emerald-300 underline underline-offset-2">Detail Jawaban (${entries.length})</button><div id="${detailId}" class="hidden mt-2 space-y-2">${entries.map(n => `<article class="rounded-lg border border-emerald-500/15 bg-black/20 p-2"><div class="text-[9px] text-slate-400 mb-1">${escapeOrtuHtml(n.tanggal)} · ${escapeOrtuHtml(n.jawaban)}</div><p class="text-[10px] text-slate-200 leading-relaxed whitespace-pre-wrap break-words">${escapeOrtuHtml(n.uraian)}</p></article>`).join('') || '<p class="text-[9px] text-slate-500">Belum ada jawaban uraian.</p>'}</div>` : '';
       thHtml += `<div class="bg-black/20 border border-white/5 p-3 rounded-xl shadow-inner"><span class="block text-[9px] text-slate-400 mb-1 leading-tight">${escapeOrtuHtml(h.label)}</span><span class="font-bold text-cyan-400 text-xs">${escapeOrtuHtml(tLog.habits[h.id]||'-')}</span>${detailHtml}</div>`; 
@@ -4110,8 +4106,7 @@ function applyTheme(mode, hexColor) {
 }
 
 function applyHeaderSettings_(s) {
-  if (!s || typeof s !== 'object') return;
-  try { localStorage.setItem('beesmart_global_settings_cache', JSON.stringify({themeMode:s.themeMode||'dark',themeColor:s.themeColor||'#0BEA38',logoUrl:s.logoUrl||''})); } catch (_) {}
+  if (!s) return;
   if(document.getElementById('appHeaderTitle')) document.getElementById('appHeaderTitle').innerText = 'BeeSmart';
   // Subjudul aplikasi dipertahankan sesuai identitas BeeSmart.
   if(document.getElementById('appHeaderSub')) document.getElementById('appHeaderSub').innerText = "Be Consistent, Be Better!";
@@ -4131,7 +4126,7 @@ function startThemeRealtimeSync_() {
     const client = window.BeeSmartDB && window.BeeSmartDB.getClient();
     if (!client || typeof client.channel !== 'function') return;
     client.channel('beesmart-global-theme')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, function(payload) {
+      .on('postgres_changes', { event: '*', schema: 'beesmart', table: 'app_settings' }, function(payload) {
         const row = payload && (payload.new || payload.old);
         const key = String(row && (row.setting_key || row.key || row.name) || '').toUpperCase();
         if (key === 'THEME_MODE' || key === 'THEME_COLOR') {
@@ -4145,15 +4140,12 @@ function startThemeRealtimeSync_() {
 }
 
 function loadHeaderSettings() {
-  // Cache hanya untuk menghindari kilatan tema bawaan; Supabase tetap sumber kebenaran.
-  try {
-    const cached = JSON.parse(localStorage.getItem('beesmart_global_settings_cache') || 'null');
-    if (cached && ['light','dark','auto'].includes(String(cached.themeMode||'').toLowerCase()) && /^#[0-9a-f]{6}$/i.test(String(cached.themeColor||''))) applyHeaderSettings_(cached);
-  } catch (_) {}
+  const boot = window.BEESMART_BOOT_SETTINGS || {appName:'BeeSmart',appSub:'Be Consistent, Bee Better!',themeMode:'dark',themeColor:'#0BEA38',logoUrl:''};
+  applyHeaderSettings_(boot);
   startThemeRealtimeSync_();
   google.script.run
     .withSuccessHandler(function(settings) { if (settings && typeof settings === 'object') applyHeaderSettings_(settings); })
-    .withFailureHandler(function(err) { console.warn('Pengaturan global gagal dimuat; cache terakhir dipertahankan.', err); })
+    .withFailureHandler(function(err) { console.warn('Pengaturan global belum dapat dimuat; menggunakan warna bawaan #0BEA38.', err); })
     .getAppSettings();
 }
 
@@ -4411,7 +4403,7 @@ function initPublicDashboard() {
           
           unfilledData.slice(0, 3).forEach(s => { 
             // text-slate-200 diubah ke text-white agar sinkron gelap/terang
-            htmlUnfilled += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
           });
           
           if(unfilledData.length > 3) {
@@ -4438,7 +4430,7 @@ function initPublicDashboard() {
             if (typeof loadOverallChartPub === 'function') loadOverallChartPub();
             if (typeof loadSpecificChartPub === 'function') loadSpecificChartPub();
           };
-          // Mulai setelah data utama dan tabel siap; jangan menunggu idle hingga 1,8 detik.
+          // Render grafik segera setelah data siap; jangan menunggu browser idle.
           setTimeout(loadCharts, 0);
         }
     } catch(e) { console.error(e); }
@@ -4472,7 +4464,7 @@ function bukaModalData(tipe) {
   else if (tipe === 'unfilled') {
     title = '⚠️ Siswa Perlu Perhatian';
     (window.globalPubUnfilledList || []).forEach(s => { 
-      h += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     if(!h) h = '<div class="p-5 text-center text-slate-500 font-bold">Semua siswa aktif.</div>';
   }

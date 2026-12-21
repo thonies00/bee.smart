@@ -1,8 +1,4 @@
 <script>
-function escapeHtmlPublic_(value) {
-  return String(value == null ? '' : value).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
-}
-
 document.addEventListener('DOMContentLoaded', function() {
   // Jalur awal dibuat ringan: jangan memuat dashboard publik bila pengguna sudah login.
   loadHeaderSettings();
@@ -214,16 +210,12 @@ function applyHeaderSettings_(s) {
 }
 
 function loadHeaderSettings() {
-  try {
-    const cached = JSON.parse(localStorage.getItem('beesmart_global_settings_cache') || 'null');
-    if (cached && ['light','dark','auto'].includes(String(cached.themeMode||'').toLowerCase()) && /^#[0-9a-f]{6}$/i.test(String(cached.themeColor||''))) applyHeaderSettings_(cached);
-  } catch (_) {}
-  google.script.run.withSuccessHandler(function(settings) {
-    if (settings && typeof settings === 'object') {
-      try { localStorage.setItem('beesmart_global_settings_cache', JSON.stringify({themeMode:settings.themeMode||'dark',themeColor:settings.themeColor||'#0BEA38',logoUrl:settings.logoUrl||''})); } catch (_) {}
-      applyHeaderSettings_(settings);
-    }
-  }).withFailureHandler(function(err) { console.warn('Pengaturan global gagal dimuat; cache terakhir dipertahankan.', err); }).getAppSettings();
+  // doGet sudah membaca SETTINGS dan menyisipkan hasilnya ke HTML awal.
+  // Gunakan payload itu agar tidak membuat RPC tambahan saat aplikasi dibuka.
+  const boot = window.BEESMART_BOOT_SETTINGS;
+  if (boot && typeof boot === 'object') { applyHeaderSettings_(boot); return; }
+  // Fallback untuk preview HTML/editor atau deployment lama.
+  google.script.run.withSuccessHandler(applyHeaderSettings_).getAppSettings();
 }
 
 
@@ -472,7 +464,7 @@ function initPublicDashboardLegacy_() {
           
           unfilledData.slice(0, 3).forEach(s => { 
             // text-slate-200 diubah ke text-white agar sinkron gelap/terang
-            htmlUnfilled += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
           });
           
           if(unfilledData.length > 3) {
@@ -499,7 +491,7 @@ function initPublicDashboardLegacy_() {
             if (typeof loadOverallChartPub === 'function') loadOverallChartPub();
             if (typeof loadSpecificChartPub === 'function') loadSpecificChartPub();
           };
-          // Mulai setelah data utama dan tabel siap; jangan menunggu idle hingga 1,8 detik.
+          // Render grafik segera setelah data siap; jangan menunggu browser idle.
           setTimeout(loadCharts, 0);
         }
     } catch(e) { console.error(e); }
@@ -533,7 +525,7 @@ function bukaModalData(tipe) {
   else if (tipe === 'unfilled') {
     title = '⚠️ Siswa Perlu Perhatian';
     (window.globalPubUnfilledList || []).forEach(s => { 
-      h += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     if(!h) h = '<div class="p-5 text-center text-slate-500 font-bold">Semua siswa aktif.</div>';
   }
@@ -634,9 +626,10 @@ function getPublicRpcChartSeries_(kind, timeframe, habitId) {
   if (!root || root.status !== 'success') return null;
   const tf = ({HARIAN:'harian', MINGGUAN:'mingguan', BULANAN:'bulanan'})[String(timeframe || '').toUpperCase()] || 'harian';
   let rows = [];
-  if (kind === 'overall' || !habitId || habitId === 'all') {
+  if (kind === 'overall') {
     rows = root.classAverages && Array.isArray(root.classAverages[tf]) ? root.classAverages[tf] : [];
   } else {
+    if (!habitId || habitId === 'all') return null;
     const item = (Array.isArray(root.habitTrends) ? root.habitTrends : []).find(x => String(x.id) === String(habitId));
     rows = item && Array.isArray(item[tf]) ? item[tf] : [];
   }
