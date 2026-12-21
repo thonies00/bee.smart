@@ -278,7 +278,35 @@
           'tanggal'
         ),
         needProfiles
-          ? fetchPaged('profiles', 'id,nisn,nama,role', q => q, 'nama')
+          ? (async () => {
+              // Profil siswa berada pada schema beesmart pada instalasi migrasi.
+              // Gunakan schema yang sama dengan direktori wali kelas; fallback ke
+              // schema default hanya untuk instalasi lama yang masih menyimpan profiles di sana.
+              const out = [];
+              const size = 1000;
+              const readProfiles = async schemaClient => {
+                const rows = [];
+                for (let from = 0; ; from += size) {
+                  const q = await schemaClient.from('profiles').select('id,nisn,nama,role')
+                    .order('nama', { ascending: true }).order('id', { ascending: true })
+                    .range(from, from + size - 1);
+                  if (q.error) throw q.error;
+                  const batch = q.data || [];
+                  rows.push(...batch);
+                  if (batch.length < size) break;
+                }
+                return rows;
+              };
+              try {
+                return await readProfiles(db.schema('beesmart'));
+              } catch (schemaError) {
+                try { return await readProfiles(db); }
+                catch (fallbackError) {
+                  throw fail('Direktori profil untuk grafik keseluruhan gagal dibaca. Schema beesmart: '
+                    + schemaError.message + '; schema default: ' + fallbackError.message);
+                }
+              }
+            })()
           : Promise.resolve([])
       ]);
 

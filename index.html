@@ -435,7 +435,7 @@
   <script src="beesmart-supabase.js?v=50"></script>
   <script src="beesmart-auth-bridge.js?v=50"></script>
   <script src="beesmart-student-read.js?v=50"></script>
-  <script src="beesmart-teacher-read.js?v=51"></script>
+  <script src="beesmart-teacher-read.js?v=50"></script>
   <script src="beesmart-public-read.js?v=50"></script>
   <script src="beesmart-gas-compat.js?v=51"></script>
   <script>
@@ -544,13 +544,14 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
       <div class="flex items-center gap-2 md:gap-4 shrink-0 pl-2">
         <div id="userDetail" class="hidden text-right">
           <p id="txtUserNama" class="text-xs md:text-sm font-bold text-white leading-tight">Pengguna</p>
-          <p id="txtUserRole" class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider">Role</p>
+  
         </div>
         <button id="btnLoginLogout" onclick="handleAuthAction()" class="btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all">Login</button>
       </div>
     </div>
   </header>
   
+  <style>#txtUserRole{display:none!important}</style>
   <main class="max-w-7xl mx-auto px-4 py-8">
     <section id="viewPublic" class="hidden"> 
 <!-- BEGIN DasborPublik -->
@@ -2468,37 +2469,33 @@ function simpanTargetSiswa(btn) {
     <section id="viewWaliKelas" class="hidden"> 
 <!-- BEGIN WaliKelas -->
 <div class="space-y-6">
-  <div class="glass-panel p-5 md:p-6 border-t-2 border-t-purple-500">
-    <h1 class="text-xl font-black text-white">Dasbor Wali Kelas</h1>
-  </div>
-  <div class="glass-panel p-4 md:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-    <div class="w-full sm:w-auto">
-      <label for="guruSelectSiswa" class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Analisis Siswa</label>
-      <select id="guruSelectSiswa" onchange="onGuruSiswaSelected()" class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl outline-none cursor-pointer w-full sm:w-72 font-bold shadow-md">
-        <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
-      </select>
-    </div>
-    <div class="w-full sm:w-auto">
-      <label for="guruFilterDate" class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
-      <input type="date" id="guruFilterDate" onchange="fetchGuruDashboardData()" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full sm:w-auto border focus:border-cyan-500 font-bold text-cyan-400">
-    </div>
-  </div>
   <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-white/5">
       <span class="text-[10px] text-purple-300 font-bold uppercase tracking-widest">Total Siswa</span>
       <h3 id="txtGuruTotalSiswa" class="text-2xl md:text-3xl font-black text-white mt-1">0</h3>
     </div>
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-cyan-500/30">
-      <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">Partisipan Hari Ini</span>
+      <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">Partisipan pada Tanggal Dipilih</span>
       <h3 id="txtGuruSudahMengisi" class="text-2xl md:text-3xl font-black text-cyan-400 mt-1">0</h3>
     </div>
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-pink-500/30">
-      <span class="text-[10px] text-pink-400 font-bold uppercase tracking-widest">Belum Isi</span>
+      <span class="text-[10px] text-pink-400 font-bold uppercase tracking-widest">Belum Berpartisipasi</span>
       <h3 id="txtGuruBelumMengisi" class="text-2xl md:text-3xl font-black text-pink-400 mt-1">0</h3>
     </div>
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-yellow-500/30">
       <span class="text-[10px] text-yellow-400 font-bold uppercase tracking-widest" id="lblBulanSedekah">Sedekah Bln Ini</span>
       <h3 id="txtGuruTotalSedekah" class="text-xl md:text-2xl font-black text-yellow-400 mt-2 truncate">Rp 0</h3>
+    </div>
+  </div>
+  <div class="glass-panel p-4 md:p-5 flex flex-col md:flex-row justify-between gap-4 border-t border-white/10">
+    <div class="flex-1">
+      <select id="guruSelectSiswa" onchange="onGuruSiswaSelected()" class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl outline-none cursor-pointer w-full md:w-64 font-bold shadow-md">
+        <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
+      </select>
+    </div>
+    <div class="w-full md:w-auto text-left md:text-right">
+      <label class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
+      <input type="date" id="guruFilterDate" onchange="fetchGuruDashboardData()" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full md:w-auto border focus:border-cyan-500 font-bold text-cyan-400">
     </div>
   </div>
   <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3">
@@ -2943,24 +2940,16 @@ function switchGuruTab(tabId) {
   if(tabId === 'analitik') {
     renderGuruAnalitik();
     guruChartsDirty = true;
-    // Tunggu Chart.js siap dan panel benar-benar terlihat sebelum meminta data
-    // serta membuat grafik awal (termasuk rentang MINGGUAN/W).
-    ensureS7Chart_().then(() => {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        setTimeout(() => {
-          const panel = document.getElementById('panel_guru_analitik');
-          if (!panel || panel.classList.contains('hidden')) return;
-          loadGuruChartsIfNeeded(true);
-          ['chartGuruOverall','chartGuruSpecific'].forEach(id => {
-            const canvas = document.getElementById(id);
-            if (canvas && canvas.chartInstance) {
-              canvas.chartInstance.resize();
-              canvas.chartInstance.update('none');
-            }
-          });
-        }, 160);
-      }));
-    }).catch(err => console.warn('Chart.js belum siap untuk grafik wali kelas:', err));
+    // Panel perlu selesai ditampilkan sebelum Chart.js membaca ukuran canvas.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      setTimeout(() => {
+        loadGuruChartsIfNeeded(true);
+        ['chartGuruOverall','chartGuruSpecific'].forEach(id => {
+          const canvas = document.getElementById(id);
+          if (canvas && canvas.chartInstance) canvas.chartInstance.resize();
+        });
+      }, 140);
+    }));
   }
   if(tabId === 'periode') bsLoadPeriods();
 }
@@ -4289,6 +4278,12 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   labels = Array.isArray(labels) ? labels : [];
+  // Jangan diam-diam membuat grafik kosong: tampilkan titik nol bila rentang belum
+  // memiliki data, dan pastikan Chart.js dirender setelah ukuran canvas tersedia.
+  if (!labels.length) {
+    labels = ['Belum ada data'];
+    dataPoints = [0];
+  }
   dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
