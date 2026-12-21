@@ -544,14 +544,13 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
       <div class="flex items-center gap-2 md:gap-4 shrink-0 pl-2">
         <div id="userDetail" class="hidden text-right">
           <p id="txtUserNama" class="text-xs md:text-sm font-bold text-white leading-tight">Pengguna</p>
-  
+          <p id="txtUserRole" class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider">Role</p>
         </div>
         <button id="btnLoginLogout" onclick="handleAuthAction()" class="btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all">Login</button>
       </div>
     </div>
   </header>
   
-  <style>#txtUserRole{display:none!important}</style>
   <main class="max-w-7xl mx-auto px-4 py-8">
     <section id="viewPublic" class="hidden"> 
 <!-- BEGIN DasborPublik -->
@@ -2475,11 +2474,11 @@ function simpanTargetSiswa(btn) {
       <h3 id="txtGuruTotalSiswa" class="text-2xl md:text-3xl font-black text-white mt-1">0</h3>
     </div>
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-cyan-500/30">
-      <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">Partisipan pada Tanggal Dipilih</span>
+      <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">Isi Hari Ini</span>
       <h3 id="txtGuruSudahMengisi" class="text-2xl md:text-3xl font-black text-cyan-400 mt-1">0</h3>
     </div>
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-pink-500/30">
-      <span class="text-[10px] text-pink-400 font-bold uppercase tracking-widest">Belum Berpartisipasi</span>
+      <span class="text-[10px] text-pink-400 font-bold uppercase tracking-widest">Belum Isi</span>
       <h3 id="txtGuruBelumMengisi" class="text-2xl md:text-3xl font-black text-pink-400 mt-1">0</h3>
     </div>
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-yellow-500/30">
@@ -3088,7 +3087,9 @@ function fetchGuruDashboardData() {
       let opts = '<option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>'; globalGuruSiswaData.forEach(s => opts += `<option value="${s.nisn}">${s.nama}</option>`); document.getElementById('guruSelectSiswa').innerHTML = opts;
     }
     let hOpts = '<option value="all">Keseluruhan Habit</option>'; (res.habitsConfig || []).forEach(h => hOpts += `<option value="${h.id}">${h.label}</option>`); document.getElementById('selectHabitForChartGuru').innerHTML = hOpts;
-    loadGuruChartsIfNeeded(false);
+    // Paksa render ulang setelah agregat dashboard terbaru tersedia. Ini menangani
+    // kondisi ketika tab Analitik dibuka sebelum permintaan dashboard selesai.
+    loadGuruChartsIfNeeded(true);
   }).withFailureHandler(err => {
     if (requestSeq === guruDashboardRequestSeq) {
       console.error('fetchGuruDashboardData:', err);
@@ -3125,6 +3126,31 @@ function changeChartTimeframeGuru(type, tf, btnId) {
 function loadOverallChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
   const badge = document.getElementById('lblGChartScope'); if (badge) badge.innerText = f ? 'Siswa' : 'Kelas';
+
+  // Grafik kelas memakai agregat yang sama dengan tabel Analitik Wali Kelas.
+  // Hindari permintaan getAdvancedChartData terpisah yang sebelumnya dapat
+  // gagal mengambil direktori profil dan membuat grafik awal 1W kosong.
+  if (!f && globalGuruTables && globalGuruTables.classAverages) {
+    const tfKey = ({HARIAN:'harian', MINGGUAN:'mingguan', BULANAN:'bulanan'})[String(guruTfOverall).toUpperCase()] || 'mingguan';
+    const rows = Array.isArray(globalGuruTables.classAverages[tfKey]) ? globalGuruTables.classAverages[tfKey] : [];
+    const labels = rows.map(row => String(row.label || ''));
+    const values = rows.map(row => Number(row.rataSkor) || 0);
+    const last = values.length ? values[values.length - 1] : 0;
+    const previous = values.length > 1 ? values[values.length - 2] : 0;
+    const isUp = last >= previous;
+    const delta = previous > 0 ? (Math.abs(last - previous) / previous * 100).toFixed(1) : (last > 0 ? '100' : '0');
+    const trend = document.getElementById('chartGuruOverall_trend');
+    if (!labels.length) {
+      if (trend) trend.textContent = 'Data grafik belum tersedia.';
+      renderStockbitLineChart('chartGuruOverall', [], [], '#a855f7');
+      return;
+    }
+    if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isUp?'text-purple-400':'text-pink-400'}">${isUp?'▲':'▼'} ${delta}%</span>`;
+    renderStockbitLineChart('chartGuruOverall', labels, values, isUp ? '#a855f7' : '#ec4899');
+    return;
+  }
+
+  // Analisis satu siswa tetap memakai jalur perhitungan individual.
   const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all'].join('|');
   s7LoadChartStaleWhileRefresh_(key, res => {
     const trend = document.getElementById('chartGuruOverall_trend');
@@ -4278,12 +4304,6 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   labels = Array.isArray(labels) ? labels : [];
-  // Jangan diam-diam membuat grafik kosong: tampilkan titik nol bila rentang belum
-  // memiliki data, dan pastikan Chart.js dirender setelah ukuran canvas tersedia.
-  if (!labels.length) {
-    labels = ['Belum ada data'];
-    dataPoints = [0];
-  }
   dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
