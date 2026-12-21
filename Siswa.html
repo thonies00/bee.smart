@@ -1153,7 +1153,11 @@ function fetchSiswaLogsData() {
     // 🔥 PEMICU NOTIFIKASI NAIK/TURUN LEVEL DARI SERVER (GLOBAL JAVASCRIPT)
     if (window.cekNotifLencanaSiswa) window.cekNotifLencanaSiswa(res, getSiswaNisn());
     
-    const streak = Number(res.streak) || 0;
+    // Adapter Supabase mengirim streakCount sebagai angka dan streak sebagai objek.
+    // Tetap kompatibel dengan respons GAS lama yang mengirim streak berupa angka.
+    const streakValue = res.streakCount ??
+      (res.streak && typeof res.streak === 'object' ? res.streak.streak_count : res.streak);
+    const streak = Math.max(0, Number(streakValue) || 0);
     const isDimmed = res.isDimmed || false;
     const streakCountEl = document.getElementById('siswaStreakCount');
     if (streakCountEl) {
