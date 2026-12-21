@@ -445,6 +445,45 @@
     window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#0BEA38', logoUrl:''};
     window.BEESMART_BOOT_HABITS = [];
   </script>
+
+<style id="beesmart-accessible-light-contrast">
+/* Tahap 64: pastel text must remain readable on light/pastel panels. */
+body.theme-light .text-cyan-100,
+body.theme-light .text-sky-100 { color:#075985 !important; }
+body.theme-light .text-cyan-200,
+body.theme-light .text-sky-200 { color:#0e7490 !important; }
+body.theme-light .text-emerald-100,
+body.theme-light .text-green-100 { color:#166534 !important; }
+body.theme-light .text-emerald-200,
+body.theme-light .text-green-200 { color:#166534 !important; }
+body.theme-light .text-amber-100,
+body.theme-light .text-yellow-100 { color:#854d0e !important; }
+body.theme-light .text-amber-200,
+body.theme-light .text-yellow-200 { color:#92400e !important; }
+body.theme-light .text-amber-300,
+body.theme-light .text-yellow-300 { color:#a16207 !important; }
+body.theme-light .text-pink-100,
+body.theme-light .text-rose-100 { color:#9f1239 !important; }
+body.theme-light .text-pink-200,
+body.theme-light .text-rose-200 { color:#9f1239 !important; }
+body.theme-light .text-violet-100,
+body.theme-light .text-purple-100 { color:#6b21a8 !important; }
+body.theme-light .text-violet-200,
+body.theme-light .text-purple-200 { color:#6b21a8 !important; }
+body.theme-light .text-indigo-100 { color:#3730a3 !important; }
+body.theme-light .text-slate-300 { color:#334155 !important; }
+body.theme-light .text-slate-400 { color:#475569 !important; }
+body.theme-light .text-slate-500 { color:#475569 !important; }
+/* Keep explicitly colored buttons and badges readable when disabled. */
+body.theme-light button:disabled,
+body.theme-light [role="button"][aria-disabled="true"] { opacity:.72; }
+body.theme-light #bsPeriodReportState,
+body.theme-light #bsResetBackupState { color:#854d0e !important; font-weight:700; }
+body.theme-light #bsPeriodResetBtn:disabled,
+body.theme-light #bsResetConfirmBtn:disabled { color:#334155 !important; }
+body.theme-light .s7-toast-item { color:#0f172a !important; }
+</style>
+
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -664,7 +703,7 @@ function fetchPublicData(force) {
     
     let htmlUnfilled = '';
     (res.belumMengisiList || []).forEach(s => { 
-      htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="text-slate-200 font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${Number.isFinite(Number(s.missedDaysOverall)) ? Number(s.missedDaysOverall) + ' hari' : 'hari ini'}</span></div>`; 
+      htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="text-slate-200 font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     document.getElementById('pubUnfilledList').innerHTML = htmlUnfilled || '<div class="p-5 bg-cyan-900/20 text-cyan-400 rounded-xl border border-cyan-500/20 text-center text-sm font-bold shadow-sm">✨ Sempurna! Seluruh siswa aktif mengisi habit.</div>';
     
@@ -1549,6 +1588,28 @@ function loadSpecificChartPub() {
  .s7-stats-grid>.s7-streak-card .s7-streak-level-name{font-size:10px!important;}
 }
 
+
+    .s7-badge-mascot-wrap{height:66px;display:flex;align-items:center;justify-content:center;margin:2px 0 8px;overflow:visible}
+    .s7-streak-art.s7-badge-mascot{width:62px!important;height:62px!important;max-height:62px!important;object-fit:contain!important;filter:drop-shadow(0 3px 5px rgba(15,23,42,.12))!important}
+    .s7-toast-item{max-width:100%;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.25);background:rgba(15,23,42,.96);color:#fff}
+    .s7-toast-success{border-color:rgba(34,197,94,.35)}
+    .s7-toast-error{background:rgba(127,29,29,.97);border-color:rgba(251,113,133,.45)}
+    body.theme-light .s7-toast-item{background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;box-shadow:0 12px 32px rgba(15,23,42,.16)}
+    body.theme-light .s7-toast-success{background:#f0fdf4;color:#166534;border-color:#86efac}
+    body.theme-light .s7-toast-error{background:#fff1f2;color:#9f1239;border-color:#fda4af}
+    body.theme-light .text-emerald-300{color:#047857!important}
+    body.theme-light .text-cyan-300,body.theme-light .text-sky-300{color:#0369a1!important}
+    body.theme-light .text-yellow-300,body.theme-light .text-amber-300{color:#a16207!important}
+    body.theme-light .text-pink-300{color:#be123c!important}
+    body.theme-light .text-violet-300,body.theme-light .text-purple-300{color:#6d28d9!important}
+    body.theme-light .text-indigo-300{color:#4338ca!important}
+    body.theme-light .text-orange-300{color:#c2410c!important}
+    body.theme-light .text-lime-300{color:#3f6212!important}
+    body.theme-light .text-pink-100{color:#9f1239!important}
+    body.theme-light .s7-badge-card{background:#fffdf5!important;border-color:#f3df9b!important}
+    body.theme-light .s7-badge-card .text-yellow-300{color:#92400e!important}
+    body.theme-light .s7-badge-card .text-white{color:#1e293b!important}
+    body.theme-light .s7-badge-card .text-slate-600{color:#475569!important}
 </style>
 
 <script>
@@ -1719,7 +1780,9 @@ function loadSiswaDashboard() {
   ensureStreakMascotsLoaded_();
   const dateInput = document.getElementById('habitLogDate');
   const todayStr = getLocalYYYYMMDD(new Date());
-  if (!dateInput.value) dateInput.value = todayStr;
+  // Saat akun siswa dibuka, mulai dari tanggal hari ini.
+  // Rapel tetap dapat dilakukan dengan memilih tanggal lampau secara manual.
+  dateInput.value = todayStr;
   dateInput.max = todayStr;
 
   const container = document.getElementById('dynamicHabitContainer');
@@ -1936,13 +1999,16 @@ function renderS7PermanentBadges_(badges) {
     list.innerHTML = '<div class="col-span-full rounded-xl border border-white/10 bg-black/10 p-4 text-xs text-slate-400">Belum ada lencana yang tercatat. Terus bangun kebiasaan baikmu!</div>';
     return;
   }
+  window.S7_BADGE_ROWS = rows;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const thresholds = [0,1,3,6,10,15,21,28,36,45,55,67,81,98,120,180];
   list.innerHTML = rows.map(b => {
-    const level = Math.max(1, Number(b.level)||1);
+    const level = Math.max(1, Math.min(15, Number(b.level)||1));
     const name = esc(b.level_name || `Level ${level}`);
     const date = b.awarded_at ? new Date(b.awarded_at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : 'Tanggal tidak tersedia';
     const streak = Math.max(0, Number(b.streak_at_award)||0);
-    return `<article class="rounded-xl border border-yellow-500/20 bg-gradient-to-br from-yellow-500/10 to-transparent p-3 min-w-0"><div class="flex items-center gap-2 mb-2"><span class="w-8 h-8 rounded-full flex items-center justify-center bg-yellow-400/15 text-yellow-300 font-black text-sm">${level}</span><span class="text-[9px] uppercase tracking-wider text-yellow-300 font-bold">Level ${level}</span></div><div class="text-xs font-extrabold text-white leading-snug break-words">${name}</div><div class="text-[10px] text-slate-400 mt-2">${streak} hari saat diraih</div><div class="text-[9px] text-slate-500 mt-1">${esc(date)}</div></article>`;
+    const mascot = getStreakMascotHTML(Math.max(streak, thresholds[level] || 0), 's7-badge-mascot');
+    return `<article class="s7-badge-card rounded-xl border border-yellow-500/20 bg-gradient-to-br from-yellow-500/10 to-transparent p-3 min-w-0"><div class="flex items-center justify-between gap-2 mb-1"><span class="w-8 h-8 rounded-full flex items-center justify-center bg-yellow-400/15 text-yellow-300 font-black text-sm">${level}</span><span class="text-[9px] uppercase tracking-wider text-yellow-300 font-bold">Level ${level}</span></div><div class="s7-badge-mascot-wrap">${mascot}</div><div class="text-xs font-extrabold text-white leading-snug break-words">${name}</div><div class="text-[10px] text-slate-600 mt-2">${streak} hari saat diraih</div><div class="text-[9px] text-slate-500 mt-1">${esc(date)}</div></article>`;
   }).join('');
 }
 
@@ -3918,6 +3984,7 @@ function ensureStreakMascotsLoaded_(callback) {
     if (typeof window.S7_RENDER_CURRENT_STREAK_MASCOT === 'function') {
       window.S7_RENDER_CURRENT_STREAK_MASCOT();
     }
+    if (Array.isArray(window.S7_BADGE_ROWS)) renderS7PermanentBadges_(window.S7_BADGE_ROWS);
   });
 }
 
@@ -4091,10 +4158,9 @@ function showToastS7_(message, type) {
     document.body.appendChild(host);
   }
   const item = document.createElement('div');
+  item.className = 's7-toast-item ' + (type === 'error' ? 's7-toast-error' : 's7-toast-success');
   item.textContent = String(message || '');
-  item.style.cssText = 'max-width:100%;padding:11px 16px;border-radius:14px;background:' +
-    (type === 'error' ? 'rgba(127,29,29,.96)' : 'rgba(15,23,42,.96)') +
-    ';color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:12px;font-weight:700;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease';
+  item.style.cssText = 'max-width:100%;padding:12px 16px;border-radius:14px;font-size:12px;font-weight:800;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease';
   host.appendChild(item);
   requestAnimationFrame(() => { item.style.opacity = '1'; item.style.transform = 'translateY(0)'; });
   setTimeout(() => {
@@ -4181,6 +4247,11 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  labels = Array.isArray(labels) ? labels : [];
+  dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+  }) : [];
   const isLight = document.body.classList.contains('theme-light');
   const gridColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
   const tickColor = isLight ? '#0f172a' : '#94a3b8';
@@ -4203,7 +4274,7 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
         backgroundColor: bgGradient,
         fill: true,
         tension: 0,
-        pointRadius: 0,
+        pointRadius: dataPoints.length <= 2 ? 3 : 1.5,
         pointHoverRadius: 4,
         pointHitRadius: 8,
         spanGaps: false
@@ -4331,7 +4402,7 @@ function initPublicDashboard() {
           
           unfilledData.slice(0, 3).forEach(s => { 
             // text-slate-200 diubah ke text-white agar sinkron gelap/terang
-            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${Number.isFinite(Number(s.missedDaysOverall)) ? Number(s.missedDaysOverall) + ' hari' : 'hari ini'}</span></div>`; 
+            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
           });
           
           if(unfilledData.length > 3) {
@@ -4392,7 +4463,7 @@ function bukaModalData(tipe) {
   else if (tipe === 'unfilled') {
     title = '⚠️ Siswa Perlu Perhatian';
     (window.globalPubUnfilledList || []).forEach(s => { 
-      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${Number.isFinite(Number(s.missedDaysOverall)) ? Number(s.missedDaysOverall) + ' hari' : 'hari ini'}</span></div>`; 
+      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     if(!h) h = '<div class="p-5 text-center text-slate-500 font-bold">Semua siswa aktif.</div>';
   }

@@ -910,7 +910,9 @@ function loadSiswaDashboard() {
   ensureStreakMascotsLoaded_();
   const dateInput = document.getElementById('habitLogDate');
   const todayStr = getLocalYYYYMMDD(new Date());
-  if (!dateInput.value) dateInput.value = todayStr;
+  // Saat akun siswa dibuka, mulai dari tanggal hari ini.
+  // Rapel tetap dapat dilakukan dengan memilih tanggal lampau secara manual.
+  dateInput.value = todayStr;
   dateInput.max = todayStr;
 
   const container = document.getElementById('dynamicHabitContainer');
@@ -1437,6 +1439,8 @@ function loadOverallChart() {
     const badge = document.getElementById('overallTrendBadge');
     if (badge) badge.innerHTML = `<span class="bg-black/30 px-2 py-1 rounded-md border border-white/10 ${res.isUp?'text-purple-400':'text-pink-400'} font-bold">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
     renderStockbitLineChart('chartOverallSiswa', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
+    const canvas = document.getElementById('chartOverallSiswa');
+    if (canvas) canvas.dataset.chartState = (res.labels && res.labels.length) ? 'ready' : 'empty';
   }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(tfOverall, 'all', getSiswaNisn()));
 }
 

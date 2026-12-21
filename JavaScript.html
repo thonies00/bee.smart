@@ -318,6 +318,11 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  labels = Array.isArray(labels) ? labels : [];
+  dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+  }) : [];
   const isLight = document.body.classList.contains('theme-light');
   const gridColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
   const tickColor = isLight ? '#0f172a' : '#94a3b8';
@@ -340,7 +345,7 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
         backgroundColor: bgGradient,
         fill: true,
         tension: 0,
-        pointRadius: 0,
+        pointRadius: dataPoints.length <= 2 ? 3 : 1.5,
         pointHoverRadius: 4,
         pointHitRadius: 8,
         spanGaps: false
@@ -459,7 +464,7 @@ function initPublicDashboardLegacy_() {
           
           unfilledData.slice(0, 3).forEach(s => { 
             // text-slate-200 diubah ke text-white agar sinkron gelap/terang
-            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall} hari</span></div>`; 
+            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
           });
           
           if(unfilledData.length > 3) {
@@ -520,7 +525,7 @@ function bukaModalData(tipe) {
   else if (tipe === 'unfilled') {
     title = '⚠️ Siswa Perlu Perhatian';
     (window.globalPubUnfilledList || []).forEach(s => { 
-      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall} hari</span></div>`; 
+      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     if(!h) h = '<div class="p-5 text-center text-slate-500 font-bold">Semua siswa aktif.</div>';
   }

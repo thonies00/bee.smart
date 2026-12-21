@@ -254,6 +254,9 @@
       const selectedHabit=habitId!=='all'?habits.find(h=>h.id.toLowerCase()===habitId.toLowerCase()):null;
       if(habitId!=='all'&&!selectedHabit) throw fail('Konfigurasi habit untuk grafik tidak ditemukan.');
       const scoreFor=(h,label)=>{const o=h.options.find(x=>x.label.toLowerCase()===String(label||'').trim().toLowerCase());return o?o.score:0;};
+      // Grafik keseluruhan harus berupa persentase 0-100, bukan jumlah mentah
+      // skor 22 habit yang dapat melampaui batas sumbu Y dan membuat garis hilang.
+      const allHabitsMaxScore = habits.reduce((sum,h)=>sum + Math.max(0, Number(h.maxScore)||0), 0);
       const rows=(entryRows||[]).filter(r=>String(r.period_id||'')===String(period.period_id)&&String(r.tanggal||'').slice(0,10)>=start&&String(r.tanggal||'').slice(0,10)<=todayKey);
       const studentProfiles=(profileRows||[]).filter(x=>roleIs({role:x.role},'siswa')&&String(x.nisn||'').trim());
       const studentSet=new Set(studentProfiles.map(x=>String(x.nisn||'').trim()));
@@ -276,17 +279,17 @@
       const first=parseDate(start),today=parseDate(todayKey),labels=[],values=[];
       if(timeframe==='HARIAN'){
         const days=Math.max(1,Math.floor((today-first)/86400000)+1);
-        for(let i=0;i<days;i++){const d=new Date(first);d.setDate(first.getDate()+i);const key=fmt(d);labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(d));values.push(Math.round((perDate[key]||0)/denominator));}
+        for(let i=0;i<days;i++){const d=new Date(first);d.setDate(first.getDate()+i);const key=fmt(d);labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(d));values.push(Math.round(allHabitsMaxScore>0?((perDate[key]||0)/denominator/allHabitsMaxScore)*100:0));}
       } else if(timeframe==='MINGGUAN'){
         const firstWeek=new Date(first);firstWeek.setDate(first.getDate()-((first.getDay()+6)%7));
         const currentWeek=new Date(today);currentWeek.setDate(today.getDate()-((today.getDay()+6)%7));
         const weeks=Math.max(1,Math.floor((currentWeek-firstWeek)/(7*86400000))+1);
-        for(let i=0;i<weeks;i++){const ws=new Date(firstWeek);ws.setDate(firstWeek.getDate()+i*7);const we=new Date(ws);we.setDate(ws.getDate()+6);let total=0,count=0;for(let j=0;j<7;j++){const d=new Date(ws);d.setDate(ws.getDate()+j);if(d>today)break;total+=(perDate[fmt(d)]||0)/denominator;count++;}labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',timeZone:'Asia/Jakarta'}).format(ws)+'–'+new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(we));values.push(count?Math.round(total/count):0);}
+        for(let i=0;i<weeks;i++){const ws=new Date(firstWeek);ws.setDate(firstWeek.getDate()+i*7);const we=new Date(ws);we.setDate(ws.getDate()+6);let total=0,count=0;for(let j=0;j<7;j++){const d=new Date(ws);d.setDate(ws.getDate()+j);if(d>today)break;total+=(allHabitsMaxScore>0?((perDate[fmt(d)]||0)/denominator/allHabitsMaxScore)*100:0);count++;}labels.push(new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',timeZone:'Asia/Jakarta'}).format(ws)+'–'+new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Jakarta'}).format(we));values.push(count?Math.round(total/count):0);}
       } else {
         const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
         const firstMonth=new Date(first.getFullYear(),first.getMonth(),1),lastMonth=new Date(today.getFullYear(),today.getMonth(),1);
         const count=(lastMonth.getFullYear()-firstMonth.getFullYear())*12+lastMonth.getMonth()-firstMonth.getMonth()+1;
-        for(let i=0;i<Math.max(1,count);i++){const m=new Date(firstMonth.getFullYear(),firstMonth.getMonth()+i,1);labels.push(months[m.getMonth()]+' '+m.getFullYear());const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let total=0,n=0;for(let d=1;d<=days;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d);if(dt>today)break;total+=(perDate[fmt(dt)]||0)/denominator;n++;}values.push(n?Math.round(total/n):0);}
+        for(let i=0;i<Math.max(1,count);i++){const m=new Date(firstMonth.getFullYear(),firstMonth.getMonth()+i,1);labels.push(months[m.getMonth()]+' '+m.getFullYear());const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let total=0,n=0;for(let d=1;d<=days;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d);if(dt>today)break;total+=(allHabitsMaxScore>0?((perDate[fmt(dt)]||0)/denominator/allHabitsMaxScore)*100:0);n++;}values.push(n?Math.round(total/n):0);}
       }
       const last=values.length?values[values.length-1]:0,prev=values.length>1?values[values.length-2]:0;
       const delta=prev>0?((Math.abs(last-prev)/prev)*100).toFixed(1):(last>0?'100':'0');
@@ -430,23 +433,6 @@
       await assertStudentNisns(clean.map(item=>item.nisn));
       const r=await db.schema('public').rpc('beesmart_save_batch_puasa',{p_tanggal:d,p_jenis:jenis,p_batch:clean});
       if(r.error) throw r.error; if(!r.data||r.data.status!=='success') throw fail(r.data&&r.data.message||'Batch puasa gagal disimpan.'); return r.data;
-    }
-    if (method === 'updatePuasaStatus') {
-      const a=await requireTeacher(),x=args[0]||{};
-      const nisn=String(x.nisn||'').trim(),d=String(x.tanggal||'').slice(0,10);
-      if(!nisn||!validDate(d)) return {status:'error',message:'Identitas siswa atau tanggal puasa tidak valid.'};
-      await assertStudentNisns([nisn]);
-      const period=await activePeriod();
-      if(!inPeriod(d,period)) return {status:'error',message:'Tanggal tanggungan berada di luar periode pemantauan aktif.'};
-      const q=await db.from('puasa_logs').select('id,status').eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).ilike('status','Tidak Puasa');
-      if(q.error) throw q.error;
-      if(!q.data||!q.data.length) return {status:'error',message:'Tanggungan puasa tidak ditemukan atau sudah ditandai diganti.'};
-      const ids=q.data.map(r=>r.id).filter(Boolean);
-      if(!ids.length) throw fail('ID catatan puasa tidak tersedia; tidak ada data yang diubah.');
-      const u=await db.from('puasa_logs').update({status:'Sudah Diganti',updated_at:new Date().toISOString()}).in('id',ids).select('id,status');
-      if(u.error) throw u.error;
-      if(!u.data||u.data.length!==ids.length||u.data.some(r=>r.status!=='Sudah Diganti')) throw fail('Perubahan status belum dapat diverifikasi tersimpan.');
-      return {status:'success',message:'Tanggungan puasa berhasil ditandai sudah diganti.',updated:u.data.length};
     }
     if (method === 'saveParentValidation') {
       const a=await current(),p=a.profile,x=args[0]||{};if(!roleIs(p,'orang tua')&&!roleIs(p,'ortu'))throw fail('Validasi ini hanya dapat dikirim oleh akun orang tua.');

@@ -26,9 +26,10 @@
  async function getDashboard(){
   if(!w.BeeSmartDB) throw new Error('Client BeeSmart belum siap.');
   const client=w.BeeSmartDB.getClient();
-  const [main,charts]=await Promise.all([
+  const [main,charts,missedRpc]=await Promise.all([
    client.schema('public').rpc('beesmart_public_dashboard'),
-   client.schema('public').rpc('beesmart_public_dashboard_charts')
+   client.schema('public').rpc('beesmart_public_dashboard_charts'),
+   client.schema('public').rpc('beesmart_public_missed_days')
   ]);
   if(main.error) throw new Error('Dashboard publik belum tersedia: '+main.error.message);
   const normalized=unwrap(main.data);
@@ -38,7 +39,23 @@
   const habits=Array.isArray(normalized.habitsConfig)?normalized.habitsConfig:[];
   const score=Array.isArray(normalized.fullScoreList)?normalized.fullScoreList:[];
   const streak=Array.isArray(normalized.fullStreakList)?normalized.fullStreakList:[];
-  const missing=Array.isArray(normalized.belumMengisiList)?normalized.belumMengisiList:[];
+  const baseMissing=Array.isArray(normalized.belumMengisiList)?normalized.belumMengisiList:[];
+  let missedRows=[];
+  if(!missedRpc.error){
+   const rawMissed=typeof missedRpc.data==='string'?unwrap(missedRpc.data):missedRpc.data;
+   missedRows=Array.isArray(rawMissed)?rawMissed:(rawMissed&&Array.isArray(rawMissed.rows)?rawMissed.rows:[]);
+  }
+  const missingMap=new Map();
+  baseMissing.forEach(row=>{
+   const key=String(row.nama||'').trim().toLowerCase();
+   if(key) missingMap.set(key,{...row,missedDaysOverall:row.missedDaysOverall==null?null:Math.max(0,Number(row.missedDaysOverall)||0)});
+  });
+  missedRows.forEach(row=>{
+   const key=String(row.nama||'').trim().toLowerCase();
+   if(key) missingMap.set(key,{...(missingMap.get(key)||{}),...row,missedDaysOverall:row.missedDaysOverall==null?null:Math.max(0,Number(row.missedDaysOverall)||0)});
+  });
+  const missing=missedRpc.error?baseMissing:[...missingMap.values()].filter(row=>Number(row.missedDaysOverall)>0)
+   .sort((a,b)=>Number(b.missedDaysOverall)-Number(a.missedDaysOverall)||String(a.nama||'').localeCompare(String(b.nama||''),'id'));
   const tables=normalized.tables&&typeof normalized.tables==='object'?normalized.tables:{};
   const chartData=!charts.error?unwrap(charts.data):null;
   const chartAverages=chartData&&chartData.classAverages?chartData.classAverages:null;
@@ -49,6 +66,7 @@
   };
   const warnings=Array.isArray(normalized.readWarnings)?normalized.readWarnings.slice():[];
   if(charts.error||!chartData){warnings.push('Grafik agregat belum tersedia: '+(charts.error&&charts.error.message?charts.error.message:'RPC grafik belum mengembalikan data.'));}
+  if(missedRpc.error){warnings.push('Jumlah hari belum lengkap belum tersedia: '+missedRpc.error.message);}
   return {...normalized,totalSiswa:total,sudahMengisi:completed,belumMengisi:Math.max(0,total-completed),habitsConfig:habits,fullScoreList:score,fullStreakList:streak,belumMengisiList:missing,totalSedekah:Math.max(0,Number(normalized.totalSedekah)||0),tables:safeTables,chartData:chartData||null,partial:!!normalized.partial||!chartData,readWarnings:warnings};
  }
  w.BeeSmartPublicRead=Object.freeze({getDashboard,unwrap});
