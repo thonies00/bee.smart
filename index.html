@@ -881,7 +881,7 @@ function loadSpecificChartPub() {
 
         <section class="admin-section-head admin-management-heading"><div><div class="admin-section-kicker">02 / SCHOOL MANAGEMENT</div><h2>Administrasi sekolah</h2><p>Ruang kerja pengelolaan data dan pengaturan tingkat sekolah.</p></div><span class="admin-section-index">02</span></section>
         <section class="admin-management-grid" aria-label="Modul administrasi sekolah">
-          <article class="admin-module-card"><span class="admin-module-icon">▤</span><div><h3>Manajemen kelas</h3><p>Tambah kelas, ubah identitas, dan atur status kelas.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+          <button type="button" class="admin-module-card text-left" onclick="openAdminModule('manage-classes')"><span class="admin-module-icon">▤</span><div><h3>Manajemen kelas</h3><p>Tambah kelas, ubah identitas, dan atur status kelas.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
           <article class="admin-module-card"><span class="admin-module-icon">♙</span><div><h3>Manajemen siswa</h3><p>Data siswa, status aktif, dan perpindahan kelas.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
           <article class="admin-module-card"><span class="admin-module-icon">♧</span><div><h3>Manajemen guru</h3><p>Data guru dan penugasan Wali Kelas.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
           <article class="admin-module-card"><span class="admin-module-icon">⌘</span><div><h3>Manajemen akun</h3><p>Akun siswa, guru, dan orang tua.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
@@ -2849,7 +2849,7 @@ function simpanTargetSiswa(btn) {
       <button id="bsPeriodReportExportBtn" onclick="bsExportAllPeriodReport(this)" class="btn-modern px-5 py-3 text-xs font-black w-full sm:w-auto">⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)</button>
       <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">🔒 Reset riwayat belum tersedia. Ekspor laporan seluruh periode terlebih dahulu.</p>
       <label class="flex gap-2 items-start text-xs text-slate-300 mt-3 mb-3"><input id="bsPeriodResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa seluruh riwayat periode dan data aktivitas akan dihapus setelah laporan Excel dibuat.</label>
-      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3">PERIKSA KELAYAKAN RESET</button>
+      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" disabled aria-disabled="true" title="Menunggu mekanisme backup server terverifikasi" class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3 opacity-50 cursor-not-allowed">RESET DIKUNCI — BACKUP SERVER BELUM TERVERIFIKASI</button>
     </div>
     <div class="glass-panel p-5 md:p-6 border-t-2 border-amber-500">
       <h3 class="text-base font-black text-white mb-2">⚠️ Reset Semua Data Aktivitas</h3>
@@ -2995,7 +2995,7 @@ function openAdminModule(key){
   if(!page||!mount)return;
   consoleRoot?.classList.add('admin-module-open');
   page.classList.remove('hidden');
-  const titles={classes:'Daftar Seluruh Kelas',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
+  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
   document.getElementById('adminModuleTitle').textContent=titles[key]||'Administrasi Sekolah';
   mount.innerHTML='<div class="text-sm text-slate-500">Memuat halaman…</div>';
   if(key==='tema'||key==='periode'){
@@ -3008,6 +3008,11 @@ function openAdminModule(key){
   if(key==='classes'){
     mount.innerHTML='<div class="mb-4"><p class="text-sm text-slate-600">Pilih kelas untuk membuka dashboard pemantauan. Identitas Admin tetap aktif.</p></div><div id="adminClassDirectory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"><p class="text-sm text-slate-500">Memuat daftar kelas…</p></div><p id="adminClassDirectoryError" class="hidden mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700"></p>';
     loadAdminClassDirectory();
+    return;
+  }
+  if(key==='manage-classes'){
+    mount.innerHTML='<div class="grid grid-cols-1 lg:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.2fr)] gap-5"><form id="adminClassForm" class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5 space-y-3" onsubmit="saveAdminClass(event)"><h3 class="font-black text-slate-800">Tambah / ubah kelas</h3><input type="hidden" id="adminClassEditId"><label class="block text-sm font-bold text-slate-700">Kode kelas<input id="adminClassCode" required maxlength="24" pattern="[A-Za-z0-9_-]+" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900" placeholder="VIII-A"></label><label class="block text-sm font-bold text-slate-700">Nama kelas<input id="adminClassName" required maxlength="80" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900" placeholder="VIII A"></label><div class="flex flex-wrap gap-2"><button type="submit" id="adminClassSaveBtn" class="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white">Simpan kelas</button><button type="button" onclick="resetAdminClassForm()" class="rounded-xl border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">Bersihkan</button></div><p id="adminClassFormState" class="text-xs leading-relaxed text-slate-600" aria-live="polite">Kode kelas harus unik. Menonaktifkan kelas tidak menghapus riwayat siswa.</p></form><section class="min-w-0"><div class="mb-3 flex items-center justify-between gap-2"><h3 class="font-black text-slate-800">Daftar kelas</h3><button type="button" onclick="loadAdminClassManagement()" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">Muat ulang</button></div><div id="adminClassManagementList" class="grid grid-cols-1 gap-3"><p class="text-sm text-slate-500">Memuat kelas…</p></div></section></div>';
+    loadAdminClassManagement();
     return;
   }
   if(key==='habit'){
@@ -3026,12 +3031,37 @@ async function loadAdminClassDirectory(){
     const classes=result.data||[];
     if(!classes.length){host.innerHTML='<p class="text-sm text-slate-500">Belum ada kelas aktif yang terdaftar.</p>';return;}
     const cards=await Promise.all(classes.map(async cls=>{
-      const q=await client.from('class_memberships').select('id',{count:'exact',head:true}).eq('class_id',cls.id).eq('member_role','Siswa').eq('is_active',true);
+      const q=await client.from('profile_classes').select('profile_id',{count:'exact',head:true}).eq('class_id',cls.id).eq('is_active',true);
       if(q.error)throw q.error;
       return `<button type="button" onclick="openAdminClassDashboard('${String(cls.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(cls.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(cls.name).replace(/[&<>\"']/g,'')}')" class="text-left rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 hover:border-emerald-400 hover:bg-emerald-50 transition"><div class="flex items-center justify-between gap-2"><span class="text-xs font-black tracking-widest text-emerald-700">${escapeHtmlGuru(cls.code)}</span><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">${q.count||0} siswa</span></div><h3 class="mt-5 text-2xl font-black text-slate-800">${escapeHtmlGuru(cls.name)}</h3><p class="mt-2 text-sm font-semibold text-emerald-700">Buka dashboard pemantauan →</p></button>`;
     }));
     host.innerHTML=cards.join('');
   }catch(e){host.innerHTML='';if(err){err.textContent='Daftar kelas gagal dimuat: '+(e.message||String(e));err.classList.remove('hidden');}}
+}
+async function loadAdminClassManagement(){
+  const host=document.getElementById('adminClassManagementList');if(!host)return;
+  try{
+    const session=await window.BeeSmartDB.getCurrentSession();
+    if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');
+    const db=window.BeeSmartDB.getClient();
+    const r=await db.from('classes').select('id,code,name,is_active').order('name',{ascending:true});
+    if(r.error)throw r.error;
+    const rows=r.data||[];
+    host.innerHTML=rows.map(c=>`<article class="rounded-2xl border border-emerald-100 bg-white p-4 text-slate-800"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-black tracking-widest text-emerald-700">${escapeHtmlGuru(c.code)}</div><h4 class="mt-1 text-lg font-black">${escapeHtmlGuru(c.name)}</h4></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${c.is_active?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${c.is_active?'AKTIF':'NONAKTIF'}</span></div><div class="mt-3 flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminClass('${String(c.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(c.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(c.name).replace(/[&<>\"']/g,'')}')">Ubah</button><button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700" onclick="toggleAdminClass('${String(c.id).replace(/[^a-zA-Z0-9-]/g,'')}',${c.is_active?'false':'true'})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button></div></article>`).join('')||'<p class="text-sm text-slate-500">Belum ada kelas.</p>';
+  }catch(e){host.textContent='Gagal memuat kelas: '+(e.message||String(e));}
+}
+function resetAdminClassForm(){const f=document.getElementById('adminClassForm');if(f)f.reset();const id=document.getElementById('adminClassEditId');if(id)id.value='';const b=document.getElementById('adminClassSaveBtn');if(b)b.textContent='Simpan kelas';}
+function editAdminClass(id,code,name){document.getElementById('adminClassEditId').value=id;document.getElementById('adminClassCode').value=code;document.getElementById('adminClassName').value=name;document.getElementById('adminClassSaveBtn').textContent='Simpan perubahan';document.getElementById('adminClassForm').scrollIntoView({behavior:'smooth',block:'start'});}
+async function saveAdminClass(event){
+  event.preventDefault();const state=document.getElementById('adminClassFormState'),button=document.getElementById('adminClassSaveBtn');
+  const code=String(document.getElementById('adminClassCode').value||'').trim().toUpperCase(),name=String(document.getElementById('adminClassName').value||'').trim(),id=String(document.getElementById('adminClassEditId').value||'').trim();
+  if(!/^[A-Z0-9_-]{1,24}$/.test(code)||!name)return;if(button)button.disabled=true;if(state)state.textContent='Menyimpan…';
+  try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const payload={code,name,updated_at:new Date().toISOString()};const r=id?await db.from('classes').update(payload).eq('id',id).select('id').single():await db.from('classes').insert(payload).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Perubahan kelas belum dapat diverifikasi.');if(state)state.textContent='Kelas berhasil disimpan.';resetAdminClassForm();await loadAdminClassManagement();await loadAdminView();
+  }catch(e){if(state)state.textContent='Gagal menyimpan kelas: '+(e.message||String(e));}finally{if(button)button.disabled=false;}
+}
+async function toggleAdminClass(id,active){
+  const action=active?'mengaktifkan':'menonaktifkan';if(!confirm(`Yakin ${action} kelas ini? Data dan riwayat siswa tidak dihapus.`))return;
+  try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const r=await db.from('classes').update({is_active:active,updated_at:new Date().toISOString()}).eq('id',id).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Status kelas belum dapat diverifikasi.');await loadAdminClassManagement();await loadAdminView();}catch(e){alert('Status kelas gagal diubah: '+(e.message||String(e)));}
 }
 function closeAdminModule(){
   const page=document.getElementById('adminModulePage'),mount=document.getElementById('adminModuleMount'),root=document.querySelector('#viewAdmin.admin-console');
@@ -3040,31 +3070,23 @@ function closeAdminModule(){
 }
 
 async function loadAdminView() {
-  const host = document.getElementById('adminClassList');
-  const errorBox = document.getElementById('adminClassError');
-  if (!host || S7_ADMIN_CLASS_LIST_LOADING) return;
-  S7_ADMIN_CLASS_LIST_LOADING = true;
-  host.innerHTML = '<div class="text-xs text-slate-400">Memuat daftar kelas…</div>';
-  errorBox.classList.add('hidden');
+  const statClassCount = document.getElementById('adminStatClassCount');
   try {
     const session = await window.BeeSmartDB.getCurrentSession();
-    if (!session || !session.profile || String(session.profile.role || '').toLowerCase() !== 'admin') throw new Error('Halaman ini hanya dapat dibuka oleh akun Admin.');
+    if (!session || !session.profile || String(session.profile.role || '').toLowerCase() !== 'admin') {
+      throw new Error('Halaman ini hanya dapat dibuka oleh akun Admin.');
+    }
     const client = window.BeeSmartDB.getClient();
-    const result = await client.from('classes').select('id,code,name,is_active').eq('is_active', true).order('name', {ascending:true});
+    const result = await client.from('classes').select('id', {count:'exact', head:true}).eq('is_active', true);
     if (result.error) throw result.error;
-    const classes = result.data || [];
-    const statClassCount = document.getElementById('adminStatClassCount'); if (statClassCount) statClassCount.textContent = String(classes.length);
-    if (!classes.length) { host.innerHTML = '<div class="text-xs text-amber-300">Belum ada kelas aktif yang dapat dipantau.</div>'; return; }
-    const memberships = await Promise.all(classes.map(async cls => {
-      const q = await client.from('profile_classes').select('profile_id').eq('class_id', cls.id).eq('is_active', true);
-      if (q.error) throw q.error;
-      return {...cls, studentCount:(q.data || []).length};
-    }));
-    host.innerHTML = memberships.map(cls => `<button type="button" onclick="openAdminClassDashboard('${String(cls.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(cls.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(cls.name).replace(/[&<>"']/g,'')}')" class="text-left glass-panel p-5 border border-white/10 hover:border-emerald-400/50 hover:bg-emerald-500/5 transition rounded-2xl"><div class="flex items-center justify-between gap-3"><span class="text-[10px] font-black tracking-widest text-emerald-300">${String(cls.code).replace(/[&<>"']/g,'')}</span><span class="text-[10px] rounded-full bg-emerald-500/10 text-emerald-200 px-2 py-1">${cls.studentCount} siswa</span></div><div class="text-xl font-black text-white mt-3">${String(cls.name).replace(/[&<>"']/g,'')}</div><div class="text-[10px] text-slate-400 mt-2">Buka dashboard pemantauan →</div></button>`).join('');
+    if (statClassCount) statClassCount.textContent = String(result.count || 0);
   } catch (err) {
-    host.innerHTML = ''; errorBox.textContent = 'Daftar kelas gagal dimuat: ' + (err && err.message ? err.message : String(err)); errorBox.classList.remove('hidden');
-  } finally { S7_ADMIN_CLASS_LIST_LOADING = false; }
+    if (statClassCount) statClassCount.textContent = '—';
+    console.error('[BeeSmart Admin] Gagal memuat ringkasan kelas:', err);
+    showToastS7_('Ringkasan kelas belum dapat dimuat: ' + (err.message || String(err)), 'error');
+  }
 }
+
 function openAdminClassDashboard(classId, code, name) {
   const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
   if (role !== 'admin') { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
@@ -3483,28 +3505,17 @@ function bsExportAllPeriodReport(button){
       if(state)state.textContent='Laporan Excel berhasil disusun dan unduhan telah dimulai. Menyiapkan konfirmasi reset...';
       google.script.run.withSuccessHandler(reg=>{
         if(!reg||reg.status!=='success')throw new Error(reg?.message||'Pendaftaran hasil ekspor gagal.');
-        if(state){state.textContent='✅ Laporan Excel berhasil dibuat. Pastikan file sudah tersimpan di perangkat sebelum reset.';state.className='text-xs text-emerald-300 mt-3';}
-        if(resetBtn){resetBtn.disabled=false;resetBtn.textContent='LANJUTKAN RESET RIWAYAT';resetBtn.classList.remove('opacity-40','cursor-not-allowed');}
+        if(state){state.textContent='Laporan Excel berhasil dibuat dan unduhan telah dimulai. Reset tetap dikunci: file yang diunduh ke perangkat belum menjadi bukti backup yang tersimpan dan tervalidasi di server.';state.className='text-xs text-amber-700 mt-3';}
+        if(resetBtn){resetBtn.disabled=true;resetBtn.textContent='RESET DIKUNCI — BACKUP SERVER BELUM TERVERIFIKASI';resetBtn.classList.add('opacity-50','cursor-not-allowed');}
       }).withFailureHandler(err=>{bsPeriodReportKey='';if(state)state.textContent='Ekspor terunduh, tetapi verifikasi server gagal. Ulangi ekspor sebelum reset.';alert(err.message||err);}).registerPeriodReportExport(token,bsPeriodReportKey);
     }catch(err){if(state)state.textContent='Ekspor gagal: '+(err.message||err);alert('Laporan Excel gagal dibuat. Riwayat tidak dihapus. '+(err.message||err));}
     finally{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}}
   }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(token);
 }
 function bsRunPeriodHistoryReset(){
-  if(!bsPeriodReportKey)return alert('Reset belum dapat dijalankan. Ekspor laporan Excel seluruh periode dan verifikasi backup di server terlebih dahulu. Tombol ini tidak menghapus data saat ini.');
-  if(!document.getElementById('bsPeriodResetConfirm').checked)return alert('Centang konfirmasi reset terlebih dahulu.');
-  if(!confirm('PERINGATAN: Seluruh riwayat periode dan data aktivitas BeeSmart akan dihapus setelah laporan Excel dibuat. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan. Lanjutkan?'))return;
-  const b=document.getElementById('bsPeriodResetBtn');if(b){b.disabled=true;b.textContent='MEReset RIWAYAT...';}
-  google.script.run.withSuccessHandler(r=>{
-    if(b){b.disabled=true;b.textContent='RESET RIWAYAT PERIODE';b.classList.add('opacity-40','cursor-not-allowed');}
-    alert(r?.message||'');
-    if(r&&r.status==='success'){
-      bsPeriodReportKey='';document.getElementById('bsPeriodResetConfirm').checked=false;
-      const st=document.getElementById('bsPeriodReportState');if(st){st.textContent='🔒 Riwayat telah direset. Buat periode baru dengan tanggal mulai bebas.';st.className='text-xs text-amber-200 mt-3';}
-      bsLoadPeriods();fetchGuruDashboardData();
-    }else if(b){b.disabled=false;b.classList.remove('opacity-40','cursor-not-allowed');}
-  }).withFailureHandler(err=>{if(b){b.disabled=false;b.textContent='RESET RIWAYAT PERIODE';b.classList.remove('opacity-40','cursor-not-allowed');}alert(err.message||err);}).resetMonitoringPeriodHistory({token:bsAdminToken_(),reportKey:bsPeriodReportKey});
+  alert('Reset riwayat masih dikunci demi keamanan data. Ekspor Excel saat ini hanya mengunduh file ke perangkat dan belum menyimpan bukti backup terverifikasi di server. Tidak ada data yang dihapus.');
 }
+
 function bsExportPeriod(periodId){google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return alert(r?.message||'Ekspor periode gagal.');if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else window.open(r.downloadUrl||r.url,'_blank');}).withFailureHandler(e=>alert(e.message||e)).exportMonitoringBackupExcel(bsAdminToken_(),periodId);}
 function bsExportBackup(b){const token=bsAdminToken_();if(b){b.disabled=true;b.textContent='MEMBUAT BACKUP...';}google.script.run.withSuccessHandler(r=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}if(!r||r.status!=='success')return alert(r?.message||'Ekspor gagal.');bsBackupFileId='';const a=document.getElementById('bsBackupDownload');if(r.data){downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');a.removeAttribute('href');a.classList.add('hidden');}else if(r.downloadUrl||r.url){a.href=r.downloadUrl||r.url;a.classList.remove('hidden');}const resetPanel=document.getElementById('bsResetAfterBackup');if(resetPanel)resetPanel.classList.add('hidden');const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='✅ File backup berhasil dibuat dan unduhan lokal dimulai. Reset periode tetap dikunci sampai mekanisme bukti backup server diverifikasi.';rs.className='text-xs text-emerald-300 mb-3';}alert('Backup Excel berhasil dibuat dan unduhan lokal dimulai. Reset belum dibuka agar data tidak terhapus tanpa bukti backup yang terverifikasi.');}).withFailureHandler(e=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}alert(e.message||e);}).exportMonitoringBackupExcel(token,'');}
 function bsRunReset(){if(!bsBackupFileId)return alert('Reset belum dapat dijalankan. Backup Excel yang terunduh di perangkat belum menjadi bukti backup server yang tervalidasi. Tidak ada data yang dihapus.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama akan dipertahankan.':'Arsip lama dan data aktivitas historis akan dihapus setelah backup.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';document.getElementById('bsResetConfirm').checked=false;const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu.';rs.className='text-xs text-amber-200 mb-3';}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),backupFileId:bsBackupFileId,archiveChoice:choice});}
