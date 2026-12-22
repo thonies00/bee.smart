@@ -4202,18 +4202,30 @@ function openAdminClassDashboard(classId, code, name) {
   const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
   if (role !== 'admin') { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
+  document.body.classList.add('bs-admin-monitoring-session');
   if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));S7_ADMIN_CLASS_HISTORY_ACTIVE=true;}
   const bar = document.getElementById('adminClassContextBar');
   const label = document.getElementById('adminSelectedClassLabel');
   if (label) label.textContent = S7_ADMIN_SELECTED_CLASS.name + ' (' + S7_ADMIN_SELECTED_CLASS.code + ')';
   if (bar) bar.classList.remove('hidden');
+  // Lepas mode workspace Admin sebelum berpindah view. Selector #viewAdmin.admin-module-open
+  // memiliki specificity lebih tinggi daripada .hidden dan sebelumnya membuat viewAdmin tetap terlihat.
+  const adminRoot = document.getElementById('viewAdmin');
+  if (adminRoot) adminRoot.classList.remove('admin-module-open');
+  const adminModulePage = document.getElementById('adminModulePage');
+  if (adminModulePage) adminModulePage.classList.add('hidden');
   switchView('viewWaliKelas');
+  // Tegaskan hanya viewWaliKelas yang aktif, termasuk pada browser dengan CSS lama/cache.
+  if (adminRoot) adminRoot.classList.add('hidden');
+  const teacherRoot = document.getElementById('viewWaliKelas');
+  if (teacherRoot) teacherRoot.classList.remove('hidden');
   S7_ROLE_VIEW_INIT_KEY = '';
   loadWaliKelasView();
 }
 function returnAdminToClassPicker(fromPopState=false) {
   if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){history.back();return;}
   S7_ADMIN_SELECTED_CLASS = null;S7_ADMIN_CLASS_HISTORY_ACTIVE=false;
+  document.body.classList.remove('bs-admin-monitoring-session');
   const bar = document.getElementById('adminClassContextBar'); if (bar) bar.classList.add('hidden');
   S7_ROLE_VIEW_INIT_KEY = '';
   switchView('viewAdmin');
@@ -6916,6 +6928,63 @@ body.theme-light #viewAdmin.admin-console.admin-module-open,
 body.theme-light #viewAdmin.admin-console.admin-module-open #adminModulePage{background:transparent!important;background-image:none!important;color:#173d2d!important}
 body:not(.theme-light) #viewAdmin.admin-console.admin-module-open,
 body:not(.theme-light) #viewAdmin.admin-console.admin-module-open #adminModulePage{background:transparent!important;background-image:none!important;color:#effff5!important}
+</style>
+
+
+<style id="beesmart-admin-contrast-glass-v8">
+/* V8: header/footer kaca bertint emerald, berbeda dari kanvas namun tetap satu keluarga warna. */
+body:has(#viewAdmin:not(.hidden)) header.glass-header,
+body.bs-admin-monitoring-session header.glass-header{
+  background:rgba(10,67,49,.78)!important;-webkit-backdrop-filter:blur(24px) saturate(155%)!important;backdrop-filter:blur(24px) saturate(155%)!important;
+  border:0!important;border-bottom:1px solid rgba(155,235,194,.13)!important;box-shadow:0 8px 26px rgba(0,25,17,.10)!important;
+}
+body.theme-light:has(#viewAdmin:not(.hidden)) header.glass-header,
+body.theme-light.bs-admin-monitoring-session header.glass-header{
+  background:rgba(224,244,232,.86)!important;-webkit-backdrop-filter:blur(24px) saturate(150%)!important;backdrop-filter:blur(24px) saturate(150%)!important;
+  border:0!important;border-bottom:1px solid rgba(25,112,75,.10)!important;box-shadow:0 8px 24px rgba(27,83,55,.07)!important;
+}
+body:has(#viewAdmin:not(.hidden)) footer.glass-footer,
+body.bs-admin-monitoring-session footer.glass-footer{
+  background:rgba(8,58,43,.82)!important;-webkit-backdrop-filter:blur(24px) saturate(150%)!important;backdrop-filter:blur(24px) saturate(150%)!important;
+  border:0!important;border-top:1px solid rgba(155,235,194,.12)!important;box-shadow:0 -8px 26px rgba(0,25,17,.10)!important;color:#e8fff1!important;
+}
+body:has(#viewAdmin:not(.hidden)) footer.glass-footer *,body.bs-admin-monitoring-session footer.glass-footer *{color:#e8fff1!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer,
+body.theme-light.bs-admin-monitoring-session footer.glass-footer{
+  background:rgba(224,244,232,.90)!important;-webkit-backdrop-filter:blur(24px) saturate(150%)!important;backdrop-filter:blur(24px) saturate(150%)!important;
+  border:0!important;border-top:1px solid rgba(25,112,75,.10)!important;box-shadow:0 -8px 24px rgba(27,83,55,.06)!important;color:#244b38!important;
+}
+body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer *,body.theme-light.bs-admin-monitoring-session footer.glass-footer *{color:#244b38!important}
+body:has(#viewAdmin:not(.hidden)) #appHeaderTitle,body:has(#viewAdmin:not(.hidden)) #txtUserNama,body.bs-admin-monitoring-session #appHeaderTitle,body.bs-admin-monitoring-session #txtUserNama{color:#f3fff7!important}
+body:has(#viewAdmin:not(.hidden)) #appHeaderSub,body.bs-admin-monitoring-session #appHeaderSub{color:#a7f3d0!important}
+body:has(#viewAdmin:not(.hidden)) #txtUserRole,body.bs-admin-monitoring-session #txtUserRole{color:#6ee7b7!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) #appHeaderTitle,body.theme-light:has(#viewAdmin:not(.hidden)) #txtUserNama,body.theme-light.bs-admin-monitoring-session #appHeaderTitle,body.theme-light.bs-admin-monitoring-session #txtUserNama{color:#173d2d!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) #appHeaderSub,body.theme-light.bs-admin-monitoring-session #appHeaderSub,body.theme-light:has(#viewAdmin:not(.hidden)) #txtUserRole,body.theme-light.bs-admin-monitoring-session #txtUserRole{color:#087b53!important}
+
+/* Fix akar: workspace Admin tidak boleh tetap tampil ketika view beralih ke dashboard kelas. */
+#viewAdmin.hidden,#viewWaliKelas.hidden,#viewAdmin.admin-console.admin-module-open.hidden{display:none!important}
+
+/* Kartu direktori memakai permukaan mint terang dengan teks gelap berkontras tinggi di kedua tema. */
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card{
+  background:linear-gradient(145deg,#fbfffc 0%,#edf8f1 100%)!important;border:1px solid #c8e4d3!important;color:#173d2d!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card,
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card *{
+  -webkit-text-fill-color:currentColor!important;text-shadow:none!important;opacity:1!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-code{color:#08764f!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-count{background:#c9f1dc!important;color:#075b3d!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-name{color:#143d2d!important;visibility:visible!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-action{color:#08764f!important;visibility:visible!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>div:first-child p,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectoryError{color:#c9e8d7!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
+body.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount>div:first-child p,
+body.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectoryError{color:#526e60!important}
+@media(max-width:640px){
+ #viewAdmin.admin-console.admin-module-open #adminClassDirectory{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card{min-height:122px!important;padding:12px!important}
+}
+@media(max-width:350px){#viewAdmin.admin-console.admin-module-open #adminClassDirectory{grid-template-columns:1fr!important}}
 </style>
 
 </body>
