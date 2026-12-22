@@ -8,11 +8,11 @@
  const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
  async function rows(label,q){const r=await q;if(r.error)throw new Error(label+': '+r.error.message);return r.data||[];}
  async function optional(label,q){try{return {data:await rows(label,q),error:null};}catch(e){return {data:[],error:label+' — '+e.message};}}
- async function periodEntries(client, periodId, startDate, endDate){
+ async function periodEntries(client, periodId, startDate, endDate, nisns){
    const out=[],size=1000;
    for(let from=0;;from+=size){
      const r=await client.from('habit_entries').select('*').eq('period_id',periodId)
-       .gte('tanggal',startDate).lte('tanggal',endDate)
+       .gte('tanggal',startDate).lte('tanggal',endDate).in('nisn',nisns)
        .order('tanggal',{ascending:true}).order('id',{ascending:true}).range(from,from+size-1);
      if(r.error)throw new Error('Riwayat habit gagal dibaca: '+r.error.message);
      const batch=r.data||[];out.push(...batch);if(batch.length<size)break;
@@ -98,31 +98,31 @@
    return {nisn,nama,role,status_siswa:status};
  }
  async function getDirectory(client){
-   const diagnostics={}; let rpcRows=[];
-   const auth=await client.auth.getUser();
-   if(auth.error) diagnostics.authError=auth.error.message;
-   diagnostics.authUserId=auth.data&&auth.data.user?auth.data.user.id:null;
+   // Direktori Wali Kelas wajib berasal dari RPC yang membatasi hasil berdasarkan
+   // penugasan kelas milik auth.uid(). Jangan gunakan fallback profil global.
+   const auth=await w.BeeSmartDB.getCurrentSession();
+   if(!auth||!auth.profile||!auth.profile.id) throw new Error('Identitas profil Wali Kelas tidak ditemukan. Silakan login kembali.');
+   const role=String(auth.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'');
+   if(!role.includes('wali')) throw new Error('Akses direktori kelas hanya untuk akun Wali Kelas.');
+   const diagnostics={profileId:auth.profile.id,role:auth.profile.role};
+   let rpcRows=[];
    try {
      const rpc=await client.schema('public').rpc('beesmart_teacher_student_directory');
-     if(rpc.error) diagnostics.rpcError=rpc.error.message;
-     else { rpcRows=normalizeDirectory(rpc.data); diagnostics.rpcShape=Array.isArray(rpc.data)?'array':typeof rpc.data; diagnostics.rpcCount=rpcRows.length; }
-   } catch(e){diagnostics.rpcError=e.message;}
+     if(rpc.error) throw new Error(rpc.error.message);
+     rpcRows=normalizeDirectory(rpc.data);
+     diagnostics.rpcShape=Array.isArray(rpc.data)?'array':typeof rpc.data;
+     diagnostics.rpcCount=rpcRows.length;
+   } catch(e){
+     throw new Error('Direktori kelas pribadi gagal dimuat: '+e.message+'. Pastikan migrasi pembatasan penugasan Wali Kelas sudah diterapkan di Supabase.');
+   }
    const clean=rpcRows.map(normalizeStudent).filter(p=>p.nisn&&p.nama&&(/siswa|student/i.test(p.role)));
-   diagnostics.inactiveIncluded=true;
-   if(clean.length){diagnostics.source='rpc';return {rows:clean,source:'public.beesmart_teacher_student_directory',diagnostic:diagnostics};}
-   // Query langsung pada schema beesmart; RLS tetap aktif dan menjadi batas akses.
-   try {
-     const direct=[];
-     for(let from=0;;from+=1000){
-       const page=await rows('SELECT profiles ditolak',client.schema('beesmart').from('profiles').select('nisn,nama,role,status_siswa').ilike('role','%siswa%').order('nama',{ascending:true}).order('nisn',{ascending:true}).range(from,from+999));
-       direct.push(...page); if(page.length<1000) break;
-     }
-     diagnostics.directCount=direct.length;
-      const filtered=direct.map(normalizeStudent).filter(p=>p.nisn&&p.nama&&(/siswa|student/i.test(p.role)));
-      diagnostics.inactiveIncluded=true;
-     if(filtered.length){diagnostics.source='direct-rls';return {rows:filtered,source:'beesmart.profiles (RLS)',diagnostic:diagnostics};}
-   } catch(e){diagnostics.directError=e.message;}
-   throw new Error('Direktori wali kelas kosong. Diagnostik: '+JSON.stringify(diagnostics)+'. Periksa hasil RPC dan kebijakan SELECT RLS; jangan menonaktifkan RLS.');
+   diagnostics.source='public.beesmart_teacher_student_directory (assigned classes only)';
+   if(!clean.length){
+     return {rows:[],source:diagnostics.source,diagnostic:diagnostics};
+   }
+   // Hindari siswa ganda bila satu Wali Kelas ditugaskan pada lebih dari satu kelas.
+   const unique=[...new Map(clean.map(p=>[p.nisn,p])).values()];
+   return {rows:unique,source:diagnostics.source,diagnostic:diagnostics};
  }
  async function getDirectoryForAdmin(client,classId){
    if(!classId) throw new Error('Pilih kelas terlebih dahulu sebelum membuka dashboard pemantauan.');
@@ -151,6 +151,7 @@
   const directoryPromise=isAdmin?getDirectoryForAdmin(c,classId):getDirectory(c);
   const [periods,directory]=await Promise.all([rows('Periode gagal dibaca',c.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false})),directoryPromise]);
   const profiles=directory.rows,scopeNisns=new Set(profiles.map(p=>String(p.nisn||'').trim()).filter(Boolean)),activePeriods=periods.filter(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
+  if(!isAdmin&&!scopeNisns.size) throw new Error('Akun Wali Kelas ini belum memiliki penugasan kelas aktif atau kelas tersebut belum memiliki siswa. Hubungi Admin untuk memeriksa menu Manajemen Guru.');
   if(activePeriods.length>1)throw new Error('Terdapat lebih dari satu periode aktif. Dashboard dihentikan agar data tidak tercampur.');
   let period=activePeriods[0]||null;
   if(isAdmin&&selectedPeriodId){
@@ -164,14 +165,14 @@
   const effectiveMonth=monthOf(effectiveDate);
   const [habits,entries,streaks,sedekah,validations,journals,presensi,puasa,badges]=await Promise.all([
    rows('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
-   periodEntries(c,pid,periodStart,periodEnd<today()?periodEnd:today()),
-   rows('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid)),
-   optional('Sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('period_id',pid)),
-   optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).gte('tanggal',effectiveMonth+'-01').lte('tanggal',effectiveDate)),
-   optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).gte('tanggal',effectiveMonth+'-01').lte('tanggal',effectiveDate)),
-   optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).eq('tanggal',effectiveDate)),
-   optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).eq('tanggal',effectiveDate)),
-   optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('period_id',pid).order('level',{ascending:true}))
+   periodEntries(c,pid,periodStart,periodEnd<today()?periodEnd:today(),[...scopeNisns]),
+   rows('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid).in('nisn',[...scopeNisns])),
+   optional('Sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('period_id',pid).in('nisn',[...scopeNisns])),
+   optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).gte('tanggal',effectiveMonth+'-01').lte('tanggal',effectiveDate)),
+   optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).gte('tanggal',effectiveMonth+'-01').lte('tanggal',effectiveDate)),
+   optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).eq('tanggal',effectiveDate)),
+   optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).eq('tanggal',effectiveDate)),
+   optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('period_id',pid).in('nisn',[...scopeNisns]).order('level',{ascending:true}))
   ]);
   // Admin hanya menampilkan data anggota kelas yang sedang dipilih, walaupun Admin
   // secara sah memiliki kewenangan lintas kelas. RLS tetap menjadi batas keamanan server.
