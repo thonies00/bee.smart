@@ -30,7 +30,25 @@
         // Endpoint membaca ikon PNG 192/512 yang disimpan saat Admin mengunggah logo.
       }
       window.BeeSmartSetPwaIdentity=setPwaIdentity;
-      if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(e=>console.warn('[BeeSmart PWA] Service worker:',e)));}
+      window.__beeSmartDeferredInstall=null;
+      window.addEventListener('beforeinstallprompt',function(event){
+        event.preventDefault();window.__beeSmartDeferredInstall=event;
+        const btn=document.getElementById('beeSmartInstallBtn');if(btn)btn.classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled',function(){window.__beeSmartDeferredInstall=null;const btn=document.getElementById('beeSmartInstallBtn');if(btn)btn.classList.add('hidden');});
+      window.BeeSmartInstallPWA=async function(){
+        const promptEvent=window.__beeSmartDeferredInstall;
+        if(!promptEvent){
+          if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){if(window.showToastS7_)window.showToastS7_('BeeSmart sudah berjalan sebagai aplikasi.','success');return;}
+          alert('Jika tombol instal belum muncul, buka menu Chrome (⋮), lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”. Pastikan menggunakan Chrome dan koneksi HTTPS.');return;
+        }
+        promptEvent.prompt();const choice=await promptEvent.userChoice;window.__beeSmartDeferredInstall=null;
+        const btn=document.getElementById('beeSmartInstallBtn');if(btn)btn.classList.add('hidden');
+        if(choice&&choice.outcome==='accepted'&&window.showToastS7_)window.showToastS7_('BeeSmart sedang dipasang.','success');
+      };
+      if('serviceWorker' in navigator && location.protocol==='https:'){
+        window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).then(reg=>reg.update().catch(()=>{})).catch(e=>console.warn('[BeeSmart PWA] Service worker:',e)));
+      }
     })();
   </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -900,6 +918,7 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
           <p id="txtUserNama" class="text-xs md:text-sm font-bold text-white leading-tight">Pengguna</p>
           <p id="txtUserRole" class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider">Role</p>
         </div>
+        <button id="beeSmartInstallBtn" type="button" onclick="BeeSmartInstallPWA()" class="hidden rounded-xl border border-emerald-300/30 bg-emerald-500/15 px-3 py-2 text-[10px] md:text-xs font-bold text-emerald-100 whitespace-nowrap">＋ Instal</button>
         <button id="btnLoginLogout" onclick="handleAuthAction()" class="btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all">Login</button>
       </div>
     </div>
@@ -3334,7 +3353,11 @@ function simpanTargetSiswa(btn) {
 <div id="adminClassContextBar" class="hidden glass-panel p-4 mb-5 border-l-4 border-emerald-400">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div><div class="text-[9px] font-black tracking-[.2em] text-emerald-300">MODE PEMANTAUAN ADMIN</div><div id="adminSelectedClassLabel" class="text-base font-black text-white mt-1">Kelas terpilih</div><div class="text-[10px] text-slate-400 mt-1">Akun tetap masuk sebagai ADMIN. Tampilan berikut difilter sesuai kelas pilihan.</div></div>
-    <button type="button" onclick="returnAdminToClassPicker()" class="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/20">← Kembali ke Daftar Kelas</button>
+    <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+      <label class="sr-only" for="adminClassPeriodSelect">Pilih periode pemantauan</label>
+      <select id="adminClassPeriodSelect" class="hidden min-w-0 rounded-xl border border-emerald-400/30 bg-slate-900/80 px-3 py-2.5 text-xs font-bold text-white" onchange="onAdminClassPeriodChanged()"><option value="">Memuat periode…</option></select>
+      <button type="button" onclick="returnAdminToClassPicker()" class="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/20">← Kembali ke Daftar Kelas</button>
+    </div>
   </div>
 </div>
 <div class="space-y-6">
@@ -3775,7 +3798,7 @@ function loadGuruChartsIfNeeded(force) {
   if (document.getElementById('panel_guru_analitik').classList.contains('hidden')) return;
   const key = [guruTfOverall, guruTfSpecific,
     document.getElementById('guruSelectSiswa').value || 'all',
-    document.getElementById('selectHabitForChartGuru').value || 'all'].join('|');
+    document.getElementById('selectHabitForChartGuru').value || 'all', getAdminSelectedPeriodId_()||'active'].join('|');
   if (!force && !guruChartsDirty && guruChartLoadedKey === key) return;
   guruChartLoadedKey = key;
   guruChartsDirty = false;
@@ -3784,6 +3807,25 @@ function loadGuruChartsIfNeeded(force) {
 }
 
 let S7_ADMIN_SELECTED_CLASS = null;
+let S7_ADMIN_PERIOD_ROWS = [];
+function s7IsAdminSession_(){try{return String(JSON.parse(localStorage.getItem('ehs_user_session')||'{}').role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin');}catch(_){return false;}}
+function getAdminSelectedPeriodId_(){if(!s7IsAdminSession_()||!S7_ADMIN_SELECTED_CLASS)return '';return String(document.getElementById('adminClassPeriodSelect')?.value||'').trim();}
+function bsLoadAdminClassPeriods(){
+  const select=document.getElementById('adminClassPeriodSelect');if(!select||!s7IsAdminSession_()||!S7_ADMIN_SELECTED_CLASS)return;
+  select.classList.remove('hidden');select.innerHTML='<option value="">Memuat periode…</option>';
+  google.script.run.withSuccessHandler(r=>{
+    if(!r||r.status!=='success'){select.innerHTML='<option value="">Periode tidak tersedia</option>';return;}
+    S7_ADMIN_PERIOD_ROWS=r.periods||[];
+    const activeId=String(r.active?.id||'');
+    const previous=select.dataset.selected||'';
+    select.innerHTML=S7_ADMIN_PERIOD_ROWS.map(p=>`<option value="${escapeHtmlGuru(String(p.id||''))}">${escapeHtmlGuru(p.name||'Periode')} · ${String(p.status||'').toUpperCase()==='AKTIF'?'AKTIF':'ARSIP'} (${escapeHtmlGuru(p.start||'')}${p.end?' – '+escapeHtmlGuru(p.end):''})</option>`).join('')||'<option value="">Belum ada periode</option>';
+    const chosen=S7_ADMIN_PERIOD_ROWS.some(p=>String(p.id)===previous)?previous:activeId||String(S7_ADMIN_PERIOD_ROWS[0]?.id||'');
+    select.value=chosen;select.dataset.selected=chosen;
+    fetchGuruDashboardData();
+  }).withFailureHandler(e=>{select.innerHTML='<option value="">Gagal memuat periode</option>';console.warn('[BeeSmart Admin] Periode kelas:',e);}).getMonitoringPeriods();
+}
+function onAdminClassPeriodChanged(){const select=document.getElementById('adminClassPeriodSelect');if(select)select.dataset.selected=select.value;guruChartsDirty=true;fetchGuruDashboardData();if(!document.getElementById('panel_guru_analitik')?.classList.contains('hidden'))setTimeout(()=>loadGuruChartsIfNeeded(true),180);}
+
 let S7_ADMIN_CLASS_LIST_LOADING = false;
 const S7_ADMIN_MODULE_ORIGINS = {};
 let S7_ADMIN_MODULE_HISTORY_ACTIVE = false;
@@ -3804,7 +3846,7 @@ window.addEventListener('popstate',function(){
 });
 function openAdminModule(key){
   const session=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
-  if(String(session.role||'').toLowerCase()!=='admin'){showToastS7_('Menu ini hanya untuk Admin.','error');return;}
+  if(!String(session.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin')){showToastS7_('Menu ini hanya untuk Admin.','error');return;}
   if(!S7_ADMIN_MODULE_HISTORY_ACTIVE){history.pushState({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));S7_ADMIN_MODULE_HISTORY_ACTIVE=true;}
   S7_ADMIN_MODULE_KEY=key;s7MeasureAdminViewport_();
   const page=document.getElementById('adminModulePage'), mount=document.getElementById('adminModuleMount');
@@ -3904,7 +3946,7 @@ async function runAdminTeacherImport(){const rows=S7_ADMIN_TEACHER_IMPORT_ROWS.f
 
 async function adminTeacherRpc(name,args={}){
   const session=await window.BeeSmartDB.getCurrentSession();
-  if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');
+  if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');
   const db=window.BeeSmartDB.getClient();
   const result=await db.rpc(name,args);
   if(result.error)throw result.error;
@@ -4078,7 +4120,7 @@ function reactivateAdminStudent(id){
 let S7_ADMIN_ACCOUNT_ROWS=[];
 async function adminAccountRequest(payload){
   const session=await window.BeeSmartDB.getCurrentSession();
-  if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin. Silakan login kembali.');
+  if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin. Silakan login kembali.');
   const db=window.BeeSmartDB.getClient();
   const result=await db.functions.invoke('beesmart-admin-accounts',{body:payload});
   if(result.error){let message=result.error.message||'Permintaan Manajemen Akun gagal.';try{const ctx=result.error.context;if(ctx&&typeof ctx.json==='function'){const j=await ctx.json();message=j.error||j.message||message;}}catch(_){}throw new Error(message);}
@@ -4117,7 +4159,7 @@ async function loadAdminClassDirectory(){
   const host=document.getElementById('adminClassDirectory'),err=document.getElementById('adminClassDirectoryError');if(!host)return;
   try{
     const session=await window.BeeSmartDB.getCurrentSession();
-    if(!session||!session.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Sesi Admin tidak valid. Silakan login kembali.');
+    if(!session||!session.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Sesi Admin tidak valid. Silakan login kembali.');
     const client=window.BeeSmartDB.getClient();
     const result=await client.from('classes').select('id,code,name,is_active').eq('is_active',true).order('name',{ascending:true});
     if(result.error)throw result.error;
@@ -4135,7 +4177,7 @@ async function loadAdminClassManagement(){
   const host=document.getElementById('adminClassManagementList');if(!host)return;
   try{
     const session=await window.BeeSmartDB.getCurrentSession();
-    if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');
+    if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');
     const db=window.BeeSmartDB.getClient();
     const r=await db.from('classes').select('id,code,name,is_active').order('name',{ascending:true});
     if(r.error)throw r.error;
@@ -4149,12 +4191,12 @@ async function saveAdminClass(event){
   event.preventDefault();const state=document.getElementById('adminClassFormState'),button=document.getElementById('adminClassSaveBtn');
   const code=String(document.getElementById('adminClassCode').value||'').trim().toUpperCase(),name=String(document.getElementById('adminClassName').value||'').trim(),id=String(document.getElementById('adminClassEditId').value||'').trim();
   if(!/^[A-Z0-9_-]{1,24}$/.test(code)||!name)return;if(button)button.disabled=true;if(state)state.textContent='Menyimpan…';
-  try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const payload={code,name,updated_at:new Date().toISOString()};const r=id?await db.from('classes').update(payload).eq('id',id).select('id').single():await db.from('classes').insert(payload).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Perubahan kelas belum dapat diverifikasi.');if(state)state.textContent='Kelas berhasil disimpan.';resetAdminClassForm();await loadAdminClassManagement();await loadAdminView();
+  try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const payload={code,name,updated_at:new Date().toISOString()};const r=id?await db.from('classes').update(payload).eq('id',id).select('id').single():await db.from('classes').insert(payload).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Perubahan kelas belum dapat diverifikasi.');if(state)state.textContent='Kelas berhasil disimpan.';resetAdminClassForm();await loadAdminClassManagement();await loadAdminView();
   }catch(e){if(state)state.textContent='Gagal menyimpan kelas: '+(e.message||String(e));}finally{if(button)button.disabled=false;}
 }
 async function toggleAdminClass(id,active){
   const action=active?'mengaktifkan':'menonaktifkan';if(!confirm(`Yakin ${action} kelas ini? Data dan riwayat siswa tidak dihapus.`))return;
-  try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const r=await db.from('classes').update({is_active:active,updated_at:new Date().toISOString()}).eq('id',id).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Status kelas belum dapat diverifikasi.');await loadAdminClassManagement();await loadAdminView();}catch(e){alert('Status kelas gagal diubah: '+(e.message||String(e)));}
+  try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const r=await db.from('classes').update({is_active:active,updated_at:new Date().toISOString()}).eq('id',id).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Status kelas belum dapat diverifikasi.');await loadAdminClassManagement();await loadAdminView();}catch(e){alert('Status kelas gagal diubah: '+(e.message||String(e)));}
 }
 function closeAdminModule(fromPopState=false){
   if(!fromPopState&&S7_ADMIN_MODULE_HISTORY_ACTIVE){history.back();return;}
@@ -4169,7 +4211,7 @@ async function loadAdminView() {
   const statClassCount = document.getElementById('adminStatClassCount');
   try {
     const session = await window.BeeSmartDB.getCurrentSession();
-    if (!session || !session.profile || String(session.profile.role || '').toLowerCase() !== 'admin') {
+    if (!session || !session.profile || !String(session.profile.role || '').toLowerCase().replace(/[\s_-]+/g,'').includes('admin')) {
       throw new Error('Halaman ini hanya dapat dibuka oleh akun Admin.');
     }
     const client = window.BeeSmartDB.getClient();
@@ -4185,7 +4227,7 @@ async function loadAdminView() {
 
 function openAdminClassDashboard(classId, code, name) {
   const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
-  if (role !== 'admin') { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
+  if (!role.replace(/[\s_-]+/g,'').includes('admin')) { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
   document.body.classList.add('bs-admin-monitoring-session');
   if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));S7_ADMIN_CLASS_HISTORY_ACTIVE=true;}
@@ -4193,6 +4235,8 @@ function openAdminClassDashboard(classId, code, name) {
   const label = document.getElementById('adminSelectedClassLabel');
   if (label) label.textContent = S7_ADMIN_SELECTED_CLASS.name + ' (' + S7_ADMIN_SELECTED_CLASS.code + ')';
   if (bar) bar.classList.remove('hidden');
+  // Dropdown periode hanya untuk Admin; Wali Kelas tetap dibatasi pada periode aktif.
+  bsLoadAdminClassPeriods();
   // Lepas mode workspace Admin sebelum berpindah view. Selector #viewAdmin.admin-module-open
   // memiliki specificity lebih tinggi daripada .hidden dan sebelumnya membuat viewAdmin tetap terlihat.
   const adminRoot = document.getElementById('viewAdmin');
@@ -4209,7 +4253,7 @@ function openAdminClassDashboard(classId, code, name) {
 }
 function returnAdminToClassPicker(fromPopState=false) {
   if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){history.back();return;}
-  S7_ADMIN_SELECTED_CLASS = null;S7_ADMIN_CLASS_HISTORY_ACTIVE=false;
+  S7_ADMIN_SELECTED_CLASS = null;S7_ADMIN_CLASS_HISTORY_ACTIVE=false;S7_ADMIN_PERIOD_ROWS=[];
   document.body.classList.remove('bs-admin-monitoring-session');
   const bar = document.getElementById('adminClassContextBar'); if (bar) bar.classList.add('hidden');
   S7_ROLE_VIEW_INIT_KEY = '';
@@ -4219,7 +4263,7 @@ function returnAdminToClassPicker(fromPopState=false) {
 }
 
 function loadWaliKelasView() {
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const isAdmin=role==='admin'; const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.add('hidden'); const theme=document.getElementById('tab_btn_tema'); if(theme) theme.classList.add('hidden'); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const isAdmin=role.replace(/[\s_-]+/g,'').includes('admin'); const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.add('hidden'); const theme=document.getElementById('tab_btn_tema'); if(theme) theme.classList.add('hidden'); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
   const dateInput = document.getElementById('guruFilterDate');
   const dStr = getLocalYYYYMMDD(new Date());
   if (!dateInput.value) dateInput.value = dStr;
@@ -4399,7 +4443,7 @@ function fetchGuruDashboardData() {
       console.error('fetchGuruDashboardData:', err);
       setPresensiAutoStatus('Gagal memuat data kelas. Coba lagi.', true);
     }
-  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''), ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase()==='admin' && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null));
+  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''), ((s7IsAdminSession_() && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_());
 }
 function renderGuruAnalitik() {
   if(!globalGuruTables) return;
@@ -4430,22 +4474,22 @@ function changeChartTimeframeGuru(type, tf, btnId) {
 function loadOverallChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
   const badge = document.getElementById('lblGChartScope'); if (badge) badge.innerText = f ? 'Siswa' : 'Kelas';
-  const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all'].join('|');
+  const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all', getAdminSelectedPeriodId_()||'active'].join('|');
   s7LoadChartStaleWhileRefresh_(key, res => {
     const trend = document.getElementById('chartGuruOverall_trend');
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
     renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
-  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfOverall, 'all', f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase()==='admin' && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null)));
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfOverall, 'all', f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin') && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_()));
 }
 function loadSpecificChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
   const hId = document.getElementById('selectHabitForChartGuru').value || 'all';
-  const key = ['guru', s7CurrentSessionKey_(), 'habit', guruTfSpecific, hId, f || 'all'].join('|');
+  const key = ['guru', s7CurrentSessionKey_(), 'habit', guruTfSpecific, hId, f || 'all', getAdminSelectedPeriodId_()||'active'].join('|');
   s7LoadChartStaleWhileRefresh_(key, res => {
     const trend = document.getElementById('chartGuruSpecific_trend');
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
     renderStockbitLineChart('chartGuruSpecific', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
-  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfSpecific, hId, f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase()==='admin' && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null)));
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfSpecific, hId, f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin') && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_()));
 }
 function onGuruSiswaSelected() { guruChartsDirty = true; fetchGuruDashboardData(); if (!document.getElementById('panel_guru_analitik').classList.contains('hidden')) setTimeout(() => loadGuruChartsIfNeeded(true), 180); }
 function submitBatchPresensi() {
@@ -5430,7 +5474,7 @@ function applyHeaderSettings_(s) {
   if(document.getElementById('appHeaderSub')) document.getElementById('appHeaderSub').innerText = "Be Consistent, Be Better!";
   applyTheme(s.themeMode, s.themeColor);
   applyLogoToApp(s.logoUrl || '');
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); if(String(u.role||'').toLowerCase()==='admin' && s.logoUrl && !window.__beeSmartPwaIconSyncStarted){window.__beeSmartPwaIconSyncStarted=true;syncPwaIconsFromLogo_(s.logoUrl);} } catch(_) {}
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); if(String(u.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin') && s.logoUrl && !window.__beeSmartPwaIconSyncStarted){window.__beeSmartPwaIconSyncStarted=true;syncPwaIconsFromLogo_(s.logoUrl);} } catch(_) {}
   const logoUrlInput = document.getElementById('settingLogoUrl'); if (logoUrlInput) logoUrlInput.value = s.logoUrl || '';
   const logoPreview = document.getElementById('settingLogoPreview'); if (logoPreview) { logoPreview.src = normalizeLogoImageUrl_(s.logoUrl || ''); logoPreview.style.display = s.logoUrl ? 'block' : 'none'; }
   let mdInput = document.getElementById('settingModeTema'); let clInput = document.getElementById('settingColorPicker');
@@ -7083,7 +7127,7 @@ body:not(.theme-light) #viewAdmin.admin-console .admin-report-heading .admin-rep
 <script>
 function adminRunSchoolReport(kind, button){
   const session=(()=>{try{return JSON.parse(localStorage.getItem('ehs_user_session')||'{}')}catch(_){return {}}})();
-  if(String(session.role||'').toLowerCase()!=='admin'){if(typeof showToastS7_==='function')showToastS7_('Laporan seluruh sekolah hanya dapat dibuat oleh Admin.','error');else alert('Laporan seluruh sekolah hanya dapat dibuat oleh Admin.');return;}
+  if(!String(session.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin')){if(typeof showToastS7_==='function')showToastS7_('Laporan seluruh sekolah hanya dapat dibuat oleh Admin.','error');else alert('Laporan seluruh sekolah hanya dapat dibuat oleh Admin.');return;}
   const state=document.getElementById('adminSchoolReportState');
   const methods={rapor:'generateRaporSemuaSiswaPDF',pdf:'generateSchoolWideReportPDF',excel:'generateSchoolWideReportExcel'};
   const method=methods[kind];if(!method)return;

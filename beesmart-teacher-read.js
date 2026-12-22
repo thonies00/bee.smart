@@ -143,7 +143,8 @@
   const auth=await w.BeeSmartDB.getCurrentSession();
   if(!auth||!auth.profile) throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
   const role=String(auth.profile.role||'').toLowerCase();
-  const isAdmin=role==='admin';
+  const roleKey=role.replace(/[\s_-]+/g,'');
+  const isAdmin=roleKey.includes('admin');
   const isWali=role.includes('wali');
   if(!isAdmin&&!isWali) throw new Error('Dashboard ini hanya untuk akun Admin atau Wali Kelas.');
   if(isAdmin&&!classId) throw new Error('Admin harus memilih kelas melalui menu Pantau sebagai Wali Kelas.');

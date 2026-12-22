@@ -21,3 +21,14 @@
 - Pemeriksaan sintaks JavaScript dan integritas ZIP dilakukan lokal.
 - Migrasi SQL belum dijalankan ke proyek Supabase sekolah dari lingkungan ini.
 - Tidak ada akses transaksi produksi untuk memastikan kebijakan Storage/RLS, PDF, Excel, reset, atau pemasangan PWA berjalan pada domain live. Jangan menjalankan reset produksi sebelum langkah uji di atas lulus.
+
+## Identitas Logo dan Ikon PWA (Pembaruan v13)
+- `beesmart-logo.png` adalah logo bawaan resmi dengan latar transparan untuk header dan halaman login.
+- `pwa-icon-192.png` dan `pwa-icon-512.png` menggunakan logo resmi pada latar hijau gelap, dengan ruang aman untuk ikon maskable Android.
+- `favicon-32.png` dan `favicon-64.png` digunakan sebagai favicon browser.
+- Manifest statis dan endpoint `/api/manifest` memakai ikon bawaan tersebut jika Admin belum mengunggah logo khusus.
+- Saat Admin mengganti logo, mekanisme sinkronisasi ikon PWA yang sudah ada tetap digunakan.
+- Service worker dinaikkan ke cache `beesmart-shell-v2` agar aset ikon baru tidak tertahan cache versi sebelumnya.
+
+Untuk memperbarui GitHub, unggah seluruh isi paket v13. Tidak ada migrasi SQL tambahan khusus penggantian logo ini.
+
