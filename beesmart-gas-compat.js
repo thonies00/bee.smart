@@ -68,7 +68,7 @@
     }
     if (method === 'getGuruDashboardData') {
       if (!w.BeeSmartTeacherRead) throw fail('Modul dashboard wali kelas belum dimuat.');
-      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3]);
+      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3], args[4]);
     }
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
@@ -235,7 +235,10 @@
         throw fail('Rentang grafik tidak dikenali.');
       }
 
-      const period = await activePeriod();
+      const requestedPeriodId=String(args[5]||'').trim();
+      const requestedClassId=String(args[4]||'').trim();
+      let period = requestedPeriodId ? null : await activePeriod();
+      if(requestedPeriodId){const session=await w.BeeSmartDB.getCurrentSession();if(String(session?.profile?.role||'').toLowerCase()!=='admin')throw fail('Pemilihan periode arsip hanya tersedia untuk Admin.');const q=await db.from('monitoring_periods').select('*').eq('period_id',requestedPeriodId).limit(1);if(q.error)throw q.error;if(!q.data||!q.data.length)throw fail('Periode grafik yang dipilih tidak ditemukan.');period=q.data[0];}
       const start = String(period.tanggal_mulai || '').slice(0, 10);
       if (!validDate(start)) throw fail('Tanggal mulai periode aktif tidak valid.');
 
@@ -247,7 +250,8 @@
       }).formatToParts(now);
       const part = type => wibParts.find(x => x.type === type)?.value || '';
       const todayKey = `${part('year')}-${part('month')}-${part('day')}`;
-      if (todayKey < start) return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
+      const periodEnd=String(period.tanggal_selesai||'').slice(0,10);const effectiveToday=periodEnd&&periodEnd<todayKey?periodEnd:todayKey;
+      if (effectiveToday < start) return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
 
       // Ambil hanya kolom dan rentang yang diperlukan. Hindari memindai seluruh
       // riwayat lintas periode pada setiap pergantian grafik.
@@ -274,7 +278,7 @@
         fetchPaged(
           'habit_entries',
           'id,period_id,nisn,tanggal,habit_id,jawaban',
-          q => q.eq('period_id', period.period_id).gte('tanggal', start).lte('tanggal', todayKey),
+          q => q.eq('period_id', period.period_id).gte('tanggal', start).lte('tanggal', effectiveToday),
           'tanggal'
         ),
         needProfiles
@@ -323,13 +327,23 @@
         throw fail('Skor maksimal konfigurasi habit tidak valid.');
       }
 
-      const studentProfiles = (profileRows || []).filter(x =>
+      let studentProfiles = (profileRows || []).filter(x =>
         roleIs({ role: x.role }, 'siswa') && String(x.nisn || '').trim()
       );
+      if(requestedClassId){
+        const session=await w.BeeSmartDB.getCurrentSession();
+        if(String(session?.profile?.role||'').toLowerCase()!=='admin')throw fail('Filter kelas grafik hanya tersedia untuk Admin.');
+        const members=await db.from('profile_classes').select('profile_id').eq('class_id',requestedClassId).eq('is_active',true);
+        if(members.error)throw members.error;
+        const ids=new Set((members.data||[]).map(x=>String(x.profile_id)));
+        const classProfiles=await fetchPaged('profiles','id,nisn,nama,role',q=>q.in('id',[...ids]),'nama');
+        studentProfiles=classProfiles.filter(x=>roleIs({role:x.role},'siswa')&&String(x.nisn||'').trim());
+      }
       const studentSet = new Set(studentProfiles.map(x => String(x.nisn).trim()));
       const normalizedNisn = nisnFilter.toLowerCase();
       const filteredRows = (entryRows || []).filter(row => {
         const nisn = String(row.nisn || '').trim();
+        if (!studentSet.has(nisn)) return false;
         if (nisnFilter && normalizedNisn !== 'all' && nisn.toLowerCase() !== normalizedNisn) return false;
         if (namaFilter) {
           const profile = studentProfiles.find(x => String(x.nisn || '').trim() === nisn);
@@ -345,7 +359,7 @@
 
       filteredRows.forEach(row => {
         const dateKey = String(row.tanggal || '').slice(0, 10);
-        if (!validDate(dateKey) || dateKey < start || dateKey > todayKey) return;
+        if (!validDate(dateKey) || dateKey < start || dateKey > effectiveToday) return;
         const habit = habitById.get(String(row.habit_id || '').toLowerCase());
         if (!habit) return;
 
@@ -375,7 +389,7 @@
         day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC'
       }).format(date);
       const first = parseKey(start);
-      const today = parseKey(todayKey);
+      const today = parseKey(effectiveToday);
       const values = [];
       const labels = [];
       const dailyPercent = key => {
