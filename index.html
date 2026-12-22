@@ -2179,6 +2179,200 @@ function loadSpecificChartPub() {
  #viewAdmin.admin-console.admin-module-open #adminModulePage{padding:14px 12px 24px!important;min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important}
  #viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* BeeSmart Admin workspace — visual system aligned with Admin home dashboard (v4)
+   Scope terbatas pada halaman modul Admin; tidak memengaruhi area role lain. */
+#viewAdmin.admin-console.admin-module-open{
+  --bs-admin-ink:#153b2d;
+  --bs-admin-muted:#587267;
+  --bs-admin-green:#087b53;
+  --bs-admin-green-2:#0b9665;
+  --bs-admin-mint:#e9f8ef;
+  --bs-admin-card:#f4fcf7;
+  --bs-admin-line:#cfe8d9;
+  background:radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.12),transparent 38%),
+             radial-gradient(ellipse at 96% 42%,rgba(132,204,22,.07),transparent 32%),
+             linear-gradient(145deg,#06291e 0%,#073a2a 54%,#05271d 100%)!important;
+  color:var(--bs-admin-ink)!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+}
+#viewAdmin.admin-console.admin-module-open .admin-shell{background:transparent!important}
+#viewAdmin.admin-console.admin-module-open #adminModulePage{
+  box-sizing:border-box!important;display:block!important;position:relative!important;inset:auto!important;z-index:1!important;
+  width:100%!important;max-width:1240px!important;height:auto!important;min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important;
+  margin:0 auto!important;padding:clamp(18px,2.5vw,30px) clamp(14px,2.8vw,34px) 38px!important;
+  overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;color:var(--bs-admin-ink)!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModulePage::before,
+#viewAdmin.admin-console.admin-module-open #adminModulePage::after{content:none!important;display:none!important}
+#viewAdmin.admin-console.admin-module-open #adminModulePage>.admin-module-heading,
+#viewAdmin.admin-console.admin-module-open #adminModulePage>div:first-child:has(#adminModuleTitle){
+  display:flex!important;position:relative!important;top:auto!important;z-index:1!important;
+  align-items:center!important;justify-content:space-between!important;gap:16px!important;
+  margin:0 auto 22px!important;padding:0 0 17px!important;
+  border-bottom:1px solid rgba(167,243,208,.24)!important;
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading-copy{min-width:0!important}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading .admin-section-kicker,
+#viewAdmin.admin-console.admin-module-open .admin-module-heading-copy .admin-section-kicker{
+  color:#6ee7b7!important;font-size:10px!important;font-weight:850!important;letter-spacing:.16em!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleTitle{
+  margin:6px 0 4px!important;color:#f0fff7!important;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+  font-size:clamp(22px,3vw,30px)!important;font-weight:850!important;line-height:1.2!important;letter-spacing:-.04em!important
+}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading-copy p{margin:0!important;color:#c4e8d5!important;font-size:13px!important;line-height:1.6!important}
+#viewAdmin.admin-console.admin-module-open .admin-workspace-back{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+  min-height:44px!important;padding:10px 16px!important;border:1px solid rgba(167,243,208,.38)!important;border-radius:14px!important;
+  background:rgba(232,249,240,.12)!important;color:#eafff2!important;box-shadow:none!important;
+  font:750 13px 'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;white-space:nowrap!important
+}
+#viewAdmin.admin-console.admin-module-open .admin-workspace-back:hover{background:rgba(232,249,240,.2)!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount{
+  display:block!important;position:relative!important;z-index:1!important;width:100%!important;max-width:1160px!important;min-width:0!important;
+  margin:0 auto!important;padding:0 0 30px!important;color:var(--bs-admin-ink)!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>*{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+/* Panel/kartu utama: mint lembut seperti kartu statistik dan menu di halaman awal Admin. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .glass-panel,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount article,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount form,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount section,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .rounded-xl,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .rounded-2xl{
+  color:var(--bs-admin-ink)!important;background:linear-gradient(145deg,#f5fcf7 0%,#e7f7ed 100%)!important;
+  border:1px solid var(--bs-admin-line)!important;border-radius:22px!important;
+  box-shadow:0 10px 28px rgba(0,25,16,.12)!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount h1,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount h2,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount h3,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount h4,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount legend,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount label,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount strong,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount th{
+  color:#173e2e!important;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount h1,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount h2,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount h3{font-weight:850!important;letter-spacing:-.035em!important;line-height:1.3!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount p,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount li,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount td,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount small{color:#587267!important;line-height:1.65!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-white,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-50,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-100,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-200,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-300,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-400,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-gray-400,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-gray-500{color:#587267!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-900,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-800,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-700,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-slate-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-gray-900,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-gray-800,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-gray-700{color:#173e2e!important}
+/* Pertahankan warna status/peringatan agar maknanya tidak hilang. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-red-500,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-red-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-rose-500,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-rose-600{color:#be123c!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-amber-500,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-amber-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-yellow-600{color:#a16207!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-sky-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-blue-600{color:#0369a1!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-emerald-700,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-emerald-800,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .text-green-700{color:#087b53!important}
+/* Tombol primer, sekunder, dan tombol netral. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button{
+  box-sizing:border-box!important;max-width:100%!important;min-height:42px!important;border-radius:14px!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;font-size:13px!important;font-weight:800!important;
+  line-height:1.4!important;letter-spacing:-.01em!important;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button:active{transform:scale(.985)}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-700,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-green-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-green-700{
+  background:linear-gradient(135deg,#0b9b68,#087b53)!important;border:1px solid #087b53!important;color:#fff!important;
+  box-shadow:0 6px 16px rgba(8,123,83,.18)!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-600 *,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-700 *,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-green-600 *,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-green-700 *{color:#fff!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-white,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-slate-100,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-gray-100{
+  background:#fff!important;border:1px solid #cfe5d8!important;color:#176b49!important;box-shadow:0 3px 10px rgba(15,65,45,.05)!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button:disabled{opacity:.58!important;cursor:not-allowed!important}
+/* Form controls: putih bersih, teks kontras, fokus hijau. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount input,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount select,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount textarea{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-height:44px!important;
+  padding:11px 13px!important;border:1px solid #c8dfd1!important;border-radius:13px!important;
+  background:#fff!important;color:#173e2e!important;font:500 14px 'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+  box-shadow:inset 0 1px 2px rgba(15,65,45,.035)!important;color-scheme:light!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount input::placeholder,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount textarea::placeholder{color:#879b90!important;opacity:1!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount input:focus,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount select:focus,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount textarea:focus{outline:3px solid rgba(16,185,129,.16)!important;border-color:#21a675!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount input[type=checkbox],
+#viewAdmin.admin-console.admin-module-open #adminModuleMount input[type=radio]{width:18px!important;min-height:18px!important;accent-color:#0b9665!important}
+/* Tabel tetap terang dan dapat digeser horizontal di layar kecil. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .overflow-x-auto{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount table{width:100%;border-collapse:separate!important;border-spacing:0!important;color:#294c3d!important;font-size:13px!important;background:#fff!important;border:1px solid #d6e9dd!important;border-radius:14px!important;overflow:hidden}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount table th{padding:11px 12px!important;background:#e2f4e9!important;color:#245640!important;font-weight:800!important;white-space:nowrap}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount table td{padding:10px 12px!important;color:#405f51!important;border-top:1px solid #e6f0e9!important;background:#fff!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount table tr:nth-child(even) td{background:#f7fcf8!important}
+/* Panel status, catatan, dan kartu direktori. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .admin-class-directory-card,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .admin-habit-row{
+  background:linear-gradient(145deg,#f7fff9,#e8f7ee)!important;border:1px solid #cfe8d9!important;color:#173e2e!important;border-radius:20px!important;
+  box-shadow:0 7px 20px rgba(0,35,22,.07)!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .bg-slate-50,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .bg-slate-100,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .bg-emerald-50,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .bg-emerald-50\/60,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .bg-white\/90{background:#f1faf4!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .border-slate-200,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .border-emerald-100,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .border-sky-200{border-color:#d3e8dc!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .admin-error{background:#fff1f2!important;border-color:#fecdd3!important;color:#be123c!important}
+@media(max-width:640px){
+ #viewAdmin.admin-console.admin-module-open #adminModulePage{padding:16px 12px 28px!important;min-height:calc(100dvh - var(--bs-admin-header-h,72px) - var(--bs-admin-footer-h,62px))!important}
+ #viewAdmin.admin-console.admin-module-open #adminModulePage>.admin-module-heading,
+ #viewAdmin.admin-console.admin-module-open #adminModulePage>div:first-child:has(#adminModuleTitle){align-items:flex-start!important;gap:10px!important;margin-bottom:16px!important;padding-bottom:13px!important}
+ #viewAdmin.admin-console.admin-module-open .admin-module-heading-copy p{font-size:12px!important}
+ #viewAdmin.admin-console.admin-module-open .admin-workspace-back{min-height:40px!important;padding:9px 11px!important;font-size:12px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount .glass-panel,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount article,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount form,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount section,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount .rounded-xl,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount .rounded-2xl{padding:15px!important;border-radius:18px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount .grid{gap:11px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount button{font-size:12px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount table{font-size:12px!important}
+}
+@media(min-width:700px){#viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))!important;gap:16px!important}}
+
 </style>
 
 <script>
