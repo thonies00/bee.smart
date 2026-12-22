@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -68,7 +68,7 @@
     }
     if (method === 'getGuruDashboardData') {
       if (!w.BeeSmartTeacherRead) throw fail('Modul dashboard wali kelas belum dimuat.');
-      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3], args[4]);
+      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3]);
     }
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
@@ -235,10 +235,7 @@
         throw fail('Rentang grafik tidak dikenali.');
       }
 
-      const requestedPeriodId=String(args[5]||'').trim();
-      const requestedClassId=String(args[4]||'').trim();
-      let period = requestedPeriodId ? null : await activePeriod();
-      if(requestedPeriodId){const session=await w.BeeSmartDB.getCurrentSession();if(String(session?.profile?.role||'').toLowerCase()!=='admin')throw fail('Pemilihan periode arsip hanya tersedia untuk Admin.');const q=await db.from('monitoring_periods').select('*').eq('period_id',requestedPeriodId).limit(1);if(q.error)throw q.error;if(!q.data||!q.data.length)throw fail('Periode grafik yang dipilih tidak ditemukan.');period=q.data[0];}
+      const period = await activePeriod();
       const start = String(period.tanggal_mulai || '').slice(0, 10);
       if (!validDate(start)) throw fail('Tanggal mulai periode aktif tidak valid.');
 
@@ -250,8 +247,7 @@
       }).formatToParts(now);
       const part = type => wibParts.find(x => x.type === type)?.value || '';
       const todayKey = `${part('year')}-${part('month')}-${part('day')}`;
-      const periodEnd=String(period.tanggal_selesai||'').slice(0,10);const effectiveToday=periodEnd&&periodEnd<todayKey?periodEnd:todayKey;
-      if (effectiveToday < start) return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
+      if (todayKey < start) return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
 
       // Ambil hanya kolom dan rentang yang diperlukan. Hindari memindai seluruh
       // riwayat lintas periode pada setiap pergantian grafik.
@@ -278,7 +274,7 @@
         fetchPaged(
           'habit_entries',
           'id,period_id,nisn,tanggal,habit_id,jawaban',
-          q => q.eq('period_id', period.period_id).gte('tanggal', start).lte('tanggal', effectiveToday),
+          q => q.eq('period_id', period.period_id).gte('tanggal', start).lte('tanggal', todayKey),
           'tanggal'
         ),
         needProfiles
@@ -327,23 +323,13 @@
         throw fail('Skor maksimal konfigurasi habit tidak valid.');
       }
 
-      let studentProfiles = (profileRows || []).filter(x =>
+      const studentProfiles = (profileRows || []).filter(x =>
         roleIs({ role: x.role }, 'siswa') && String(x.nisn || '').trim()
       );
-      if(requestedClassId){
-        const session=await w.BeeSmartDB.getCurrentSession();
-        if(String(session?.profile?.role||'').toLowerCase()!=='admin')throw fail('Filter kelas grafik hanya tersedia untuk Admin.');
-        const members=await db.from('profile_classes').select('profile_id').eq('class_id',requestedClassId).eq('is_active',true);
-        if(members.error)throw members.error;
-        const ids=new Set((members.data||[]).map(x=>String(x.profile_id)));
-        const classProfiles=await fetchPaged('profiles','id,nisn,nama,role',q=>q.in('id',[...ids]),'nama');
-        studentProfiles=classProfiles.filter(x=>roleIs({role:x.role},'siswa')&&String(x.nisn||'').trim());
-      }
       const studentSet = new Set(studentProfiles.map(x => String(x.nisn).trim()));
       const normalizedNisn = nisnFilter.toLowerCase();
       const filteredRows = (entryRows || []).filter(row => {
         const nisn = String(row.nisn || '').trim();
-        if (!studentSet.has(nisn)) return false;
         if (nisnFilter && normalizedNisn !== 'all' && nisn.toLowerCase() !== normalizedNisn) return false;
         if (namaFilter) {
           const profile = studentProfiles.find(x => String(x.nisn || '').trim() === nisn);
@@ -359,7 +345,7 @@
 
       filteredRows.forEach(row => {
         const dateKey = String(row.tanggal || '').slice(0, 10);
-        if (!validDate(dateKey) || dateKey < start || dateKey > effectiveToday) return;
+        if (!validDate(dateKey) || dateKey < start || dateKey > todayKey) return;
         const habit = habitById.get(String(row.habit_id || '').toLowerCase());
         if (!habit) return;
 
@@ -389,7 +375,7 @@
         day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC'
       }).format(date);
       const first = parseKey(start);
-      const today = parseKey(effectiveToday);
+      const today = parseKey(todayKey);
       const values = [];
       const labels = [];
       const dailyPercent = key => {
@@ -644,6 +630,43 @@
       await requireTeacher();const period=await activePeriodRows();const d=await getReportData(period);const target=method==='generateRaporSiswaPDF'?String(args[0]||'').trim():'';if(target&&!d.byNisn.has(target))throw fail('Profil siswa tidak ditemukan atau tidak termasuk dalam data siswa.');const selected=target?[d.byNisn.get(target)]:d.students.map(s=>d.byNisn.get(s.nisn));
       const reportRows=[];selected.forEach((x,i)=>{const own=d.entries.filter(r=>String(r.nisn)===x.nisn);const raw=own.reduce((sum,r)=>sum+scoreForReport(d.habits.find(z=>String(z.id)===String(r.habit_id))||{},r.jawaban),0);const maxDaily=d.habits.reduce((sum,h)=>sum+Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(Number):[])),0);const mStart=monthKey+'-01',pStart=String(period.tanggal_mulai||mStart).slice(0,10),start=pStart>mStart?pStart:mStart;const days=Math.max(1,Math.floor((new Date(monthKey+'-'+String(new Date().getDate()).padStart(2,'0')+'T12:00:00+07:00')-new Date(start+'T12:00:00+07:00'))/86400000)+1);const avg=maxDaily?Math.round(raw/(maxDaily*days)*100):0;reportRows.push([i+1,x.nama,x.nisn,avg,x.streak,x.sedekah,x.puasa,x.presensi.Hadir,x.presensi.Sakit,x.presensi.Izin,x.presensi.Alpha]);d.habits.forEach(h=>{const count=x.habitCounts[h.id]||0;reportRows.push(['',h.label,'',count?String(x.habitScores[h.id]||0)+' poin / '+count+' catatan':'Belum ada pengisian','','','','','','','']);});if(i<selected.length-1)reportRows.push(['__PAGE__']);});
       return await pdfBase64(target?'RAPOR PENDIDIKAN KARAKTER':'RAPOR KARAKTER SELURUH SISWA','SMP Birrul Walidain Muhammadiyah Sragen | Periode '+(period.nama_periode||period.period_id),['No','Nama','NISN','Rata2','Streak','Sedekah','Puasa','Hadir','Sakit','Izin','Alpha'],reportRows,target?'Rapor_Karakter_'+target+'.pdf':'Rapor_Karakter_Seluruh_Siswa.pdf','landscape');
+    }
+
+    if (method === 'getAdminStudentDirectory') {
+      await requireAdmin('melihat direktori siswa');
+      const s=db.schema('beesmart');
+      const [pr,pc,cl]=await Promise.all([
+        s.from('profiles').select('id,nama,nisn,username,role,status_siswa,angkatan,tanggal_keluar').eq('role','Siswa').order('nama'),
+        s.from('profile_classes').select('profile_id,class_id,is_active'),
+        s.from('classes').select('id,code,name,is_active').order('code')
+      ]);
+      if(pr.error) throw pr.error; if(pc.error) throw pc.error; if(cl.error) throw cl.error;
+      return (pr.data||[]).map(p=>{
+        const active=(pc.data||[]).filter(m=>m.profile_id===p.id&&m.is_active);
+        const names=active.map(m=>{const c=(cl.data||[]).find(x=>x.id===m.class_id);return c?(c.name||c.code):null;}).filter(Boolean);
+        return {...p,kelas:names.join(', ')||'Belum ditempatkan',class_ids:active.map(m=>m.class_id)};
+      });
+    }
+    if (method === 'getAdminClassOptions') {
+      await requireAdmin('melihat daftar kelas');
+      const q=await db.schema('beesmart').from('classes').select('id,code,name,is_active').eq('is_active',true).order('code');
+      if(q.error) throw q.error; return q.data||[];
+    }
+    if (method === 'adminTambahSiswa' || method === 'adminEditSiswa' ||
+        method === 'adminPindahKelasSiswa' || method === 'adminNonaktifkanSiswa' ||
+        method === 'adminAktifkanKembaliSiswa') {
+      await requireAdmin('mengelola data siswa');
+      const x=args[0]||{};
+      const map={
+        adminTambahSiswa:['admin_tambah_siswa',{p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_class_id:x.class_id}],
+        adminEditSiswa:['admin_edit_siswa',{p_profile_id:x.profile_id,p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null}],
+        adminPindahKelasSiswa:['admin_pindah_kelas_siswa',{p_profile_id:x.profile_id,p_class_id_baru:x.class_id}],
+        adminNonaktifkanSiswa:['admin_nonaktifkan_siswa',{p_profile_id:x}],
+        adminAktifkanKembaliSiswa:['admin_aktifkan_kembali_siswa',{p_profile_id:x.profile_id,p_class_id:x.class_id}]
+      };
+      const [fn,params]=map[method];
+      const q=await db.schema('public').rpc(fn,params);
+      if(q.error) throw q.error; return q.data;
     }
     throw fail('Endpoint '+method+' belum dimigrasikan ke Supabase.');
   }
