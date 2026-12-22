@@ -3203,7 +3203,7 @@ function openAdminModule(key){
   consoleRoot?.classList.add('admin-module-open');
   page.classList.remove('hidden');
   const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',accounts:'Manajemen Akun',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
-  document.getElementById('adminModuleTitle').textContent=titles[key]||'Administrasi Sekolah';
+  const titleEl=document.getElementById('adminModuleTitle');if(titleEl)titleEl.textContent=titles[key]||'Administrasi Sekolah';
   mount.innerHTML='<div class="text-sm text-slate-500">Memuat halaman…</div>';
   if(key==='tema'||key==='periode'){
     const id=key==='tema'?'panel_guru_tema':'panel_guru_periode';
