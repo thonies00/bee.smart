@@ -464,6 +464,93 @@
   .admin-habit-row>div{min-width:0;overflow-wrap:anywhere}
   .admin-habit-row small{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
   @media(max-width:640px){.admin-workspace-page{min-height:calc(100dvh - 175px);padding:15px;border-radius:18px}.admin-class-directory-card{align-items:flex-start;padding:15px;gap:11px}.admin-habit-row{grid-template-columns:minmax(0,1fr);gap:8px}.admin-workspace-page #adminModuleTitle{font-size:21px}}
+
+/* BeeSmart Admin Workspace v2 — layar penuh di antara header/footer tetap */
+.admin-console.admin-module-open{padding:0!important;background:transparent!important}
+.admin-console.admin-module-open .admin-shell{width:100%;max-width:none;margin:0;gap:0}
+.admin-console.admin-module-open #adminModulePage{
+  position:fixed!important;left:0;right:0;top:var(--bs-admin-header-h,76px);bottom:var(--bs-admin-footer-h,52px);
+  z-index:35;width:100vw;height:auto;min-height:0;margin:0;padding:clamp(14px,2.2vw,28px) clamp(14px,2.4vw,34px) 28px;
+  overflow-y:auto;overflow-x:hidden;border:0;border-radius:0;box-shadow:none;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+.admin-console.admin-module-open #adminModulePage>div:first-child{
+  position:sticky;top:0;z-index:8;margin:-2px 0 18px;padding:10px 0 14px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.admin-console.admin-module-open #adminModuleTitle{font-size:clamp(21px,3vw,30px);line-height:1.2;letter-spacing:-.035em}
+.admin-console.admin-module-open .admin-workspace-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border-radius:14px;font-size:13px;font-weight:800;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.admin-console.admin-module-open #adminModuleMount{width:100%;max-width:none;min-width:0;display:block;padding-bottom:20px}
+.admin-console.admin-module-open #adminModuleMount>*{min-width:0;max-width:100%}
+.admin-console.admin-module-open #adminModuleMount .grid{min-width:0}
+.admin-console.admin-module-open #adminModuleMount article,
+.admin-console.admin-module-open #adminModuleMount form,
+.admin-console.admin-module-open #adminModuleMount section{min-width:0}
+.admin-console.admin-module-open #adminModuleMount input,
+.admin-console.admin-module-open #adminModuleMount select,
+.admin-console.admin-module-open #adminModuleMount textarea{min-height:46px;font-size:14px;line-height:1.4}
+.admin-console.admin-module-open #adminModuleMount button{min-height:42px;font-size:13px;line-height:1.35}
+.admin-console.admin-module-open #adminModuleMount h3{font-size:clamp(16px,1.8vw,20px);line-height:1.3}
+.admin-console.admin-module-open #adminModuleMount p,
+.admin-console.admin-module-open #adminModuleMount label{font-size:13px;line-height:1.6}
+.admin-console.admin-module-open #adminModuleMount .text-xs{font-size:12px!important}
+.admin-console.admin-module-open #adminModuleMount .text-sm{font-size:14px!important}
+.admin-console.admin-module-open #adminModuleMount .text-\[10px\],
+.admin-console.admin-module-open #adminModuleMount .text-\[9px\]{font-size:11px!important}
+.admin-console.admin-module-open #adminModuleMount .admin-class-directory-card{min-height:120px;padding:clamp(16px,2vw,24px)}
+.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.admin-console.admin-module-open #adminModuleMount #adminClassManagementList{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.admin-console.admin-module-open #adminModuleMount table{width:100%;min-width:620px}
+.admin-console.admin-module-open #adminModuleMount .overflow-x-auto{max-width:100%;overscroll-behavior-x:contain}
+body:not(.theme-light) .admin-console.admin-module-open #adminModulePage{
+  color:#e8fff2;background:radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.17),transparent 42%),linear-gradient(145deg,#071d16 0%,#0b2b20 52%,#0a211a 100%);
+  border-color:rgba(110,231,183,.18)
+}
+body:not(.theme-light) .admin-console.admin-module-open #adminModulePage>div:first-child{background:linear-gradient(180deg,rgba(7,29,22,.96),rgba(7,29,22,.78),transparent)}
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleTitle,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount h1,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount h2,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount h3,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount h4,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount label,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount p,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .text-slate-800,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .text-slate-700,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .text-slate-600,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .text-slate-500{color:#e2f5e9!important}
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .bg-white,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .bg-emerald-50\/60,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .bg-sky-50\/70,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .bg-slate-50,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .bg-white\/90{
+  background:rgba(16,48,36,.94)!important;border-color:rgba(110,231,183,.2)!important;color:#e8fff2!important
+}
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount input,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount select,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount textarea{
+  background:#071f17!important;color:#f0fff5!important;border-color:rgba(110,231,183,.3)!important;color-scheme:dark
+}
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount input::placeholder,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount textarea::placeholder{color:#9ab9a8!important;opacity:1}
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .border-slate-200,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .border-emerald-100,
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount .border-sky-200{border-color:rgba(110,231,183,.22)!important}
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount table th{background:#123b2b!important;color:#d9fbe7!important}
+body:not(.theme-light) .admin-console.admin-module-open #adminModuleMount table td{color:#e2f5e9!important}
+body.theme-light .admin-console.admin-module-open #adminModulePage{background:linear-gradient(145deg,#f5fff9,#eaf8f0);color:#173d2c}
+body.theme-light .admin-console.admin-module-open #adminModulePage>div:first-child{background:linear-gradient(180deg,rgba(245,255,249,.97),rgba(245,255,249,.82),transparent)}
+body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2c!important}
+@media(max-width:640px){
+ .admin-console.admin-module-open #adminModulePage{padding:10px 12px 22px;top:var(--bs-admin-header-h,72px);bottom:var(--bs-admin-footer-h,62px)}
+ .admin-console.admin-module-open #adminModulePage>div:first-child{gap:8px;margin-bottom:12px;padding:8px 0 12px;align-items:center}
+ .admin-console.admin-module-open .admin-workspace-back{min-height:40px;padding:9px 11px;font-size:12px;white-space:nowrap}
+ .admin-console.admin-module-open #adminModuleMount .grid{gap:12px}
+ .admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:1fr}
+ .admin-console.admin-module-open #adminModuleMount #adminClassManagementList{grid-template-columns:1fr}
+ .admin-console.admin-module-open #adminModuleMount .admin-class-directory-card{min-height:108px;padding:15px}
+}
+@media(min-width:641px){.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+
 </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -890,7 +977,7 @@ function loadSpecificChartPub() {
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('habit')"><span class="admin-module-icon">✓</span><div><h3>Konfigurasi Habit</h3><p>Lihat dan atur daftar habit yang digunakan sekolah.</p></div><span class="admin-module-state">BUKA KONFIGURASI →</span></button>
         </section>
         <section id="adminModulePage" class="hidden admin-workspace-page">
-          <div class="flex items-center justify-between gap-3 mb-5"><div><div class="admin-section-kicker">ADMIN WORKSPACE</div><h2 id="adminModuleTitle" class="text-xl md:text-2xl font-black text-white">Pengaturan</h2></div><button type="button" onclick="closeAdminModule()" class="rounded-xl border border-white/15 px-4 py-2 text-xs font-bold text-white">← Dashboard Admin</button></div>
+          <div class="flex items-center justify-between gap-3 mb-5"><div><div class="admin-section-kicker">ADMIN WORKSPACE</div><h2 id="adminModuleTitle" class="text-xl md:text-2xl font-black text-white">Pengaturan</h2></div><button type="button" onclick="closeAdminModule()" class="admin-workspace-back">← Kembali</button></div>
           <div id="adminModuleMount" class="space-y-4"></div>
         </section>
 
@@ -2987,9 +3074,27 @@ function loadGuruChartsIfNeeded(force) {
 let S7_ADMIN_SELECTED_CLASS = null;
 let S7_ADMIN_CLASS_LIST_LOADING = false;
 const S7_ADMIN_MODULE_ORIGINS = {};
+let S7_ADMIN_MODULE_HISTORY_ACTIVE = false;
+let S7_ADMIN_CLASS_HISTORY_ACTIVE = false;
+let S7_ADMIN_MODULE_KEY = null;
+function s7MeasureAdminViewport_(){
+  const header=document.querySelector('body > header.glass-header')||document.querySelector('header.glass-header');
+  const footer=document.querySelector('body > footer.glass-footer')||document.querySelector('footer.glass-footer');
+  if(header)document.documentElement.style.setProperty('--bs-admin-header-h',Math.ceil(header.getBoundingClientRect().height)+'px');
+  if(footer)document.documentElement.style.setProperty('--bs-admin-footer-h',Math.ceil(footer.getBoundingClientRect().height)+'px');
+}
+window.addEventListener('resize',s7MeasureAdminViewport_);
+window.addEventListener('orientationchange',()=>setTimeout(s7MeasureAdminViewport_,120));
+window.addEventListener('popstate',function(){
+  if(S7_ADMIN_SELECTED_CLASS){returnAdminToClassPicker(true);return;}
+  const page=document.getElementById('adminModulePage');
+  if(page&&!page.classList.contains('hidden')){closeAdminModule(true);return;}
+});
 function openAdminModule(key){
   const session=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
   if(String(session.role||'').toLowerCase()!=='admin'){showToastS7_('Menu ini hanya untuk Admin.','error');return;}
+  if(!S7_ADMIN_MODULE_HISTORY_ACTIVE){history.pushState({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));S7_ADMIN_MODULE_HISTORY_ACTIVE=true;}
+  S7_ADMIN_MODULE_KEY=key;s7MeasureAdminViewport_();
   const page=document.getElementById('adminModulePage'), mount=document.getElementById('adminModuleMount');
   const consoleRoot=document.querySelector('#viewAdmin.admin-console');
   if(!page||!mount)return;
@@ -3339,10 +3444,13 @@ async function toggleAdminClass(id,active){
   const action=active?'mengaktifkan':'menonaktifkan';if(!confirm(`Yakin ${action} kelas ini? Data dan riwayat siswa tidak dihapus.`))return;
   try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const r=await db.from('classes').update({is_active:active,updated_at:new Date().toISOString()}).eq('id',id).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Status kelas belum dapat diverifikasi.');await loadAdminClassManagement();await loadAdminView();}catch(e){alert('Status kelas gagal diubah: '+(e.message||String(e)));}
 }
-function closeAdminModule(){
+function closeAdminModule(fromPopState=false){
+  if(!fromPopState&&S7_ADMIN_MODULE_HISTORY_ACTIVE){history.back();return;}
   const page=document.getElementById('adminModulePage'),mount=document.getElementById('adminModuleMount'),root=document.querySelector('#viewAdmin.admin-console');
   ['panel_guru_tema','panel_guru_periode'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('hidden');const wali=document.getElementById('viewWaliKelas');if(wali)wali.appendChild(el);}});
   if(mount)mount.innerHTML='';page?.classList.add('hidden');root?.classList.remove('admin-module-open');
+  S7_ADMIN_MODULE_HISTORY_ACTIVE=false;S7_ADMIN_MODULE_KEY=null;
+  if(location.hash.startsWith('#admin-'))history.replaceState(history.state,'',location.pathname+location.search);
 }
 
 async function loadAdminView() {
@@ -3367,6 +3475,7 @@ function openAdminClassDashboard(classId, code, name) {
   const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
   if (role !== 'admin') { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
+  if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));S7_ADMIN_CLASS_HISTORY_ACTIVE=true;}
   const bar = document.getElementById('adminClassContextBar');
   const label = document.getElementById('adminSelectedClassLabel');
   if (label) label.textContent = S7_ADMIN_SELECTED_CLASS.name + ' (' + S7_ADMIN_SELECTED_CLASS.code + ')';
@@ -3375,12 +3484,14 @@ function openAdminClassDashboard(classId, code, name) {
   S7_ROLE_VIEW_INIT_KEY = '';
   loadWaliKelasView();
 }
-function returnAdminToClassPicker() {
-  S7_ADMIN_SELECTED_CLASS = null;
+function returnAdminToClassPicker(fromPopState=false) {
+  if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){history.back();return;}
+  S7_ADMIN_SELECTED_CLASS = null;S7_ADMIN_CLASS_HISTORY_ACTIVE=false;
   const bar = document.getElementById('adminClassContextBar'); if (bar) bar.classList.add('hidden');
   S7_ROLE_VIEW_INIT_KEY = '';
   switchView('viewAdmin');
-  loadAdminView();
+  if(S7_ADMIN_MODULE_HISTORY_ACTIVE){openAdminModule('classes');}
+  else {loadAdminView();}
 }
 
 function loadWaliKelasView() {
