@@ -765,73 +765,6 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
 @media(max-width:370px){.admin-console .admin-management-grid{grid-template-columns:1fr!important}.admin-console .admin-module-card{min-height:unset!important}}
 </style>
 
-
-<style id="beesmart-admin-layout-fix-v1">
-/* Fix 22-12-2026: hilangkan bidang hijau terpisah pada workspace Admin.
-   Latar mengikuti halaman aplikasi; panel modul tetap memiliki kartu masing-masing. */
-.admin-console.admin-module-open #adminModulePage{
-  background:transparent!important;
-  color:inherit!important;
-}
-.admin-console.admin-module-open #adminModulePage::before,
-.admin-console.admin-module-open #adminModulePage::after{content:none!important;display:none!important}
-/* Kartu pintasan Daftar Kelas: beri ruang nyata untuk deskripsi dan tombol. */
-.admin-console .admin-class-directory-card{
-  display:grid!important;
-  grid-template-columns:72px minmax(0,1fr) auto!important;
-  align-items:center!important;
-  column-gap:16px!important;
-  row-gap:10px!important;
-  min-width:0!important;
-  text-align:left!important;
-}
-.admin-console .admin-class-directory-card>span:first-child{
-  grid-column:1!important;grid-row:1!important;
-  flex:none!important;
-}
-.admin-console .admin-class-directory-card>div{
-  grid-column:2!important;grid-row:1!important;
-  width:auto!important;max-width:none!important;min-width:0!important;
-  flex:none!important;
-}
-.admin-console .admin-class-directory-card>div p{
-  max-width:none!important;width:100%!important;
-  white-space:normal!important;overflow-wrap:break-word!important;
-  word-break:normal!important;
-}
-.admin-console .admin-class-directory-card>span:last-child{
-  grid-column:3!important;grid-row:1!important;
-  justify-self:end!important;align-self:end!important;
-  white-space:normal!important;text-align:center!important;
-  max-width:100%!important;
-}
-/* Kartu direktori kelas menggunakan kolom adaptif, bukan dipaksa menumpuk. */
-.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{
-  display:grid!important;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
-  align-items:stretch!important;
-  gap:14px!important;
-}
-.admin-console.admin-module-open #adminModuleMount #adminClassDirectory>button{
-  width:100%!important;min-width:0!important;text-align:left!important;
-}
-@media(max-width:640px){
-  .admin-console .admin-class-directory-card{
-    grid-template-columns:56px minmax(0,1fr)!important;
-    column-gap:12px!important;row-gap:12px!important;
-    align-items:start!important;
-  }
-  .admin-console .admin-class-directory-card>span:first-child{grid-column:1!important;grid-row:1!important}
-  .admin-console .admin-class-directory-card>div{grid-column:2!important;grid-row:1!important}
-  .admin-console .admin-class-directory-card>span:last-child{
-    grid-column:2!important;grid-row:2!important;
-    justify-self:start!important;max-width:100%!important;
-  }
-  .admin-console.admin-module-open #adminModuleMount #adminClassDirectory{
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;
-  }
-}
-</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -2095,6 +2028,53 @@ function loadSpecificChartPub() {
 }
 @media(min-width:900px){.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
+/* BeeSmart Admin layer fix v2 — consolidated final overrides */
+/* Admin background: inherit the application canvas; do not paint a second inset panel. */
+#viewAdmin.admin-console{background:transparent!important;background-image:none!important}
+#viewAdmin.admin-console:not(.admin-module-open){position:relative!important;isolation:auto!important}
+/* Module workspace stays in normal document flow. A fixed opaque layer was
+   covering the module content and creating the large green blank screen. */
+#viewAdmin.admin-console.admin-module-open{position:relative!important;inset:auto!important;overflow:visible!important;background:transparent!important}
+#viewAdmin.admin-console.admin-module-open .admin-shell{position:relative!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:0!important}
+#viewAdmin.admin-console.admin-module-open #adminModulePage{
+  display:block!important;position:relative!important;inset:auto!important;z-index:auto!important;
+  width:100%!important;height:auto!important;min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important;
+  max-width:none!important;margin:0!important;padding:18px clamp(14px,3vw,38px) 32px!important;
+  overflow:visible!important;overscroll-behavior:auto!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;color:inherit!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModulePage::before,
+#viewAdmin.admin-console.admin-module-open #adminModulePage::after{content:none!important;display:none!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount{
+  display:block!important;position:relative!important;z-index:auto!important;
+  width:100%!important;max-width:1240px!important;min-width:0!important;
+  margin:0 auto!important;padding:0 0 28px!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>*{position:relative!important;min-width:0!important;max-width:100%!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:14px!important
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectory>button{width:100%!important;min-width:0!important;text-align:left!important}
+/* Home dashboard: no independent radial/gradient rectangle behind the cards. */
+#viewAdmin.admin-console:not(.admin-module-open) .admin-shell{background:transparent!important;background-image:none!important}
+#viewAdmin.admin-console:not(.admin-module-open) .admin-class-directory-card{
+  display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;
+  align-items:start!important;column-gap:14px!important;row-gap:12px!important;
+  width:100%!important;min-width:0!important;padding:18px!important;text-align:left!important
+}
+#viewAdmin.admin-console:not(.admin-module-open) .admin-class-directory-card>span:first-child{grid-column:1!important;grid-row:1!important}
+#viewAdmin.admin-console:not(.admin-module-open) .admin-class-directory-card>div{grid-column:2!important;grid-row:1!important;width:auto!important;max-width:none!important;min-width:0!important}
+#viewAdmin.admin-console:not(.admin-module-open) .admin-class-directory-card>div p{width:100%!important;max-width:none!important;overflow-wrap:normal!important;word-break:normal!important}
+#viewAdmin.admin-console:not(.admin-module-open) .admin-class-directory-card>span:last-child{grid-column:2!important;grid-row:2!important;justify-self:start!important;align-self:start!important;white-space:normal!important;text-align:center!important}
+@media(min-width:700px){
+ #viewAdmin.admin-console:not(.admin-module-open) .admin-class-directory-card{grid-template-columns:64px minmax(0,1fr) auto!important;align-items:center!important}
+ #viewAdmin.admin-console:not(.admin-module-open) .admin-class-directory-card>span:last-child{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+}
+@media(max-width:640px){
+ #viewAdmin.admin-console.admin-module-open #adminModulePage{padding:14px 12px 24px!important;min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:minmax(0,1fr)!important}
+}
 </style>
 
 <script>
