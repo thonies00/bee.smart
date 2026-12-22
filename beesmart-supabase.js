@@ -78,7 +78,8 @@
     return Array.from(new Set([
       'siswa.' + u + '@login.beesmart.app',
       'ortu.' + u + '@login.beesmart.app',
-      'wali.' + u + '@login.beesmart.app'
+      'wali.' + u + '@login.beesmart.app',
+      'admin.' + u + '@login.beesmart.app'
     ]));
   }
   async function signIn(username, password) {

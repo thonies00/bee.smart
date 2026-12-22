@@ -432,10 +432,10 @@
   </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="beesmart-supabase.js?v=50"></script>
+  <script src="beesmart-supabase.js?v=51"></script>
   <script src="beesmart-auth-bridge.js?v=50"></script>
   <script src="beesmart-student-read.js?v=50"></script>
-  <script src="beesmart-teacher-read.js?v=50"></script>
+  <script src="beesmart-teacher-read.js?v=51"></script>
   <script src="beesmart-public-read.js?v=50"></script>
   <script src="beesmart-gas-compat.js?v=51"></script>
   <script>
@@ -3087,9 +3087,7 @@ function fetchGuruDashboardData() {
       let opts = '<option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>'; globalGuruSiswaData.forEach(s => opts += `<option value="${s.nisn}">${s.nama}</option>`); document.getElementById('guruSelectSiswa').innerHTML = opts;
     }
     let hOpts = '<option value="all">Keseluruhan Habit</option>'; (res.habitsConfig || []).forEach(h => hOpts += `<option value="${h.id}">${h.label}</option>`); document.getElementById('selectHabitForChartGuru').innerHTML = hOpts;
-    // Paksa render ulang setelah agregat dashboard terbaru tersedia. Ini menangani
-    // kondisi ketika tab Analitik dibuka sebelum permintaan dashboard selesai.
-    loadGuruChartsIfNeeded(true);
+    loadGuruChartsIfNeeded(false);
   }).withFailureHandler(err => {
     if (requestSeq === guruDashboardRequestSeq) {
       console.error('fetchGuruDashboardData:', err);
@@ -3126,31 +3124,6 @@ function changeChartTimeframeGuru(type, tf, btnId) {
 function loadOverallChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
   const badge = document.getElementById('lblGChartScope'); if (badge) badge.innerText = f ? 'Siswa' : 'Kelas';
-
-  // Grafik kelas memakai agregat yang sama dengan tabel Analitik Wali Kelas.
-  // Hindari permintaan getAdvancedChartData terpisah yang sebelumnya dapat
-  // gagal mengambil direktori profil dan membuat grafik awal 1W kosong.
-  if (!f && globalGuruTables && globalGuruTables.classAverages) {
-    const tfKey = ({HARIAN:'harian', MINGGUAN:'mingguan', BULANAN:'bulanan'})[String(guruTfOverall).toUpperCase()] || 'mingguan';
-    const rows = Array.isArray(globalGuruTables.classAverages[tfKey]) ? globalGuruTables.classAverages[tfKey] : [];
-    const labels = rows.map(row => String(row.label || ''));
-    const values = rows.map(row => Number(row.rataSkor) || 0);
-    const last = values.length ? values[values.length - 1] : 0;
-    const previous = values.length > 1 ? values[values.length - 2] : 0;
-    const isUp = last >= previous;
-    const delta = previous > 0 ? (Math.abs(last - previous) / previous * 100).toFixed(1) : (last > 0 ? '100' : '0');
-    const trend = document.getElementById('chartGuruOverall_trend');
-    if (!labels.length) {
-      if (trend) trend.textContent = 'Data grafik belum tersedia.';
-      renderStockbitLineChart('chartGuruOverall', [], [], '#a855f7');
-      return;
-    }
-    if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isUp?'text-purple-400':'text-pink-400'}">${isUp?'▲':'▼'} ${delta}%</span>`;
-    renderStockbitLineChart('chartGuruOverall', labels, values, isUp ? '#a855f7' : '#ec4899');
-    return;
-  }
-
-  // Analisis satu siswa tetap memakai jalur perhitungan individual.
   const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all'].join('|');
   s7LoadChartStaleWhileRefresh_(key, res => {
     const trend = document.getElementById('chartGuruOverall_trend');
