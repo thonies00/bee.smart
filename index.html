@@ -765,6 +765,103 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
 @media(max-width:370px){.admin-console .admin-management-grid{grid-template-columns:1fr!important}.admin-console .admin-module-card{min-height:unset!important}}
 </style>
 
+
+<style id="beesmart-admin-module-unified-ui-v5">
+/* ADMIN ONLY — halaman modul memakai bahasa visual dashboard utama. */
+#viewAdmin.admin-console.admin-module-open{
+  width:100%!important;max-width:none!important;min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important;
+  padding:clamp(16px,2.8vw,34px) clamp(14px,3vw,38px) 42px!important;
+  background:radial-gradient(ellipse at 12% 0%,rgba(10,190,125,.18),transparent 38%),radial-gradient(ellipse at 92% 34%,rgba(44,170,115,.10),transparent 34%),linear-gradient(145deg,#06251b 0%,#083626 48%,#06271d 100%)!important;
+  color:#effff5!important;
+}
+#viewAdmin.admin-console.admin-module-open .admin-shell{width:min(1240px,100%)!important;max-width:1240px!important;margin:0 auto!important;gap:clamp(16px,2.2vw,26px)!important}
+#viewAdmin.admin-console.admin-module-open #adminModulePage{
+  display:block!important;position:relative!important;inset:auto!important;z-index:auto!important;width:100%!important;max-width:1240px!important;
+  min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important;
+  margin:0 auto!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;color:#effff5!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModulePage>.admin-module-heading{
+  display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:16px!important;
+  width:100%!important;margin:0 0 clamp(16px,2.2vw,26px)!important;padding:0 2px 15px!important;
+  border-bottom:1px solid rgba(190,242,213,.20)!important;background:transparent!important;
+}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading-copy{min-width:0!important}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading .admin-section-kicker{display:block!important;margin:0 0 7px!important;color:#57ddb0!important;font-size:10px!important;font-weight:900!important;letter-spacing:.17em!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleTitle{display:block!important;margin:0!important;color:#f3fff7!important;font-size:clamp(22px,3vw,30px)!important;line-height:1.2!important;font-weight:850!important;letter-spacing:-.04em!important}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading p{margin:6px 0 0!important;color:#c5e7d4!important;font-size:13px!important;line-height:1.6!important}
+#viewAdmin.admin-console.admin-module-open .admin-workspace-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;gap:8px!important;min-height:42px!important;padding:10px 15px!important;border:1px solid rgba(167,243,208,.35)!important;border-radius:14px!important;background:rgba(255,255,255,.09)!important;color:#eafff2!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important;box-shadow:0 5px 18px rgba(0,0,0,.08)!important}
+#viewAdmin.admin-console.admin-module-open .admin-workspace-back:hover{background:rgba(255,255,255,.16)!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;gap:clamp(12px,1.7vw,20px)!important;
+  width:100%!important;max-width:1240px!important;min-width:0!important;margin:0 auto!important;padding:0 0 28px!important;color:#173e2e!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>*{position:relative!important;min-width:0!important;max-width:100%!important}
+/* Panel utama: warna mint lembut seperti kartu dashboard, teks selalu hijau gelap. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>.glass-panel,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>article,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>form,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>section,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>.rounded-xl,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>.rounded-2xl,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>[class*="bg-sky-"],
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>[class*="bg-emerald-"],
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>[class*="bg-slate-"]{
+  background:linear-gradient(145deg,#f4fff8 0%,#e4f6eb 100%)!important;color:#173e2e!important;
+  border:1px solid #c8e7d4!important;border-radius:22px!important;box-shadow:0 12px 30px rgba(0,0,0,.11)!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(h1,h2,h3,h4,h5,p,label,small,strong,li,th,td){color:#173e2e!important;opacity:1!important;text-shadow:none!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-white,.text-slate-50,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-gray-50,.text-gray-100,.text-gray-200,.text-gray-300,.text-gray-400){color:#173e2e!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.text-gray-900,.text-gray-800,.text-gray-700,.text-gray-600){color:#173e2e!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-slate-500,.text-slate-400,.text-gray-500,.text-gray-400,.text-gray-600){color:#587366!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-emerald-900,.text-emerald-800,.text-emerald-700){color:#08764f!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-rose-900,.text-rose-800,.text-rose-700,.text-red-900,.text-red-800,.text-red-700){color:#b42336!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-amber-900,.text-amber-800,.text-amber-700,.text-yellow-900,.text-yellow-800,.text-yellow-700){color:#925b08!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-sky-900,.text-sky-800,.text-sky-700,.text-blue-900,.text-blue-800,.text-blue-700){color:#075985!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;font-weight:750!important;min-height:42px!important;border-radius:13px!important;line-height:1.4!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-700,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-green-600,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-emerald-"]{background:linear-gradient(135deg,#079b68,#087c56)!important;color:#fff!important;border-color:#087c56!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-600 *,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-emerald-700 *,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-green-600 *,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-emerald-"] *{color:#fff!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button.bg-white,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="border-emerald"]{background:#fff!important;color:#08764f!important;border:1px solid #cce8d8!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount input,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount select,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount textarea{width:100%;max-width:100%;min-height:46px!important;padding:11px 13px!important;border:1px solid #c5dfd0!important;border-radius:13px!important;background:#fff!important;color:#173e2e!important;font-size:14px!important;box-shadow:inset 0 1px 2px rgba(15,65,45,.035)!important;color-scheme:light!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount input::placeholder,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount textarea::placeholder{color:#82988d!important;opacity:1!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount table{width:100%;border-collapse:separate;border-spacing:0;color:#173e2e!important;border-radius:14px;overflow:hidden}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount thead th{background:#dcefe4!important;color:#244d39!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount tbody tr:nth-child(even){background:#eff8f2!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount tbody tr:nth-child(odd){background:#fff!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .overflow-x-auto{max-width:100%!important;overflow-x:auto!important;border-radius:14px!important;overscroll-behavior-x:contain}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectory,
+#viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassManagementList{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important;gap:14px!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .admin-class-directory-card{min-height:125px!important;padding:18px!important;border:1px solid #cce8d8!important;border-radius:20px!important;background:linear-gradient(145deg,#fff,#eaf8f0)!important;color:#173e2e!important;box-shadow:0 8px 22px rgba(12,74,48,.07)!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount .admin-class-directory-card :is(h3,p,span,strong){color:#173e2e!important}
+@media(max-width:640px){
+ #viewAdmin.admin-console.admin-module-open{padding:16px 12px 32px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModulePage{min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important}
+ #viewAdmin.admin-console.admin-module-open #adminModulePage>.admin-module-heading{align-items:flex-start!important;gap:10px!important;margin-bottom:15px!important;padding-bottom:13px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleTitle{font-size:21px!important}
+ #viewAdmin.admin-console.admin-module-open .admin-module-heading p{font-size:11px!important}
+ #viewAdmin.admin-console.admin-module-open .admin-workspace-back{min-height:38px!important;padding:8px 10px!important;font-size:11px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount{gap:12px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount>.glass-panel,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount>article,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount>form,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount>section{padding:16px!important;border-radius:19px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassDirectory,
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount #adminClassManagementList{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ #viewAdmin.admin-console.admin-module-open #adminModuleMount .grid{min-width:0!important;gap:11px!important}
+}
+@media(max-width:370px){#viewAdmin.admin-console.admin-module-open .admin-workspace-back{font-size:10px!important;padding:7px 8px!important}}
+</style>
+
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -1136,7 +1233,14 @@ function loadSpecificChartPub() {
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('habit')"><span class="admin-module-icon">✓</span><div><h3>Konfigurasi Habit</h3><p>Lihat dan atur daftar habit yang digunakan sekolah.</p></div><span class="admin-module-state">BUKA KONFIGURASI →</span></button>
         </section>
         <section id="adminModulePage" class="hidden admin-workspace-page">
-          
+          <div class="admin-module-heading">
+            <div class="admin-module-heading-copy">
+              <div class="admin-section-kicker">ADMINISTRATOR / SCHOOL MANAGEMENT</div>
+              <h1 id="adminModuleTitle">Administrasi Sekolah</h1>
+              <p>Kelola data dan pengaturan sekolah dalam satu ruang kerja.</p>
+            </div>
+            <button type="button" class="admin-workspace-back" onclick="closeAdminModule()" aria-label="Kembali ke halaman utama Admin">← Kembali</button>
+          </div>
           <div id="adminModuleMount" class="space-y-4"></div>
         </section>
 
