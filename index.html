@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Tipografi aplikasi dan lencana: Fredoka, bulat dan santai -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1243,7 +1243,16 @@ function loadSpecificChartPub() {
           <div id="adminModuleMount" class="space-y-4"></div>
         </section>
 
-        <section class="admin-section-head admin-report-heading"><div><div class="admin-section-kicker">03 / SCHOOL-WIDE REPORT</div><h2>Laporan habit seluruh sekolah</h2><p>Ekspor rapor siswa lintas kelas, rekap per kelas, dan ringkasan capaian sekolah dalam PDF maupun Excel.</p><span class="admin-report-state">MODUL LAPORAN DIJADWALKAN PADA TAHAP BERIKUTNYA</span></div><span class="admin-section-index">03</span></section>
+        <section class="admin-section-head admin-report-heading"><div><div class="admin-section-kicker">03 / SCHOOL-WIDE REPORT</div><h2>Laporan habit seluruh sekolah</h2><p>Cetak rapor setiap siswa dan unduh rekap capaian seluruh sekolah berdasarkan periode pemantauan aktif.</p></div><span class="admin-section-index">03</span></section>
+        <section class="admin-school-report-tools" aria-label="Pusat cetak laporan sekolah">
+          <div class="admin-school-report-note"><strong>Periode aktif</strong><span>Rapor dan rekap dibuat dari seluruh data dalam periode pemantauan yang sedang berjalan. Siswa tanpa pengisian tetap dicantumkan.</span></div>
+          <div class="admin-school-report-actions">
+            <button type="button" class="admin-report-action admin-report-action-primary" onclick="adminRunSchoolReport('rapor',this)"><span class="admin-report-action-icon">▤</span><span><strong>Cetak rapor seluruh siswa</strong><small>PDF · satu halaman per siswa</small></span><span class="admin-report-action-arrow">→</span></button>
+            <button type="button" class="admin-report-action" onclick="adminRunSchoolReport('pdf',this)"><span class="admin-report-action-icon">▧</span><span><strong>Rekap capaian sekolah</strong><small>PDF · seluruh siswa dan habit</small></span><span class="admin-report-action-arrow">→</span></button>
+            <button type="button" class="admin-report-action" onclick="adminRunSchoolReport('excel',this)"><span class="admin-report-action-icon">▦</span><span><strong>Unduh rekap Excel</strong><small>XLSX · ringkasan dan capaian habit</small></span><span class="admin-report-action-arrow">→</span></button>
+          </div>
+          <p id="adminSchoolReportState" class="admin-school-report-state" role="status" aria-live="polite">Laporan dibuat langsung di perangkat setelah data berhasil dibaca.</p>
+        </section>
         <footer class="admin-footnote"><span>ADMIN IDENTITY PROTECTED</span><p>Seluruh modul administrasi akan menggunakan otorisasi server. Menu yang masih dalam tahap pengembangan ditampilkan sebagai informasi dan belum dapat dijalankan.</p></footer>
       </div>
     </section>
@@ -4574,7 +4583,7 @@ function downloadBase64Guru(base64, filename, mime) {
 }
 
 function bsAdminToken_(){try{return (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').logoEditorToken)||'';}catch(e){return '';}}
-function bsLoadPeriods(){const token=bsAdminToken_();google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){document.getElementById('bsActivePeriodInfo').textContent=r?.message||'Gagal memuat periode.';return;}const p=r.active;const endBtn=document.querySelector('#panel_guru_periode button[onclick="bsEndPeriod()"]');if(endBtn)endBtn.classList.toggle('hidden',!!p.inactive);document.getElementById('bsActivePeriodInfo').innerHTML=p.inactive?'<b class="text-amber-300">Tidak ada periode aktif.</b> Buat periode baru untuk melanjutkan pemantauan.':`<b>Aktif:</b> ${escapeHtmlGuru(p.name)} · Mulai ${escapeHtmlGuru(p.start)}${p.end?' · Selesai '+escapeHtmlGuru(p.end):''}`;document.getElementById('bsPeriodArchiveList').innerHTML=(r.periods||[]).map(x=>`<div class="flex justify-between items-center gap-3 rounded-lg bg-black/20 p-3"><span><b>${escapeHtmlGuru(x.name)}</b><br><span class="text-slate-500">${escapeHtmlGuru(x.start)} – ${escapeHtmlGuru(x.end||'Berjalan')}</span></span><span class="flex items-center gap-2"><b class="font-bold ${x.status==='AKTIF'?'text-emerald-300':'text-slate-500'}">${escapeHtmlGuru(x.status)}</b>${x.status!=='AKTIF'?`<button onclick="bsExportPeriod('${escapeHtmlGuru(x.id)}')" class="rounded-lg border border-cyan-500/20 px-2 py-1 text-[9px] text-cyan-300">Ekspor</button>`:''}</span></div>`).join('')||'Belum ada arsip.';}).withFailureHandler(e=>alert(e.message||e)).getMonitoringPeriods(token);}
+function bsLoadPeriods(){const token=bsAdminToken_();google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){document.getElementById('bsActivePeriodInfo').textContent=r?.message||'Gagal memuat periode.';return;}const p=r.active;const endBtn=document.querySelector('#panel_guru_periode button[onclick="bsEndPeriod()"]');if(endBtn)endBtn.classList.toggle('hidden',!!p.inactive);document.getElementById('bsActivePeriodInfo').innerHTML=p.inactive?'<b class="text-amber-300">Tidak ada periode aktif.</b> Buat periode baru untuk melanjutkan pemantauan.':`<b>Aktif:</b> ${escapeHtmlGuru(p.name)} · Mulai ${escapeHtmlGuru(p.start)}${p.end?' · Selesai '+escapeHtmlGuru(p.end):''}`;document.getElementById('bsPeriodArchiveList').innerHTML=(r.periods||[]).map(x=>`<div class="flex justify-between items-center gap-3 rounded-lg bg-black/20 p-3"><span><b>${escapeHtmlGuru(x.name)}</b><br><span class="text-slate-500">${escapeHtmlGuru(x.start)} – ${escapeHtmlGuru(x.end||'Berjalan')}</span></span><span class="flex items-center gap-2"><b class="font-bold ${x.status==='AKTIF'?'text-emerald-300':'text-slate-500'}">${escapeHtmlGuru(x.status)}</b>${x.status!=='AKTIF'?`<button onclick="bsExportPeriod('${escapeHtmlGuru(x.id)}')" class="rounded-lg border border-cyan-500/20 px-2 py-1 text-[9px] text-cyan-300 whitespace-nowrap min-w-[62px] shrink-0">Ekspor</button>`:''}</span></div>`).join('')||'Belum ada arsip.';}).withFailureHandler(e=>alert(e.message||e)).getMonitoringPeriods(token);}
 function bsEndPeriod(){if(!confirm('Akhiri periode pemantauan hari ini? Data tetap tersimpan sebagai arsip. Pengisian aktivitas akan berhenti sampai periode baru dibuat.'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).endMonitoringPeriod({token:bsAdminToken_()});}
 function bsCreatePeriod(){const name=document.getElementById('bsPeriodName').value.trim(),start=document.getElementById('bsPeriodStart').value;if(!name||!start)return alert('Nama dan tanggal mulai periode wajib diisi.');if(!confirm('Mulai periode baru? Streak, level, statistik, grafik, dan progres periode akan dimulai dari awal. Data lama tetap diarsipkan.'))return;const b=document.getElementById('bsCreatePeriodBtn');b.disabled=true;google.script.run.withSuccessHandler(r=>{b.disabled=false;alert(r.message||'');if(r.status==='success'){document.getElementById('bsPeriodName').value='';bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>{b.disabled=false;alert(e.message||e);}).createMonitoringPeriod({token:bsAdminToken_(),name,startDate:start});}
 let bsBackupFileId='';
@@ -7076,6 +7085,114 @@ body:not(.theme-light) #viewAdmin.admin-console .admin-report-heading .admin-rep
  #viewAdmin.admin-console .admin-report-heading p{font-size:10px!important}
  #viewAdmin.admin-console .admin-report-heading .admin-section-index{font-size:27px!important}
 }
+</style>
+
+<script>
+function adminRunSchoolReport(kind, button){
+  const session=(()=>{try{return JSON.parse(localStorage.getItem('ehs_user_session')||'{}')}catch(_){return {}}})();
+  if(String(session.role||'').toLowerCase()!=='admin'){if(typeof showToastS7_==='function')showToastS7_('Laporan seluruh sekolah hanya dapat dibuat oleh Admin.','error');else alert('Laporan seluruh sekolah hanya dapat dibuat oleh Admin.');return;}
+  const state=document.getElementById('adminSchoolReportState');
+  const methods={rapor:'generateRaporSemuaSiswaPDF',pdf:'generateSchoolWideReportPDF',excel:'generateSchoolWideReportExcel'};
+  const method=methods[kind];if(!method)return;
+  const original=button?button.innerHTML:'';
+  const finish=()=>{if(button){button.disabled=false;button.classList.remove('is-loading');button.innerHTML=original;}};
+  if(button){button.disabled=true;button.classList.add('is-loading');button.innerHTML='<span class="admin-report-action-icon">◌</span><span><strong>Menyiapkan laporan…</strong><small>Mohon tunggu, data sedang diproses</small></span>';}
+  if(state)state.textContent='Mengambil data periode aktif dan menyusun laporan…';
+  try{
+    google.script.run.withSuccessHandler(res=>{
+      finish();
+      if(!res||res.status!=='success'||!res.data){const message=res?.message||'File laporan tidak berhasil dibuat.';if(state)state.textContent='Gagal membuat laporan: '+message;return;}
+      try{downloadBase64Guru(res.data,res.filename,res.mimeType||(kind==='excel'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/pdf'));if(state)state.textContent='Berhasil dibuat: '+res.filename;if(typeof showToastS7_==='function')showToastS7_('Laporan berhasil dibuat dan diunduh.','success');}
+      catch(downloadError){if(state)state.textContent='File berhasil disusun, tetapi unduhan gagal: '+(downloadError.message||downloadError);}
+    }).withFailureHandler(err=>{
+      finish();const message=err&&err.message?err.message:String(err||'Kesalahan tidak diketahui');
+      if(state)state.textContent='Gagal membuat laporan: '+message;
+      if(typeof showToastS7_==='function')showToastS7_(message,'error');else alert('Gagal membuat laporan: '+message);
+    })[method]();
+  }catch(error){finish();if(state)state.textContent='Gagal memulai laporan: '+(error.message||error);}
+}
+</script>
+
+<style id="beesmart-global-readable-theme-pwa-report-v11">
+:root{--bs-light-bg:#f3faf5;--bs-light-surface:#ffffff;--bs-light-surface-soft:#eaf7ef;--bs-light-ink:#173d2d;--bs-light-muted:#526b5e;--bs-light-line:#cfe4d7;--bs-light-accent:#087b53;--bs-dark-ink:#effff5;--bs-dark-muted:#bdd9ca}
+html{min-height:100%;-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+body.theme-light{--base-1:#f3faf5;--base-2:#f8fcf9;--base-3:#e5f4eb;--glass-bg:#fff;--glass-border:#cfe4d7;--text-main:#173d2d;--text-muted:#526b5e;--input-bg:#fff;--input-border:#c7dfd0;--header-bg:rgba(224,244,232,.76);background-color:#f3faf5!important;background-image:linear-gradient(135deg,#f5fbf7 0%,#f8fcf9 52%,#e8f6ed 100%)!important;color:#173d2d!important}
+body.theme-light::before{background:none!important}
+body.theme-light .glass-panel{background:#fff!important;border-color:#d5e9dc!important;color:#173d2d!important}
+body.theme-light .glass-header{background:rgba(220,242,229,.76)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;border:0!important;box-shadow:0 8px 28px rgba(18,73,47,.08)!important}
+body.theme-light .glass-footer,body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer{background:rgba(218,241,228,.78)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;border:0!important;box-shadow:0 -8px 28px rgba(18,73,47,.08)!important}
+body:not(.theme-light) .glass-header{background:rgba(7,65,46,.76)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;border:0!important;box-shadow:0 8px 28px rgba(0,20,13,.16)!important}
+body:not(.theme-light) .glass-footer,body:not(.theme-light):has(#viewAdmin:not(.hidden)) footer.glass-footer{background:rgba(7,65,46,.78)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;border:0!important;box-shadow:0 -8px 28px rgba(0,20,13,.16)!important}
+.glass-header{padding-top:env(safe-area-inset-top,0px)!important}
+.glass-footer{padding-bottom:calc(.625rem + env(safe-area-inset-bottom,0px))!important}
+body>main{min-height:calc(100dvh - var(--bs-admin-header-h,72px) - var(--bs-admin-footer-h,58px));padding-bottom:calc(var(--bs-admin-footer-h,58px) + env(safe-area-inset-bottom,0px) + 20px)!important}
+/* Mode terang: seluruh skala teks Tailwind berwarna terang dipetakan ke tinta yang kontras. */
+body.theme-light :is([class~="text-white"],[class*="text-slate-50"],[class*="text-slate-100"],[class*="text-slate-200"],[class*="text-slate-300"],[class*="text-slate-400"],[class*="text-gray-50"],[class*="text-gray-100"],[class*="text-gray-200"],[class*="text-gray-300"],[class*="text-gray-400"],[class*="text-zinc-100"],[class*="text-zinc-200"],[class*="text-neutral-100"],[class*="text-neutral-200"]){color:#243f32!important;opacity:1!important}
+body.theme-light :is([class*="text-yellow-"],[class*="text-amber-"]){color:#854d0e!important;opacity:1!important}
+body.theme-light :is([class*="text-emerald-"],[class*="text-green-"]){color:#087443!important;opacity:1!important}
+body.theme-light :is([class*="text-cyan-"],[class*="text-sky-"]){color:#075985!important;opacity:1!important}
+body.theme-light :is([class*="text-purple-"],[class*="text-violet-"]){color:#6b3fa0!important;opacity:1!important}
+body.theme-light :is([class*="text-pink-"],[class*="text-rose-"]){color:#a51d50!important;opacity:1!important}
+body.theme-light :is([class*="text-red-"]){color:#b42318!important;opacity:1!important}
+body.theme-light :is([class*="text-orange-"]){color:#9a3412!important;opacity:1!important}
+body.theme-light :is([class*="text-lime-"]){color:#3f6212!important;opacity:1!important}
+/* Tema gelap: teks utility gelap dipindahkan ke tinta terang; permukaan putih tetap memakai tinta gelap. */
+body:not(.theme-light) :is([class*="text-slate-900"],[class*="text-slate-800"],[class*="text-slate-700"],[class*="text-gray-900"],[class*="text-gray-800"],[class*="text-gray-700"],[class*="text-zinc-900"],[class*="text-zinc-800"]){color:#e2f5e9!important;opacity:1!important}
+body:not(.theme-light) :is([class*="text-yellow-"],[class*="text-amber-"]){color:#f3c969!important;opacity:1!important}
+body:not(.theme-light) :is(.bg-white,.bg-white\/90,.bg-slate-50,.bg-gray-50,.bg-emerald-50,.bg-sky-50) :is(h1,h2,h3,h4,h5,p,span,small,label,strong,li,td,th,[class*="text-white"],[class*="text-slate-"],[class*="text-gray-"]){color:#294b39!important;opacity:1!important}
+body:not(.theme-light) :is(.bg-white,.bg-white\/90,.bg-slate-50,.bg-gray-50,.bg-emerald-50,.bg-sky-50) :is([class*="text-yellow-"],[class*="text-amber-"]){color:#854d0e!important}
+body:not(.theme-light) :is(.bg-white,.bg-white\/90,.bg-slate-50,.bg-gray-50,.bg-emerald-50,.bg-sky-50) :is(.btn-modern,[class*="bg-emerald-600"],[class*="bg-green-600"],[class*="bg-blue-600"],[class*="bg-rose-600"]) :is(span,strong,small){color:#fff!important}
+body.theme-light #badgeCelebrationOverlay,body.theme-light #badgeCelebrationOverlay *{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.4)!important}
+body.theme-light .btn-modern,body.theme-light .btn-modern *{color:#fff!important}
+body.theme-light :is(input,textarea,select){color:#173d2d!important;background-color:#fff!important;border-color:#c7dfd0!important}
+body.theme-light :is(input,textarea)::placeholder{color:#718579!important;opacity:1!important}
+body.theme-light select option{color:#173d2d!important;background:#fff!important}
+body.theme-light :is(thead,th){background:#e8f5ed!important;color:#173d2d!important}
+body.theme-light td{color:#294b39!important}
+body.theme-light :is(.alert-warning,[class*="bg-amber-"],[class*="bg-yellow-"]){color:#75420a!important}
+body.theme-light :is(.alert-warning,[class*="bg-amber-"],[class*="bg-yellow-"]) :is(p,span,strong,small,label){color:#75420a!important}
+/* Tombol berwarna pekat tetap memakai teks putih demi kontras. */
+body.theme-light :is(.btn-modern,[class*="bg-emerald-600"],[class*="bg-green-600"],[class*="bg-blue-600"],[class*="bg-sky-600"],[class*="bg-rose-600"],[class*="bg-red-600"],[class*="bg-purple-600"],[class*="bg-indigo-600"]){color:#fff!important}
+body.theme-light :is(.btn-modern,[class*="bg-emerald-600"],[class*="bg-green-600"],[class*="bg-blue-600"],[class*="bg-sky-600"],[class*="bg-rose-600"],[class*="bg-red-600"],[class*="bg-purple-600"],[class*="bg-indigo-600"]) :is(span,strong,small){color:inherit!important}
+/* Permukaan terang pada workspace Admin harus memakai tinta gelap walaupun tema aplikasi gelap. */
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.glass-panel,article,form,section,.bg-white,.bg-white\/90,.bg-slate-50,.bg-emerald-50,.bg-emerald-50\/60,.bg-sky-50,.bg-sky-50\/70,.rounded-xl,.rounded-2xl){color:#173d2d}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.glass-panel,article,form,section,.bg-white,.bg-white\/90,.bg-slate-50,.bg-emerald-50,.bg-emerald-50\/60,.bg-sky-50,.bg-sky-50\/70,.rounded-xl,.rounded-2xl) :is(h1,h2,h3,h4,h5,p,span,small,label,strong,li,td,th){color:#294b39!important;opacity:1!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.glass-panel,article,form,section,.bg-white,.bg-white\/90,.bg-slate-50,.bg-emerald-50,.bg-emerald-50\/60,.bg-sky-50,.bg-sky-50\/70,.rounded-xl,.rounded-2xl) :is(h1,h2,h3,h4,h5,strong,label){color:#173d2d!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-yellow-300,.text-yellow-400,.text-amber-200,.text-amber-300){color:#854d0e!important}
+/* Tata letak laporan sekolah. */
+.admin-school-report-tools{display:grid;gap:14px;padding:18px;border-radius:22px;background:rgba(255,255,255,.82);border:1px solid rgba(15,90,61,.12);box-shadow:0 10px 28px rgba(15,65,45,.05)}
+.admin-school-report-note{display:grid;gap:4px;color:#173d2d}.admin-school-report-note strong{font-size:13px;font-weight:900;color:#087b53}.admin-school-report-note span{font-size:11px;line-height:1.65;color:#526b5e}
+.admin-school-report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-report-action{display:flex;align-items:center;gap:10px;min-width:0;min-height:76px;padding:13px;border:1px solid #d2e7da;border-radius:16px;background:#f8fcf9;color:#173d2d;text-align:left;transition:transform .18s,box-shadow .18s,border-color .18s}
+.admin-report-action:hover{transform:translateY(-2px);border-color:#80c7a1;box-shadow:0 8px 20px rgba(9,90,55,.09)}
+.admin-report-action-primary{background:linear-gradient(135deg,#087b53,#0b9664);border-color:#087b53;color:#fff}
+.admin-report-action-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(8,123,83,.11);color:#087b53;font-size:20px;font-weight:900}
+.admin-report-action-primary .admin-report-action-icon{background:rgba(255,255,255,.16);color:#fff}
+.admin-report-action>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.admin-report-action strong{font-size:11px;line-height:1.35;color:inherit;overflow-wrap:normal;word-break:normal}
+.admin-report-action small{font-size:9px;line-height:1.4;color:inherit;opacity:.78;white-space:normal}
+.admin-report-action-arrow{font-size:18px;color:inherit;flex:0 0 auto}
+.admin-school-report-state{font-size:10px;line-height:1.5;color:#526b5e;overflow-wrap:anywhere}
+body:not(.theme-light) .admin-school-report-tools{background:rgba(9,53,39,.82);border-color:rgba(110,231,183,.18)}
+body:not(.theme-light) .admin-school-report-note,body:not(.theme-light) .admin-school-report-note span,body:not(.theme-light) .admin-school-report-state{color:#d5eee0}
+body:not(.theme-light) .admin-school-report-note strong{color:#7ce0b2}
+body:not(.theme-light) .admin-report-action:not(.admin-report-action-primary){background:rgba(255,255,255,.07);border-color:rgba(167,243,208,.2);color:#effff5}
+body:not(.theme-light) .admin-report-action-icon{background:rgba(110,231,183,.14);color:#8ce6bb}
+body:not(.theme-light) .admin-report-action-primary{color:#fff}
+/* Kontrol ekspor dan tombol tidak boleh memecah satu kata menjadi beberapa baris. */
+#panel_guru_periode button[onclick*="bsExportPeriod"],#adminModuleMount button[onclick*="bsExportPeriod"]{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;min-width:62px!important;flex:0 0 auto!important}
+#viewAdmin button,#viewWaliKelas button,#viewGuru button{word-break:keep-all;overflow-wrap:normal;hyphens:none}
+/* Tombol solid pada panel terang tetap mempertahankan teks putih. */
+body.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button:is([class*="bg-emerald-600"],[class*="bg-green-600"],[class*="bg-blue-600"],[class*="bg-sky-600"],[class*="bg-rose-600"],[class*="bg-red-600"]),
+body.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button:is([class*="bg-emerald-600"],[class*="bg-green-600"],[class*="bg-blue-600"],[class*="bg-sky-600"],[class*="bg-rose-600"],[class*="bg-red-600"]) *{color:#fff!important}
+.admin-report-action:disabled{opacity:.68;cursor:wait;transform:none}
+.admin-report-action strong,.admin-report-action small{white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none}
+.admin-console .admin-report-heading h2{color:#173d2d!important}
+body:not(.theme-light) .admin-console .admin-report-heading h2{color:#f0fff5!important}
+@media(max-width:760px){.admin-school-report-actions{grid-template-columns:1fr}.admin-report-action{min-height:66px}}
+@media(max-width:420px){.admin-school-report-tools{padding:13px;border-radius:17px}.admin-report-action{padding:11px}.admin-report-action strong{font-size:12px}.admin-report-action small{font-size:10px}}
+@media(display-mode:standalone){html,body{min-height:100dvh}body>main{padding-bottom:calc(var(--bs-admin-footer-h,58px) + env(safe-area-inset-bottom,0px) + 26px)!important}.glass-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}}
 </style>
 
 </body>

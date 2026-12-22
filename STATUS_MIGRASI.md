@@ -90,3 +90,18 @@ Validasi lokal Tahap 34: `node --check` pada adapter dan modul siswa; pemeriksaa
 
 ### Batas pengujian
 Pemeriksaan lokal mencakup sintaks JavaScript dan integritas ZIP. Belum dilakukan uji transaksi live, RLS produksi, pembandingan jumlah siswa aktual, atau pembukaan hasil XLSX/PDF pada aplikasi pembaca.
+
+
+## Tahap 43 — tema kontras global, PWA viewport, dan laporan sekolah
+- [x] Tema terang global diselaraskan ke palet Admin BeeSmart: putih, mint, emerald, dan hijau tua; teks utility terang dipetakan ke warna tinta kontras, termasuk teks kuning/amber menjadi cokelat tua agar terbaca pada permukaan putih.
+- [x] Workspace Admin dengan kartu/panel terang pada mode gelap memaksa teks isi menjadi hijau gelap agar tidak terjadi teks mint pucat di atas kartu putih.
+- [x] Header dan footer memakai kaca transparan dengan blur, tint keluarga hijau, dan tanpa garis tepi tegas.
+- [x] Viewport menambahkan `viewport-fit=cover`, `100dvh`, safe-area padding, dan penyesuaian mode standalone agar area konten mengikuti tinggi perangkat.
+- [x] Bagian 03 Admin kini memiliki tombol cetak rapor seluruh siswa (PDF), rekap capaian sekolah (PDF), dan rekap sekolah (XLSX), terbatas untuk Admin dan memakai periode aktif.
+- [x] Rapor gabungan dibuat satu halaman per siswa; capaian rata-rata dan per habit dihitung terhadap seluruh hari kalender dalam periode aktif, termasuk hari tanpa pengisian sebagai 0. Siswa tanpa aktivitas tetap dicantumkan.
+- [x] Profil uji `contoh.siswa` dikecualikan dari dataset laporan agar tidak tercetak sebagai siswa sungguhan.
+- [x] Tombol Ekspor pada arsip periode dipaksa tetap satu baris.
+- [ ] Uji unduhan PDF/XLSX pada browser HP dan laptop, periksa seluruh halaman rapor, dan cocokkan angka dengan data Supabase produksi.
+- [ ] Uji mode terang/gelap pada semua role dan perangkat yang dipasang sebagai PWA/standalone.
+
+Validasi lokal Tahap 43: pemeriksaan sintaks adapter dan seluruh inline script HTML, serta integritas ZIP. Tidak ada uji transaksi live Supabase atau rendering browser produksi pada tahap ini.
