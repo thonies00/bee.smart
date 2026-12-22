@@ -637,14 +637,18 @@
       const s=db.schema('beesmart');
       const [pr,pc,cl]=await Promise.all([
         s.from('profiles').select('id,nama,nisn,username,role,status_siswa,angkatan,tanggal_keluar').eq('role','Siswa').order('nama'),
-        s.from('profile_classes').select('profile_id,class_id,is_active'),
+        s.from('profile_classes').select('profile_id,class_id,is_active,created_at'),
         s.from('classes').select('id,code,name,is_active').order('code')
       ]);
       if(pr.error) throw pr.error; if(pc.error) throw pc.error; if(cl.error) throw cl.error;
       return (pr.data||[]).map(p=>{
-        const active=(pc.data||[]).filter(m=>m.profile_id===p.id&&m.is_active);
-        const names=active.map(m=>{const c=(cl.data||[]).find(x=>x.id===m.class_id);return c?(c.name||c.code):null;}).filter(Boolean);
-        return {...p,kelas:names.join(', ')||'Belum ditempatkan',class_ids:active.map(m=>m.class_id)};
+        const memberships=(pc.data||[]).filter(m=>m.profile_id===p.id);
+        const active=memberships.filter(m=>m.is_active);
+        // Siswa nonaktif tetap dikelompokkan pada kelas terakhirnya agar tidak
+        // tampak sebagai siswa tanpa kelas; keanggotaan historis tidak diubah.
+        const directoryMemberships=active.length?active:memberships.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,1);
+        const names=directoryMemberships.map(m=>{const c=(cl.data||[]).find(x=>x.id===m.class_id);return c?(c.name||c.code):null;}).filter(Boolean);
+        return {...p,kelas:names.join(', ')||'Belum ditempatkan',class_ids:active.map(m=>m.class_id),directory_class_ids:directoryMemberships.map(m=>m.class_id)};
       });
     }
     if (method === 'getAdminClassOptions') {

@@ -3041,8 +3041,12 @@ function openAdminModule(key){
         <p id="adminStudentFormState" class="text-xs leading-relaxed text-slate-600" aria-live="polite">Tambah siswa membuat profil dan penempatan kelas. Akun login dibuat melalui modul akun terpisah.</p>
       </form>
       <section class="min-w-0"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Direktori siswa</h3><button type="button" onclick="loadAdminStudentDirectory()" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">Muat ulang</button></div>
-      <input id="adminStudentSearch" oninput="renderAdminStudentRows()" placeholder="Cari nama, NISN, username, atau kelas…" class="mb-3 w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-900">
-      <div id="adminStudentList" class="space-y-2"><p class="text-sm text-slate-500">Memuat direktori siswa…</p></div><p id="adminStudentListState" class="mt-3 text-xs text-slate-500" aria-live="polite"></p></section></div>`;
+      <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_220px]">
+        <input id="adminStudentSearch" oninput="renderAdminStudentRows()" placeholder="Cari nama, NISN, atau username…" class="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-900">
+        <select id="adminStudentClassFilter" onchange="renderAdminStudentRows()" class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900"><option value="">Semua kelas</option></select>
+      </div>
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span class="text-xs text-slate-500">Daftar dikelompokkan berdasarkan kelas aktif.</span><button type="button" onclick="setAdminStudentGroupsOpen(true)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Buka semua kelas</button><button type="button" onclick="setAdminStudentGroupsOpen(false)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Tutup semua kelas</button></div>
+      <div id="adminStudentList" class="space-y-3"><p class="text-sm text-slate-500">Memuat direktori siswa…</p></div><p id="adminStudentListState" class="mt-3 text-xs text-slate-500" aria-live="polite"></p></section></div>`;
     loadAdminStudentDirectory(); loadAdminStudentClassOptions(); return;
   }
   if(key==='habit'){
@@ -3109,8 +3113,10 @@ function adminStudentCall(method,payload,success,failure){
 function loadAdminStudentClassOptions(){
   adminStudentCall('getAdminClassOptions',undefined,rows=>{
     S7_ADMIN_STUDENT_CLASSES=rows||[];
-    const select=document.getElementById('adminStudentClass'); if(!select)return;
-    select.innerHTML='<option value="">Pilih kelas</option>'+S7_ADMIN_STUDENT_CLASSES.map(c=>`<option value="${escapeHtmlGuru(c.id)}">${escapeHtmlGuru(c.name||c.code)}</option>`).join('');
+    const select=document.getElementById('adminStudentClass');
+    if(select) select.innerHTML='<option value="">Pilih kelas</option>'+S7_ADMIN_STUDENT_CLASSES.map(c=>`<option value="${escapeHtmlGuru(c.id)}">${escapeHtmlGuru(c.name||c.code)}</option>`).join('');
+    const filter=document.getElementById('adminStudentClassFilter');
+    if(filter){const previous=filter.value;filter.innerHTML='<option value="">Semua kelas</option>'+S7_ADMIN_STUDENT_CLASSES.map(c=>`<option value="${escapeHtmlGuru(c.id)}">${escapeHtmlGuru(c.code||c.name)} · ${escapeHtmlGuru(c.name||c.code)}</option>`).join('');if(S7_ADMIN_STUDENT_CLASSES.some(c=>c.id===previous))filter.value=previous;renderAdminStudentRows();}
   },e=>{const state=document.getElementById('adminStudentFormState');if(state)state.textContent=e.message||String(e);});
 }
 function loadAdminStudentDirectory(){
@@ -3119,12 +3125,30 @@ function loadAdminStudentDirectory(){
     e=>{if(host)host.innerHTML=`<p class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">${escapeHtmlGuru(e.message||String(e))}</p>`;});
 }
 function renderAdminStudentRows(){
-  const host=document.getElementById('adminStudentList'); if(!host)return;
+  const host=document.getElementById('adminStudentList');if(!host)return;
   const q=String(document.getElementById('adminStudentSearch')?.value||'').toLowerCase().trim();
-  const rows=S7_ADMIN_STUDENTS.filter(s=>[s.nama,s.nisn,s.username,s.kelas,s.status_siswa].some(v=>String(v||'').toLowerCase().includes(q)));
-  host.innerHTML=rows.map(s=>`<article class="rounded-xl border border-slate-200 bg-white p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">${escapeHtmlGuru(s.nama||'Tanpa nama')}</div><div class="text-xs text-slate-500 mt-1">NISN: ${escapeHtmlGuru(s.nisn||'—')} · Username: ${escapeHtmlGuru(s.username||'—')}</div><div class="text-xs text-slate-500 mt-1">Kelas: ${escapeHtmlGuru(s.kelas||'Belum ditempatkan')} · Angkatan: ${escapeHtmlGuru(s.angkatan||'—')}</div><span class="inline-flex mt-2 rounded-full px-2 py-1 text-[10px] font-bold ${s.status_siswa==='Aktif'?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${escapeHtmlGuru(s.status_siswa||'—')}</span></div><div class="flex flex-wrap gap-2 shrink-0"><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminStudent('${s.id}')">Edit</button>${s.status_siswa==='Aktif'?`<button type="button" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800" onclick="moveAdminStudent('${s.id}')">Pindah kelas</button><button type="button" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700" onclick="deactivateAdminStudent('${s.id}')">Nonaktifkan</button>`:`<button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="reactivateAdminStudent('${s.id}')">Aktifkan</button>`}</div></article>`).join('')||'<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tidak ada siswa yang cocok.</p>';
-  const state=document.getElementById('adminStudentListState');if(state)state.textContent=`Menampilkan ${rows.length} dari ${S7_ADMIN_STUDENTS.length} siswa.`;
+  const selectedClass=String(document.getElementById('adminStudentClassFilter')?.value||'');
+  const classById=new Map(S7_ADMIN_STUDENT_CLASSES.map(c=>[String(c.id),c]));
+  const matches=S7_ADMIN_STUDENTS.filter(s=>{
+    const text=[s.nama,s.nisn,s.username,s.kelas,s.status_siswa].some(v=>String(v||'').toLowerCase().includes(q));
+    const memberships=Array.isArray(s.directory_class_ids)?s.directory_class_ids.map(String):(Array.isArray(s.class_ids)?s.class_ids.map(String):[]);
+    const inClass=!selectedClass||memberships.includes(selectedClass);
+    return text&&inClass;
+  });
+  const groups=new Map();
+  matches.forEach(s=>{
+    const sourceIds=Array.isArray(s.directory_class_ids)?s.directory_class_ids:(Array.isArray(s.class_ids)?s.class_ids:[]);
+    const ids=sourceIds.map(String).filter(id=>classById.has(id));
+    if(!ids.length){const key='__unassigned__';if(!groups.has(key))groups.set(key,{label:'Belum ditempatkan',code:'ZZZ',students:[]});groups.get(key).students.push(s);return;}
+    ids.forEach(id=>{const c=classById.get(id);if(!groups.has(id))groups.set(id,{label:c.name||c.code,code:c.code||c.name,students:[]});groups.get(id).students.push(s);});
+  });
+  const sorted=[...groups.entries()].sort((a,b)=>a[1].code.localeCompare(b[1].code,'id'));
+  const studentCard=s=>`<article class="rounded-xl border border-slate-200 bg-white p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">${escapeHtmlGuru(s.nama||'Tanpa nama')}</div><div class="text-xs text-slate-500 mt-1">NISN: ${escapeHtmlGuru(s.nisn||'—')} · Username: ${escapeHtmlGuru(s.username||'—')}</div><div class="text-xs text-slate-500 mt-1">Angkatan: ${escapeHtmlGuru(s.angkatan||'—')}</div><span class="inline-flex mt-2 rounded-full px-2 py-1 text-[10px] font-bold ${s.status_siswa==='Aktif'?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${escapeHtmlGuru(s.status_siswa||'—')}</span></div><div class="flex flex-wrap gap-2 shrink-0"><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminStudent('${s.id}')">Edit</button>${s.status_siswa==='Aktif'?`<button type="button" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800" onclick="moveAdminStudent('${s.id}')">Pindah kelas</button><button type="button" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700" onclick="deactivateAdminStudent('${s.id}')">Nonaktifkan</button>`:`<button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="reactivateAdminStudent('${s.id}')">Aktifkan</button>`}</div></article>`;
+  host.innerHTML=sorted.map(([id,g])=>`<details class="admin-student-class-group overflow-hidden rounded-2xl border border-emerald-100 bg-emerald-50/40" open><summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3"><span class="min-w-0"><span class="block text-sm font-black text-slate-800">${escapeHtmlGuru(g.label)}</span><span class="mt-0.5 block text-[11px] font-semibold text-slate-500">${id==='__unassigned__'?'Perlu penempatan kelas':'Kode '+escapeHtmlGuru(g.code)}</span></span><span class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">${g.students.length} siswa</span></summary><div class="space-y-2 border-t border-emerald-100 p-3">${g.students.sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id')).map(studentCard).join('')}</div></details>`).join('')||'<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tidak ada siswa yang cocok pada kelas atau pencarian tersebut.</p>';
+  const state=document.getElementById('adminStudentListState');if(state)state.textContent=`Menampilkan ${matches.length} siswa unik dari ${S7_ADMIN_STUDENTS.length} siswa · ${sorted.length} kelompok kelas. Siswa dengan lebih dari satu keanggotaan aktif muncul pada setiap kelas terkait.`;
 }
+function setAdminStudentGroupsOpen(open){document.querySelectorAll('#adminStudentList details.admin-student-class-group').forEach(el=>{el.open=!!open;});}
+
 function resetAdminStudentForm(){
   const f=document.getElementById('adminStudentForm');if(!f)return;f.reset();
   document.getElementById('adminStudentProfileId').value='';
