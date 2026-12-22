@@ -3017,7 +3017,19 @@ function openAdminModule(key){
   }
 
   if(key==='students'){
-    mount.innerHTML=`<div class="grid grid-cols-1 xl:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.5fr)] gap-5">
+    mount.innerHTML=`<section class="mb-5 rounded-2xl border border-sky-200 bg-sky-50/70 p-4 md:p-5">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div><h3 class="font-black text-slate-800">Impor siswa massal dari Excel</h3><p class="mt-1 text-sm text-slate-600">Masukkan banyak siswa sekaligus. Impor membuat profil dan penempatan kelas, bukan akun login.</p></div>
+        <button type="button" onclick="downloadAdminStudentTemplate()" class="rounded-xl border border-sky-300 bg-white px-4 py-3 text-sm font-bold text-sky-800">⬇ Unduh template Excel</button>
+      </div>
+      <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <label class="block text-sm font-bold text-slate-700">Pilih file Excel (.xlsx, .xls, .csv)<input id="adminStudentImportFile" type="file" accept=".xlsx,.xls,.csv" class="mt-1 block w-full rounded-xl border border-sky-200 bg-white p-3 text-sm"></label>
+        <button type="button" id="adminStudentImportBtn" onclick="previewAdminStudentImport()" class="rounded-xl bg-sky-700 px-5 py-3 text-sm font-black text-white">Periksa file</button>
+      </div>
+      <div id="adminStudentImportPreview" class="mt-3 text-sm text-slate-600" aria-live="polite">Unduh template, isi satu siswa per baris, lalu periksa file sebelum mengimpor.</div>
+      <div id="adminStudentImportResult" class="mt-3 hidden" aria-live="polite"></div>
+    </section>
+    <div class="grid grid-cols-1 xl:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.5fr)] gap-5">
       <form id="adminStudentForm" class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5 space-y-3" onsubmit="saveAdminStudent(event)">
         <h3 id="adminStudentFormTitle" class="font-black text-slate-800">Tambah siswa</h3><input type="hidden" id="adminStudentProfileId">
         <label class="block text-sm font-bold text-slate-700">Nama lengkap<input id="adminStudentName" required maxlength="160" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"></label>
@@ -3038,6 +3050,55 @@ function openAdminModule(key){
     google.script.run.withSuccessHandler(rows=>{const host=document.getElementById('adminHabitConfigList');if(!host)return;host.innerHTML=(rows||[]).map(h=>`<div class="admin-habit-row"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><small class="text-slate-500">${escapeHtmlGuru(h.id)} · ${(h.options?.length||0)} pilihan jawaban · skor maks ${h.maxScore??0}</small></div><span class="inline-flex w-fit rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">TERDAFTAR</span></div>`).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';}).withFailureHandler(e=>{const host=document.getElementById('adminHabitConfigList');if(host)host.textContent=e.message||String(e);}).getHabitConfig();
   }
 }
+
+let S7_ADMIN_IMPORT_ROWS = [];
+function downloadAdminStudentTemplate(){
+  if(typeof XLSX==='undefined'){alert('Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.');return;}
+  const rows=[['Nama Lengkap','NISN','Username','Angkatan','Kode Kelas'],['Contoh Nama Siswa','0000000000','contoh.siswa','2026','VII-E']];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:18},{wch:24},{wch:14},{wch:16}];
+  ws['!autofilter']={ref:'A1:E2'};
+  const guide=XLSX.utils.aoa_to_sheet([['PETUNJUK PENGISIAN'],['Satu baris untuk satu siswa. Hapus baris contoh sebelum mengunggah.'],['Nama Lengkap, NISN, Username, Angkatan, dan Kode Kelas wajib diisi.'],['NISN dan Username harus unik. Jangan menambahkan akun login pada file ini.'],['Kode Kelas harus sama dengan kode kelas yang terdaftar di BeeSmart, misalnya VII-E.'],['Impor hanya membuat profil siswa dan keanggotaan kelas.']]);guide['!cols']=[{wch:110}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data Siswa');XLSX.utils.book_append_sheet(wb,guide,'Petunjuk');XLSX.writeFile(wb,'Template_Impor_Siswa_BeeSmart.xlsx');
+}
+function normalizeAdminStudentHeader(v){return String(v||'').toLowerCase().trim().replace(/[ _-]+/g,'').replace(/[^a-z0-9]/g,'');}
+function previewAdminStudentImport(){
+  const file=document.getElementById('adminStudentImportFile')?.files?.[0],host=document.getElementById('adminStudentImportPreview'),btn=document.getElementById('adminStudentImportBtn');
+  if(!file){if(host)host.textContent='Pilih file Excel terlebih dahulu.';return;}
+  if(typeof XLSX==='undefined'){if(host)host.textContent='Pustaka Excel belum termuat. Periksa koneksi internet.';return;}
+  if(btn){btn.disabled=true;btn.textContent='Membaca file…';}
+  const reader=new FileReader();reader.onload=()=>{try{
+    const wb=XLSX.read(reader.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];if(!ws)throw new Error('Lembar Data Siswa tidak ditemukan.');
+    const matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});if(matrix.length<2)throw new Error('File belum berisi baris data.');
+    const headers=matrix[0].map(normalizeAdminStudentHeader),find=(...names)=>names.map(normalizeAdminStudentHeader).map(n=>headers.indexOf(n)).find(i=>i>=0);
+    const ix={nama:find('Nama Lengkap','Nama','nama_lengkap'),nisn:find('NISN'),username:find('Username'),angkatan:find('Angkatan','Tahun Angkatan'),kelas:find('Kode Kelas','Kelas','KodeKelas')};
+    const missing=Object.entries(ix).filter(([,v])=>v===undefined).map(([k])=>k);
+    if(missing.length)throw new Error('Kolom wajib tidak ditemukan: '+missing.join(', ')+'. Gunakan template BeeSmart.');
+    const rows=[];matrix.slice(1).forEach((r,i)=>{const x={nama:String(r[ix.nama]||'').trim(),nisn:String(r[ix.nisn]||'').trim(),username:String(r[ix.username]||'').trim(),angkatan:String(r[ix.angkatan]||'').trim(),kode_kelas:String(r[ix.kelas]||'').trim().toUpperCase(),baris_excel:i+2};if(!x.nama&&!x.nisn&&!x.username&&!x.angkatan&&!x.kode_kelas)return;rows.push(x);});
+    if(!rows.length)throw new Error('Tidak ada baris siswa yang dapat diimpor.');
+    if(rows.length>500)throw new Error('Maksimal 500 siswa per sekali impor. Bagi file menjadi beberapa bagian.');
+    const dupN=new Set(),dupU=new Set();rows.forEach(x=>{const n=x.nisn.toLowerCase(),u=x.username.toLowerCase();x.validasi=[];if(!x.nama)x.validasi.push('Nama kosong');if(!x.nisn)x.validasi.push('NISN kosong');if(!x.username)x.validasi.push('Username kosong');if(!x.angkatan)x.validasi.push('Angkatan kosong');if(!x.kode_kelas)x.validasi.push('Kode kelas kosong');if(n&&dupN.has(n))x.validasi.push('NISN ganda dalam file');if(u&&dupU.has(u))x.validasi.push('Username ganda dalam file');if(n)dupN.add(n);if(u)dupU.add(u);});
+    S7_ADMIN_IMPORT_ROWS=rows;const invalid=rows.filter(x=>x.validasi.length).length;
+    host.innerHTML=`<div class="rounded-xl border border-slate-200 bg-white p-3"><b>${rows.length} baris siswa ditemukan.</b><span class="ml-2 text-emerald-700">${rows.length-invalid} lolos pemeriksaan awal</span><span class="ml-2 text-rose-700">${invalid} perlu diperbaiki</span><div class="mt-3 max-h-52 overflow-auto"><table class="w-full text-left text-xs"><thead><tr><th class="p-2">Baris</th><th class="p-2">Nama</th><th class="p-2">NISN</th><th class="p-2">Kelas</th><th class="p-2">Validasi</th></tr></thead><tbody>${rows.slice(0,100).map(x=>`<tr class="border-t"><td class="p-2">${x.baris_excel}</td><td class="p-2">${escapeHtmlGuru(x.nama)}</td><td class="p-2">${escapeHtmlGuru(x.nisn)}</td><td class="p-2">${escapeHtmlGuru(x.kode_kelas)}</td><td class="p-2 ${x.validasi.length?'text-rose-700':'text-emerald-700'}">${x.validasi.length?escapeHtmlGuru(x.validasi.join(', ')):'Siap'}</td></tr>`).join('')}</tbody></table></div>${rows.length>100?'<p class="mt-2 text-xs text-slate-500">Pratinjau dibatasi 100 baris pertama.</p>':''}</div>`;
+    const result=document.getElementById('adminStudentImportResult');if(result)result.classList.add('hidden');
+    if(btn){btn.textContent='Impor '+(rows.length-invalid)+' siswa valid';btn.disabled=rows.length===invalid;btn.onclick=runAdminStudentImport;}
+  }catch(e){S7_ADMIN_IMPORT_ROWS=[];if(host)host.textContent=e.message||String(e);if(btn){btn.textContent='Periksa file';btn.onclick=previewAdminStudentImport;btn.disabled=false;}}};
+  reader.onerror=()=>{if(host)host.textContent='File gagal dibaca.';};reader.readAsArrayBuffer(file);
+}
+function runAdminStudentImport(){
+  const valid=S7_ADMIN_IMPORT_ROWS.filter(x=>!x.validasi.length);if(!valid.length){alert('Tidak ada baris valid untuk diimpor.');return;}
+  const classes=S7_ADMIN_STUDENT_CLASSES,unknown=valid.filter(x=>!classes.some(c=>String(c.code||'').toUpperCase()===x.kode_kelas));
+  if(unknown.length){const host=document.getElementById('adminStudentImportPreview');host.insertAdjacentHTML('beforeend',`<p class="mt-2 text-rose-700">Kode kelas tidak dikenal: ${escapeHtmlGuru([...new Set(unknown.map(x=>x.kode_kelas))].join(', '))}. Periksa kode kelas atau muat ulang pilihan kelas.</p>`);return;}
+  if(!confirm(`Impor ${valid.length} siswa ke BeeSmart? Baris yang gagal akan dilaporkan; data lama tidak dihapus.`))return;
+  const btn=document.getElementById('adminStudentImportBtn'),host=document.getElementById('adminStudentImportResult');if(btn){btn.disabled=true;btn.textContent='Mengimpor…';}
+  const payload=valid.map(x=>({nama:x.nama,nisn:x.nisn,username:x.username,angkatan:x.angkatan,kode_kelas:x.kode_kelas,baris_excel:x.baris_excel}));
+  adminStudentCall('adminImporSiswaMassal',payload,result=>{
+    if(host){host.classList.remove('hidden');const errors=result?.errors||[];host.innerHTML=`<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><b class="text-emerald-900">Impor selesai</b><div class="mt-2 grid grid-cols-3 gap-2 text-center"><div><strong class="block text-xl">${Number(result?.berhasil||0)}</strong><span class="text-xs">Berhasil</span></div><div><strong class="block text-xl">${Number(result?.gagal||0)}</strong><span class="text-xs">Gagal</span></div><div><strong class="block text-xl">${valid.length}</strong><span class="text-xs">Diproses</span></div></div>${errors.length?`<div class="mt-3 max-h-48 overflow-auto rounded-lg bg-white p-3 text-xs">${errors.map(e=>`<p>Baris ${e.baris_excel}: ${escapeHtmlGuru(e.pesan)}</p>`).join('')}</div><button type="button" class="mt-3 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-bold" onclick="downloadAdminStudentImportErrors()">Unduh laporan kesalahan</button>`:''}</div>`;}
+    if(btn){btn.disabled=false;btn.textContent='Periksa file';btn.onclick=previewAdminStudentImport;}
+    S7_ADMIN_IMPORT_ERRORS=errors;loadAdminStudentDirectory();
+  },e=>{if(host){host.classList.remove('hidden');host.textContent='Impor gagal: '+(e.message||String(e));}if(btn){btn.disabled=false;btn.textContent='Impor ulang';}});
+}
+let S7_ADMIN_IMPORT_ERRORS=[];
+function downloadAdminStudentImportErrors(){if(typeof XLSX==='undefined'||!S7_ADMIN_IMPORT_ERRORS.length)return;const rows=[['Baris Excel','Pesan Kesalahan'],...S7_ADMIN_IMPORT_ERRORS.map(x=>[x.baris_excel,x.pesan])];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Kesalahan');XLSX.writeFile(wb,'Laporan_Kesalahan_Impor_Siswa.xlsx');}
 
 let S7_ADMIN_STUDENTS = [];
 let S7_ADMIN_STUDENT_CLASSES = [];
