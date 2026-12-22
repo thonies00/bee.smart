@@ -1239,12 +1239,11 @@ function loadSpecificChartPub() {
               <h1 id="adminModuleTitle">Administrasi Sekolah</h1>
               <p>Kelola data dan pengaturan sekolah dalam satu ruang kerja.</p>
             </div>
-            <button type="button" class="admin-workspace-back" onclick="closeAdminModule()" aria-label="Kembali ke halaman utama Admin">← Kembali</button>
           </div>
           <div id="adminModuleMount" class="space-y-4"></div>
         </section>
 
-        <section class="admin-report-banner"><div class="admin-report-mark">↗</div><div><div class="admin-section-kicker">03 / SCHOOL-WIDE REPORT</div><h2>Laporan habit seluruh sekolah</h2><p>Ekspor rapor siswa lintas kelas, rekap per kelas, dan ringkasan capaian sekolah dalam PDF maupun Excel.</p><span class="admin-report-state">MODUL LAPORAN DIJADWALKAN PADA TAHAP BERIKUTNYA</span></div></section>
+        <section class="admin-section-head admin-report-heading"><div><div class="admin-section-kicker">03 / SCHOOL-WIDE REPORT</div><h2>Laporan habit seluruh sekolah</h2><p>Ekspor rapor siswa lintas kelas, rekap per kelas, dan ringkasan capaian sekolah dalam PDF maupun Excel.</p><span class="admin-report-state">MODUL LAPORAN DIJADWALKAN PADA TAHAP BERIKUTNYA</span></div><span class="admin-section-index">03</span></section>
         <footer class="admin-footnote"><span>ADMIN IDENTITY PROTECTED</span><p>Seluruh modul administrasi akan menggunakan otorisasi server. Menu yang masih dalam tahap pengembangan ditampilkan sebagai informasi dan belum dapat dijalankan.</p></footer>
       </div>
     </section>
@@ -6985,6 +6984,98 @@ body.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount #a
  #viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card{min-height:122px!important;padding:12px!important}
 }
 @media(max-width:350px){#viewAdmin.admin-console.admin-module-open #adminClassDirectory{grid-template-columns:1fr!important}}
+</style>
+
+
+
+<style id="beesmart-admin-glass-no-edge-v9">
+/* V9: kaca header/footer tanpa outline; tint berbeda tipis dari kanvas, tetap satu keluarga warna. */
+body:has(#viewAdmin:not(.hidden)) header.glass-header,
+body.bs-admin-monitoring-session header.glass-header{
+  background:rgba(7,55,40,.72)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+  border:0!important;outline:0!important;
+  box-shadow:none!important;
+}
+body.theme-light:has(#viewAdmin:not(.hidden)) header.glass-header,
+body.theme-light.bs-admin-monitoring-session header.glass-header{
+  background:rgba(226,244,233,.78)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+  border:0!important;outline:0!important;
+  box-shadow:none!important;
+}
+body:has(#viewAdmin:not(.hidden)) footer.glass-footer,
+body.bs-admin-monitoring-session footer.glass-footer{
+  background:rgba(5,48,37,.76)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+  border:0!important;outline:0!important;
+  box-shadow:none!important;color:#e8fff1!important;
+}
+body:has(#viewAdmin:not(.hidden)) footer.glass-footer *,
+body.bs-admin-monitoring-session footer.glass-footer *{color:#e8fff1!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer,
+body.theme-light.bs-admin-monitoring-session footer.glass-footer{
+  background:rgba(218,239,226,.82)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+  border:0!important;outline:0!important;
+  box-shadow:none!important;color:#244b38!important;
+}
+body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer *,
+body.theme-light.bs-admin-monitoring-session footer.glass-footer *{color:#244b38!important}
+
+/* Header modul tetap memiliki kontras yang baik pada kedua tema. */
+body:has(#viewAdmin:not(.hidden)) #appHeaderTitle,
+body:has(#viewAdmin:not(.hidden)) #txtUserNama,
+body.bs-admin-monitoring-session #appHeaderTitle,
+body.bs-admin-monitoring-session #txtUserNama{color:#f3fff7!important}
+body:has(#viewAdmin:not(.hidden)) #appHeaderSub,
+body.bs-admin-monitoring-session #appHeaderSub{color:#a7f3d0!important}
+body:has(#viewAdmin:not(.hidden)) #txtUserRole,
+body.bs-admin-monitoring-session #txtUserRole{color:#6ee7b7!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) #appHeaderTitle,
+body.theme-light:has(#viewAdmin:not(.hidden)) #txtUserNama,
+body.theme-light.bs-admin-monitoring-session #appHeaderTitle,
+body.theme-light.bs-admin-monitoring-session #txtUserNama{color:#173d2d!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) #appHeaderSub,
+body.theme-light.bs-admin-monitoring-session #appHeaderSub,
+body.theme-light:has(#viewAdmin:not(.hidden)) #txtUserRole,
+body.theme-light.bs-admin-monitoring-session #txtUserRole{color:#087b53!important}
+
+/* Modul tidak lagi menyediakan tombol kembali di dalam halaman; navigasi memakai tombol Back perangkat. */
+#viewAdmin.admin-console.admin-module-open .admin-module-heading{display:block!important;position:relative!important}
+#viewAdmin.admin-console.admin-module-open .admin-workspace-back{display:none!important}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading-copy{width:100%!important;max-width:100%!important}
+#viewAdmin.admin-console.admin-module-open .admin-module-heading{padding-right:0!important}
+@media(max-width:640px){
+ #viewAdmin.admin-console.admin-module-open #adminModulePage>.admin-module-heading{align-items:stretch!important;gap:0!important}
+}
+
+/* Bagian 03 menggunakan bahasa visual yang sama dengan heading bagian 01 dan 02. */
+#viewAdmin.admin-console .admin-report-heading{
+  display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:14px!important;
+  margin:7px 2px 0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#viewAdmin.admin-console .admin-report-heading>div:first-child{min-width:0!important}
+#viewAdmin.admin-console .admin-report-heading .admin-section-kicker{display:block!important}
+#viewAdmin.admin-console .admin-report-heading h2{font-size:clamp(19px,3vw,25px)!important;font-weight:850!important;letter-spacing:-.04em!important;color:#153c2c!important;margin:5px 0!important}
+#viewAdmin.admin-console .admin-report-heading p{font-size:11px!important;line-height:1.65!important;color:#6b8176!important;margin:0!important}
+#viewAdmin.admin-console .admin-report-heading .admin-section-index{display:block!important;flex:0 0 auto!important;font-size:34px!important;line-height:1!important;font-weight:900!important;color:rgba(16,120,75,.20)!important}
+#viewAdmin.admin-console .admin-report-heading .admin-report-state{display:inline-block!important;margin-top:9px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#72877b!important;font-size:9px!important;font-weight:850!important;letter-spacing:.08em!important}
+body:not(.theme-light) #viewAdmin.admin-console .admin-report-heading h2{color:#f0fff5!important}
+body:not(.theme-light) #viewAdmin.admin-console .admin-report-heading p{color:#c5e3d2!important}
+body:not(.theme-light) #viewAdmin.admin-console .admin-report-heading .admin-section-index{color:rgba(94,220,174,.48)!important}
+body:not(.theme-light) #viewAdmin.admin-console .admin-report-heading .admin-report-state{color:#9bcbb2!important}
+@media(max-width:640px){
+ #viewAdmin.admin-console .admin-report-heading{gap:10px!important;margin-top:6px!important}
+ #viewAdmin.admin-console .admin-report-heading h2{font-size:19px!important}
+ #viewAdmin.admin-console .admin-report-heading p{font-size:10px!important}
+ #viewAdmin.admin-console .admin-report-heading .admin-section-index{font-size:27px!important}
+}
 </style>
 
 </body>
