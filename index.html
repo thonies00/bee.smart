@@ -3324,7 +3324,7 @@ function loadOverallChartGuru() {
     const trend = document.getElementById('chartGuruOverall_trend');
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
     renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#a855f7' : '#ec4899');
-  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfOverall, 'all', f));
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfOverall, 'all', f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase()==='admin' && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null)));
 }
 function loadSpecificChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
@@ -3334,7 +3334,7 @@ function loadSpecificChartGuru() {
     const trend = document.getElementById('chartGuruSpecific_trend');
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
     renderStockbitLineChart('chartGuruSpecific', res.labels, res.data, res.isUp ? '#06b6d4' : '#ec4899');
-  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfSpecific, hId, f));
+  }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfSpecific, hId, f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase()==='admin' && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null)));
 }
 function onGuruSiswaSelected() { guruChartsDirty = true; fetchGuruDashboardData(); if (!document.getElementById('panel_guru_analitik').classList.contains('hidden')) setTimeout(() => loadGuruChartsIfNeeded(true), 180); }
 function submitBatchPresensi() {
