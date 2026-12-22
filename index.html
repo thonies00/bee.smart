@@ -2976,7 +2976,8 @@ function loadGuruChartsIfNeeded(force) {
   if (document.getElementById('panel_guru_analitik').classList.contains('hidden')) return;
   const key = [guruTfOverall, guruTfSpecific,
     document.getElementById('guruSelectSiswa').value || 'all',
-    document.getElementById('selectHabitForChartGuru').value || 'all', S7_ADMIN_SELECTED_PERIOD_ID || 'active'].join('|');
+    document.getElementById('selectHabitForChartGuru').value || 'all',
+    S7_ADMIN_SELECTED_CLASS?.id || 'wali', S7_ADMIN_SELECTED_PERIOD_ID || 'active'].join('|');
   if (!force && !guruChartsDirty && guruChartLoadedKey === key) return;
   guruChartLoadedKey = key;
   guruChartsDirty = false;
@@ -2995,7 +2996,7 @@ async function loadAdminMonitorPeriods(){
  fetchGuruDashboardData();
  }catch(e){select.innerHTML='<option value="">Gagal memuat periode</option>';showToastS7_('Daftar periode tidak dapat dimuat: '+(e.message||String(e)),'error');}
 }
-function onAdminMonitorPeriodChange(){const select=document.getElementById('adminMonitorPeriod');S7_ADMIN_SELECTED_PERIOD_ID=select?select.value:'';const date=document.getElementById('guruFilterDate');if(date&&S7_ADMIN_SELECTED_PERIOD_ID){const opt=select.options[select.selectedIndex];/* tanggal akan dibatasi server sesuai periode */}fetchGuruDashboardData();}
+function onAdminMonitorPeriodChange(){const select=document.getElementById('adminMonitorPeriod');S7_ADMIN_SELECTED_PERIOD_ID=select?select.value:'';const date=document.getElementById('guruFilterDate');if(date&&S7_ADMIN_SELECTED_PERIOD_ID){const opt=select.options[select.selectedIndex];/* tanggal akan dibatasi server sesuai periode */}guruChartsDirty=true;guruChartLoadedKey='';fetchGuruDashboardData();}
 let S7_ADMIN_CLASS_LIST_LOADING = false;
 const S7_ADMIN_MODULE_ORIGINS = {};
 function openAdminModule(key){
@@ -3332,7 +3333,7 @@ function changeChartTimeframeGuru(type, tf, btnId) {
 function loadOverallChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
   const badge = document.getElementById('lblGChartScope'); if (badge) badge.innerText = f ? 'Siswa' : 'Kelas';
-  const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all'].join('|');
+  const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all', S7_ADMIN_SELECTED_CLASS?.id || 'wali', S7_ADMIN_SELECTED_PERIOD_ID || 'active'].join('|');
   s7LoadChartStaleWhileRefresh_(key, res => {
     const trend = document.getElementById('chartGuruOverall_trend');
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-purple-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
@@ -3342,7 +3343,7 @@ function loadOverallChartGuru() {
 function loadSpecificChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
   const hId = document.getElementById('selectHabitForChartGuru').value || 'all';
-  const key = ['guru', s7CurrentSessionKey_(), 'habit', guruTfSpecific, hId, f || 'all'].join('|');
+  const key = ['guru', s7CurrentSessionKey_(), 'habit', guruTfSpecific, hId, f || 'all', S7_ADMIN_SELECTED_CLASS?.id || 'wali', S7_ADMIN_SELECTED_PERIOD_ID || 'active'].join('|');
   s7LoadChartStaleWhileRefresh_(key, res => {
     const trend = document.getElementById('chartGuruSpecific_trend');
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-cyan-400':'text-pink-400'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
