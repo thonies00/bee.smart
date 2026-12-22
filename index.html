@@ -765,6 +765,73 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
 @media(max-width:370px){.admin-console .admin-management-grid{grid-template-columns:1fr!important}.admin-console .admin-module-card{min-height:unset!important}}
 </style>
 
+
+<style id="beesmart-admin-layout-fix-v1">
+/* Fix 22-12-2026: hilangkan bidang hijau terpisah pada workspace Admin.
+   Latar mengikuti halaman aplikasi; panel modul tetap memiliki kartu masing-masing. */
+.admin-console.admin-module-open #adminModulePage{
+  background:transparent!important;
+  color:inherit!important;
+}
+.admin-console.admin-module-open #adminModulePage::before,
+.admin-console.admin-module-open #adminModulePage::after{content:none!important;display:none!important}
+/* Kartu pintasan Daftar Kelas: beri ruang nyata untuk deskripsi dan tombol. */
+.admin-console .admin-class-directory-card{
+  display:grid!important;
+  grid-template-columns:72px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  column-gap:16px!important;
+  row-gap:10px!important;
+  min-width:0!important;
+  text-align:left!important;
+}
+.admin-console .admin-class-directory-card>span:first-child{
+  grid-column:1!important;grid-row:1!important;
+  flex:none!important;
+}
+.admin-console .admin-class-directory-card>div{
+  grid-column:2!important;grid-row:1!important;
+  width:auto!important;max-width:none!important;min-width:0!important;
+  flex:none!important;
+}
+.admin-console .admin-class-directory-card>div p{
+  max-width:none!important;width:100%!important;
+  white-space:normal!important;overflow-wrap:break-word!important;
+  word-break:normal!important;
+}
+.admin-console .admin-class-directory-card>span:last-child{
+  grid-column:3!important;grid-row:1!important;
+  justify-self:end!important;align-self:end!important;
+  white-space:normal!important;text-align:center!important;
+  max-width:100%!important;
+}
+/* Kartu direktori kelas menggunakan kolom adaptif, bukan dipaksa menumpuk. */
+.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
+  align-items:stretch!important;
+  gap:14px!important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminClassDirectory>button{
+  width:100%!important;min-width:0!important;text-align:left!important;
+}
+@media(max-width:640px){
+  .admin-console .admin-class-directory-card{
+    grid-template-columns:56px minmax(0,1fr)!important;
+    column-gap:12px!important;row-gap:12px!important;
+    align-items:start!important;
+  }
+  .admin-console .admin-class-directory-card>span:first-child{grid-column:1!important;grid-row:1!important}
+  .admin-console .admin-class-directory-card>div{grid-column:2!important;grid-row:1!important}
+  .admin-console .admin-class-directory-card>span:last-child{
+    grid-column:2!important;grid-row:2!important;
+    justify-self:start!important;max-width:100%!important;
+  }
+  .admin-console.admin-module-open #adminModuleMount #adminClassDirectory{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;
+  }
+}
+</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
