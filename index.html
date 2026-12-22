@@ -884,7 +884,7 @@ function loadSpecificChartPub() {
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('manage-classes')"><span class="admin-module-icon">▤</span><div><h3>Manajemen kelas</h3><p>Tambah kelas, ubah identitas, dan atur status kelas.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('students')"><span class="admin-module-icon">♙</span><div><h3>Manajemen siswa</h3><p>Tambah, ubah, cari, pindah kelas, dan kelola status siswa.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('teachers')"><span class="admin-module-icon">♧</span><div><h3>Manajemen guru</h3><p>Kelola profil guru dan penugasan Wali Kelas.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
-          <button type="button" class="admin-module-card text-left" onclick="openAdminModule('accounts')"><span class="admin-module-icon">⌘</span><div><h3>Manajemen akun</h3><p>Kelola akun login siswa, guru, wali kelas, dan orang tua.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
+          <button type="button" class="admin-module-card text-left" onclick="openAdminModule('accounts')"><span class="admin-module-icon">⌘</span><div><h3>Manajemen akun</h3><p>Akun siswa, guru, Wali Kelas, dan orang tua.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('tema')"><span class="admin-module-icon">◐</span><div><h3>Tema & identitas sekolah</h3><p>Logo, warna, dan tampilan global BeeSmart.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('periode')"><span class="admin-module-icon">◷</span><div><h3>Periode pemantauan</h3><p>Kelola periode aktif, arsip, dan ekspor laporan.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('habit')"><span class="admin-module-icon">✓</span><div><h3>Konfigurasi Habit</h3><p>Lihat dan atur daftar habit yang digunakan sekolah.</p></div><span class="admin-module-state">BUKA KONFIGURASI →</span></button>
@@ -2995,7 +2995,7 @@ function openAdminModule(key){
   if(!page||!mount)return;
   consoleRoot?.classList.add('admin-module-open');
   page.classList.remove('hidden');
-  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit',accounts:'Manajemen Akun'};
+  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',accounts:'Manajemen Akun',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
   document.getElementById('adminModuleTitle').textContent=titles[key]||'Administrasi Sekolah';
   mount.innerHTML='<div class="text-sm text-slate-500">Memuat halaman…</div>';
   if(key==='tema'||key==='periode'){
@@ -3014,11 +3014,6 @@ function openAdminModule(key){
     mount.innerHTML='<div class="grid grid-cols-1 lg:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.2fr)] gap-5"><form id="adminClassForm" class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5 space-y-3" onsubmit="saveAdminClass(event)"><h3 class="font-black text-slate-800">Tambah / ubah kelas</h3><input type="hidden" id="adminClassEditId"><label class="block text-sm font-bold text-slate-700">Kode kelas<input id="adminClassCode" required maxlength="24" pattern="[A-Za-z0-9_-]+" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900" placeholder="VIII-A"></label><label class="block text-sm font-bold text-slate-700">Nama kelas<input id="adminClassName" required maxlength="80" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900" placeholder="VIII A"></label><div class="flex flex-wrap gap-2"><button type="submit" id="adminClassSaveBtn" class="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white">Simpan kelas</button><button type="button" onclick="resetAdminClassForm()" class="rounded-xl border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">Bersihkan</button></div><p id="adminClassFormState" class="text-xs leading-relaxed text-slate-600" aria-live="polite">Kode kelas harus unik. Menonaktifkan kelas tidak menghapus riwayat siswa.</p></form><section class="min-w-0"><div class="mb-3 flex items-center justify-between gap-2"><h3 class="font-black text-slate-800">Daftar kelas</h3><button type="button" onclick="loadAdminClassManagement()" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">Muat ulang</button></div><div id="adminClassManagementList" class="grid grid-cols-1 gap-3"><p class="text-sm text-slate-500">Memuat kelas…</p></div></section></div>';
     loadAdminClassManagement();
     return;
-  }
-
-  if(key==='accounts'){
-    mount.innerHTML = `<section class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-black text-slate-800">Pusat Manajemen Akun</h3><p class="text-sm text-slate-600">Daftar akun Auth, status login, pembuatan akun untuk profil yang belum terhubung, reset kata sandi, dan pengaturan akses.</p></div><button type="button" onclick="loadBeeSmartAdminAccounts()" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white">Muat ulang</button></div><div id="bsAccountSummary" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2"></div><div class="mt-4 flex flex-wrap gap-2"><input id="bsAccountSearch" oninput="renderBeeSmartAdminAccounts()" class="min-w-[220px] flex-1 rounded-xl border border-emerald-200 bg-white p-3 text-sm text-slate-900" placeholder="Cari nama atau username…"><select id="bsAccountRoleFilter" onchange="renderBeeSmartAdminAccounts()" class="rounded-xl border border-emerald-200 bg-white p-3 text-sm text-slate-900"><option value="">Semua peran</option><option>Siswa</option><option>Guru</option><option>WaliKelas</option><option>Admin</option></select><select id="bsAccountStatusFilter" onchange="renderBeeSmartAdminAccounts()" class="rounded-xl border border-emerald-200 bg-white p-3 text-sm text-slate-900"><option value="">Semua status akun</option><option value="linked">Terhubung</option><option value="missing">Belum terhubung</option><option value="banned">Dinonaktifkan</option></select></div><p id="bsAccountNotice" class="mt-3 text-sm text-slate-600" aria-live="polite">Memuat data akun…</p><div id="bsAccountRows" class="mt-3 space-y-3"></div></section>`;
-    loadBeeSmartAdminAccounts(); return;
   }
 
   if(key==='students'){
@@ -3068,6 +3063,16 @@ function openAdminModule(key){
       <section class="min-w-0"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Direktori guru</h3><button type="button" onclick="loadAdminTeachers()" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">Muat ulang</button></div><div id="adminTeacherList" class="space-y-3"><p class="text-sm text-slate-500">Memuat guru…</p></div></section>
     </div>`;
     loadAdminTeachers(); return;
+  }
+  if(key==='accounts'){
+    mount.innerHTML=`<section class="space-y-4">
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><h3 class="font-black text-emerald-900">Pengelolaan akun login</h3><p class="mt-1 text-sm text-emerald-800">Daftar ini membaca relasi profil dan Supabase Auth. Profil data uji <b>contoh.siswa</b> sengaja dikecualikan. Tidak ada akun yang dibuat atau diubah saat halaman dibuka.</p></div>
+      <div id="adminAccountSummary" class="grid grid-cols-2 md:grid-cols-4 gap-3"><div class="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Memuat ringkasan…</div></div>
+      <div class="flex flex-col md:flex-row gap-2"><input id="adminAccountSearch" oninput="renderAdminAccountRows()" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900" placeholder="Cari nama atau username…"><select id="adminAccountFilter" onchange="renderAdminAccountRows()" class="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900"><option value="all">Semua status</option><option value="unlinked">Belum terhubung</option><option value="linked">Terhubung</option><option value="disabled">Dinonaktifkan</option></select><button type="button" onclick="loadAdminAccounts()" class="rounded-xl border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">Muat ulang</button></div>
+      <p id="adminAccountState" class="text-xs text-slate-500" aria-live="polite">Menyiapkan daftar akun…</p>
+      <div id="adminAccountList" class="space-y-3"><div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat data akun…</div></div>
+    </section>`;
+    loadAdminAccounts(); return;
   }
   if(key==='habit'){
     mount.innerHTML='<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5"><p class="text-sm leading-relaxed text-slate-700">Daftar konfigurasi habit yang digunakan sekolah. Pengubahan struktur, skor, dan pilihan jawaban belum diaktifkan agar tidak mengubah perhitungan maupun riwayat siswa sebelum validasi skema selesai.</p><div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-sm text-slate-500">Memuat konfigurasi…</p></div><p class="mt-4 text-xs leading-relaxed text-amber-800">Riwayat habit siswa tidak disentuh oleh halaman ini.</p></div>';
@@ -3253,6 +3258,44 @@ function reactivateAdminStudent(id){
   if(!confirm(`Aktifkan kembali ${s.nama} di ${c.name||c.code}?`))return;
   adminStudentCall('adminAktifkanKembaliSiswa',{profile_id:id,class_id:c.id},()=>{showToastS7_('Siswa berhasil diaktifkan kembali.','success');loadAdminStudentDirectory();},e=>showToastS7_(e.message||String(e),'error'));
 }
+let S7_ADMIN_ACCOUNT_ROWS=[];
+async function adminAccountRequest(payload){
+  const session=await window.BeeSmartDB.getCurrentSession();
+  if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin. Silakan login kembali.');
+  const db=window.BeeSmartDB.getClient();
+  const result=await db.functions.invoke('beesmart-admin-accounts',{body:payload});
+  if(result.error){let message=result.error.message||'Permintaan Manajemen Akun gagal.';try{const ctx=result.error.context;if(ctx&&typeof ctx.json==='function'){const j=await ctx.json();message=j.error||j.message||message;}}catch(_){}throw new Error(message);}
+  if(result.data?.error)throw new Error(result.data.error);
+  return result.data;
+}
+async function loadAdminAccounts(){
+  const host=document.getElementById('adminAccountList'),state=document.getElementById('adminAccountState');if(!host)return;
+  host.innerHTML='<div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat akun…</div>';if(state)state.textContent='Memeriksa sesi Admin dan memuat relasi akun…';
+  try{const data=await adminAccountRequest({action:'list'});S7_ADMIN_ACCOUNT_ROWS=Array.isArray(data.rows)?data.rows:[];
+    const sm=data.summary||{};const cards=[['Slot akun',sm.account_slots??0],['Terhubung',sm.linked??0],['Belum terhubung',sm.unlinked??0],['Data uji dikecualikan',sm.excluded_test_profiles??0]];
+    const summary=document.getElementById('adminAccountSummary');if(summary)summary.innerHTML=cards.map(([label,value])=>`<div class="rounded-xl border border-emerald-100 bg-white p-3"><div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${label}</div><div class="mt-1 text-2xl font-black text-emerald-800">${Number(value)||0}</div></div>`).join('');
+    if(state)state.textContent='Data akun berhasil dimuat. Membuka halaman tidak mengubah akun maupun kata sandi.';renderAdminAccountRows();
+  }catch(e){host.innerHTML=`<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">Gagal memuat Manajemen Akun: ${escapeHtmlGuru(e.message||String(e))}<p class="mt-2 text-xs">Pastikan Edge Function beesmart-admin-accounts sudah dideploy dan secret server tersedia.</p></div>`;if(state)state.textContent='Pemuatan gagal.';}
+}
+function renderAdminAccountRows(){
+  const host=document.getElementById('adminAccountList');if(!host)return;const q=String(document.getElementById('adminAccountSearch')?.value||'').trim().toLowerCase();const filter=document.getElementById('adminAccountFilter')?.value||'all';
+  const rows=S7_ADMIN_ACCOUNT_ROWS.filter(r=>{const hay=[r.nama,r.username,r.role,r.label].join(' ').toLowerCase();if(q&&!hay.includes(q))return false;if(filter==='unlinked'&&r.linked)return false;if(filter==='linked'&&!r.linked)return false;if(filter==='disabled'&&!r.banned)return false;return true;});
+  host.innerHTML=rows.map(r=>{const linked=r.linked;const state=r.banned?'DINONAKTIFKAN':linked?'TERHUBUNG':'BELUM TERHUBUNG';const stateClass=r.banned?'bg-rose-100 text-rose-800':linked?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800';const kind=r.kind==='parent'?'parent':'primary';const actions=[];
+    if(!linked&&!r.missing_username){actions.push(`<button type="button" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white" onclick="createAdminAccount('${r.profile_id}','${kind}')">Buat akun</button>`);actions.push(`<button type="button" class="rounded-lg border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800" onclick="linkAdminAccount('${r.profile_id}','${kind}')">Hubungkan akun lama</button>`);}
+    if(linked){actions.push(`<button type="button" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800" onclick="resetAdminAccountPassword('${r.profile_id}','${kind}')">Reset password</button>`);actions.push(`<button type="button" class="rounded-lg border ${r.banned?'border-emerald-200 text-emerald-800':'border-rose-200 text-rose-700'} px-3 py-2 text-xs font-bold" onclick="toggleAdminAccountAccess('${r.profile_id}','${kind}',${r.banned?'true':'false'})">${r.banned?'Aktifkan':'Nonaktifkan'}</button>`);}
+    const last=r.last_sign_in_at?new Date(r.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login';
+    return `<article class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><div class="text-[10px] font-black uppercase tracking-wider text-emerald-700">${escapeHtmlGuru(r.label)} · ${escapeHtmlGuru(r.role||'')}</div><h4 class="mt-1 text-base font-black text-slate-800">${escapeHtmlGuru(r.nama||'Tanpa nama')}</h4><p class="mt-1 text-xs text-slate-500">Username: ${escapeHtmlGuru(r.username||'Belum diisi')}</p><p class="mt-1 text-[11px] text-slate-500">${escapeHtmlGuru(last)}</p></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${stateClass}">${state}</span></div>${r.missing_username?'<p class="mt-3 text-xs text-amber-800">Username belum diisi pada profil. Lengkapi profil terlebih dahulu.</p>':''}<div class="mt-3 flex flex-wrap gap-2">${actions.join('')||'<span class="text-xs text-slate-400">Tidak ada tindakan yang diperlukan.</span>'}</div></article>`;
+  }).join('')||'<div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tidak ada akun yang cocok dengan pencarian atau filter.</div>';
+}
+async function createAdminAccount(profileId,kind){
+  const password=prompt('Masukkan kata sandi sementara (minimal 8 karakter). Kata sandi tidak akan ditampilkan kembali:');if(password===null)return;if(password.length<8){showToastS7_('Kata sandi minimal 8 karakter.','error');return;}
+  const label=kind==='parent'?'orang tua':'utama';if(!confirm(`Buat akun ${label} dan tautkan ke profil ini?`))return;
+  try{const r=await adminAccountRequest({action:'create',profile_id:profileId,kind,password});showToastS7_(r.message||'Akun berhasil dibuat.','success');await loadAdminAccounts();}catch(e){showToastS7_(e.message||String(e),'error');}
+}
+async function linkAdminAccount(profileId,kind){if(!confirm('Cari akun Auth berdasarkan email internal sesuai username profil, lalu tautkan jika belum digunakan profil lain?'))return;try{const r=await adminAccountRequest({action:'link',profile_id:profileId,kind});showToastS7_(r.message||'Akun berhasil ditautkan.','success');await loadAdminAccounts();}catch(e){showToastS7_(e.message||String(e),'error');}}
+async function resetAdminAccountPassword(profileId,kind){const password=prompt('Masukkan kata sandi baru (minimal 8 karakter):');if(password===null)return;if(password.length<8){showToastS7_('Kata sandi minimal 8 karakter.','error');return;}if(!confirm('Ubah kata sandi akun ini? Pengguna perlu memakai kata sandi baru saat login berikutnya.'))return;try{const r=await adminAccountRequest({action:'reset_password',profile_id:profileId,kind,password});showToastS7_(r.message||'Kata sandi diperbarui.','success');}catch(e){showToastS7_(e.message||String(e),'error');}}
+async function toggleAdminAccountAccess(profileId,kind,enabled){const verb=enabled?'mengaktifkan kembali':'menonaktifkan';if(!confirm(`Yakin ${verb} akses akun ini? Riwayat dan profil tidak akan dihapus.`))return;try{const r=await adminAccountRequest({action:'set_access',profile_id:profileId,kind,enabled});showToastS7_(r.message||'Status akses diperbarui.','success');await loadAdminAccounts();}catch(e){showToastS7_(e.message||String(e),'error');}}
+
 async function loadAdminClassDirectory(){
   const host=document.getElementById('adminClassDirectory'),err=document.getElementById('adminClassDirectoryError');if(!host)return;
   try{
@@ -5943,39 +5986,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (typeof checkSession === 'function') checkSession();
   }
 });
-</script>
-
-
-<script>
-let BS_ADMIN_ACCOUNT_ROWS = [];
-function bsAccountEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function bsAdminAccountCall(payload){
-  const db=window.BeeSmartDB?.getClient(); if(!db) throw new Error('Klien Supabase belum siap.');
-  const {data:{session}}=await db.auth.getSession(); if(!session?.access_token) throw new Error('Sesi login tidak ditemukan. Silakan login ulang.');
-  const {data,error}=await db.functions.invoke('beesmart-admin-accounts',{body:payload,headers:{Authorization:'Bearer '+session.access_token}});
-  if(error) throw error; if(data?.error) throw new Error(data.error); return data;
-}
-async function loadBeeSmartAdminAccounts(){
-  const notice=document.getElementById('bsAccountNotice'); if(notice)notice.textContent='Memuat akun…';
-  try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||session.profile.role!=='Admin')throw new Error('Akses hanya untuk Admin.');
-    const data=await bsAdminAccountCall({action:'list'});BS_ADMIN_ACCOUNT_ROWS=data.rows||[];
-    const linked=BS_ADMIN_ACCOUNT_ROWS.filter(r=>r.main||r.parent).length;
-    const missing=BS_ADMIN_ACCOUNT_ROWS.filter(r=>r.can_create_main||r.can_create_parent).length;
-    const banned=BS_ADMIN_ACCOUNT_ROWS.filter(r=>(r.main?.banned_until&&new Date(r.main.banned_until)>new Date())||(r.parent?.banned_until&&new Date(r.parent.banned_until)>new Date())).length;
-    const summary=document.getElementById('bsAccountSummary');if(summary)summary.innerHTML=[['Profil dikelola',BS_ADMIN_ACCOUNT_ROWS.length],['Memiliki akun',linked],['Perlu akun',missing],['Ada akses nonaktif',banned]].map(x=>`<div class="rounded-xl border border-emerald-100 bg-white p-3"><div class="text-xs text-slate-500">${x[0]}</div><b class="text-xl text-slate-900">${x[1]}</b></div>`).join('');
-    if(notice)notice.textContent='Data berhasil dimuat. Profil data uji contoh.siswa dikecualikan.';renderBeeSmartAdminAccounts();
-  }catch(e){if(notice)notice.textContent='Gagal memuat akun: '+(e.message||String(e));}
-}
-function renderBeeSmartAdminAccounts(){
- const host=document.getElementById('bsAccountRows');if(!host)return;
- const q=(document.getElementById('bsAccountSearch')?.value||'').toLowerCase();const role=document.getElementById('bsAccountRoleFilter')?.value||'';const status=document.getElementById('bsAccountStatusFilter')?.value||'';
- const rows=BS_ADMIN_ACCOUNT_ROWS.filter(r=>{const text=[r.nama,r.username,r.username_ortu,r.nisn].join(' ').toLowerCase();if(q&&!text.includes(q))return false;if(role&&r.role!==role)return false;const linked=!!(r.main||r.parent);const banned=[r.main,r.parent].some(a=>a?.banned_until&&new Date(a.banned_until)>new Date());if(status==='linked'&&!linked)return false;if(status==='missing'&&!r.can_create_main&&!r.can_create_parent)return false;if(status==='banned'&&!banned)return false;return true;});
- if(!rows.length){host.innerHTML='<div class="rounded-xl bg-white p-4 text-sm text-slate-500">Tidak ada akun yang cocok dengan filter.</div>';return;}
- host.innerHTML=rows.map(r=>{const account=(label,a,canCreate,type)=>{if(a){const banned=a.banned_until&&new Date(a.banned_until)>new Date();return `<div class="mt-2 rounded-xl border ${banned?'border-rose-200 bg-rose-50':'border-emerald-100 bg-white'} p-3"><div class="flex flex-wrap items-center justify-between gap-2"><div><b class="text-xs text-slate-700">${label}</b><div class="text-sm text-slate-900">${bsAccountEsc(a.email||'')}</div><div class="text-xs ${banned?'text-rose-700':'text-emerald-700'}">${banned?'Akses dinonaktifkan':'Akun terhubung'} · ${a.last_sign_in_at?'Pernah login':'Belum pernah login'}</div></div><div class="flex flex-wrap gap-2"><button class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700" onclick="bsResetAccountPassword('${a.id}')">Reset sandi</button><button class="rounded-lg ${banned?'bg-emerald-700':'bg-rose-700'} px-3 py-2 text-xs font-bold text-white" onclick="bsToggleAccountAccess('${a.id}',${banned?'true':'false'})">${banned?'Aktifkan':'Nonaktifkan'}</button></div></div></div>`;}if(canCreate)return `<div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 flex flex-wrap items-center justify-between gap-2"><div><b class="text-xs text-slate-700">${label}</b><div class="text-xs text-amber-800">Belum memiliki akun login</div></div><button class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white" onclick="bsCreateAccount('${r.id}','${type}')">Buat akun</button></div>`;return `<div class="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">${label}: tidak ada username atau belum disiapkan.</div>`;};return `<article class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-black text-slate-900">${bsAccountEsc(r.nama)}</h4><p class="text-xs text-slate-500">${bsAccountEsc(r.role)} · Username: ${bsAccountEsc(r.username||'—')}</p></div><span class="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600">${bsAccountEsc(r.status_siswa||'—')}</span></div>${account('Akun utama',r.main,r.can_create_main,'main')}${r.role==='Siswa'?account('Akun orang tua',r.parent,r.can_create_parent,'parent'):''}</article>`;}).join('');
-}
-async function bsCreateAccount(profileId,type){const pw=prompt('Masukkan kata sandi awal (minimal 8 karakter). Berikan secara pribadi kepada pemilik akun:');if(pw===null)return;if(pw.length<8)return alert('Kata sandi minimal 8 karakter.');if(!confirm('Buat akun Auth dan hubungkan ke profil ini?'))return;try{const r=await bsAdminAccountCall({action:'create',profile_id:profileId,account_type:type,password:pw});alert(r.message+'\nUsername login: '+r.account.email);await loadBeeSmartAdminAccounts();}catch(e){alert('Pembuatan akun gagal: '+(e.message||String(e)));}}
-async function bsResetAccountPassword(userId){const pw=prompt('Masukkan kata sandi baru (minimal 8 karakter). Jangan gunakan kata sandi yang sama dengan akun lain:');if(pw===null)return;if(pw.length<8)return alert('Kata sandi minimal 8 karakter.');if(!confirm('Reset kata sandi akun ini?'))return;try{const r=await bsAdminAccountCall({action:'reset_password',user_id:userId,password:pw});alert(r.message);}catch(e){alert('Reset gagal: '+(e.message||String(e)));}}
-async function bsToggleAccountAccess(userId,enabled){const verb=enabled?'mengaktifkan':'menonaktifkan';if(!confirm('Yakin '+verb+' akses login akun ini? Profil dan riwayat tidak dihapus.'))return;try{const r=await bsAdminAccountCall({action:'set_access',user_id:userId,enabled});alert(r.message);await loadBeeSmartAdminAccounts();}catch(e){alert('Perubahan akses gagal: '+(e.message||String(e)));}}
 </script>
 
 </body>
