@@ -977,7 +977,7 @@ function loadSpecificChartPub() {
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('habit')"><span class="admin-module-icon">✓</span><div><h3>Konfigurasi Habit</h3><p>Lihat dan atur daftar habit yang digunakan sekolah.</p></div><span class="admin-module-state">BUKA KONFIGURASI →</span></button>
         </section>
         <section id="adminModulePage" class="hidden admin-workspace-page">
-          <div class="flex items-center justify-between gap-3 mb-5"><div><div class="admin-section-kicker">ADMIN WORKSPACE</div><h2 id="adminModuleTitle" class="text-xl md:text-2xl font-black text-white">Pengaturan</h2></div><button type="button" onclick="closeAdminModule()" class="admin-workspace-back">← Kembali</button></div>
+          
           <div id="adminModuleMount" class="space-y-4"></div>
         </section>
 
@@ -1767,6 +1767,108 @@ function loadSpecificChartPub() {
     body.theme-light .s7-badge-card .text-yellow-300{color:#92400e!important}
     body.theme-light .s7-badge-card .text-white{color:#1e293b!important}
     body.theme-light .s7-badge-card .text-slate-600{color:#475569!important}
+
+/* BeeSmart Admin UI/UX — Modern Minimal v3 */
+.admin-console.admin-module-open{padding:0!important;margin:0!important;background:transparent!important}
+.admin-console.admin-module-open .admin-shell{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:0!important}
+.admin-console.admin-module-open #adminModulePage{
+ position:fixed!important;left:0!important;right:0!important;top:var(--bs-admin-header-h,76px)!important;bottom:var(--bs-admin-footer-h,58px)!important;
+ z-index:35!important;width:100vw!important;height:auto!important;min-height:0!important;margin:0!important;padding:clamp(14px,2.2vw,28px) clamp(14px,2.6vw,36px) 34px!important;
+ overflow-y:auto!important;overflow-x:hidden!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:radial-gradient(ellipse at 90% 0%,rgba(28,185,125,.16),transparent 38%),linear-gradient(145deg,#071f18 0%,#0b3023 55%,#08241b 100%)!important;
+ color:#f0fff7!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+/* Module title/back intentionally removed: the phone's native back gesture/button handles history. */
+.admin-console.admin-module-open #adminModulePage>div:first-child:has(#adminModuleTitle){display:none!important}
+.admin-console.admin-module-open #adminModuleMount{width:100%!important;max-width:none!important;min-width:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:clamp(12px,1.8vw,20px)!important;padding:0 0 24px!important;margin:0!important}
+.admin-console.admin-module-open #adminModuleMount>*{min-width:0!important;max-width:100%!important}
+.admin-console.admin-module-open #adminModuleMount .glass-panel,
+.admin-console.admin-module-open #adminModuleMount article,
+.admin-console.admin-module-open #adminModuleMount form,
+.admin-console.admin-module-open #adminModuleMount section,
+.admin-console.admin-module-open #adminModuleMount .rounded-xl,
+.admin-console.admin-module-open #adminModuleMount .rounded-2xl{
+ border-radius:22px!important;border:1px solid rgba(15,92,62,.12)!important;
+ background:linear-gradient(145deg,rgba(250,255,252,.97),rgba(232,249,240,.96))!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.10)!important;color:#153b2c!important;
+}
+.admin-console.admin-module-open #adminModuleMount h1,
+.admin-console.admin-module-open #adminModuleMount h2,
+.admin-console.admin-module-open #adminModuleMount h3,
+.admin-console.admin-module-open #adminModuleMount h4,
+.admin-console.admin-module-open #adminModuleMount label,
+.admin-console.admin-module-open #adminModuleMount p,
+.admin-console.admin-module-open #adminModuleMount li,
+.admin-console.admin-module-open #adminModuleMount span,
+.admin-console.admin-module-open #adminModuleMount strong,
+.admin-console.admin-module-open #adminModuleMount small,
+.admin-console.admin-module-open #adminModuleMount div{color:#173d2e}
+.admin-console.admin-module-open #adminModuleMount h1,
+.admin-console.admin-module-open #adminModuleMount h2,
+.admin-console.admin-module-open #adminModuleMount h3{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.035em}
+.admin-console.admin-module-open #adminModuleMount p,
+.admin-console.admin-module-open #adminModuleMount small{line-height:1.65;color:#526b60}
+.admin-console.admin-module-open #adminModuleMount .text-white,
+.admin-console.admin-module-open #adminModuleMount .text-slate-50,
+.admin-console.admin-module-open #adminModuleMount .text-slate-100,
+.admin-console.admin-module-open #adminModuleMount .text-slate-200,
+.admin-console.admin-module-open #adminModuleMount .text-slate-300,
+.admin-console.admin-module-open #adminModuleMount .text-slate-400,
+.admin-console.admin-module-open #adminModuleMount .text-emerald-100,
+.admin-console.admin-module-open #adminModuleMount .text-emerald-200,
+.admin-console.admin-module-open #adminModuleMount .text-emerald-300,
+.admin-console.admin-module-open #adminModuleMount .text-cyan-100,
+.admin-console.admin-module-open #adminModuleMount .text-cyan-200,
+.admin-console.admin-module-open #adminModuleMount .text-purple-300{color:#526b60!important}
+.admin-console.admin-module-open #adminModuleMount .text-slate-900,
+.admin-console.admin-module-open #adminModuleMount .text-slate-800,
+.admin-console.admin-module-open #adminModuleMount .text-slate-700,
+.admin-console.admin-module-open #adminModuleMount .text-slate-600{color:#173d2e!important}
+.admin-console.admin-module-open #adminModuleMount .text-emerald-800,
+.admin-console.admin-module-open #adminModuleMount .text-emerald-700{color:#08784f!important}
+.admin-console.admin-module-open #adminModuleMount button{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;font-weight:750!important;letter-spacing:-.01em;min-height:42px;border-radius:14px!important;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.admin-console.admin-module-open #adminModuleMount button:active{transform:scale(.985)}
+.admin-console.admin-module-open #adminModuleMount button.bg-emerald-600 *,
+.admin-console.admin-module-open #adminModuleMount button.bg-emerald-700 *,
+.admin-console.admin-module-open #adminModuleMount button.bg-green-600 *,
+.admin-console.admin-module-open #adminModuleMount button[class*="bg-emerald-"]{color:#fff!important}
+.admin-console.admin-module-open #adminModuleMount button.bg-emerald-600,
+.admin-console.admin-module-open #adminModuleMount button.bg-emerald-700,
+.admin-console.admin-module-open #adminModuleMount button.bg-green-600{background:linear-gradient(135deg,#079b68,#087c56)!important;color:#fff!important;border:0!important;box-shadow:0 7px 18px rgba(8,135,91,.18)!important}
+.admin-console.admin-module-open #adminModuleMount input,
+.admin-console.admin-module-open #adminModuleMount select,
+.admin-console.admin-module-open #adminModuleMount textarea{width:100%;min-height:46px;border-radius:14px!important;border:1px solid #cfe5d8!important;background:#fff!important;color:#173d2e!important;padding:12px 14px!important;box-shadow:inset 0 1px 2px rgba(15,65,45,.035)!important}
+.admin-console.admin-module-open #adminModuleMount input::placeholder,
+.admin-console.admin-module-open #adminModuleMount textarea::placeholder{color:#8a9c92!important;opacity:1}
+.admin-console.admin-module-open #adminModuleMount table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;color:#173d2e}
+.admin-console.admin-module-open #adminModuleMount th{background:#e5f5ec;color:#315d49!important;font-weight:800}
+.admin-console.admin-module-open #adminModuleMount td{color:#315044}
+.admin-console.admin-module-open #adminModuleMount .admin-class-directory-card{background:linear-gradient(145deg,#f7fff9,#e7f7ee)!important;border:1px solid #d2eadb!important;min-height:128px;padding:clamp(16px,2vw,24px)!important;border-radius:22px!important}
+.admin-console.admin-module-open #adminModuleMount .admin-class-directory-card h3{font-size:clamp(18px,2vw,22px)!important}
+.admin-console.admin-module-open #adminModuleMount .admin-class-directory-card p{font-size:13px!important}
+.admin-console.admin-module-open #adminModuleMount .grid{min-width:0;gap:14px}
+.admin-console.admin-module-open #adminModuleMount .bg-slate-50,
+.admin-console.admin-module-open #adminModuleMount .bg-slate-100{background:#f2faf5!important}
+.admin-console.admin-module-open #adminModuleMount .bg-white{background:#fff!important}
+.admin-console.admin-module-open #adminModuleMount .bg-black\/20,
+.admin-console.admin-module-open #adminModuleMount .bg-black\/30{background:#edf7f1!important}
+/* Hide only the Wali Kelas shortcuts; Admin retains full control of theme and monitoring period. */
+#viewWaliKelas #tab_btn_tema,#viewWaliKelas #tab_btn_periode{display:none!important}
+#viewWaliKelas #panel_guru_tema,#viewWaliKelas #panel_guru_periode{display:none!important}
+@media(max-width:640px){
+ .admin-console.admin-module-open #adminModulePage{top:var(--bs-admin-header-h,72px)!important;bottom:var(--bs-admin-footer-h,62px)!important;padding:12px 13px 24px!important}
+ .admin-console.admin-module-open #adminModuleMount{gap:12px!important}
+ .admin-console.admin-module-open #adminModuleMount .glass-panel,
+ .admin-console.admin-module-open #adminModuleMount article,
+ .admin-console.admin-module-open #adminModuleMount form,
+ .admin-console.admin-module-open #adminModuleMount section{padding:16px!important;border-radius:19px!important}
+ .admin-console.admin-module-open #adminModuleMount .grid{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ .admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:minmax(0,1fr)!important}
+ .admin-console.admin-module-open #adminModuleMount button{font-size:13px!important}
+ .admin-console.admin-module-open #adminModuleMount input,.admin-console.admin-module-open #adminModuleMount select{font-size:14px!important}
+}
+@media(min-width:900px){.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
 </style>
 
 <script>
