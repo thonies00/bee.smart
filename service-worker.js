@@ -21,7 +21,6 @@ self.addEventListener('fetch', event => {
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
-  if(url.pathname==='/api/manifest'||url.pathname==='/api/pwa-icon-192'||url.pathname==='/api/pwa-icon-512'){event.respondWith(fetch(request));return;}
   if(request.mode==='navigate'){
     event.respondWith((async()=>{
       try{const response=await fetch(request);if(response&&response.ok){const cache=await caches.open(CACHE_NAME);await cache.put('/',response.clone());}return response;}

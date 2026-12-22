@@ -131,44 +131,7 @@ revoke all on function public.beesmart_reset_period_history_verified(text,text) 
 grant execute on function public.beesmart_register_period_backup(text,text,bigint,text) to authenticated;
 grant execute on function public.beesmart_reset_period_history_verified(text,text) to authenticated;
 
--- 4) Pastikan Admin dapat mengakhiri periode aktif; pengarsipan streak tetap utuh.
-create or replace function public.beesmart_end_monitoring_period(p_end_date date default (now() at time zone 'Asia/Jakarta')::date)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare v_period beesmart.monitoring_periods%rowtype;
-begin
-  if auth.uid() is null or not coalesce(public.is_beesmart_admin(), false) then
-    raise exception 'Akses hanya untuk Admin.' using errcode = '42501';
-  end if;
-  perform pg_advisory_xact_lock(hashtext('beesmart_monitoring_period_change'));
-  select * into v_period from beesmart.monitoring_periods
-  where lower(coalesce(status,''))='aktif'
-  order by tanggal_mulai desc limit 1 for update;
-  if not found then return jsonb_build_object('status','error','message','Tidak ada periode aktif.'); end if;
-  if p_end_date < v_period.tanggal_mulai or p_end_date > (now() at time zone 'Asia/Jakarta')::date then
-    return jsonb_build_object('status','error','message','Tanggal akhir harus berada di antara tanggal mulai periode dan hari ini.');
-  end if;
-
-  insert into beesmart.streak_archive(period_id,nama_periode,data_diarsipkan,nisn,nama,streak_count,sisa_pulih,last_update,notif)
-  select s.period_id,v_period.nama_periode,now(),s.nisn,p.nama,s.streak_count,s.sisa_pulih,s.last_update,to_jsonb(s.notif)
-  from beesmart.streak_status s
-  left join beesmart.profiles p on p.nisn=s.nisn
-  where s.period_id=v_period.period_id;
-
-  update beesmart.monitoring_periods
-  set tanggal_selesai=p_end_date,status='SELESAI'
-  where period_id=v_period.period_id;
-  return jsonb_build_object('status','success','message','Periode berhasil diakhiri. Data aktivitas dan streak tetap tersimpan sebagai arsip. Buat periode baru untuk melanjutkan pemantauan.');
-end;
-$$;
-
-revoke all on function public.beesmart_end_monitoring_period(date) from public,anon;
-grant execute on function public.beesmart_end_monitoring_period(date) to authenticated;
-
--- 5) Ganti fungsi pembuatan periode agar operasi DELETE selalu memiliki WHERE.
+-- 4) Ganti fungsi pembuatan periode agar operasi DELETE selalu memiliki WHERE.
 create or replace function public.beesmart_create_monitoring_period(p_name text,p_start_date date)
 returns jsonb language plpgsql security definer set search_path=''
 as $$
@@ -205,7 +168,4 @@ select p.oid::regprocedure as function_name,
        has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_can_execute
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='public' and p.proname in
-('beesmart_register_period_backup','beesmart_reset_period_history_verified','beesmart_end_monitoring_period','beesmart_create_monitoring_period');
-
--- Jalankan saat login sebagai Admin untuk memastikan profil saat ini dikenali.
-select public.is_beesmart_admin() as current_user_is_admin;
+('beesmart_register_period_backup','beesmart_reset_period_history_verified','beesmart_create_monitoring_period');

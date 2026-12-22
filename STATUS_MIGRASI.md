@@ -128,13 +128,10 @@ Validasi lokal: `node --check` adapter/service worker, pemeriksaan sintaks selur
 - Mekanisme unggah logo Admin tetap dipertahankan untuk mengganti identitas logo dan ikon PWA.
 - Validasi lokal: JavaScript service worker dan endpoint manifest lolos `node --check`; manifest lolos validasi JSON; dimensi aset ikon diverifikasi. Pengujian deployment dan instalasi pada perangkat produksi tetap diperlukan.
 
-## Tahap 45 — PWA, otorisasi Admin, dan filter periode kelas
 
-- Manifest PWA menggunakan endpoint same-origin dengan ikon PNG dinamis dari pengaturan Admin.
-- Endpoint ikon PWA menyajikan PNG unggahan Admin dan fallback ke logo resmi BeeSmart.
-- Service worker tidak lagi menggagalkan instalasi jika satu aset cache gagal; manifest dan ikon dinamis selalu diambil dari jaringan.
-- Tombol Instal muncul ketika browser mengirim `beforeinstallprompt`.
-- Otorisasi RPC backup, reset, buat periode, dan akhiri periode menggunakan pemeriksaan khusus Admin berdasarkan profil Auth.
-- Dashboard pemantauan Admin memiliki dropdown periode; data tabel dan grafik mengikuti periode terpilih dan tetap dibatasi pada kelas yang dipilih.
-- Role `Admin` dan `Administrator` dinormalisasi untuk pemeriksaan akses antarmuka.
-- Pemeriksaan lokal: sintaks JavaScript inline/eksternal dan struktur manifest. Pengujian Supabase/Vercel produksi tetap diperlukan setelah deployment.
+
+## Tahap 46 — Perbaikan pembuatan periode dan preservasi streak
+- Menghapus operasi penghapusan massal streak saat periode baru dibuat.
+- Mengandalkan unique key (nisn, period_id) untuk memisahkan status streak antarperiode.
+- Migrasi korektif: TAHAP46_FIX_PERIOD_CREATE_PRESERVE_STREAK.sql.
+- Tidak mengubah data yang sudah tersimpan.

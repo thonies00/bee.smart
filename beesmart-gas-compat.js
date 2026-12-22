@@ -369,31 +369,13 @@
         throw fail('Skor maksimal konfigurasi habit tidak valid.');
       }
 
-      let allowedNisns=null;
-      const selectedClassId=String(args[4]||'').trim();
-      const actor=await current();
-      if(selectedClassId){
-        if(!roleIs(actor.profile,'admin')) throw fail('Pemilihan kelas grafik hanya tersedia untuk Admin.');
-        const members=await db.from('profile_classes').select('profile_id').eq('class_id',selectedClassId).eq('is_active',true);
-        if(members.error) throw members.error;
-        const profileIds=[...new Set((members.data||[]).map(x=>String(x.profile_id||'')).filter(Boolean))];
-        if(!profileIds.length) allowedNisns=new Set();
-        else {
-          const memberRows=await db.from('profiles').select('nisn,role').in('id',profileIds);
-          if(memberRows.error) throw memberRows.error;
-          allowedNisns=new Set((memberRows.data||[]).filter(x=>roleIs({role:x.role},'siswa')).map(x=>String(x.nisn||'').trim()).filter(Boolean));
-        }
-      } else if(roleIs(actor.profile,'wali')&&!roleIs(actor.profile,'admin')) {
-        allowedNisns=new Set(await teacherNisnScope(actor));
-      }
       const studentProfiles = (profileRows || []).filter(x =>
-        roleIs({ role: x.role }, 'siswa') && String(x.nisn || '').trim() && (!allowedNisns || allowedNisns.has(String(x.nisn).trim()))
+        roleIs({ role: x.role }, 'siswa') && String(x.nisn || '').trim()
       );
       const studentSet = new Set(studentProfiles.map(x => String(x.nisn).trim()));
       const normalizedNisn = nisnFilter.toLowerCase();
       const filteredRows = (entryRows || []).filter(row => {
         const nisn = String(row.nisn || '').trim();
-        if (allowedNisns && !allowedNisns.has(nisn)) return false;
         if (nisnFilter && normalizedNisn !== 'all' && nisn.toLowerCase() !== normalizedNisn) return false;
         if (namaFilter) {
           const profile = studentProfiles.find(x => String(x.nisn || '').trim() === nisn);
@@ -456,7 +438,7 @@
       } else if (timeframe === 'MINGGUAN') {
         const firstWeek = new Date(first);
         firstWeek.setUTCDate(firstWeek.getUTCDate() - ((firstWeek.getUTCDay() + 6) % 7));
-        const currentWeek = parseKey(reportEnd);
+        const currentWeek = new Date(today);
         currentWeek.setUTCDate(currentWeek.getUTCDate() - ((currentWeek.getUTCDay() + 6) % 7));
 
         for (let week = new Date(firstWeek); week <= currentWeek; week.setUTCDate(week.getUTCDate() + 7)) {
@@ -465,7 +447,7 @@
           for (let offset = 0; offset < 7; offset++) {
             const date = new Date(week);
             date.setUTCDate(date.getUTCDate() + offset);
-            if (date < first || date > parseKey(reportEnd)) continue;
+            if (date < first || date > today) continue;
             total += dailyPercent(keyOf(date));
             days++;
           }
@@ -481,15 +463,14 @@
       } else {
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         const firstMonth = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1));
-        const reportEndDate=parseKey(reportEnd);
-        const lastMonth = new Date(Date.UTC(reportEndDate.getUTCFullYear(), reportEndDate.getUTCMonth(), 1));
+        const lastMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
         for (let month = new Date(firstMonth); month <= lastMonth; month.setUTCMonth(month.getUTCMonth() + 1)) {
           let total = 0;
           let days = 0;
           const daysInMonth = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
           for (let day = 1; day <= daysInMonth; day++) {
             const date = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), day));
-            if (date < first || date > parseKey(reportEnd)) continue;
+            if (date < first || date > today) continue;
             total += dailyPercent(keyOf(date));
             days++;
           }

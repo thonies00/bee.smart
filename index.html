@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="BeeSmart">
   <meta name="theme-color" content="#147D3E">
   
-  <link rel="manifest" href="/api/manifest" id="beeSmartManifestLink">
+  <link rel="manifest" href="/manifest.webmanifest" id="beeSmartManifestLink">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" id="beeSmartFavicon">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
   <link rel="apple-touch-icon" href="/pwa-icon-192.png" id="beeSmartAppleIcon">
@@ -3798,7 +3798,7 @@ function loadGuruChartsIfNeeded(force) {
   if (document.getElementById('panel_guru_analitik').classList.contains('hidden')) return;
   const key = [guruTfOverall, guruTfSpecific,
     document.getElementById('guruSelectSiswa').value || 'all',
-    document.getElementById('selectHabitForChartGuru').value || 'all', getAdminSelectedPeriodId_()||'active'].join('|');
+    document.getElementById('selectHabitForChartGuru').value || 'all'].join('|');
   if (!force && !guruChartsDirty && guruChartLoadedKey === key) return;
   guruChartLoadedKey = key;
   guruChartsDirty = false;
@@ -5474,7 +5474,7 @@ function applyHeaderSettings_(s) {
   if(document.getElementById('appHeaderSub')) document.getElementById('appHeaderSub').innerText = "Be Consistent, Be Better!";
   applyTheme(s.themeMode, s.themeColor);
   applyLogoToApp(s.logoUrl || '');
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); if(String(u.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin') && s.logoUrl && !window.__beeSmartPwaIconSyncStarted){window.__beeSmartPwaIconSyncStarted=true;syncPwaIconsFromLogo_(s.logoUrl);} } catch(_) {}
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); if(String(u.role||'').toLowerCase()==='admin' && s.logoUrl && !window.__beeSmartPwaIconSyncStarted){window.__beeSmartPwaIconSyncStarted=true;syncPwaIconsFromLogo_(s.logoUrl);} } catch(_) {}
   const logoUrlInput = document.getElementById('settingLogoUrl'); if (logoUrlInput) logoUrlInput.value = s.logoUrl || '';
   const logoPreview = document.getElementById('settingLogoPreview'); if (logoPreview) { logoPreview.src = normalizeLogoImageUrl_(s.logoUrl || ''); logoPreview.style.display = s.logoUrl ? 'block' : 'none'; }
   let mdInput = document.getElementById('settingModeTema'); let clInput = document.getElementById('settingColorPicker');
