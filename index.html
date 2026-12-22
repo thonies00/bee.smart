@@ -606,6 +606,165 @@ body.theme-light #bsResetConfirmBtn:disabled { color:#334155 !important; }
 body.theme-light .s7-toast-item { color:#0f172a !important; }
 </style>
 
+
+<style id="beesmart-admin-visual-refresh-v4">
+/* ADMIN ONLY — visual language aligned with the BeeSmart admin dashboard */
+.admin-console{
+  --adm-ink:#123b2c;--adm-muted:#49685a;--adm-soft:#e9f8ef;--adm-line:#c9e6d5;
+  --adm-accent:#079568;--adm-accent-dark:#08764f;
+  width:100%!important;max-width:none!important;
+  padding:clamp(16px,2.8vw,34px) clamp(14px,3vw,38px) 44px!important;
+  color:#f0fff6!important;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(10,190,125,.22),transparent 38%),
+    radial-gradient(ellipse at 92% 34%,rgba(44,170,115,.12),transparent 34%),
+    linear-gradient(145deg,#06251b 0%,#083626 48%,#06271d 100%)!important;
+  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif!important;
+}
+.admin-console .admin-shell{width:min(1240px,100%)!important;max-width:1240px!important;margin-inline:auto!important;gap:clamp(18px,2.4vw,28px)!important}
+.admin-console .admin-hero{
+  color:#f2fff7!important;background:linear-gradient(125deg,#087a55 0%,#07543d 58%,#063b2c 100%)!important;
+  border:1px solid rgba(187,247,208,.20)!important;border-radius:28px!important;
+  box-shadow:0 20px 55px rgba(0,0,0,.18)!important;
+}
+.admin-console .admin-hero h1,.admin-console .admin-hero h2,.admin-console .admin-hero strong{color:#f5fff8!important}
+.admin-console .admin-hero p,.admin-console .admin-hero small{color:#d5f5e3!important}
+.admin-console .admin-section-head h1,.admin-console .admin-section-head h2,
+.admin-console .admin-management-heading h1,.admin-console .admin-management-heading h2{
+  color:#f3fff7!important;text-shadow:0 1px 12px rgba(0,0,0,.16)!important;
+}
+.admin-console .admin-section-head p,.admin-console .admin-management-heading p{
+  color:#c5e7d4!important;opacity:1!important;
+}
+.admin-console .admin-section-kicker,.admin-console .admin-section-index,
+.admin-console .admin-panel-label{color:#57ddb0!important}
+.admin-console .admin-overview-grid{gap:clamp(10px,1.5vw,16px)!important}
+.admin-console .admin-stat-card{
+  background:linear-gradient(145deg,#f0fff6,#dff5e9)!important;
+  border:1px solid rgba(190,242,213,.85)!important;border-radius:22px!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.12)!important;color:#123b2c!important;
+}
+.admin-console .admin-stat-card *{color:#123b2c!important}
+.admin-console .admin-stat-card small{color:#4d6b5c!important}
+.admin-console .admin-class-panel{
+  background:rgba(236,251,242,.97)!important;border:1px solid #ccebd9!important;
+  border-radius:24px!important;box-shadow:0 14px 36px rgba(0,0,0,.12)!important;color:#173e2e!important;
+}
+.admin-console .admin-class-panel h2,.admin-console .admin-class-panel h3{color:#173e2e!important}
+.admin-console .admin-class-panel p,.admin-console .admin-panel-note{color:#587366!important;opacity:1!important}
+.admin-console .admin-class-grid>button{
+  background:linear-gradient(145deg,#ffffff,#eaf8f0)!important;color:#163e2e!important;
+  border:1px solid #cce8d8!important;border-radius:20px!important;
+  box-shadow:0 8px 22px rgba(12,74,48,.07)!important;
+}
+.admin-console .admin-class-grid>button *{color:#163e2e!important}
+.admin-console .admin-class-grid>button>div:first-child>span:last-child{background:#d5f5e3!important;color:#086b48!important}
+.admin-console .admin-management-grid{gap:clamp(10px,1.6vw,18px)!important}
+.admin-console .admin-module-card{
+  min-height:190px!important;padding:clamp(17px,2vw,24px)!important;gap:16px!important;
+  border-radius:24px!important;background:linear-gradient(145deg,#f4fff8 0%,#e3f6eb 100%)!important;
+  border:1px solid rgba(199,235,213,.95)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.13)!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+.admin-console .admin-module-card:hover{transform:translateY(-3px)!important;box-shadow:0 18px 38px rgba(0,0,0,.19)!important;border-color:#79cba0!important}
+.admin-console .admin-module-icon{width:48px!important;height:48px!important;border-radius:16px!important;background:#d4f5e2!important;color:#08764f!important;font-size:23px!important}
+.admin-console .admin-module-card h3{font-size:clamp(15px,1.5vw,18px)!important;line-height:1.35!important;color:#123d2d!important;font-weight:800!important}
+.admin-console .admin-module-card p{font-size:clamp(12px,1.1vw,14px)!important;line-height:1.65!important;color:#4b6a5b!important;opacity:1!important}
+.admin-console .admin-module-state{font-size:10px!important;letter-spacing:.06em!important;padding:9px 12px!important;border-radius:11px!important;background:#ffffff!important;color:#08764f!important;border:1px solid #d4ecde!important}
+.admin-console .admin-report-banner{background:linear-gradient(120deg,#e6f8ed,#f5fff8)!important;border:1px solid #c4e8d2!important;color:#173e2e!important;border-radius:24px!important}
+.admin-console .admin-report-banner h2{color:#143d2c!important}
+.admin-console .admin-report-banner p{color:#4b6a5b!important}
+.admin-console .admin-report-state{background:#d5f3e1!important;color:#086b48!important}
+.admin-console .admin-footnote{border-color:rgba(180,235,204,.24)!important}
+.admin-console .admin-footnote p{color:#c0dfce!important}
+.admin-console .admin-footnote span{color:#61dfb4!important}
+
+/* Modul dibuka: full-bleed workspace, header/footer aplikasi tetap di luar area ini. */
+.admin-console.admin-module-open{padding:0!important;background:transparent!important}
+.admin-console.admin-module-open .admin-shell{width:100%!important;max-width:none!important;margin:0!important;gap:0!important}
+.admin-console.admin-module-open .admin-hero,
+.admin-console.admin-module-open .admin-overview-grid,
+.admin-console.admin-module-open>.admin-shell>.admin-section-head,
+.admin-console.admin-module-open .admin-class-panel,
+.admin-console.admin-module-open .admin-management-grid,
+.admin-console.admin-module-open .admin-report-banner,
+.admin-console.admin-module-open .admin-footnote{display:none!important}
+.admin-console.admin-module-open #adminModulePage{
+  position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;
+  min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important;
+  margin:0!important;padding:clamp(16px,3vw,36px)!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(14,177,119,.18),transparent 40%),
+    linear-gradient(145deg,#06251b,#0a3929 55%,#06271d)!important;
+  color:#effff5!important;
+}
+.admin-console.admin-module-open #adminModulePage>div:first-child{display:none!important}
+.admin-console.admin-module-open #adminModuleTitle,
+.admin-console.admin-module-open .admin-workspace-back{display:none!important}
+.admin-console.admin-module-open #adminModuleMount{width:100%!important;max-width:1240px!important;margin:0 auto!important;padding:0 0 28px!important;color:#173e2e!important}
+.admin-console.admin-module-open #adminModuleMount>*{max-width:100%;min-width:0}
+.admin-console.admin-module-open #adminModuleMount .glass-panel,
+.admin-console.admin-module-open #adminModuleMount .bg-white,
+.admin-console.admin-module-open #adminModuleMount .bg-slate-50,
+.admin-console.admin-module-open #adminModuleMount .bg-gray-50{
+  background:linear-gradient(145deg,#f5fff8,#e8f7ee)!important;color:#173e2e!important;
+  border:1px solid #cce8d7!important;border-radius:22px!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.10)!important;
+}
+.admin-console.admin-module-open #adminModuleMount :is(h1,h2,h3,h4,h5,p,label,small,strong,th,td){
+  color:#173e2e!important;opacity:1!important;text-shadow:none!important;
+}
+.admin-console.admin-module-open #adminModuleMount :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.text-gray-900,.text-gray-800,.text-gray-700,.text-gray-600,.text-emerald-900,.text-emerald-800){
+  color:#173e2e!important;
+}
+.admin-console.admin-module-open #adminModuleMount :is(.text-slate-500,.text-slate-400,.text-gray-500,.text-gray-400){color:#557365!important}
+.admin-console.admin-module-open #adminModuleMount input,
+.admin-console.admin-module-open #adminModuleMount select,
+.admin-console.admin-module-open #adminModuleMount textarea{
+  color:#173e2e!important;background:#fff!important;border:1px solid #bcdcc9!important;
+  border-radius:13px!important;min-height:46px!important;font-size:14px!important;
+}
+.admin-console.admin-module-open #adminModuleMount input::placeholder,
+.admin-console.admin-module-open #adminModuleMount textarea::placeholder{color:#82988c!important;opacity:1!important}
+.admin-console.admin-module-open #adminModuleMount button{
+  border-radius:13px!important;font-weight:750!important;min-height:43px!important;
+}
+.admin-console.admin-module-open #adminModuleMount button.bg-emerald-600,
+.admin-console.admin-module-open #adminModuleMount button.bg-green-600,
+.admin-console.admin-module-open #adminModuleMount button.bg-teal-600,
+.admin-console.admin-module-open #adminModuleMount button[class*="bg-emerald-"]{
+  background:#079568!important;color:#fff!important;border-color:#079568!important;
+}
+.admin-console.admin-module-open #adminModuleMount button.bg-white,
+.admin-console.admin-module-open #adminModuleMount button[class*="border-emerald"]{
+  color:#08764f!important;
+}
+.admin-console.admin-module-open #adminModuleMount table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+.admin-console.admin-module-open #adminModuleMount thead th{background:#dff3e7!important;color:#174632!important}
+.admin-console.admin-module-open #adminModuleMount tbody tr:nth-child(even){background:#f1faf4!important}
+.admin-console.admin-module-open #adminModuleMount tbody tr:nth-child(odd){background:#fff!important}
+.admin-console.admin-module-open #adminModuleMount .overflow-x-auto{max-width:100%;overflow-x:auto;border-radius:14px}
+.admin-console.admin-module-open #adminModuleMount .grid{min-width:0}
+.admin-console.admin-module-open #adminModuleMount .text-xs{font-size:12px!important}
+.admin-console.admin-module-open #adminModuleMount .text-sm{font-size:14px!important}
+.admin-console.admin-module-open #adminModuleMount h3{font-size:clamp(16px,1.7vw,20px)!important;line-height:1.35!important}
+.admin-console.admin-module-open #adminModuleMount p,
+.admin-console.admin-module-open #adminModuleMount label{font-size:13px!important;line-height:1.6!important}
+@media(max-width:640px){
+ .admin-console{padding:14px 12px 34px!important}
+ .admin-console .admin-management-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .admin-console .admin-module-card{min-height:174px!important;padding:14px!important;border-radius:20px!important}
+ .admin-console .admin-module-icon{width:42px!important;height:42px!important}
+ .admin-console .admin-module-card h3{font-size:14px!important}
+ .admin-console .admin-module-card p{font-size:11px!important}
+ .admin-console.admin-module-open #adminModulePage{padding:12px!important;min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,58px))!important}
+ .admin-console.admin-module-open #adminModuleMount{padding-bottom:20px!important}
+}
+@media(max-width:370px){.admin-console .admin-management-grid{grid-template-columns:1fr!important}.admin-console .admin-module-card{min-height:unset!important}}
+</style>
+
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
