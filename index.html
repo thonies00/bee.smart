@@ -437,7 +437,7 @@
   <script src="beesmart-student-read.js?v=50"></script>
   <script src="beesmart-teacher-read.js?v=51"></script>
   <script src="beesmart-public-read.js?v=50"></script>
-  <script src="beesmart-gas-compat.js?v=51"></script>
+  <script src="beesmart-gas-compat.js?v=52"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -833,6 +833,30 @@ function loadSpecificChartPub() {
 
 <!-- END DasborPublik -->
  </section>
+    <section id="viewAdmin" class="hidden">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="glass-panel p-6 md:p-8 border-t-2 border-emerald-400/60">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-[10px] font-black uppercase tracking-[.25em] text-emerald-300">Panel Administrator</div>
+              <h1 class="text-2xl md:text-3xl font-black text-white mt-2">Administrasi BeeSmart</h1>
+              <p class="text-xs text-slate-400 mt-2">Pilih kelas untuk memantau dashboard kelas tanpa mengubah identitas akun Admin.</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-5 py-3 text-center min-w-[130px]">
+              <div class="text-[10px] text-emerald-300 font-black tracking-widest">AKUN AKTIF</div>
+              <div class="text-lg text-white font-black mt-1">ADMIN</div>
+            </div>
+          </div>
+        </div>
+        <div class="glass-panel p-5 md:p-6 space-y-4">
+          <div><h2 class="text-lg font-black text-white">Pantau sebagai Wali Kelas</h2><p class="text-xs text-slate-400 mt-1">Pilih salah satu kelas yang tersedia. Data yang ditampilkan mengikuti keanggotaan kelas tersebut.</p></div>
+          <div id="adminClassList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-xs text-slate-400">Memuat daftar kelas…</div></div>
+          <div id="adminClassError" class="hidden text-xs text-rose-300 rounded-xl border border-rose-400/20 bg-rose-500/10 p-3"></div>
+        </div>
+        <div class="text-[10px] text-slate-500">Identitas Admin tetap aktif selama pemantauan. Menu administrasi akun dan pengaturan sekolah akan diaktifkan setelah pengujian hak akses selesai.</div>
+      </div>
+    </section>
+
     <section id="viewSiswa" class="hidden"> 
 <!-- BEGIN Siswa -->
 <style>
@@ -2467,6 +2491,12 @@ function simpanTargetSiswa(btn) {
  </section>
     <section id="viewWaliKelas" class="hidden"> 
 <!-- BEGIN WaliKelas -->
+<div id="adminClassContextBar" class="hidden glass-panel p-4 mb-5 border-l-4 border-emerald-400">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div><div class="text-[9px] font-black tracking-[.2em] text-emerald-300">MODE PEMANTAUAN ADMIN</div><div id="adminSelectedClassLabel" class="text-base font-black text-white mt-1">Kelas terpilih</div><div class="text-[10px] text-slate-400 mt-1">Akun tetap masuk sebagai ADMIN. Tampilan berikut difilter sesuai kelas pilihan.</div></div>
+    <button type="button" onclick="returnAdminToClassPicker()" class="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/20">← Kembali ke Daftar Kelas</button>
+  </div>
+</div>
 <div class="space-y-6">
   <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
     <div class="glass-panel p-4 md:p-5 relative overflow-hidden shadow-lg border-t border-white/5">
@@ -2912,8 +2942,55 @@ function loadGuruChartsIfNeeded(force) {
   loadSpecificChartGuru();
 }
 
+let S7_ADMIN_SELECTED_CLASS = null;
+let S7_ADMIN_CLASS_LIST_LOADING = false;
+async function loadAdminView() {
+  const host = document.getElementById('adminClassList');
+  const errorBox = document.getElementById('adminClassError');
+  if (!host || S7_ADMIN_CLASS_LIST_LOADING) return;
+  S7_ADMIN_CLASS_LIST_LOADING = true;
+  host.innerHTML = '<div class="text-xs text-slate-400">Memuat daftar kelas…</div>';
+  errorBox.classList.add('hidden');
+  try {
+    const session = await window.BeeSmartDB.getCurrentSession();
+    if (!session || !session.profile || String(session.profile.role || '').toLowerCase() !== 'admin') throw new Error('Halaman ini hanya dapat dibuka oleh akun Admin.');
+    const client = window.BeeSmartDB.getClient();
+    const result = await client.from('classes').select('id,code,name,is_active').eq('is_active', true).order('name', {ascending:true});
+    if (result.error) throw result.error;
+    const classes = result.data || [];
+    if (!classes.length) { host.innerHTML = '<div class="text-xs text-amber-300">Belum ada kelas aktif yang dapat dipantau.</div>'; return; }
+    const memberships = await Promise.all(classes.map(async cls => {
+      const q = await client.from('profile_classes').select('profile_id').eq('class_id', cls.id).eq('is_active', true);
+      if (q.error) throw q.error;
+      return {...cls, studentCount:(q.data || []).length};
+    }));
+    host.innerHTML = memberships.map(cls => `<button type="button" onclick="openAdminClassDashboard('${String(cls.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(cls.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(cls.name).replace(/[&<>"']/g,'')}')" class="text-left glass-panel p-5 border border-white/10 hover:border-emerald-400/50 hover:bg-emerald-500/5 transition rounded-2xl"><div class="flex items-center justify-between gap-3"><span class="text-[10px] font-black tracking-widest text-emerald-300">${String(cls.code).replace(/[&<>"']/g,'')}</span><span class="text-[10px] rounded-full bg-emerald-500/10 text-emerald-200 px-2 py-1">${cls.studentCount} siswa</span></div><div class="text-xl font-black text-white mt-3">${String(cls.name).replace(/[&<>"']/g,'')}</div><div class="text-[10px] text-slate-400 mt-2">Buka dashboard pemantauan →</div></button>`).join('');
+  } catch (err) {
+    host.innerHTML = ''; errorBox.textContent = 'Daftar kelas gagal dimuat: ' + (err && err.message ? err.message : String(err)); errorBox.classList.remove('hidden');
+  } finally { S7_ADMIN_CLASS_LIST_LOADING = false; }
+}
+function openAdminClassDashboard(classId, code, name) {
+  const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
+  if (role !== 'admin') { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
+  S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
+  const bar = document.getElementById('adminClassContextBar');
+  const label = document.getElementById('adminSelectedClassLabel');
+  if (label) label.textContent = S7_ADMIN_SELECTED_CLASS.name + ' (' + S7_ADMIN_SELECTED_CLASS.code + ')';
+  if (bar) bar.classList.remove('hidden');
+  switchView('viewWaliKelas');
+  S7_ROLE_VIEW_INIT_KEY = '';
+  loadWaliKelasView();
+}
+function returnAdminToClassPicker() {
+  S7_ADMIN_SELECTED_CLASS = null;
+  const bar = document.getElementById('adminClassContextBar'); if (bar) bar.classList.add('hidden');
+  S7_ROLE_VIEW_INIT_KEY = '';
+  switchView('viewAdmin');
+  loadAdminView();
+}
+
 function loadWaliKelasView() {
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const allowed=role.includes('admin')||role.includes('wali'); const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.toggle('hidden',!allowed); } catch(e) {}
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const isAdmin=role==='admin'; const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.toggle('hidden',!role.includes('wali')); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
   const dateInput = document.getElementById('guruFilterDate');
   const dStr = getLocalYYYYMMDD(new Date());
   if (!dateInput.value) dateInput.value = dStr;
@@ -3093,7 +3170,7 @@ function fetchGuruDashboardData() {
       console.error('fetchGuruDashboardData:', err);
       setPresensiAutoStatus('Gagal memuat data kelas. Coba lagi.', true);
     }
-  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''));
+  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''), ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase()==='admin' && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null));
 }
 function renderGuruAnalitik() {
   if(!globalGuruTables) return;
@@ -4242,8 +4319,9 @@ function navigateByRole(role) {
   const r = (role || '').toLowerCase();
   const sessionKey = s7CurrentSessionKey_();
   let target = 'viewPublic', loader = null;
-  if (r.includes('siswa')) { target = 'viewSiswa'; loader = loadSiswaDashboard; }
-  else if (r.includes('wali') || r.includes('admin') || r.includes('guru')) { target = 'viewWaliKelas'; loader = loadWaliKelasView; }
+  if (r === 'admin') { target = 'viewAdmin'; loader = loadAdminView; }
+  else if (r.includes('siswa')) { target = 'viewSiswa'; loader = loadSiswaDashboard; }
+  else if (r.includes('wali') || r.includes('guru')) { target = 'viewWaliKelas'; loader = loadWaliKelasView; }
   else if (r.includes('orang') || r.includes('ortu') || r.includes('tua')) { target = 'viewOrangTua'; loader = loadOrangTuaView; }
   switchView(target);
   const initKey = sessionKey + '|' + target;
@@ -4254,7 +4332,7 @@ function navigateByRole(role) {
 }
 
 function switchView(viewId) {
-  const ids = ['viewPublic', 'viewSiswa', 'viewWaliKelas', 'viewOrangTua', 'modalLogin'];
+  const ids = ['viewPublic', 'viewAdmin', 'viewSiswa', 'viewWaliKelas', 'viewOrangTua', 'modalLogin'];
   const changed = S7_ACTIVE_MAIN_VIEW !== viewId;
   ids.forEach(v => {
     const el = document.getElementById(v);

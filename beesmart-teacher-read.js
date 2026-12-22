@@ -124,12 +124,33 @@
    } catch(e){diagnostics.directError=e.message;}
    throw new Error('Direktori wali kelas kosong. Diagnostik: '+JSON.stringify(diagnostics)+'. Periksa hasil RPC dan kebijakan SELECT RLS; jangan menonaktifkan RLS.');
  }
- async function getDashboard(dateFilter,nisnFilter){
+ async function getDirectoryForAdmin(client,classId){
+   if(!classId) throw new Error('Pilih kelas terlebih dahulu sebelum membuka dashboard pemantauan.');
+   const cls=await rows('Kelas tidak dapat diverifikasi',client.from('classes').select('id,code,name,is_active').eq('id',classId).eq('is_active',true).limit(1));
+   if(!cls.length) throw new Error('Kelas tidak aktif atau tidak dapat diakses.');
+   const memberships=await rows('Keanggotaan kelas gagal dibaca',client.from('profile_classes').select('profile_id').eq('class_id',classId).eq('is_active',true));
+   const ids=[...new Set(memberships.map(x=>String(x.profile_id||'')).filter(Boolean))];
+   if(!ids.length) return {rows:[],source:'beesmart.profile_classes (Admin class scope)',diagnostic:{classCode:cls[0].code,membershipCount:0}};
+   const out=[];
+   for(let i=0;i<ids.length;i+=500){
+     const batch=await rows('Profil anggota kelas gagal dibaca',client.from('profiles').select('nisn,nama,role,status_siswa').in('id',ids.slice(i,i+500)));
+     out.push(...batch);
+   }
+   const clean=out.map(normalizeStudent).filter(x=>x.nisn&&x.nama&&/siswa|student/i.test(x.role));
+   return {rows:clean,source:'beesmart.profile_classes + profiles (Admin class scope)',diagnostic:{classCode:cls[0].code,membershipCount:ids.length}};
+ }
+ async function getDashboard(dateFilter,nisnFilter,classId){
   const auth=await w.BeeSmartDB.getCurrentSession();
-  if(!auth||!auth.profile||(!String(auth.profile.role||'').toLowerCase().includes('wali')&&!String(auth.profile.role||'').toLowerCase().includes('admin')))throw new Error('Dashboard ini hanya untuk akun Admin atau Wali Kelas.');
+  if(!auth||!auth.profile) throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
+  const role=String(auth.profile.role||'').toLowerCase();
+  const isAdmin=role==='admin';
+  const isWali=role.includes('wali');
+  if(!isAdmin&&!isWali) throw new Error('Dashboard ini hanya untuk akun Admin atau Wali Kelas.');
+  if(isAdmin&&!classId) throw new Error('Admin harus memilih kelas melalui menu Pantau sebagai Wali Kelas.');
   const c=db(),date=iso(dateFilter)||today(),month=monthOf(date);
-  const [periods,directory]=await Promise.all([rows('Periode gagal dibaca',c.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false})),getDirectory(c)]);
-  const profiles=directory.rows,activePeriods=periods.filter(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
+  const directoryPromise=isAdmin?getDirectoryForAdmin(c,classId):getDirectory(c);
+  const [periods,directory]=await Promise.all([rows('Periode gagal dibaca',c.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false})),directoryPromise]);
+  const profiles=directory.rows,scopeNisns=new Set(profiles.map(p=>String(p.nisn||'').trim()).filter(Boolean)),activePeriods=periods.filter(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
   if(activePeriods.length>1)throw new Error('Terdapat lebih dari satu periode aktif. Dashboard dihentikan agar data tidak tercampur.');
   const period=activePeriods[0]||null;
   if(!period)return {status:'success',period:null,totalSiswa:profiles.length,sudahMengisi:0,belumMengisi:profiles.length,siswaList:profiles.map(p=>({nisn:p.nisn,nama:p.nama,status:'Menunggu Pengisian',habitTerisi:0,totalHabit:0,skorTotal:0,streak:0,level:0,nominalSedekah:0})),directoryRows:profiles.length,directorySource:directory.source,directoryDiagnostic:directory.diagnostic,partial:true,notice:'Belum ada periode pemantauan aktif.',tables:{classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]}};
@@ -145,25 +166,36 @@
    optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).eq('tanggal',date)),
    optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('period_id',pid).order('level',{ascending:true}))
   ]);
+  // Admin hanya menampilkan data anggota kelas yang sedang dipilih, walaupun Admin
+  // secara sah memiliki kewenangan lintas kelas. RLS tetap menjadi batas keamanan server.
+  const inSelectedClass=r=>scopeNisns.has(String(r&&r.nisn||'').trim());
+  const classEntries=entries.filter(inSelectedClass);
+  const classStreaks=streaks.filter(inSelectedClass);
+  const classSedekah={...sedekah,data:sedekah.data.filter(inSelectedClass)};
+  const classValidations={...validations,data:validations.data.filter(inSelectedClass)};
+  const classJournals={...journals,data:journals.data.filter(inSelectedClass)};
+  const classPresensi={...presensi,data:presensi.data.filter(inSelectedClass)};
+  const classPuasa={...puasa,data:puasa.data.filter(inSelectedClass)};
+  const classBadges={...badges,data:badges.data.filter(inSelectedClass)};
   const cfg=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
   const allProfiles=profiles.map(normalizeStudent).filter(p=>/siswa|student/i.test(p.role)&&p.nisn&&p.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
   if(!allProfiles.length)throw new Error('Direktori mengembalikan '+profiles.length+' baris, tetapi tidak ada profil siswa lengkap.');
   const selected=nisnFilter&&nisnFilter!=='all'?allProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):allProfiles;
-  const entriesForDate=entries.filter(e=>iso(e.tanggal)===date); const entryMap={};entriesForDate.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
-  const streakMap={};streaks.forEach(s=>{streakMap[String(s.nisn)]=s;});
-  const badgeMap={};badges.data.forEach(b=>{const n=String(b.nisn||'');(badgeMap[n]||(badgeMap[n]=[])).push(b);});
-  const sumMap={},sedekahMonths={};sedekah.data.forEach(r=>{const n=String(r.nisn),m=monthOf(r.tanggal);if(m===month)sumMap[n]=(sumMap[n]||0)+num(r.nominal);if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};const g=sedekahMonths[m];g.total+=num(r.nominal);if(!g.map[n])g.map[n]={nama:r.nama||'',nominal:0};g.map[n].nominal+=num(r.nominal);});
+  const entriesForDate=classEntries.filter(e=>iso(e.tanggal)===date); const entryMap={};entriesForDate.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
+  const streakMap={};classStreaks.forEach(s=>{streakMap[String(s.nisn)]=s;});
+  const badgeMap={};classBadges.data.forEach(b=>{const n=String(b.nisn||'');(badgeMap[n]||(badgeMap[n]=[])).push(b);});
+  const sumMap={},sedekahMonths={};classSedekah.data.forEach(r=>{const n=String(r.nisn),m=monthOf(r.tanggal);if(m===month)sumMap[n]=(sumMap[n]||0)+num(r.nominal);if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};const g=sedekahMonths[m];g.total+=num(r.nominal);if(!g.map[n])g.map[n]={nama:r.nama||'',nominal:0};g.map[n].nominal+=num(r.nominal);});
   const sedekahBanyakBulan=Object.keys(sedekahMonths).sort().reverse().map(m=>({rawMonth:m,label:m,total:sedekahMonths[m].total,list:Object.values(sedekahMonths[m].map).sort((a,b)=>b.nominal-a.nominal)}));
-  const validationMap={};validations.data.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};presensi.data.forEach(r=>{presensiMap[String(r.nisn)]=r;});
-  const puasaRows=puasa.data.map(r=>({nisn:r.nisn,nama:r.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''}));
+  const validationMap={};classValidations.data.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};classPresensi.data.forEach(r=>{presensiMap[String(r.nisn)]=r;});
+  const puasaRows=classPuasa.data.map(r=>({nisn:r.nisn,nama:r.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''}));
   const siswaList=selected.map(p=>{const n=p.nisn,entry=entryMap[n],answered=entry?cfg.filter(h=>String(entry.habits[String(h.id)]||'').trim()!=='').length:0,total=cfg.length,complete=total>0&&answered===total,st=streakMap[n]||{},v=validationMap[n]||null,pr=presensiMap[n]||null;return {nisn:n,nama:p.nama,status:complete?'Sudah Mengisi':(date>=today()?'Menunggu Pengisian':'Belum Mengisi'),statusSiswa:p.status_siswa,habitTerisi:answered,totalHabit:total,skorTotal:entry?entry.score:0,streak:num(st.streak_count),level:num(st.level),streakBadges:badgeMap[n]||[],streakBadgeCount:(badgeMap[n]||[]).length,nominalSedekah:sumMap[n]||0,preStatus:pr?pr.status:'',preKet:pr?pr.keterangan||'':'',validasiStatus:v?v.status:'Belum ada validasi',validasiCatatan:v?v.catatan||'':'',habits:entry?entry.habits:{}};});
   const completeCount=siswaList.filter(s=>s.status==='Sudah Mengisi').length;
   // Nama properti mengikuti kontrak yang dibaca index.html: res.jurnalList.
   // Sebelumnya variabel journalList dideklarasikan, tetapi jurnalList yang dikembalikan tidak ada.
-  const jurnalList=journals.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
-  const errors=[sedekah,validations,journals,presensi,puasa,badges].filter(x=>x.error).map(x=>x.error);
-  const tables=buildClassTables(allProfiles,cfg,entries,period,today());
-  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:siswaList.length-completeCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:validations.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:month,parentEngagement:{totalSiswa:allProfiles.length,siswaDenganValidasi:new Set(validations.data.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,allProfiles.length-new Set(validations.data.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
+  const jurnalList=classJournals.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
+  const errors=[classSedekah,classValidations,classJournals,classPresensi,classPuasa,classBadges].filter(x=>x.error).map(x=>x.error);
+  const tables=buildClassTables(allProfiles,cfg,classEntries,period,today());
+  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:siswaList.length-completeCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:classValidations.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:month,parentEngagement:{totalSiswa:allProfiles.length,siswaDenganValidasi:new Set(classValidations.data.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,allProfiles.length-new Set(classValidations.data.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
  }
  w.BeeSmartTeacherRead=Object.freeze({getDashboard});
 })(window);
