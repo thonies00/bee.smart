@@ -883,7 +883,7 @@ function loadSpecificChartPub() {
         <section class="admin-management-grid" aria-label="Modul administrasi sekolah">
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('manage-classes')"><span class="admin-module-icon">▤</span><div><h3>Manajemen kelas</h3><p>Tambah kelas, ubah identitas, dan atur status kelas.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('students')"><span class="admin-module-icon">♙</span><div><h3>Manajemen siswa</h3><p>Tambah, ubah, cari, pindah kelas, dan kelola status siswa.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
-          <article class="admin-module-card"><span class="admin-module-icon">♧</span><div><h3>Manajemen guru</h3><p>Data guru dan penugasan Wali Kelas.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+          <button type="button" class="admin-module-card text-left" onclick="openAdminModule('teachers')"><span class="admin-module-icon">♧</span><div><h3>Manajemen guru</h3><p>Kelola profil guru dan penugasan Wali Kelas.</p></div><span class="admin-module-state">BUKA MANAJEMEN →</span></button>
           <article class="admin-module-card"><span class="admin-module-icon">⌘</span><div><h3>Manajemen akun</h3><p>Akun siswa, guru, dan orang tua.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('tema')"><span class="admin-module-icon">◐</span><div><h3>Tema & identitas sekolah</h3><p>Logo, warna, dan tampilan global BeeSmart.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('periode')"><span class="admin-module-icon">◷</span><div><h3>Periode pemantauan</h3><p>Kelola periode aktif, arsip, dan ekspor laporan.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
@@ -2995,7 +2995,7 @@ function openAdminModule(key){
   if(!page||!mount)return;
   consoleRoot?.classList.add('admin-module-open');
   page.classList.remove('hidden');
-  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
+  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
   document.getElementById('adminModuleTitle').textContent=titles[key]||'Administrasi Sekolah';
   mount.innerHTML='<div class="text-sm text-slate-500">Memuat halaman…</div>';
   if(key==='tema'||key==='periode'){
@@ -3049,11 +3049,58 @@ function openAdminModule(key){
       <div id="adminStudentList" class="space-y-3"><p class="text-sm text-slate-500">Memuat direktori siswa…</p></div><p id="adminStudentListState" class="mt-3 text-xs text-slate-500" aria-live="polite"></p></section></div>`;
     loadAdminStudentDirectory(); loadAdminStudentClassOptions(); return;
   }
+  if(key==='teachers'){
+    mount.innerHTML=`<div class="grid grid-cols-1 xl:grid-cols-[minmax(260px,.8fr)_minmax(0,1.4fr)] gap-5">
+      <form id="adminTeacherForm" class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5 space-y-3" onsubmit="saveAdminTeacher(event)">
+        <h3 id="adminTeacherFormTitle" class="font-black text-slate-800">Tambah profil guru</h3>
+        <input type="hidden" id="adminTeacherProfileId">
+        <label class="block text-sm font-bold text-slate-700">Nama lengkap<input id="adminTeacherName" required maxlength="160" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"></label>
+        <label class="block text-sm font-bold text-slate-700">Username<input id="adminTeacherUsername" required maxlength="80" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"></label>
+        <label class="block text-sm font-bold text-slate-700">Peran<select id="adminTeacherRole" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"><option value="Guru">Guru</option><option value="WaliKelas">Wali Kelas</option></select></label>
+        <div class="flex flex-wrap gap-2"><button id="adminTeacherSaveBtn" type="submit" class="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white">Simpan profil</button><button type="button" onclick="resetAdminTeacherForm()" class="rounded-xl border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">Bersihkan</button></div>
+        <p id="adminTeacherFormState" class="text-xs leading-relaxed text-slate-600" aria-live="polite">Tahap ini membuat profil guru, bukan akun login. Pembuatan akun akan dilakukan melalui modul akun yang aman.</p>
+      </form>
+      <section class="min-w-0"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Direktori guru</h3><button type="button" onclick="loadAdminTeachers()" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">Muat ulang</button></div><div id="adminTeacherList" class="space-y-3"><p class="text-sm text-slate-500">Memuat guru…</p></div></section>
+    </div>`;
+    loadAdminTeachers(); return;
+  }
   if(key==='habit'){
     mount.innerHTML='<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5"><p class="text-sm leading-relaxed text-slate-700">Daftar konfigurasi habit yang digunakan sekolah. Pengubahan struktur, skor, dan pilihan jawaban belum diaktifkan agar tidak mengubah perhitungan maupun riwayat siswa sebelum validasi skema selesai.</p><div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-sm text-slate-500">Memuat konfigurasi…</p></div><p class="mt-4 text-xs leading-relaxed text-amber-800">Riwayat habit siswa tidak disentuh oleh halaman ini.</p></div>';
     google.script.run.withSuccessHandler(rows=>{const host=document.getElementById('adminHabitConfigList');if(!host)return;host.innerHTML=(rows||[]).map(h=>`<div class="admin-habit-row"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><small class="text-slate-500">${escapeHtmlGuru(h.id)} · ${(h.options?.length||0)} pilihan jawaban · skor maks ${h.maxScore??0}</small></div><span class="inline-flex w-fit rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">TERDAFTAR</span></div>`).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';}).withFailureHandler(e=>{const host=document.getElementById('adminHabitConfigList');if(host)host.textContent=e.message||String(e);}).getHabitConfig();
   }
 }
+
+async function adminTeacherRpc(name,args={}){
+  const session=await window.BeeSmartDB.getCurrentSession();
+  if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');
+  const db=window.BeeSmartDB.getClient();
+  const result=await db.rpc(name,args);
+  if(result.error)throw result.error;
+  return result.data;
+}
+function escapeAdminTeacher(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let S7_ADMIN_TEACHER_ROWS=[];
+async function loadAdminTeachers(){
+  const host=document.getElementById('adminTeacherList');if(!host)return;
+  host.innerHTML='<p class="text-sm text-slate-500">Memuat guru…</p>';
+  try{
+    const rows=await adminTeacherRpc('admin_daftar_guru');
+    S7_ADMIN_TEACHER_ROWS=Array.isArray(rows)?rows:[];
+    if(!Array.isArray(rows)||!rows.length){host.innerHTML='<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Belum ada profil Guru atau Wali Kelas.</p>';return;}
+    host.innerHTML=rows.map(t=>{
+      const classes=(t.kelas||[]).map(c=>`<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">${escapeAdminTeacher(c.code||c.name)}${c.is_active?'':' · nonaktif'}</span>`).join(' ');
+      const account=t.auth_user_id?'<span class="text-emerald-700">Akun terhubung</span>':'<span class="text-amber-700">Belum memiliki akun login</span>';
+      return `<article class="rounded-2xl border border-emerald-100 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><h4 class="font-black text-slate-800">${escapeAdminTeacher(t.nama)}</h4><p class="mt-1 text-xs text-slate-500">@${escapeAdminTeacher(t.username||'—')} · ${escapeAdminTeacher(t.role)}</p><p class="mt-1 text-xs">${account}</p><div class="mt-3 flex flex-wrap gap-1.5">${classes||'<span class="text-xs text-slate-500">Belum ada penugasan kelas.</span>'}</div></div><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminTeacherById('${t.id}')">Ubah profil</button></div>${t.role==='WaliKelas'?`<div class="mt-4 border-t border-slate-100 pt-3"><label class="block text-xs font-bold text-slate-600">Penugasan kelas<select id="teacherClass_${t.id}" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm text-slate-800"><option value="">Pilih kelas aktif</option></select></label><div class="mt-2 flex flex-wrap gap-2"><button type="button" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white" onclick="assignAdminTeacherClass('${t.id}',true)">Tugaskan</button><button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700" onclick="assignAdminTeacherClass('${t.id}',false)">Nonaktifkan pilihan</button></div></div>`:''}</article>`;
+    }).join('');
+    const classRes=await window.BeeSmartDB.getClient().from('classes').select('id,code,name').eq('is_active',true).order('name',{ascending:true});
+    if(classRes.error)throw classRes.error;
+    rows.filter(t=>t.role==='WaliKelas').forEach(t=>{const sel=document.getElementById('teacherClass_'+t.id);if(sel)sel.innerHTML='<option value="">Pilih kelas aktif</option>'+(classRes.data||[]).map(c=>`<option value="${escapeAdminTeacher(c.id)}">${escapeAdminTeacher(c.code)} · ${escapeAdminTeacher(c.name)}</option>`).join('');});
+  }catch(e){host.innerHTML=`<p class="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Gagal memuat direktori guru: ${escapeAdminTeacher(e.message||e)}</p>`;}
+}
+function editAdminTeacherById(id){const t=S7_ADMIN_TEACHER_ROWS.find(x=>x.id===id);if(!t)return;document.getElementById('adminTeacherProfileId').value=t.id;document.getElementById('adminTeacherName').value=t.nama||'';document.getElementById('adminTeacherUsername').value=t.username||'';document.getElementById('adminTeacherRole').value=t.role||'Guru';document.getElementById('adminTeacherFormTitle').textContent='Ubah profil guru';document.getElementById('adminTeacherSaveBtn').textContent='Simpan perubahan';document.getElementById('adminTeacherFormState').textContent='Mengubah profil tidak mengubah akun Auth atau riwayat penugasan.';}
+function resetAdminTeacherForm(){document.getElementById('adminTeacherForm')?.reset();document.getElementById('adminTeacherProfileId').value='';document.getElementById('adminTeacherFormTitle').textContent='Tambah profil guru';document.getElementById('adminTeacherSaveBtn').textContent='Simpan profil';}
+async function saveAdminTeacher(event){event.preventDefault();const btn=document.getElementById('adminTeacherSaveBtn'),state=document.getElementById('adminTeacherFormState');btn.disabled=true;try{const id=document.getElementById('adminTeacherProfileId').value||null;await adminTeacherRpc('admin_simpan_guru',{p_profile_id:id,p_nama:document.getElementById('adminTeacherName').value.trim(),p_username:document.getElementById('adminTeacherUsername').value.trim(),p_role:document.getElementById('adminTeacherRole').value});state.textContent='Profil guru berhasil disimpan.';resetAdminTeacherForm();await loadAdminTeachers();}catch(e){state.textContent='Gagal menyimpan: '+(e.message||e);}finally{btn.disabled=false;}}
+async function assignAdminTeacherClass(profileId,active){const sel=document.getElementById('teacherClass_'+profileId),classId=sel?.value;if(!classId){showToastS7_('Pilih kelas terlebih dahulu.','error');return;}try{await adminTeacherRpc('admin_atur_penugasan_guru',{p_teacher_profile_id:profileId,p_class_id:classId,p_is_active:active});showToastS7_(active?'Penugasan Wali Kelas berhasil disimpan.':'Penugasan berhasil dinonaktifkan.','success');await loadAdminTeachers();}catch(e){showToastS7_(e.message||String(e),'error');}}
 
 let S7_ADMIN_IMPORT_ROWS = [];
 function downloadAdminStudentTemplate(){
