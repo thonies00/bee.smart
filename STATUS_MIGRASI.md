@@ -105,3 +105,16 @@ Pemeriksaan lokal mencakup sintaks JavaScript dan integritas ZIP. Belum dilakuka
 - [ ] Uji mode terang/gelap pada semua role dan perangkat yang dipasang sebagai PWA/standalone.
 
 Validasi lokal Tahap 43: pemeriksaan sintaks adapter dan seluruh inline script HTML, serta integritas ZIP. Tidak ada uji transaksi live Supabase atau rendering browser produksi pada tahap ini.
+
+## Tahap 44 — backup terverifikasi, periode, reset, dan PWA
+- [x] Perbaikan fungsi pembuatan periode agar penghapusan baseline streak memiliki klausa `WHERE` eksplisit.
+- [x] Filter riwayat periode: semua, aktif, dan arsip/nonaktif; ekspor periode selesai tetap tersedia.
+- [x] Tombol cetak rapor seluruh siswa PDF, rekap sekolah PDF, dan rekap Excel ditampilkan di menu Periode Admin.
+- [x] Jalur reset baru memakai unggahan XLSX ke bucket Storage privat, metadata ukuran, checksum SHA-256, receipt server, serta syarat tidak ada periode aktif.
+- [x] Opsi pertahankan arsip atau hapus arsip; data master, akun, konfigurasi habit, dan pengaturan aplikasi tidak disentuh.
+- [x] Manifest PWA same-origin (`api/manifest.js`), service worker, ikon fallback 192/512, serta ikon PNG dinamis dari logo Admin yang disimpan ke `app_settings`.
+- [ ] Jalankan `TAHAP44_BACKUP_VERIFIED_RESET_AND_PERIOD_FIX.sql` di Supabase produksi.
+- [ ] Uji pembuatan periode, filter arsip, cetak PDF/XLSX, unggah backup privat, reset mode pertahankan, dan reset mode hapus pada staging.
+- [ ] Uji instalasi PWA Android dan verifikasi ikon setelah mengganti logo sekolah.
+
+Validasi lokal: `node --check` adapter/service worker, pemeriksaan sintaks seluruh inline script `index.html`, dan integritas ZIP. Belum ada uji transaksi Supabase produksi maupun pengujian browser/installer live.

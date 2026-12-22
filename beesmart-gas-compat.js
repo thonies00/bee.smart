@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','generateSchoolWideReportPDF','generateSchoolWideReportExcel','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa','adminImporSiswaMassal']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','savePwaIcons','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','registerPeriodReportBackup','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','generateSchoolWideReportPDF','generateSchoolWideReportExcel','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa','adminImporSiswaMassal']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -118,7 +118,11 @@
       return {...d,logs:(d.history||[]).slice(0,30),habitNarratives,calendarRows,calendarSummary:summary,trackingStartDate:start,notes:notes.map(r=>({waktu:String(r.tanggal||'').slice(0,10),catatan:r.catatan||''})).sort((x,y)=>y.waktu.localeCompare(x.waktu)),targetDateFill:targetDate,todayHabits:historyByDate[targetDate]?historyByDate[targetDate].habits:null,validationByDate,unvalidatedDates:(d.history||[]).filter(h=>!validationByDate[h.tanggal]).map(h=>h.tanggal)};
     }
     if (method === 'resetAllMonitoringData') {
-      throw fail('Reset lama melalui Google Apps Script dinonaktifkan. Gunakan menu Periode & Reset yang memakai bukti ekspor terverifikasi di Supabase. Tidak ada data yang dihapus.');
+      await requireAdmin('mereset data aktivitas');
+      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)||!['keep','delete'].includes(archiveChoice)) throw fail('Backup terverifikasi dan pilihan arsip wajib tersedia.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
+      if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'getSiswaAnalyticsTables') {
       const a=await current(),p=a.profile,nisn=String(args[0]||'').trim();
@@ -238,14 +242,25 @@
     }
     if (method === 'registerPeriodReportExport') {
       await requireAdmin('mendaftarkan hasil ekspor periode');
-      const reportKey=String(args[1]||'').trim();
-      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Penanda ekspor laporan tidak valid.');
-      const r=await db.schema('public').rpc('beesmart_register_period_report_export',{p_report_key:reportKey});
+      throw fail('Pendaftaran ekspor tanpa backup server tidak lagi diterima. Unggah backup terverifikasi terlebih dahulu.');
+    }
+    if (method === 'registerPeriodReportBackup') {
+      const a=await requireAdmin('mendaftarkan backup periode');
+      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), objectPath=String(x.objectPath||'').trim();
+      const fileSize=Number(x.fileSize||0), sha256=String(x.sha256||'').toLowerCase();
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Penanda backup tidak valid.');
+      if(!objectPath.startsWith(String(a.session.user.id)+'/') || !objectPath.endsWith('/'+reportKey+'.xlsx')) throw fail('Lokasi backup tidak sesuai dengan akun Admin.');
+      if(!Number.isSafeInteger(fileSize)||fileSize<1024||fileSize>50*1024*1024||! /^[a-f0-9]{64}$/.test(sha256)) throw fail('Ukuran atau checksum backup tidak valid.');
+      const r=await db.schema('public').rpc('beesmart_register_period_backup',{p_report_key:reportKey,p_object_path:objectPath,p_file_size:fileSize,p_sha256:sha256});
       if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'resetMonitoringPeriodHistory') {
-      await current();
-      throw fail('Reset riwayat periode sementara dikunci. Registrasi ekspor saat ini hanya mencatat token dari browser, belum membuktikan bahwa file backup tersimpan utuh di penyimpanan server. Tidak ada data yang dihapus.');
+      await requireAdmin('mereset riwayat periode');
+      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Backup terverifikasi belum tersedia. Ekspor laporan dan unggah backup terlebih dahulu.');
+      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
+      if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'getAdvancedChartData') {
       const timeframe = String(args[0] || 'HARIAN').toUpperCase();
@@ -501,6 +516,15 @@
       const saved = await db.from('app_settings').upsert({setting_key:'LOGO_URL',setting_value:dataUrl},{onConflict:'setting_key'});
       if (saved.error) throw saved.error;
       return {status:'success',message:'Logo berhasil diunggah dan diterapkan.',url:dataUrl};
+    }
+    if (method === 'savePwaIcons') {
+      await requireAdmin('memperbarui ikon instalasi aplikasi');
+      const x=args[0]||{}, icon192=String(x.icon192||''), icon512=String(x.icon512||'');
+      const valid=v=>!v || (/^data:image\/png;base64,/i.test(v)&&v.length<700000);
+      if(!valid(icon192)||!valid(icon512)) throw fail('Ikon PWA harus PNG dan berukuran wajar.');
+      const rows=[{setting_key:'PWA_ICON_192',setting_value:icon192},{setting_key:'PWA_ICON_512',setting_value:icon512}];
+      const saved=await db.from('app_settings').upsert(rows,{onConflict:'setting_key'});if(saved.error)throw saved.error;
+      return {status:'success',message:'Ikon PWA berhasil diperbarui.'};
     }
     if (method === 'getAppSettings') {
       const {data,error}=await db.from('app_settings').select('*'); if(error) throw error;

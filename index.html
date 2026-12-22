@@ -16,48 +16,21 @@
   <meta name="apple-mobile-web-app-title" content="BeeSmart">
   <meta name="theme-color" content="#147D3E">
   
-  <!-- Ikon Web App Standar Apple & Android (Resolusi Pasti) -->
-  <link rel="apple-touch-icon" sizes="192x192" href="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Muhammadiyah_logo.svg/192px-Muhammadiyah_logo.svg.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Muhammadiyah_logo.svg/512px-Muhammadiyah_logo.svg.png">
-  
-  <!-- Injeksi Manifest PWA Mutlak (Data URI) Untuk Menembus Iframe GAS -->
+  <link rel="manifest" href="/api/manifest" id="beeSmartManifestLink">
+  <link rel="apple-touch-icon" href="/pwa-icon-192.png" id="beeSmartAppleIcon">
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      let topUrl = window.location.href;
-      try { if (window.top && window.top.location.href) topUrl = window.top.location.href; } catch(e) {}
-      
-      const manifestJSON = {
-        "name": "BeeSmart",
-        "short_name": "BeeSmart",
-        "start_url": topUrl,
-        "display": "standalone",
-        "background_color": "#f8fafc",
-        "theme_color": "#147D3E",
-        "icons": [
-          {
-            "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Muhammadiyah_logo.svg/192px-Muhammadiyah_logo.svg.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "any maskable"
-          },
-          {
-            "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Muhammadiyah_logo.svg/512px-Muhammadiyah_logo.svg.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "any maskable"
-          }
-        ]
-      };
-      
-      const dataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestJSON));
-      let link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = dataUri;
-      document.head.appendChild(link);
-    });
+    (function(){
+      function setPwaIdentity(url){
+        const safe=String(url||'').trim();if(!safe)return;
+        const apple=document.getElementById('beeSmartAppleIcon');if(apple)apple.href=safe;
+        // Manifest tetap berasal dari endpoint same-origin agar memenuhi syarat instalasi PWA.
+        // Endpoint membaca ikon PNG 192/512 yang disimpan saat Admin mengunggah logo.
+      }
+      window.BeeSmartSetPwaIdentity=setPwaIdentity;
+      if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(e=>console.warn('[BeeSmart PWA] Service worker:',e)));}
+    })();
   </script>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind harus siap sebelum body dirender karena seluruh layout memakai utility class. -->
@@ -3662,7 +3635,8 @@ function simpanTargetSiswa(btn) {
         <label class="text-xs text-slate-300">Tanggal mulai<input id="bsPeriodStart" type="date" class="pill-input w-full p-3 mt-1"></label>
         <div class="flex items-end"><button onclick="bsCreatePeriod()" id="bsCreatePeriodBtn" class="btn-modern w-full p-3 text-xs font-black">MULAI PERIODE BARU</button></div>
       </div>
-      <div class="mt-5"><h4 class="text-xs font-bold text-white mb-2">Riwayat Periode</h4><div id="bsPeriodArchiveList" class="space-y-2 text-xs text-slate-300">—</div></div>
+      <div class="mt-5"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h4 class="text-xs font-bold text-white">Riwayat Periode</h4><select id="bsPeriodStatusFilter" class="pill-input px-3 py-2 text-xs" onchange="bsRenderPeriodArchiveList()"><option value="all">Semua periode</option><option value="AKTIF">Periode aktif</option><option value="SELESAI">Arsip / nonaktif</option></select></div><div id="bsPeriodArchiveList" class="space-y-2 text-xs text-slate-300">—</div></div>
+      <div class="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"><h4 class="text-sm font-black mb-3">Cetak Laporan melalui Admin</h4><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><button type="button" onclick="adminRunSchoolReport('rapor',this)" class="rounded-xl bg-emerald-600 text-white font-bold text-xs p-3">▤ Cetak Rapor PDF</button><button type="button" onclick="adminRunSchoolReport('pdf',this)" class="rounded-xl border border-emerald-500/30 font-bold text-xs p-3">▧ Rekap Sekolah PDF</button><button type="button" onclick="adminRunSchoolReport('excel',this)" class="rounded-xl border border-emerald-500/30 font-bold text-xs p-3">▦ Rekap Excel</button></div><p class="text-xs mt-2">Laporan menggunakan periode aktif dan menyertakan siswa tanpa pengisian dengan capaian 0.</p></div>
     </div>
     <div class="glass-panel p-5 md:p-6 border-t-2 border-cyan-500">
       <h3 class="text-base font-black text-white mb-2">🗂️ Reset Riwayat Periode</h3>
@@ -3683,7 +3657,7 @@ function simpanTargetSiswa(btn) {
         <label class="block text-xs text-slate-300 mb-2">Pilihan arsip setelah backup</label>
         <select id="bsArchiveChoice" class="pill-input p-3 w-full mb-3"><option value="keep">Pertahankan arsip periode lama</option><option value="delete">Hapus arsip periode lama dan data aktivitas historis</option></select>
         <label class="flex gap-2 items-start text-xs text-slate-300 mb-3"><input id="bsResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa data aktivitas akan direset. Data pondasi dan pengaturan aplikasi tidak akan dihapus.</label>
-        <button id="bsResetConfirmBtn" onclick="bsRunReset()" class="w-full rounded-xl bg-slate-500 hover:bg-slate-600 text-white font-black text-xs p-3">PERIKSA STATUS RESET</button>
+        <button id="bsResetConfirmBtn" onclick="bsRunReset()" disabled class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3 opacity-50 cursor-not-allowed">RESET TERKUNCI — BUAT BACKUP TERVERIFIKASI</button>
       </div>
     </div>
   </div>
@@ -4583,76 +4557,71 @@ function downloadBase64Guru(base64, filename, mime) {
 }
 
 function bsAdminToken_(){try{return (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').logoEditorToken)||'';}catch(e){return '';}}
-function bsLoadPeriods(){const token=bsAdminToken_();google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){document.getElementById('bsActivePeriodInfo').textContent=r?.message||'Gagal memuat periode.';return;}const p=r.active;const endBtn=document.querySelector('#panel_guru_periode button[onclick="bsEndPeriod()"]');if(endBtn)endBtn.classList.toggle('hidden',!!p.inactive);document.getElementById('bsActivePeriodInfo').innerHTML=p.inactive?'<b class="text-amber-300">Tidak ada periode aktif.</b> Buat periode baru untuk melanjutkan pemantauan.':`<b>Aktif:</b> ${escapeHtmlGuru(p.name)} · Mulai ${escapeHtmlGuru(p.start)}${p.end?' · Selesai '+escapeHtmlGuru(p.end):''}`;document.getElementById('bsPeriodArchiveList').innerHTML=(r.periods||[]).map(x=>`<div class="flex justify-between items-center gap-3 rounded-lg bg-black/20 p-3"><span><b>${escapeHtmlGuru(x.name)}</b><br><span class="text-slate-500">${escapeHtmlGuru(x.start)} – ${escapeHtmlGuru(x.end||'Berjalan')}</span></span><span class="flex items-center gap-2"><b class="font-bold ${x.status==='AKTIF'?'text-emerald-300':'text-slate-500'}">${escapeHtmlGuru(x.status)}</b>${x.status!=='AKTIF'?`<button onclick="bsExportPeriod('${escapeHtmlGuru(x.id)}')" class="rounded-lg border border-cyan-500/20 px-2 py-1 text-[9px] text-cyan-300 whitespace-nowrap min-w-[62px] shrink-0">Ekspor</button>`:''}</span></div>`).join('')||'Belum ada arsip.';}).withFailureHandler(e=>alert(e.message||e)).getMonitoringPeriods(token);}
+let bsPeriodRowsCache_=[];
+function bsRenderPeriodArchiveList(){const target=document.getElementById('bsPeriodArchiveList');if(!target)return;const filter=document.getElementById('bsPeriodStatusFilter')?.value||'all';const rows=bsPeriodRowsCache_.filter(x=>filter==='all'||String(x.status||'').toUpperCase()===filter);target.innerHTML=rows.map(x=>`<div class="flex justify-between items-center gap-3 rounded-xl bg-black/10 p-3"><span class="min-w-0"><b>${escapeHtmlGuru(x.name)}</b><br><span>${escapeHtmlGuru(x.start)} – ${escapeHtmlGuru(x.end||'Berjalan')}</span></span><span class="flex items-center gap-2 shrink-0"><b class="font-bold ${x.status==='AKTIF'?'text-emerald-500':'text-slate-500'}">${escapeHtmlGuru(x.status==='SELESAI'?'ARSIP / NONAKTIF':x.status)}</b>${x.status!=='AKTIF'?`<button onclick="bsExportPeriod('${escapeHtmlGuru(x.id)}')" class="rounded-lg border px-3 py-2 text-xs whitespace-nowrap">Ekspor</button>`:''}</span></div>`).join('')||'Tidak ada periode pada filter ini.';}
+function bsLoadPeriods(){const token=bsAdminToken_();google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){document.getElementById('bsActivePeriodInfo').textContent=r?.message||'Gagal memuat periode.';return;}const p=r.active;bsPeriodRowsCache_=r.periods||[];const endBtn=document.querySelector('#panel_guru_periode button[onclick="bsEndPeriod()"]');if(endBtn)endBtn.classList.toggle('hidden',!!p.inactive);document.getElementById('bsActivePeriodInfo').innerHTML=p.inactive?'<b class="text-amber-300">Tidak ada periode aktif.</b> Buat periode baru untuk melanjutkan pemantauan.':`<b>Aktif:</b> ${escapeHtmlGuru(p.name)} · Mulai ${escapeHtmlGuru(p.start)}${p.end?' · Selesai '+escapeHtmlGuru(p.end):''}`;bsRenderPeriodArchiveList();}).withFailureHandler(e=>alert(e.message||e)).getMonitoringPeriods(token);}
 function bsEndPeriod(){if(!confirm('Akhiri periode pemantauan hari ini? Data tetap tersimpan sebagai arsip. Pengisian aktivitas akan berhenti sampai periode baru dibuat.'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).endMonitoringPeriod({token:bsAdminToken_()});}
 function bsCreatePeriod(){const name=document.getElementById('bsPeriodName').value.trim(),start=document.getElementById('bsPeriodStart').value;if(!name||!start)return alert('Nama dan tanggal mulai periode wajib diisi.');if(!confirm('Mulai periode baru? Streak, level, statistik, grafik, dan progres periode akan dimulai dari awal. Data lama tetap diarsipkan.'))return;const b=document.getElementById('bsCreatePeriodBtn');b.disabled=true;google.script.run.withSuccessHandler(r=>{b.disabled=false;alert(r.message||'');if(r.status==='success'){document.getElementById('bsPeriodName').value='';bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>{b.disabled=false;alert(e.message||e);}).createMonitoringPeriod({token:bsAdminToken_(),name,startDate:start});}
 let bsBackupFileId='';
 let bsPeriodReportKey='';
+function bsDownloadBlob_(blob, filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename||'BeeSmart_Backup.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+async function bsUploadVerifiedBackup_(blob, reportKey){
+  if(!window.BeeSmartDB||!BeeSmartDB.getClient)throw new Error('Koneksi Supabase belum siap.');
+  const client=BeeSmartDB.getClient();
+  const auth=await client.auth.getUser();if(auth.error)throw auth.error;
+  const uid=auth.data&&auth.data.user&&auth.data.user.id;if(!uid)throw new Error('Sesi Admin tidak ditemukan. Login kembali.');
+  const bytes=await blob.arrayBuffer();
+  if(!crypto||!crypto.subtle)throw new Error('Browser tidak mendukung verifikasi checksum SHA-256.');
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  const sha256=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const objectPath=uid+'/'+reportKey+'/'+reportKey+'.xlsx';
+  const up=await client.storage.from('beesmart-backups').upload(objectPath,blob,{contentType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',upsert:false,cacheControl:'0'});
+  if(up.error)throw up.error;
+  return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return reject(new Error(r&&r.message||'Verifikasi backup server gagal.'));resolve({objectPath,sha256,fileSize:blob.size});}).withFailureHandler(reject).registerPeriodReportBackup({reportKey,objectPath,fileSize:blob.size,sha256}));
+}
 function bsExportAllPeriodReport(button){
-  const token=bsAdminToken_();
-  const state=document.getElementById('bsPeriodReportState');
-  const resetBtn=document.getElementById('bsPeriodResetBtn');
+  const state=document.getElementById('bsPeriodReportState'),resetBtn=document.getElementById('bsPeriodResetBtn');
   if(button){button.disabled=true;button.textContent='MENYIAPKAN DATA LAPORAN...';}
-  if(state)state.textContent='Mengambil seluruh riwayat laporan dari spreadsheet...';
-  if(resetBtn){resetBtn.disabled=true;resetBtn.classList.add('opacity-40','cursor-not-allowed');}
-  google.script.run.withSuccessHandler(data=>{
+  if(state)state.textContent='Mengambil seluruh riwayat dan menyusun workbook…';
+  if(resetBtn){resetBtn.disabled=true;resetBtn.classList.add('opacity-50','cursor-not-allowed');}
+  google.script.run.withSuccessHandler(async data=>{
     try{
-      if(!data||data.status!=='success')throw new Error(data?.message||'Data laporan tidak berhasil dibaca.');
-      if(typeof XLSX==='undefined')throw new Error('Pustaka pembuat Excel belum termuat. Periksa koneksi internet lalu coba lagi.');
+      if(!data||data.status!=='success')throw new Error(data&&data.message||'Data laporan tidak berhasil dibaca.');
+      if(typeof XLSX==='undefined')throw new Error('Pustaka Excel belum termuat. Periksa koneksi internet.');
       const wb=XLSX.utils.book_new();
-      const summary=[
-        ['LAPORAN ARSIP BEE SMART'],
-        ['SMP Birrul Walidain Muhammadiyah Sragen'],
-        ['Dibuat',data.generatedAt||''],
-        ['Cakupan','Seluruh riwayat periode dan seluruh bulan yang masih tersimpan'],
-        ['Catatan','File ini merupakan laporan aktivitas, bukan salinan spreadsheet mentah. Data master dan konfigurasi tidak disertakan.'],
-        [],
-        ['DAFTAR SHEET','KETERANGAN'],
-        ['DAFTAR_SISWA','Daftar siswa untuk referensi laporan'],
-        ['REKAP_BULANAN','Jumlah catatan aktivitas setiap siswa per bulan'],
-        ['HABIT_LOGS','Jawaban habit seluruh tanggal dan seluruh bulan'],
-        ['PRESENSI_LOGS','Riwayat presensi'],
-        ['PUASA_LOGS','Riwayat puasa'],
-        ['SEDEKAH_LOGS','Riwayat sedekah'],
-        ['PARENT_VALIDATIONS','Riwayat validasi orang tua'],
-        ['JOURNALS','Jurnal siswa'],
-        ['TEACHER_NOTES','Catatan wali kelas'],
-        ['STREAK_LOGS','Status streak terakhir saat ekspor'],
-        ['STREAK_ARCHIVE','Riwayat streak yang telah diarsipkan'],
-        ['MONITORING_PERIODS','Riwayat nama dan tanggal periode'],
-        ['KONFIGURASI_HABIT','Nama dan label habit untuk membaca laporan']
-      ];
-      const ws0=XLSX.utils.aoa_to_sheet(summary);ws0['!cols']=[{wch:28},{wch:90}];
-      XLSX.utils.book_append_sheet(wb,ws0,'RINGKASAN');
+      const summary=[['LAPORAN ARSIP BEE SMART'],['SMP Birrul Walidain Muhammadiyah Sragen'],['Dibuat',data.generatedAt||''],['Cakupan','Seluruh riwayat periode dan seluruh bulan yang masih tersimpan'],['Catatan','File aktivitas; data master dan konfigurasi tidak dihapus.'],[],['DAFTAR SHEET','KETERANGAN'],['DAFTAR_SISWA','Daftar siswa referensi'],['REKAP_BULANAN','Rekap aktivitas per siswa per bulan'],['HABIT_LOGS','Jawaban habit'],['PRESENSI_LOGS','Presensi'],['PUASA_LOGS','Puasa'],['SEDEKAH_LOGS','Sedekah'],['PARENT_VALIDATIONS','Validasi orang tua'],['JOURNALS','Jurnal siswa'],['TEACHER_NOTES','Catatan wali kelas'],['STREAK_LOGS','Status streak'],['STREAK_ARCHIVE','Arsip streak'],['MONITORING_PERIODS','Riwayat periode'],['KONFIGURASI_HABIT','Konfigurasi habit']];
+      const ws0=XLSX.utils.aoa_to_sheet(summary);ws0['!cols']=[{wch:28},{wch:90}];XLSX.utils.book_append_sheet(wb,ws0,'RINGKASAN');
       const order=['MONITORING_PERIODS','DAFTAR_SISWA','REKAP_BULANAN','HABIT_LOGS','PRESENSI_LOGS','PUASA_LOGS','SEDEKAH_LOGS','PARENT_VALIDATIONS','JOURNALS','TEACHER_NOTES','STREAK_LOGS','STREAK_ARCHIVE','KONFIGURASI_HABIT'];
-      order.forEach(name=>{
-        const rows=data.sheets&&data.sheets[name];if(!rows||!rows.length)return;
-        const ws=XLSX.utils.aoa_to_sheet(rows);
-        const width=Math.max(1,...rows.slice(0,100).map(r=>r.length));
-        ws['!cols']=Array.from({length:width},(_,i)=>({wch:Math.min(34,Math.max(12,...rows.slice(0,80).map(r=>String(r[i]??'').length+2)))}));
-        ws['!autofilter']={ref:ws['!ref']};
-        XLSX.utils.book_append_sheet(wb,ws,name.substring(0,31));
-      });
+      order.forEach(name=>{const rows=data.sheets&&data.sheets[name];if(!rows||!rows.length)return;const ws=XLSX.utils.aoa_to_sheet(rows);const width=Math.max(1,...rows.slice(0,100).map(r=>r.length));ws['!cols']=Array.from({length:width},(_,i)=>({wch:Math.min(34,Math.max(12,...rows.slice(0,80).map(r=>String(r[i]??'').length+2)))}));ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,name.substring(0,31));});
       const filename=data.filename||'BeeSmart_Laporan_Seluruh_Periode.xlsx';
-      XLSX.writeFile(wb,filename,{compression:true});
-      bsPeriodReportKey='PR-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
-      if(state)state.textContent='Laporan Excel berhasil disusun dan unduhan telah dimulai. Menyiapkan konfirmasi reset...';
-      google.script.run.withSuccessHandler(reg=>{
-        if(!reg||reg.status!=='success')throw new Error(reg?.message||'Pendaftaran hasil ekspor gagal.');
-        if(state){state.textContent='Laporan Excel berhasil dibuat dan unduhan telah dimulai. Reset tetap dikunci: file yang diunduh ke perangkat belum menjadi bukti backup yang tersimpan dan tervalidasi di server.';state.className='text-xs text-amber-700 mt-3';}
-        if(resetBtn){resetBtn.disabled=true;resetBtn.textContent='RESET DIKUNCI — BACKUP SERVER BELUM TERVERIFIKASI';resetBtn.classList.add('opacity-50','cursor-not-allowed');}
-      }).withFailureHandler(err=>{bsPeriodReportKey='';if(state)state.textContent='Ekspor terunduh, tetapi verifikasi server gagal. Ulangi ekspor sebelum reset.';alert(err.message||err);}).registerPeriodReportExport(token,bsPeriodReportKey);
-    }catch(err){if(state)state.textContent='Ekspor gagal: '+(err.message||err);alert('Laporan Excel gagal dibuat. Riwayat tidak dihapus. '+(err.message||err));}
+      const array=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
+      const blob=new Blob([array],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      bsDownloadBlob_(blob,filename);
+      const reportKey='PR-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
+      if(state)state.textContent='File diunduh. Mengunggah salinan backup privat dan memverifikasi checksum di server…';
+      await bsUploadVerifiedBackup_(blob,reportKey);
+      bsPeriodReportKey=reportKey;bsBackupFileId=reportKey;
+      if(state){state.textContent='Backup berhasil diunduh, tersimpan di penyimpanan privat, dan terverifikasi. Reset dapat dijalankan setelah periode aktif diakhiri.';state.className='text-xs text-emerald-700 mt-3';}
+      if(resetBtn){resetBtn.disabled=false;resetBtn.textContent='RESET RIWAYAT PERIODE';resetBtn.classList.remove('opacity-50','cursor-not-allowed');}
+      const legacyReset=document.getElementById('bsResetConfirmBtn');if(legacyReset){legacyReset.disabled=false;legacyReset.textContent='RESET DATA AKTIVITAS';legacyReset.classList.remove('opacity-50','cursor-not-allowed');}
+      alert('Backup berhasil dibuat dan diverifikasi di server. Reset dapat dilakukan setelah periode aktif diakhiri.');
+    }catch(err){bsPeriodReportKey='';if(state)state.textContent='Backup belum terverifikasi: '+(err.message||err)+'. Data tetap aman dan reset tetap terkunci.';alert('Ekspor/backup gagal diverifikasi. Tidak ada data yang dihapus. '+(err.message||err));}
     finally{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}}
-  }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(token);
+  }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(bsAdminToken_());
 }
 function bsRunPeriodHistoryReset(){
-  alert('Reset riwayat masih dikunci demi keamanan data. Ekspor Excel saat ini hanya mengunduh file ke perangkat dan belum menyimpan bukti backup terverifikasi di server. Tidak ada data yang dihapus.');
+  if(!bsPeriodReportKey)return alert('Buat dan verifikasi backup Excel terlebih dahulu.');
+  const confirmBox=document.getElementById('bsPeriodResetConfirm');if(!confirmBox||!confirmBox.checked)return alert('Centang konfirmasi reset terlebih dahulu.');
+  const archiveChoice=document.getElementById('bsArchiveChoice').value;
+  const message=archiveChoice==='keep'?'Riwayat lama akan dipertahankan sebagai arsip dan tidak dihapus.':'Seluruh riwayat aktivitas dan periode lama akan dihapus. Data master, akun, konfigurasi habit, dan pengaturan tetap dipertahankan.';
+  if(!confirm('KONFIRMASI RESET\n\n'+message+'\n\nBackup privat sudah diverifikasi. Lanjutkan?'))return;
+  const btn=document.getElementById('bsPeriodResetBtn');if(btn){btn.disabled=true;btn.textContent='MEMPROSES RESET…';}
+  google.script.run.withSuccessHandler(r=>{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE';}alert(r&&r.message||'');if(r&&r.status==='success'){bsPeriodReportKey='';confirmBox.checked=false;const st=document.getElementById('bsPeriodReportState');if(st)st.textContent='Reset berhasil. Backup tetap tersimpan di penyimpanan privat.';bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE';}alert(e.message||e);}).resetMonitoringPeriodHistory({reportKey:bsPeriodReportKey,archiveChoice});
 }
 
 function bsExportPeriod(periodId){google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return alert(r?.message||'Ekspor periode gagal.');if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else window.open(r.downloadUrl||r.url,'_blank');}).withFailureHandler(e=>alert(e.message||e)).exportMonitoringBackupExcel(bsAdminToken_(),periodId);}
-function bsExportBackup(b){const token=bsAdminToken_();if(b){b.disabled=true;b.textContent='MEMBUAT BACKUP...';}google.script.run.withSuccessHandler(r=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}if(!r||r.status!=='success')return alert(r?.message||'Ekspor gagal.');bsBackupFileId='';const a=document.getElementById('bsBackupDownload');if(r.data){downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');a.removeAttribute('href');a.classList.add('hidden');}else if(r.downloadUrl||r.url){a.href=r.downloadUrl||r.url;a.classList.remove('hidden');}const resetPanel=document.getElementById('bsResetAfterBackup');if(resetPanel)resetPanel.classList.add('hidden');const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='✅ File backup berhasil dibuat dan unduhan lokal dimulai. Reset periode tetap dikunci sampai mekanisme bukti backup server diverifikasi.';rs.className='text-xs text-emerald-300 mb-3';}alert('Backup Excel berhasil dibuat dan unduhan lokal dimulai. Reset belum dibuka agar data tidak terhapus tanpa bukti backup yang terverifikasi.');}).withFailureHandler(e=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}alert(e.message||e);}).exportMonitoringBackupExcel(token,'');}
-function bsRunReset(){if(!bsBackupFileId)return alert('Reset belum dapat dijalankan. Backup Excel yang terunduh di perangkat belum menjadi bukti backup server yang tervalidasi. Tidak ada data yang dihapus.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama akan dipertahankan.':'Arsip lama dan data aktivitas historis akan dihapus setelah backup.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';document.getElementById('bsResetConfirm').checked=false;const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu.';rs.className='text-xs text-amber-200 mb-3';}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),backupFileId:bsBackupFileId,archiveChoice:choice});}
+function bsExportBackup(b){bsExportAllPeriodReport(b);}
+function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backup Excel di server terlebih dahulu.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama dipertahankan dan dapat dilihat kembali.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';bsPeriodReportKey='';document.getElementById('bsResetConfirm').checked=false;const legacyReset=document.getElementById('bsResetConfirmBtn');if(legacyReset){legacyReset.disabled=true;legacyReset.textContent='RESET TERKUNCI — BUAT BACKUP TERVERIFIKASI';legacyReset.classList.add('opacity-50','cursor-not-allowed');}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),reportKey:bsBackupFileId,archiveChoice:choice});}
 
 </script>
 
@@ -5458,6 +5427,7 @@ function applyHeaderSettings_(s) {
   if(document.getElementById('appHeaderSub')) document.getElementById('appHeaderSub').innerText = "Be Consistent, Be Better!";
   applyTheme(s.themeMode, s.themeColor);
   applyLogoToApp(s.logoUrl || '');
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); if(String(u.role||'').toLowerCase()==='admin' && s.logoUrl && !window.__beeSmartPwaIconSyncStarted){window.__beeSmartPwaIconSyncStarted=true;syncPwaIconsFromLogo_(s.logoUrl);} } catch(_) {}
   const logoUrlInput = document.getElementById('settingLogoUrl'); if (logoUrlInput) logoUrlInput.value = s.logoUrl || '';
   const logoPreview = document.getElementById('settingLogoPreview'); if (logoPreview) { logoPreview.src = normalizeLogoImageUrl_(s.logoUrl || ''); logoPreview.style.display = s.logoUrl ? 'block' : 'none'; }
   let mdInput = document.getElementById('settingModeTema'); let clInput = document.getElementById('settingColorPicker');
@@ -6752,6 +6722,7 @@ function getLogoEditorToken_() {
 }
 function applyLogoToApp(url) {
   url = normalizeLogoImageUrl_(url);
+  if(url && window.BeeSmartSetPwaIdentity) window.BeeSmartSetPwaIdentity(url);
   // Cache-busting untuk URL HTTPS; data URL sudah unik berdasarkan isinya.
   if (url && !/^data:image\//i.test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + 's7v=' + Date.now();
   const ids = ['appHeaderLogo','loginLogoImage'];
@@ -6787,6 +6758,17 @@ function applyLogoToApp(url) {
   }
 }
 
+async function syncPwaIconsFromLogo_(url){
+  try{
+    if(!url){google.script.run.withFailureHandler(()=>{}).savePwaIcons({icon192:'',icon512:''});return;}
+    const img=new Image();if(!String(url).startsWith('data:'))img.crossOrigin='anonymous';
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Logo tidak dapat diproses menjadi ikon aplikasi.'));img.src=url;});
+    const make=size=>{const c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d');ctx.clearRect(0,0,size,size);const scale=Math.min(size/img.width,size/img.height)*.82;const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);return c.toDataURL('image/png');};
+    const icons={icon192:make(192),icon512:make(512)};
+    google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')console.warn('[BeeSmart PWA] Ikon belum tersimpan:',r&&r.message);}).withFailureHandler(e=>console.warn('[BeeSmart PWA] Gagal menyimpan ikon:',e&&e.message)).savePwaIcons(icons);
+  }catch(e){console.warn('[BeeSmart PWA] Logo tetap digunakan di header; ikon PWA memakai ikon bawaan.',e);}
+}
+
 function uploadLogoSMART7() {
   const input = document.getElementById('settingLogoFile'); const file = input && input.files && input.files[0];
   if (!file) return alert('Pilih file logo terlebih dahulu.');
@@ -6797,7 +6779,7 @@ function uploadLogoSMART7() {
   reader.onload = e => google.script.run.withSuccessHandler(res => {
     if(btn){btn.disabled=false;btn.innerText='UNGGAH & TERAPKAN LOGO';}
     alert(res.message || 'Proses unggah selesai.');
-    if(res.status==='success' && res.url){applyLogoToApp(res.url);const inp=document.getElementById('settingLogoUrl');if(inp)inp.value=res.url;input.value='';}
+    if(res.status==='success' && res.url){applyLogoToApp(res.url);syncPwaIconsFromLogo_(res.url);const inp=document.getElementById('settingLogoUrl');if(inp)inp.value=res.url;input.value='';}
   }).withFailureHandler(err=>{if(btn){btn.disabled=false;btn.innerText='UNGGAH & TERAPKAN LOGO';}alert('Unggah gagal: '+err.message);}).uploadAppLogo(e.target.result,file.name,file.type,getLogoEditorToken_());
   reader.readAsDataURL(file);
 }
@@ -6814,6 +6796,7 @@ function simpanLogoUrlSMART7() {
     if (res.status === 'success') {
       if (input) input.value = url;
       applyLogoToApp(url);
+      syncPwaIconsFromLogo_(url);
     }
   }).withFailureHandler(err => { finish(); alert('Gagal menyimpan link logo: ' + (err && err.message ? err.message : err)); })
     .saveLogoUrl(url, getLogoEditorToken_());
@@ -6825,7 +6808,7 @@ function simpanLogoUrlSMART7() {
 }
 function hapusLogoSMART7() {
   if(!confirm('Gunakan kembali logo bawaan BeeSmart?')) return;
-  google.script.run.withSuccessHandler(res=>{alert(res.message);if(res.status==='success'){document.getElementById('settingLogoUrl').value='';applyLogoToApp('');}}).saveLogoUrl('',getLogoEditorToken_());
+  google.script.run.withSuccessHandler(res=>{alert(res.message);if(res.status==='success'){document.getElementById('settingLogoUrl').value='';applyLogoToApp('');syncPwaIconsFromLogo_('');}}).saveLogoUrl('',getLogoEditorToken_());
 }
 </script>
 
