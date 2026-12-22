@@ -447,6 +447,23 @@
   .admin-report-banner{display:flex;align-items:flex-start;gap:17px;padding:22px;border-radius:22px;background:linear-gradient(115deg,#e3f8ec,#f4fbf6);border:1px solid #c5ead4}.admin-report-mark{flex:0 0 42px;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#0d7549;color:#d1fae5;font-size:24px}.admin-report-banner h2{font-size:19px}.admin-report-banner p{max-width:680px}.admin-report-state{margin-top:12px;background:#d5f1e1;color:#26734e}.admin-footnote{padding:13px 3px 0;border-top:1px solid rgba(21,100,65,.12)}.admin-footnote span{font-size:8px;font-weight:900;letter-spacing:.16em;color:#19845a}.admin-footnote p{font-size:9px;line-height:1.7;color:#83958b;margin:5px 0 0}
   @media(max-width:640px){.admin-console{padding:13px 10px 34px!important}.admin-shell{gap:15px}.admin-hero{min-height:300px;padding:20px 19px 16px;border-radius:23px}.admin-hero:after{font-size:260px;right:-2%;top:-35px}.admin-hero-copy{margin:34px 0 25px}.admin-hero-copy p{font-size:11px}.admin-hero-foot{font-size:7px}.admin-overview-grid{gap:7px}.admin-stat-card{padding:12px 10px;border-radius:15px}.admin-stat-top{font-size:7px;letter-spacing:.08em}.admin-stat-symbol{font-size:14px}.admin-stat-card strong{font-size:19px;margin-top:9px}.admin-stat-card small{font-size:8px;line-height:1.4}.admin-class-panel{padding:14px;border-radius:19px}.admin-panel-note{font-size:8px}.admin-class-grid{grid-template-columns:1fr}.admin-class-grid>button{min-height:130px!important}.admin-management-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-module-card{min-height:150px;padding:12px;border-radius:15px}.admin-module-card h3{font-size:11px}.admin-module-card p{font-size:8px}.admin-module-state{font-size:6px;letter-spacing:.04em}.admin-report-banner{padding:16px;gap:12px;border-radius:18px}.admin-report-banner h2{font-size:16px}.admin-report-banner p{font-size:9px}.admin-section-index{font-size:27px}}
   @media(max-width:360px){.admin-overview-grid{grid-template-columns:1fr}.admin-management-grid{grid-template-columns:1fr}.admin-module-card{min-height:unset}}
+  .admin-workspace-page{width:100%;min-height:calc(100vh - 190px);padding:clamp(16px,3vw,30px);border:1px solid #d9eee2;border-radius:26px;background:#fff;box-shadow:0 16px 42px rgba(15,65,45,.07);color:#183b2c;}
+  .admin-workspace-page .admin-section-kicker{color:#159568}
+  .admin-workspace-page #adminModuleTitle{color:#173d2c!important}
+  .admin-workspace-page #adminModuleMount{width:100%;min-width:0;overflow-wrap:anywhere;word-break:normal}
+  .admin-workspace-page #adminModuleMount .glass-panel{color:#173d2c;max-width:100%;min-width:0;overflow-wrap:anywhere}
+  .admin-workspace-page #adminModuleMount p,.admin-workspace-page #adminModuleMount div,.admin-workspace-page #adminModuleMount span{overflow-wrap:anywhere}
+  .admin-workspace-page #adminModuleMount button,.admin-workspace-page #adminModuleMount input,.admin-workspace-page #adminModuleMount select{max-width:100%}
+  .admin-class-directory-card{width:100%;max-width:100%;min-height:125px;display:flex;flex-direction:row;align-items:center;gap:16px;padding:20px}
+  .admin-class-directory-card>div{flex:1;min-width:0}
+  .admin-console.admin-module-open .admin-hero,.admin-console.admin-module-open .admin-overview-grid,.admin-console.admin-module-open>.admin-shell>.admin-section-head,.admin-console.admin-module-open .admin-class-panel,.admin-console.admin-module-open .admin-management-grid,.admin-console.admin-module-open .admin-report-banner,.admin-console.admin-module-open .admin-footnote{display:none!important}
+  .admin-console.admin-module-open .admin-shell{width:100%;max-width:none;gap:0}
+  .admin-console.admin-module-open{padding:12px 10px 32px!important}
+  .admin-workspace-page .admin-workspace-back{background:#effaf3;color:#176b49;border:1px solid #ccebd9}
+  .admin-habit-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border:1px solid #dceee4;border-radius:15px;background:#f8fcf9;color:#173d2c;min-width:0}
+  .admin-habit-row>div{min-width:0;overflow-wrap:anywhere}
+  .admin-habit-row small{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+  @media(max-width:640px){.admin-workspace-page{min-height:calc(100dvh - 175px);padding:15px;border-radius:18px}.admin-class-directory-card{align-items:flex-start;padding:15px;gap:11px}.admin-habit-row{grid-template-columns:minmax(0,1fr);gap:8px}.admin-workspace-page #adminModuleTitle{font-size:21px}}
 </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -853,32 +870,14 @@ function loadSpecificChartPub() {
  </section>
     <section id="viewAdmin" class="hidden admin-console">
       <div class="admin-shell">
-        <section class="admin-hero">
-          <div class="admin-hero-glow"></div>
-          <div class="admin-hero-top">
-            <div class="admin-kicker"><span class="admin-live-dot"></span> B E E S M A R T &nbsp; / &nbsp; SCHOOL CONTROL CENTER</div>
-            <div class="admin-role-pill"><span class="admin-role-icon">✦</span><span><small>AKSES AKTIF</small><strong>ADMINISTRATOR</strong></span></div>
-          </div>
-          <div class="admin-hero-copy">
-            <div class="admin-eyebrow">ADMINISTRATION • 2026/2027</div>
-            <h1>Administrasi<br><em>BeeSmart.</em></h1>
-            <p>Pusat kendali sekolah untuk mengelola kelas, warga sekolah, periode pemantauan, dan laporan habit dalam satu tempat.</p>
-          </div>
-          <div class="admin-hero-foot"><span><b>01</b> &nbsp; KONTROL SEKOLAH</span><span>BE CONSISTENT, BE BETTER <i>↗</i></span></div>
-        </section>
-
         <section class="admin-overview-grid" aria-label="Ringkasan administrasi">
           <article class="admin-stat-card admin-stat-primary"><div class="admin-stat-top"><span>RUANG KELAS</span><span class="admin-stat-symbol">▦</span></div><strong id="adminStatClassCount">—</strong><small>Kelas aktif terdaftar</small></article>
           <article class="admin-stat-card"><div class="admin-stat-top"><span>PEMANTAUAN</span><span class="admin-stat-symbol">◷</span></div><strong>Aktif</strong><small>Periode berjalan</small></article>
           <article class="admin-stat-card"><div class="admin-stat-top"><span>OTORITAS</span><span class="admin-stat-symbol">⬡</span></div><strong>Admin</strong><small>Akses administrasi sekolah</small></article>
         </section>
 
-        <section class="admin-section-head"><div><div class="admin-section-kicker">01 / CLASS MONITORING</div><h2>Pantau sebagai Wali Kelas</h2><p>Pilih kelas untuk membuka dashboard pemantauan. Identitas Admin tetap aktif.</p></div><span class="admin-section-index">01</span></section>
-        <section class="admin-class-panel">
-          <div class="admin-panel-top"><div><span class="admin-panel-label">DAFTAR KELAS</span><h3>Kelas yang tersedia</h3></div><span class="admin-panel-note"><i></i> Data langsung dari sekolah</span></div>
-          <div id="adminClassList" class="admin-class-grid"><div class="admin-loading"><span class="admin-loader"></span> Memuat daftar kelas…</div></div>
-          <div id="adminClassError" class="hidden admin-error"></div>
-        </section>
+        <section class="admin-section-head"><div><div class="admin-section-kicker">01 / CLASS MONITORING</div><h2>Pantau sebagai Wali Kelas</h2><p>Identitas Admin tetap aktif saat membuka pemantauan kelas.</p></div></section>
+        <button type="button" class="admin-module-card admin-class-directory-card text-left" onclick="openAdminModule('classes')"><span class="admin-module-icon">▦</span><div><h3>Daftar Kelas</h3><p>Buka daftar seluruh kelas yang terdaftar di sekolah dan pilih kelas untuk dipantau.</p></div><span class="admin-module-state">LIHAT SELURUH KELAS →</span></button>
 
         <section class="admin-section-head admin-management-heading"><div><div class="admin-section-kicker">02 / SCHOOL MANAGEMENT</div><h2>Administrasi sekolah</h2><p>Ruang kerja pengelolaan data dan pengaturan tingkat sekolah.</p></div><span class="admin-section-index">02</span></section>
         <section class="admin-management-grid" aria-label="Modul administrasi sekolah">
@@ -890,7 +889,7 @@ function loadSpecificChartPub() {
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('periode')"><span class="admin-module-icon">◷</span><div><h3>Periode pemantauan</h3><p>Kelola periode aktif, arsip, dan ekspor laporan.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
           <button type="button" class="admin-module-card text-left" onclick="openAdminModule('habit')"><span class="admin-module-icon">✓</span><div><h3>Konfigurasi Habit</h3><p>Lihat dan atur daftar habit yang digunakan sekolah.</p></div><span class="admin-module-state">BUKA KONFIGURASI →</span></button>
         </section>
-        <section id="adminModulePage" class="hidden mt-6 rounded-3xl border border-emerald-400/20 bg-slate-950/50 p-4 md:p-6">
+        <section id="adminModulePage" class="hidden admin-workspace-page">
           <div class="flex items-center justify-between gap-3 mb-5"><div><div class="admin-section-kicker">ADMIN WORKSPACE</div><h2 id="adminModuleTitle" class="text-xl md:text-2xl font-black text-white">Pengaturan</h2></div><button type="button" onclick="closeAdminModule()" class="rounded-xl border border-white/15 px-4 py-2 text-xs font-bold text-white">← Dashboard Admin</button></div>
           <div id="adminModuleMount" class="space-y-4"></div>
         </section>
@@ -2850,7 +2849,7 @@ function simpanTargetSiswa(btn) {
       <button id="bsPeriodReportExportBtn" onclick="bsExportAllPeriodReport(this)" class="btn-modern px-5 py-3 text-xs font-black w-full sm:w-auto">⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)</button>
       <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">🔒 Reset riwayat belum tersedia. Ekspor laporan seluruh periode terlebih dahulu.</p>
       <label class="flex gap-2 items-start text-xs text-slate-300 mt-3 mb-3"><input id="bsPeriodResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa seluruh riwayat periode dan data aktivitas akan dihapus setelah laporan Excel dibuat.</label>
-      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" disabled class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs p-3 opacity-40 cursor-not-allowed">RESET RIWAYAT PERIODE</button>
+      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3">PERIKSA KELAYAKAN RESET</button>
     </div>
     <div class="glass-panel p-5 md:p-6 border-t-2 border-amber-500">
       <h3 class="text-base font-black text-white mb-2">⚠️ Reset Semua Data Aktivitas</h3>
@@ -2862,7 +2861,7 @@ function simpanTargetSiswa(btn) {
         <label class="block text-xs text-slate-300 mb-2">Pilihan arsip setelah backup</label>
         <select id="bsArchiveChoice" class="pill-input p-3 w-full mb-3"><option value="keep">Pertahankan arsip periode lama</option><option value="delete">Hapus arsip periode lama dan data aktivitas historis</option></select>
         <label class="flex gap-2 items-start text-xs text-slate-300 mb-3"><input id="bsResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa data aktivitas akan direset. Data pondasi dan pengaturan aplikasi tidak akan dihapus.</label>
-        <button id="bsResetConfirmBtn" onclick="bsRunReset()" disabled class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs p-3 opacity-40 cursor-not-allowed">KONFIRMASI RESET SEMUA DATA</button>
+        <button id="bsResetConfirmBtn" onclick="bsRunReset()" class="w-full rounded-xl bg-slate-500 hover:bg-slate-600 text-white font-black text-xs p-3">PERIKSA STATUS RESET</button>
       </div>
     </div>
   </div>
@@ -2992,27 +2991,52 @@ function openAdminModule(key){
   const session=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
   if(String(session.role||'').toLowerCase()!=='admin'){showToastS7_('Menu ini hanya untuk Admin.','error');return;}
   const page=document.getElementById('adminModulePage'), mount=document.getElementById('adminModuleMount');
-  const grid=document.querySelector('#viewAdmin .admin-management-grid');
+  const consoleRoot=document.querySelector('#viewAdmin.admin-console');
   if(!page||!mount)return;
-  grid?.classList.add('hidden');
+  consoleRoot?.classList.add('admin-module-open');
   page.classList.remove('hidden');
-  const map={tema:['Tema & Identitas Sekolah','panel_guru_tema','tema'],periode:['Periode Pemantauan','panel_guru_periode','periode']};
-  if(map[key]){
-    const [title,id,tab]=map[key], panel=document.getElementById(id);
-    document.getElementById('adminModuleTitle').textContent=title;
+  const titles={classes:'Daftar Seluruh Kelas',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
+  document.getElementById('adminModuleTitle').textContent=titles[key]||'Administrasi Sekolah';
+  mount.innerHTML='<div class="text-sm text-slate-500">Memuat halaman…</div>';
+  if(key==='tema'||key==='periode'){
+    const id=key==='tema'?'panel_guru_tema':'panel_guru_periode';
+    const panel=document.getElementById(id);
     if(panel){panel.classList.remove('hidden');mount.appendChild(panel);if(key==='periode')bsLoadPeriods();}
+    else mount.textContent='Panel pengaturan tidak ditemukan.';
+    return;
+  }
+  if(key==='classes'){
+    mount.innerHTML='<div class="mb-4"><p class="text-sm text-slate-600">Pilih kelas untuk membuka dashboard pemantauan. Identitas Admin tetap aktif.</p></div><div id="adminClassDirectory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"><p class="text-sm text-slate-500">Memuat daftar kelas…</p></div><p id="adminClassDirectoryError" class="hidden mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700"></p>';
+    loadAdminClassDirectory();
     return;
   }
   if(key==='habit'){
-    document.getElementById('adminModuleTitle').textContent='Konfigurasi Habit';
-    mount.innerHTML='<div class="rounded-2xl border border-emerald-400/20 bg-emerald-500/5 p-4"><p class="text-sm text-slate-200">Daftar konfigurasi habit aktif dari database sekolah.</p><div id="adminHabitConfigList" class="mt-4 space-y-2"><p class="text-xs text-slate-400">Memuat konfigurasi…</p></div><p class="mt-4 text-[11px] text-amber-200">Pengubahan struktur, skor, dan pilihan jawaban akan diaktifkan setelah validasi skema dan aturan penilaian selesai. Riwayat habit siswa tidak disentuh.</p></div>';
-    google.script.run.withSuccessHandler(rows=>{const host=document.getElementById('adminHabitConfigList');if(!host)return;host.innerHTML=(rows||[]).map(h=>`<div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3"><div><b class="text-sm text-white">${escapeHtmlGuru(h.label||h.id)}</b><div class="text-[10px] text-slate-400">${escapeHtmlGuru(h.id)} · ${h.options?.length||0} pilihan jawaban · skor maks ${h.maxScore??0}</div></div><span class="rounded-full bg-emerald-500/10 px-3 py-1 text-[10px] font-bold text-emerald-200">TERDAFTAR</span></div>`).join('')||'<p class="text-xs text-slate-400">Belum ada konfigurasi habit.</p>';}).withFailureHandler(e=>{const host=document.getElementById('adminHabitConfigList');if(host)host.textContent=e.message||String(e);}).getHabitConfig();
+    mount.innerHTML='<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5"><p class="text-sm leading-relaxed text-slate-700">Daftar konfigurasi habit yang digunakan sekolah. Pengubahan struktur, skor, dan pilihan jawaban belum diaktifkan agar tidak mengubah perhitungan maupun riwayat siswa sebelum validasi skema selesai.</p><div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-sm text-slate-500">Memuat konfigurasi…</p></div><p class="mt-4 text-xs leading-relaxed text-amber-800">Riwayat habit siswa tidak disentuh oleh halaman ini.</p></div>';
+    google.script.run.withSuccessHandler(rows=>{const host=document.getElementById('adminHabitConfigList');if(!host)return;host.innerHTML=(rows||[]).map(h=>`<div class="admin-habit-row"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><small class="text-slate-500">${escapeHtmlGuru(h.id)} · ${(h.options?.length||0)} pilihan jawaban · skor maks ${h.maxScore??0}</small></div><span class="inline-flex w-fit rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">TERDAFTAR</span></div>`).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';}).withFailureHandler(e=>{const host=document.getElementById('adminHabitConfigList');if(host)host.textContent=e.message||String(e);}).getHabitConfig();
   }
 }
+async function loadAdminClassDirectory(){
+  const host=document.getElementById('adminClassDirectory'),err=document.getElementById('adminClassDirectoryError');if(!host)return;
+  try{
+    const session=await window.BeeSmartDB.getCurrentSession();
+    if(!session||!session.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Sesi Admin tidak valid. Silakan login kembali.');
+    const client=window.BeeSmartDB.getClient();
+    const result=await client.from('classes').select('id,code,name,is_active').eq('is_active',true).order('name',{ascending:true});
+    if(result.error)throw result.error;
+    const classes=result.data||[];
+    if(!classes.length){host.innerHTML='<p class="text-sm text-slate-500">Belum ada kelas aktif yang terdaftar.</p>';return;}
+    const cards=await Promise.all(classes.map(async cls=>{
+      const q=await client.from('class_memberships').select('id',{count:'exact',head:true}).eq('class_id',cls.id).eq('member_role','Siswa').eq('is_active',true);
+      if(q.error)throw q.error;
+      return `<button type="button" onclick="openAdminClassDashboard('${String(cls.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(cls.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(cls.name).replace(/[&<>\"']/g,'')}')" class="text-left rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 hover:border-emerald-400 hover:bg-emerald-50 transition"><div class="flex items-center justify-between gap-2"><span class="text-xs font-black tracking-widest text-emerald-700">${escapeHtmlGuru(cls.code)}</span><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">${q.count||0} siswa</span></div><h3 class="mt-5 text-2xl font-black text-slate-800">${escapeHtmlGuru(cls.name)}</h3><p class="mt-2 text-sm font-semibold text-emerald-700">Buka dashboard pemantauan →</p></button>`;
+    }));
+    host.innerHTML=cards.join('');
+  }catch(e){host.innerHTML='';if(err){err.textContent='Daftar kelas gagal dimuat: '+(e.message||String(e));err.classList.remove('hidden');}}
+}
 function closeAdminModule(){
-  const page=document.getElementById('adminModulePage'),grid=document.querySelector('#viewAdmin .admin-management-grid'),mount=document.getElementById('adminModuleMount');
+  const page=document.getElementById('adminModulePage'),mount=document.getElementById('adminModuleMount'),root=document.querySelector('#viewAdmin.admin-console');
   ['panel_guru_tema','panel_guru_periode'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('hidden');const wali=document.getElementById('viewWaliKelas');if(wali)wali.appendChild(el);}});
-  if(mount)mount.innerHTML='';page?.classList.add('hidden');grid?.classList.remove('hidden');
+  if(mount)mount.innerHTML='';page?.classList.add('hidden');root?.classList.remove('admin-module-open');
 }
 
 async function loadAdminView() {
@@ -3460,14 +3484,14 @@ function bsExportAllPeriodReport(button){
       google.script.run.withSuccessHandler(reg=>{
         if(!reg||reg.status!=='success')throw new Error(reg?.message||'Pendaftaran hasil ekspor gagal.');
         if(state){state.textContent='✅ Laporan Excel berhasil dibuat. Pastikan file sudah tersimpan di perangkat sebelum reset.';state.className='text-xs text-emerald-300 mt-3';}
-        if(resetBtn){resetBtn.disabled=false;resetBtn.classList.remove('opacity-40','cursor-not-allowed');}
+        if(resetBtn){resetBtn.disabled=false;resetBtn.textContent='LANJUTKAN RESET RIWAYAT';resetBtn.classList.remove('opacity-40','cursor-not-allowed');}
       }).withFailureHandler(err=>{bsPeriodReportKey='';if(state)state.textContent='Ekspor terunduh, tetapi verifikasi server gagal. Ulangi ekspor sebelum reset.';alert(err.message||err);}).registerPeriodReportExport(token,bsPeriodReportKey);
     }catch(err){if(state)state.textContent='Ekspor gagal: '+(err.message||err);alert('Laporan Excel gagal dibuat. Riwayat tidak dihapus. '+(err.message||err));}
     finally{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}}
   }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(token);
 }
 function bsRunPeriodHistoryReset(){
-  if(!bsPeriodReportKey)return alert('Ekspor laporan Excel seluruh periode terlebih dahulu.');
+  if(!bsPeriodReportKey)return alert('Reset belum dapat dijalankan. Ekspor laporan Excel seluruh periode dan verifikasi backup di server terlebih dahulu. Tombol ini tidak menghapus data saat ini.');
   if(!document.getElementById('bsPeriodResetConfirm').checked)return alert('Centang konfirmasi reset terlebih dahulu.');
   if(!confirm('PERINGATAN: Seluruh riwayat periode dan data aktivitas BeeSmart akan dihapus setelah laporan Excel dibuat. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan. Lanjutkan?'))return;
   const b=document.getElementById('bsPeriodResetBtn');if(b){b.disabled=true;b.textContent='MEReset RIWAYAT...';}
@@ -3483,7 +3507,7 @@ function bsRunPeriodHistoryReset(){
 }
 function bsExportPeriod(periodId){google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return alert(r?.message||'Ekspor periode gagal.');if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else window.open(r.downloadUrl||r.url,'_blank');}).withFailureHandler(e=>alert(e.message||e)).exportMonitoringBackupExcel(bsAdminToken_(),periodId);}
 function bsExportBackup(b){const token=bsAdminToken_();if(b){b.disabled=true;b.textContent='MEMBUAT BACKUP...';}google.script.run.withSuccessHandler(r=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}if(!r||r.status!=='success')return alert(r?.message||'Ekspor gagal.');bsBackupFileId='';const a=document.getElementById('bsBackupDownload');if(r.data){downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');a.removeAttribute('href');a.classList.add('hidden');}else if(r.downloadUrl||r.url){a.href=r.downloadUrl||r.url;a.classList.remove('hidden');}const resetPanel=document.getElementById('bsResetAfterBackup');if(resetPanel)resetPanel.classList.add('hidden');const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='✅ File backup berhasil dibuat dan unduhan lokal dimulai. Reset periode tetap dikunci sampai mekanisme bukti backup server diverifikasi.';rs.className='text-xs text-emerald-300 mb-3';}alert('Backup Excel berhasil dibuat dan unduhan lokal dimulai. Reset belum dibuka agar data tidak terhapus tanpa bukti backup yang terverifikasi.');}).withFailureHandler(e=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}alert(e.message||e);}).exportMonitoringBackupExcel(token,'');}
-function bsRunReset(){if(!bsBackupFileId)return alert('Ekspor backup Excel terlebih dahulu.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama akan dipertahankan.':'Arsip lama dan data aktivitas historis akan dihapus setelah backup.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';document.getElementById('bsResetConfirm').checked=false;const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu.';rs.className='text-xs text-amber-200 mb-3';}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),backupFileId:bsBackupFileId,archiveChoice:choice});}
+function bsRunReset(){if(!bsBackupFileId)return alert('Reset belum dapat dijalankan. Backup Excel yang terunduh di perangkat belum menjadi bukti backup server yang tervalidasi. Tidak ada data yang dihapus.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama akan dipertahankan.':'Arsip lama dan data aktivitas historis akan dihapus setelah backup.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';document.getElementById('bsResetConfirm').checked=false;const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu.';rs.className='text-xs text-amber-200 mb-3';}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),backupFileId:bsBackupFileId,archiveChoice:choice});}
 
 </script>
 
