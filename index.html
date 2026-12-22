@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BeeSmart">
-  <meta name="theme-color" content="#147D3E">
+  <meta id="beesmart-theme-color" name="theme-color" content="#147D3E">
   
   <link rel="manifest" href="/manifest.webmanifest" id="beeSmartManifestLink">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" id="beeSmartFavicon">
@@ -91,7 +91,7 @@
     .smart7-login-logo-frame.has-custom-logo > :not(.smart7-logo-image) { display:none !important; }
     #loginLogoImage { padding:0 !important; }
     /* Area login transparan: tanpa lingkaran, bingkai, border, atau bayangan. */
-    .smart7-login-logo-frame { position:relative !important; width:76px !important; height:76px !important; min-width:76px !important; min-height:76px !important; margin-left:auto !important; margin-right:auto !important; overflow:visible !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+    .smart7-login-logo-frame { position:relative !important; width:58px !important; height:58px !important; min-width:58px !important; min-height:58px !important; margin-left:auto !important; margin-right:auto !important; overflow:visible !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
     /* Logo unggahan tanpa efek cahaya atau halo. */
     .smart7-login-logo-frame > svg { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; }
 
@@ -396,7 +396,8 @@
     
     #modalRankingFull, #modalDataFull { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 
-    .smart7-logo-image { width:100%; height:100%; object-fit:contain; border-radius:0 !important; animation: smart7Heartbeat 1.35s ease-in-out infinite; transform-origin:center; filter:none; }
+    .smart7-logo-image { width:100%; height:100%; object-fit:contain; border-radius:0 !important; animation:none; transform-origin:center; filter:none; image-rendering:auto; }
+    .smart7-login-logo-frame .smart7-logo-image { animation: smart7Heartbeat 1.35s ease-in-out infinite; }
     @keyframes smart7Heartbeat { 0%, 100% { transform:scale(1); } 12% { transform:scale(1.10); } 24% { transform:scale(1); } 36% { transform:scale(1.16); } 52% { transform:scale(1); } }
     .smart7-logo-frame { overflow:visible; }
 
@@ -557,8 +558,13 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
-    window.BEESMART_INITIAL_THEME = {mode:'dark', color:'#0BEA38'};
-    window.BEESMART_BOOT_SETTINGS = {appName:'BeeSmart', appSub:'Be Consistent, Be Better!', themeMode:'dark', themeColor:'#0BEA38', logoUrl:''};
+    (function(){
+      let cached={}; try{cached=JSON.parse(localStorage.getItem('beesmart_global_settings_cache')||'{}')||{};}catch(_){}
+      const safeMode=/^(dark|light|auto)$/i.test(String(cached.themeMode||''))?String(cached.themeMode).toLowerCase():'dark';
+      const safeColor=/^#[0-9a-f]{6}$/i.test(String(cached.themeColor||''))?cached.themeColor:'#0BEA38';
+      window.BEESMART_INITIAL_THEME={mode:safeMode,color:safeColor};
+      window.BEESMART_BOOT_SETTINGS={appName:'BeeSmart',appSub:'Be Consistent, Be Better!',themeMode:safeMode,themeColor:safeColor,logoUrl:String(cached.logoUrl||'')};
+    })();
     window.BEESMART_BOOT_HABITS = [];
   </script>
 
@@ -5465,6 +5471,12 @@ function applyTheme(mode, hexColor) {
   document.documentElement.style.setProperty('--custom-bg', accent);
   document.documentElement.style.setProperty('--brand-accent', accent);
   document.documentElement.style.setProperty('--brand-on-accent', '#052e16');
+  document.documentElement.style.setProperty('--beesmart-theme-accent', accent);
+  const metaTheme=document.querySelector('meta[name="theme-color"]');
+  const edgeTone=finalMode==='light'?'#eef8f1':(getComputedStyle(document.documentElement).getPropertyValue('--base-1').trim()||'#052e16');
+  if(metaTheme) metaTheme.setAttribute('content',edgeTone);
+  document.documentElement.style.backgroundColor=edgeTone;
+  document.body.style.backgroundColor=edgeTone;
 }
 
 function applyHeaderSettings_(s) {
