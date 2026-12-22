@@ -68,7 +68,7 @@
     }
     if (method === 'getGuruDashboardData') {
       if (!w.BeeSmartTeacherRead) throw fail('Modul dashboard wali kelas belum dimuat.');
-      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3] || null);
+      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3]);
     }
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
@@ -231,7 +231,6 @@
       const habitId = String(args[1] || 'all');
       const nisnFilter = String(args[2] || '').trim();
       const namaFilter = String(args[3] || '').toLowerCase().replace(/\s+/g, ' ').trim();
-      const adminClassId = String(args[4] || '').trim();
       if (!['HARIAN', 'MINGGUAN', 'BULANAN'].includes(timeframe)) {
         throw fail('Rentang grafik tidak dikenali.');
       }
@@ -269,7 +268,7 @@
         return out;
       };
 
-      const needProfiles = (!!adminClassId || !nisnFilter || nisnFilter.toLowerCase() === 'all' || !!namaFilter);
+      const needProfiles = (!nisnFilter || nisnFilter.toLowerCase() === 'all' || !!namaFilter);
       const [habitRows, entryRows, profileRows] = await Promise.all([
         fetchPaged('habit_config', '*', q => q, 'created_at'),
         fetchPaged(
@@ -282,22 +281,6 @@
           ? fetchPaged('profiles', 'id,nisn,nama,role', q => q, 'nama')
           : Promise.resolve([])
       ]);
-
-      let scopedProfileRows = profileRows || [];
-      let scopedEntryRows = entryRows || [];
-      if (adminClassId) {
-        const auth = await current();
-        if (!auth || !roleIs(auth.profile, 'admin')) throw fail('Akses pemantauan kelas ditolak.');
-        const classCheck = await db.from('classes').select('id').eq('id', adminClassId).eq('is_active', true).limit(1);
-        if (classCheck.error) throw classCheck.error;
-        if (!classCheck.data || !classCheck.data.length) throw fail('Kelas pilihan tidak aktif atau tidak dapat diakses.');
-        const membershipResult = await db.from('profile_classes').select('profile_id').eq('class_id', adminClassId).eq('is_active', true);
-        if (membershipResult.error) throw membershipResult.error;
-        const profileIds = new Set((membershipResult.data || []).map(x => String(x.profile_id || '')).filter(Boolean));
-        scopedProfileRows = scopedProfileRows.filter(x => profileIds.has(String(x.id || '')));
-        const classNisns = new Set(scopedProfileRows.map(x => String(x.nisn || '').trim()).filter(Boolean));
-        scopedEntryRows = scopedEntryRows.filter(x => classNisns.has(String(x.nisn || '').trim()));
-      }
 
       const habits = (habitRows || [])
         .filter(h => h.is_active !== false && String(h.is_active ?? 'true').toLowerCase() !== 'false')
@@ -340,12 +323,12 @@
         throw fail('Skor maksimal konfigurasi habit tidak valid.');
       }
 
-      const studentProfiles = (scopedProfileRows || []).filter(x =>
+      const studentProfiles = (profileRows || []).filter(x =>
         roleIs({ role: x.role }, 'siswa') && String(x.nisn || '').trim()
       );
       const studentSet = new Set(studentProfiles.map(x => String(x.nisn).trim()));
       const normalizedNisn = nisnFilter.toLowerCase();
-      const filteredRows = (scopedEntryRows || []).filter(row => {
+      const filteredRows = (entryRows || []).filter(row => {
         const nisn = String(row.nisn || '').trim();
         if (nisnFilter && normalizedNisn !== 'all' && nisn.toLowerCase() !== normalizedNisn) return false;
         if (namaFilter) {
