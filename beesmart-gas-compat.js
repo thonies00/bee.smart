@@ -15,6 +15,7 @@
     const activePeriod = async () => { const q=await db.from('monitoring_periods').select('period_id,tanggal_mulai,tanggal_selesai,status').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1); if(q.error) throw q.error; const p=(q.data||[])[0]; if(!p) throw fail('Tidak ada periode pemantauan aktif.'); return p; };
     const roleKey = p => String(p && p.role || '').toLowerCase().replace(/[\s_-]+/g,'');
     const roleIs = (p, part) => roleKey(p).includes(String(part||'').toLowerCase().replace(/[\s_-]+/g,''));
+    const requireAdmin = async (action='mengelola pengaturan sekolah') => { const a=await current(); if(!roleIs(a.profile,'admin')) throw fail('Akses ditolak. Hanya Admin yang dapat '+action+'.'); return a; };
     const validDate = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x||'').slice(0,10));
     const inPeriod = (d,p) => validDate(d) && String(d).slice(0,10)>=p.tanggal_mulai && (!p.tanggal_selesai || String(d).slice(0,10)<=p.tanggal_selesai);
     const requireTeacher = async () => { const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat membuat laporan.'); return a; };
@@ -67,7 +68,7 @@
     }
     if (method === 'getGuruDashboardData') {
       if (!w.BeeSmartTeacherRead) throw fail('Modul dashboard wali kelas belum dimuat.');
-      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3] || null);
+      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1]);
     }
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
@@ -119,22 +120,21 @@
       return {status:'success',tables:{classAverages:{harian:daily.filter(x=>x.rawDate<=todayKey).slice(0,10),mingguan:agg(weekKey,weekLabel,5),bulanan:agg(monthKey,monthLabel,4)},habitAverages}};
     }
     if (method === 'createMonitoringPeriod') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat membuat periode.');
+      await requireAdmin('membuat periode pemantauan');
       const x=args[0]||{},name=String(x.name||'').trim(),startDate=String(x.startDate||'').slice(0,10);
       if(!name||!validDate(startDate)) return {status:'error',message:'Nama periode dan tanggal mulai wajib diisi.'};
       const r=await db.schema('public').rpc('beesmart_create_monitoring_period',{p_name:name,p_start_date:startDate});
       if(r.error) throw r.error; return r.data||{status:'success',message:'Periode baru berhasil dibuat.'};
     }
     if (method === 'endMonitoringPeriod') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mengakhiri periode.');
+      await requireAdmin('mengakhiri periode pemantauan');
       const x=args[0]||{},endDate=x.endDate?String(x.endDate).slice(0,10):new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
       if(!validDate(endDate)) return {status:'error',message:'Tanggal akhir periode tidak valid.'};
       const r=await db.schema('public').rpc('beesmart_end_monitoring_period',{p_end_date:endDate});
       if(r.error) throw r.error; return r.data||{status:'success',message:'Periode berhasil diakhiri.'};
     }
     if (method === 'getPeriodReportData') {
-      const a=await current();
-      if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mengekspor laporan seluruh periode.');
+      await requireAdmin('mengekspor laporan seluruh periode');
       const pageSize=1000;
       async function allRows(table, orderColumn) {
         const out=[];
@@ -216,7 +216,7 @@
       return {status:'success',generatedAt:stamp,school:'SMP Birrul Walidain Muhammadiyah Sragen',sheets,filename:'BeeSmart_Laporan_Seluruh_Periode_'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).replaceAll('-','')+'.xlsx'};
     }
     if (method === 'registerPeriodReportExport') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mendaftarkan hasil ekspor.');
+      await requireAdmin('mendaftarkan hasil ekspor periode');
       const reportKey=String(args[1]||'').trim();
       if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Penanda ekspor laporan tidak valid.');
       const r=await db.schema('public').rpc('beesmart_register_period_report_export',{p_report_key:reportKey});
@@ -452,9 +452,7 @@
       if(r.error) throw r.error; if(!r.data||r.data.status!=='success') throw fail(r.data&&r.data.message||'Batch sedekah gagal disimpan.'); return r.data;
     }
     if (method === 'saveThemeSettings') {
-      const auth = await w.BeeSmartDB.getCurrentSession();
-      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
-      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengubah tema aplikasi.');
+      await requireAdmin('mengubah tema aplikasi');
       const mode = String(args[0] || '').toLowerCase();
       const color = String(args[1] || '').trim();
       if (!['light','dark','auto'].includes(mode)) return {status:'error',message:'Mode tema tidak valid.'};
@@ -465,9 +463,7 @@
       return {status:'success',message:'Tema berhasil disimpan dan akan digunakan oleh seluruh pengguna.'};
     }
     if (method === 'saveLogoUrl') {
-      const auth = await w.BeeSmartDB.getCurrentSession();
-      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
-      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengubah logo aplikasi.');
+      await requireAdmin('mengubah logo aplikasi');
       const url = String(args[0] || '').trim();
       if (url && !/^https:\/\//i.test(url) && !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(url)) return {status:'error',message:'Logo harus berupa URL HTTPS atau gambar yang diunggah.'};
       const saved = await db.from('app_settings').upsert({setting_key:'LOGO_URL',setting_value:url},{onConflict:'setting_key'});
@@ -475,9 +471,7 @@
       return {status:'success',message:url?'Link logo berhasil disimpan.':'Logo bawaan BeeSmart berhasil diaktifkan kembali.',url:url};
     }
     if (method === 'uploadAppLogo') {
-      const auth = await w.BeeSmartDB.getCurrentSession();
-      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
-      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengunggah logo aplikasi.');
+      await requireAdmin('mengunggah logo aplikasi');
       const dataUrl = String(args[0] || '');
       const mime = String(args[2] || '').toLowerCase();
       if (!/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(dataUrl)) return {status:'error',message:'Format gambar tidak didukung.'};
