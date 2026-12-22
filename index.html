@@ -429,7 +429,25 @@
       table th, table td { padding: .6rem .55rem; }
       table td { font-size: 11px; }
     }
-  </style>
+  
+  /* BeeSmart Admin Console — responsive school-control visual system */
+  .admin-console{padding:22px 14px 48px!important;background:radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.10),transparent 36%),radial-gradient(ellipse at 95% 45%,rgba(132,204,22,.08),transparent 32%)}
+  .admin-shell{width:min(1160px,100%);margin:0 auto;display:flex;flex-direction:column;gap:22px;color:#172b25;font-family:'Plus Jakarta Sans',sans-serif}
+  .admin-hero{position:relative;overflow:hidden;min-height:330px;border-radius:30px;padding:26px 30px 20px;background:linear-gradient(122deg,#073b2b 0%,#075b3c 52%,#0b7650 100%);color:#f3fff8;box-shadow:0 22px 60px rgba(5,70,43,.17)}
+  .admin-hero:after{content:'B';position:absolute;right:5%;top:-82px;font-size:390px;line-height:1;font-weight:900;color:rgba(255,255,255,.035);pointer-events:none}
+  .admin-hero-glow{position:absolute;width:340px;height:340px;border-radius:50%;right:12%;bottom:-250px;background:#36d399;filter:blur(90px);opacity:.25}
+  .admin-hero-top,.admin-hero-foot{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .admin-kicker,.admin-hero-foot{font-size:9px;font-weight:800;letter-spacing:.17em;color:#a7f3d0}.admin-live-dot,.admin-panel-note i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ee7b7;box-shadow:0 0 0 4px rgba(110,231,183,.12)}
+  .admin-role-pill{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid rgba(167,243,208,.25);border-radius:15px;background:rgba(255,255,255,.08);backdrop-filter:blur(12px)}.admin-role-icon{font-size:22px;color:#a7f3d0}.admin-role-pill small,.admin-role-pill strong{display:block}.admin-role-pill small{font-size:8px;letter-spacing:.14em;color:#a7f3d0}.admin-role-pill strong{font-size:11px;letter-spacing:.04em;color:white}
+  .admin-hero-copy{position:relative;z-index:1;max-width:620px;margin:34px 0 28px}.admin-eyebrow,.admin-section-kicker{font-size:9px;font-weight:900;letter-spacing:.2em;color:#34d399}.admin-hero-copy h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.055em;font-weight:850;margin:12px 0}.admin-hero-copy h1 em{font-style:normal;color:#a7f3d0}.admin-hero-copy p{max-width:520px;color:#d1fae5;font-size:12px;line-height:1.8;margin:0}.admin-hero-foot{padding-top:15px;border-top:1px solid rgba(255,255,255,.13);font-size:8px;color:#a7f3d0}.admin-hero-foot b{color:white}.admin-hero-foot i{font-style:normal;font-size:14px;margin-left:5px}
+  .admin-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.admin-stat-card{background:rgba(255,255,255,.82);border:1px solid rgba(15,90,61,.10);border-radius:20px;padding:17px 18px;box-shadow:0 8px 25px rgba(15,65,45,.045)}.admin-stat-primary{background:#e5f8ef;border-color:#bcebd4}.admin-stat-top{display:flex;align-items:center;justify-content:space-between;color:#648276;font-size:8px;font-weight:900;letter-spacing:.14em}.admin-stat-symbol{font-size:18px;color:#14945f}.admin-stat-card strong{display:block;margin-top:11px;font-size:25px;letter-spacing:-.04em;color:#123e2d}.admin-stat-card small{display:block;margin-top:2px;font-size:9px;color:#70877d}
+  .admin-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:7px 2px -8px}.admin-section-head h2,.admin-report-banner h2{font-size:clamp(19px,3vw,25px);font-weight:850;letter-spacing:-.04em;color:#153c2c;margin:5px 0}.admin-section-head p,.admin-report-banner p{font-size:11px;line-height:1.65;color:#6b8176;margin:0}.admin-section-index{font-size:34px;line-height:1;font-weight:900;color:rgba(16,120,75,.13)}
+  .admin-class-panel{padding:20px;background:rgba(255,255,255,.86);border:1px solid rgba(15,90,61,.11);border-radius:24px;box-shadow:0 12px 35px rgba(15,65,45,.055)}.admin-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.admin-panel-label{font-size:8px;letter-spacing:.17em;font-weight:900;color:#159568}.admin-panel-top h3{font-size:16px;font-weight:850;color:#183e2e;margin:4px 0 0}.admin-panel-note{font-size:9px;color:#82958c}.admin-panel-note i{width:6px;height:6px;margin-right:6px;background:#22c55e}.admin-class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.admin-class-grid>button{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;min-height:150px!important;padding:17px!important;border-radius:18px!important;border:1px solid #dceee4!important;background:linear-gradient(145deg,#f7fffa,#eaf8f0)!important;color:#17412f!important;box-shadow:0 7px 20px rgba(10,90,54,.045)!important;transition:transform .2s,border-color .2s,box-shadow .2s!important}.admin-class-grid>button:before{content:'';position:absolute;right:-32px;top:-44px;width:120px;height:120px;border-radius:50%;background:rgba(16,185,129,.08)}.admin-class-grid>button:hover{transform:translateY(-3px);border-color:#69c99a!important;box-shadow:0 14px 28px rgba(10,90,54,.11)!important}.admin-class-grid>button>div:first-child{position:relative}.admin-class-grid>button>div:first-child>span:first-child{color:#14865b!important;font-size:9px!important;letter-spacing:.16em}.admin-class-grid>button>div:first-child>span:last-child{background:#d9f5e7!important;color:#147448!important;font-size:9px!important;font-weight:800}.admin-class-grid>button>div:nth-child(2){font-size:24px!important;color:#163e2d!important;margin-top:17px!important}.admin-class-grid>button>div:nth-child(3){font-size:10px!important;color:#6b8276!important;margin-top:7px!important;font-weight:700}.admin-loading{display:flex;align-items:center;gap:10px;padding:20px;color:#6b8176;font-size:11px}.admin-loader{width:15px;height:15px;border:2px solid #ccebd9;border-top-color:#159568;border-radius:50%;animation:adminSpin .8s linear infinite}@keyframes adminSpin{to{transform:rotate(360deg)}}.admin-error{padding:12px 14px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-size:10px}
+  .admin-management-heading{margin-top:6px}.admin-management-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.admin-module-card{display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-height:155px;padding:17px;border-radius:19px;background:rgba(255,255,255,.78);border:1px solid rgba(15,90,61,.10);box-shadow:0 8px 24px rgba(15,65,45,.035)}.admin-module-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e3f8ed;color:#14865b;font-size:20px}.admin-module-card h3{font-size:12px;font-weight:850;color:#1b4634;margin:0 0 4px}.admin-module-card p{font-size:9px;line-height:1.6;color:#788b82;margin:0}.admin-module-state,.admin-report-state{display:inline-block;margin-top:auto;padding:5px 8px;border-radius:6px;background:#f1f5f3;color:#7b8b83;font-size:7px;font-weight:900;letter-spacing:.1em}
+  .admin-report-banner{display:flex;align-items:flex-start;gap:17px;padding:22px;border-radius:22px;background:linear-gradient(115deg,#e3f8ec,#f4fbf6);border:1px solid #c5ead4}.admin-report-mark{flex:0 0 42px;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#0d7549;color:#d1fae5;font-size:24px}.admin-report-banner h2{font-size:19px}.admin-report-banner p{max-width:680px}.admin-report-state{margin-top:12px;background:#d5f1e1;color:#26734e}.admin-footnote{padding:13px 3px 0;border-top:1px solid rgba(21,100,65,.12)}.admin-footnote span{font-size:8px;font-weight:900;letter-spacing:.16em;color:#19845a}.admin-footnote p{font-size:9px;line-height:1.7;color:#83958b;margin:5px 0 0}
+  @media(max-width:640px){.admin-console{padding:13px 10px 34px!important}.admin-shell{gap:15px}.admin-hero{min-height:300px;padding:20px 19px 16px;border-radius:23px}.admin-hero:after{font-size:260px;right:-2%;top:-35px}.admin-hero-copy{margin:34px 0 25px}.admin-hero-copy p{font-size:11px}.admin-hero-foot{font-size:7px}.admin-overview-grid{gap:7px}.admin-stat-card{padding:12px 10px;border-radius:15px}.admin-stat-top{font-size:7px;letter-spacing:.08em}.admin-stat-symbol{font-size:14px}.admin-stat-card strong{font-size:19px;margin-top:9px}.admin-stat-card small{font-size:8px;line-height:1.4}.admin-class-panel{padding:14px;border-radius:19px}.admin-panel-note{font-size:8px}.admin-class-grid{grid-template-columns:1fr}.admin-class-grid>button{min-height:130px!important}.admin-management-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-module-card{min-height:150px;padding:12px;border-radius:15px}.admin-module-card h3{font-size:11px}.admin-module-card p{font-size:8px}.admin-module-state{font-size:6px;letter-spacing:.04em}.admin-report-banner{padding:16px;gap:12px;border-radius:18px}.admin-report-banner h2{font-size:16px}.admin-report-banner p{font-size:9px}.admin-section-index{font-size:27px}}
+  @media(max-width:360px){.admin-overview-grid{grid-template-columns:1fr}.admin-management-grid{grid-template-columns:1fr}.admin-module-card{min-height:unset}}
+</style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="beesmart-supabase.js?v=51"></script>
@@ -833,27 +851,47 @@ function loadSpecificChartPub() {
 
 <!-- END DasborPublik -->
  </section>
-    <section id="viewAdmin" class="hidden">
-      <div class="max-w-5xl mx-auto space-y-6">
-        <div class="glass-panel p-6 md:p-8 border-t-2 border-emerald-400/60">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="text-[10px] font-black uppercase tracking-[.25em] text-emerald-300">Panel Administrator</div>
-              <h1 class="text-2xl md:text-3xl font-black text-white mt-2">Administrasi BeeSmart</h1>
-              <p class="text-xs text-slate-400 mt-2">Pilih kelas untuk memantau dashboard kelas tanpa mengubah identitas akun Admin.</p>
-            </div>
-            <div class="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-5 py-3 text-center min-w-[130px]">
-              <div class="text-[10px] text-emerald-300 font-black tracking-widest">AKUN AKTIF</div>
-              <div class="text-lg text-white font-black mt-1">ADMIN</div>
-            </div>
+    <section id="viewAdmin" class="hidden admin-console">
+      <div class="admin-shell">
+        <section class="admin-hero">
+          <div class="admin-hero-glow"></div>
+          <div class="admin-hero-top">
+            <div class="admin-kicker"><span class="admin-live-dot"></span> B E E S M A R T &nbsp; / &nbsp; SCHOOL CONTROL CENTER</div>
+            <div class="admin-role-pill"><span class="admin-role-icon">✦</span><span><small>AKSES AKTIF</small><strong>ADMINISTRATOR</strong></span></div>
           </div>
-        </div>
-        <div class="glass-panel p-5 md:p-6 space-y-4">
-          <div><h2 class="text-lg font-black text-white">Pantau sebagai Wali Kelas</h2><p class="text-xs text-slate-400 mt-1">Pilih salah satu kelas yang tersedia. Data yang ditampilkan mengikuti keanggotaan kelas tersebut.</p></div>
-          <div id="adminClassList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"><div class="text-xs text-slate-400">Memuat daftar kelas…</div></div>
-          <div id="adminClassError" class="hidden text-xs text-rose-300 rounded-xl border border-rose-400/20 bg-rose-500/10 p-3"></div>
-        </div>
-        <div class="text-[10px] text-slate-500">Identitas Admin tetap aktif selama pemantauan. Menu administrasi akun dan pengaturan sekolah akan diaktifkan setelah pengujian hak akses selesai.</div>
+          <div class="admin-hero-copy">
+            <div class="admin-eyebrow">ADMINISTRATION • 2026/2027</div>
+            <h1>Administrasi<br><em>BeeSmart.</em></h1>
+            <p>Pusat kendali sekolah untuk mengelola kelas, warga sekolah, periode pemantauan, dan laporan habit dalam satu tempat.</p>
+          </div>
+          <div class="admin-hero-foot"><span><b>01</b> &nbsp; KONTROL SEKOLAH</span><span>BE CONSISTENT, BE BETTER <i>↗</i></span></div>
+        </section>
+
+        <section class="admin-overview-grid" aria-label="Ringkasan administrasi">
+          <article class="admin-stat-card admin-stat-primary"><div class="admin-stat-top"><span>RUANG KELAS</span><span class="admin-stat-symbol">▦</span></div><strong id="adminStatClassCount">—</strong><small>Kelas aktif terdaftar</small></article>
+          <article class="admin-stat-card"><div class="admin-stat-top"><span>PEMANTAUAN</span><span class="admin-stat-symbol">◷</span></div><strong>Aktif</strong><small>Periode berjalan</small></article>
+          <article class="admin-stat-card"><div class="admin-stat-top"><span>OTORITAS</span><span class="admin-stat-symbol">⬡</span></div><strong>Admin</strong><small>Akses administrasi sekolah</small></article>
+        </section>
+
+        <section class="admin-section-head"><div><div class="admin-section-kicker">01 / CLASS MONITORING</div><h2>Pantau sebagai Wali Kelas</h2><p>Pilih kelas untuk membuka dashboard pemantauan. Identitas Admin tetap aktif.</p></div><span class="admin-section-index">01</span></section>
+        <section class="admin-class-panel">
+          <div class="admin-panel-top"><div><span class="admin-panel-label">DAFTAR KELAS</span><h3>Kelas yang tersedia</h3></div><span class="admin-panel-note"><i></i> Data langsung dari sekolah</span></div>
+          <div id="adminClassList" class="admin-class-grid"><div class="admin-loading"><span class="admin-loader"></span> Memuat daftar kelas…</div></div>
+          <div id="adminClassError" class="hidden admin-error"></div>
+        </section>
+
+        <section class="admin-section-head admin-management-heading"><div><div class="admin-section-kicker">02 / SCHOOL MANAGEMENT</div><h2>Administrasi sekolah</h2><p>Ruang kerja pengelolaan data dan pengaturan tingkat sekolah.</p></div><span class="admin-section-index">02</span></section>
+        <section class="admin-management-grid" aria-label="Modul administrasi sekolah">
+          <article class="admin-module-card"><span class="admin-module-icon">▤</span><div><h3>Manajemen kelas</h3><p>Tambah kelas, ubah identitas, dan atur status kelas.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+          <article class="admin-module-card"><span class="admin-module-icon">♙</span><div><h3>Manajemen siswa</h3><p>Data siswa, status aktif, dan perpindahan kelas.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+          <article class="admin-module-card"><span class="admin-module-icon">♧</span><div><h3>Manajemen guru</h3><p>Data guru dan penugasan Wali Kelas.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+          <article class="admin-module-card"><span class="admin-module-icon">⌘</span><div><h3>Manajemen akun</h3><p>Akun siswa, guru, dan orang tua.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+          <article class="admin-module-card"><span class="admin-module-icon">◐</span><div><h3>Tema & identitas sekolah</h3><p>Logo, warna, dan tampilan global BeeSmart.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+          <article class="admin-module-card"><span class="admin-module-icon">◷</span><div><h3>Periode pemantauan</h3><p>Kelola periode, arsip, dan prosedur reset aman.</p></div><span class="admin-module-state">TAHAP BERIKUTNYA</span></article>
+        </section>
+
+        <section class="admin-report-banner"><div class="admin-report-mark">↗</div><div><div class="admin-section-kicker">03 / SCHOOL-WIDE REPORT</div><h2>Laporan habit seluruh sekolah</h2><p>Ekspor rapor siswa lintas kelas, rekap per kelas, dan ringkasan capaian sekolah dalam PDF maupun Excel.</p><span class="admin-report-state">MODUL LAPORAN DIJADWALKAN PADA TAHAP BERIKUTNYA</span></div></section>
+        <footer class="admin-footnote"><span>ADMIN IDENTITY PROTECTED</span><p>Seluruh modul administrasi akan menggunakan otorisasi server. Menu yang masih dalam tahap pengembangan ditampilkan sebagai informasi dan belum dapat dijalankan.</p></footer>
       </div>
     </section>
 
@@ -2958,6 +2996,7 @@ async function loadAdminView() {
     const result = await client.from('classes').select('id,code,name,is_active').eq('is_active', true).order('name', {ascending:true});
     if (result.error) throw result.error;
     const classes = result.data || [];
+    const statClassCount = document.getElementById('adminStatClassCount'); if (statClassCount) statClassCount.textContent = String(classes.length);
     if (!classes.length) { host.innerHTML = '<div class="text-xs text-amber-300">Belum ada kelas aktif yang dapat dipantau.</div>'; return; }
     const memberships = await Promise.all(classes.map(async cls => {
       const q = await client.from('profile_classes').select('profile_id').eq('class_id', cls.id).eq('is_active', true);
