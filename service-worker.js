@@ -1,5 +1,5 @@
-const CACHE_NAME = 'beesmart-shell-v1';
-const SHELL = ['/', '/api/manifest', '/pwa-icon-192.png', '/pwa-icon-512.png'];
+const CACHE_NAME = 'beesmart-shell-v2';
+const SHELL = ['/', '/api/manifest', '/beesmart-logo.png', '/favicon-32.png', '/favicon-64.png', '/pwa-icon-192.png', '/pwa-icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });

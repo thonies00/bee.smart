@@ -17,12 +17,15 @@
   <meta name="theme-color" content="#147D3E">
   
   <link rel="manifest" href="/api/manifest" id="beeSmartManifestLink">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" id="beeSmartFavicon">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
   <link rel="apple-touch-icon" href="/pwa-icon-192.png" id="beeSmartAppleIcon">
   <script>
     (function(){
       function setPwaIdentity(url){
         const safe=String(url||'').trim();if(!safe)return;
         const apple=document.getElementById('beeSmartAppleIcon');if(apple)apple.href=safe;
+        const favicon=document.getElementById('beeSmartFavicon');if(favicon)favicon.href=safe;
         // Manifest tetap berasal dari endpoint same-origin agar memenuhi syarat instalasi PWA.
         // Endpoint membaca ikon PNG 192/512 yang disimpan saat Admin mengunggah logo.
       }
@@ -6745,9 +6748,16 @@ function applyLogoToApp(url) {
       img.onerror = () => { img.classList.remove('is-ready'); img.style.display = 'none'; img.style.visibility = 'hidden'; img.removeAttribute('src'); };
       img.src = url;
     } else {
-      img.style.display = 'none'; img.style.visibility = 'hidden'; img.removeAttribute('src');
+      // Identitas bawaan memakai logo resmi BeeSmart yang sama dengan ikon PWA.
+      // SVG lama disembunyikan agar tidak terjadi perbedaan logo antara header dan layar login.
       if (frame) { frame.classList.remove('has-custom-logo'); frame.classList.remove('logo-pending'); }
-      fallback.forEach(el => { el.style.display = ''; el.classList.remove('hidden'); });
+      fallback.forEach(el => { el.style.display = 'none'; el.classList.add('hidden'); });
+      img.onload = () => { img.classList.add('is-ready'); img.style.visibility = 'visible'; img.style.display = 'block'; };
+      img.onerror = () => { img.classList.remove('is-ready'); img.style.display = 'none'; img.style.visibility = 'hidden'; };
+      img.style.visibility = 'hidden';
+      img.style.display = 'block';
+      img.src = '/beesmart-logo.png';
+      if (img.complete && img.naturalWidth) { img.classList.add('is-ready'); img.style.visibility = 'visible'; }
     }
   });
   const preview = document.getElementById('settingLogoPreview');

@@ -1,7 +1,9 @@
 module.exports = async function handler(req, res) {
   const fallback = [
-    { src: '/pwa-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-    { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    { src: '/pwa-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/pwa-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
   ];
   let icons = fallback;
   try {
@@ -18,8 +20,8 @@ module.exports = async function handler(req, res) {
       const values = Object.fromEntries((rows || []).map(row => [row.setting_key, row.setting_value]));
       if (values.PWA_ICON_192 && values.PWA_ICON_512) {
         icons = [
-          { src: values.PWA_ICON_192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: values.PWA_ICON_512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          { src: values.PWA_ICON_192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: values.PWA_ICON_512, sizes: '512x512', type: 'image/png', purpose: 'any' }
         ];
       }
     }
