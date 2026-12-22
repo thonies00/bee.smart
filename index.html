@@ -3829,7 +3829,7 @@ function openAdminModule(key){
   page.classList.remove('hidden');
   const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',accounts:'Manajemen Akun',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
   const titleEl=document.getElementById('adminModuleTitle');if(titleEl)titleEl.textContent=titles[key]||'Administrasi Sekolah';
-  mount.innerHTML='<div class="text-sm text-slate-500">Memuat halaman…</div>';
+  mount.innerHTML='<div class="admin-module-loading" role="status">Memuat halaman…</div>';
   if(key==='tema'||key==='periode'){
     const id=key==='tema'?'panel_guru_tema':'panel_guru_periode';
     const panel=document.getElementById(id);
@@ -4141,7 +4141,7 @@ async function loadAdminClassDirectory(){
     const cards=await Promise.all(classes.map(async cls=>{
       const q=await client.from('profile_classes').select('profile_id',{count:'exact',head:true}).eq('class_id',cls.id).eq('is_active',true);
       if(q.error)throw q.error;
-      return `<button type="button" onclick="openAdminClassDashboard('${String(cls.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(cls.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(cls.name).replace(/[&<>\"']/g,'')}')" class="text-left rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 hover:border-emerald-400 hover:bg-emerald-50 transition"><div class="flex items-center justify-between gap-2"><span class="text-xs font-black tracking-widest text-emerald-700">${escapeHtmlGuru(cls.code)}</span><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">${q.count||0} siswa</span></div><h3 class="mt-5 text-2xl font-black text-slate-800">${escapeHtmlGuru(cls.name)}</h3><p class="mt-2 text-sm font-semibold text-emerald-700">Buka dashboard pemantauan →</p></button>`;
+      return `<button type="button" onclick="openAdminClassDashboard('${String(cls.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(cls.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(cls.name).replace(/[&<>\"']/g,'')}')" class="admin-class-directory-card text-left rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 hover:border-emerald-400 hover:bg-emerald-50 transition"><div class="admin-class-directory-meta flex items-center justify-between gap-2"><span class="admin-class-code text-xs font-black tracking-widest text-emerald-700">${escapeHtmlGuru(cls.code)}</span><span class="admin-class-count rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">${q.count||0} siswa</span></div><h3 class="admin-class-name mt-3 text-2xl font-black text-slate-800">${escapeHtmlGuru(cls.name)}</h3><p class="admin-class-action mt-2 text-sm font-semibold text-emerald-700">Buka dashboard pemantauan →</p></button>`;
     }));
     host.innerHTML=cards.join('');
   }catch(e){host.innerHTML='';if(err){err.textContent='Daftar kelas gagal dimuat: '+(e.message||String(e));err.classList.remove('hidden');}}
@@ -6825,6 +6825,98 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 });
 </script>
+
+
+<style id="beesmart-admin-glass-directory-v7">
+/* V7 — Admin only: satu kanvas halaman, glass header/footer, direktori kelas ringkas. */
+:root{--bs-admin-light-bg:#f5fbf7;--bs-admin-dark-bg:#082b20}
+/* Header/footer kaca: tanpa garis tepi keras; tetap menjaga kontras teks. */
+body:has(#viewAdmin:not(.hidden)) header.glass-header{
+  background:rgba(5,48,34,.48)!important;border:0!important;border-bottom:0!important;
+  box-shadow:none!important;-webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;
+}
+body.theme-light:has(#viewAdmin:not(.hidden)) header.glass-header{
+  background:rgba(248,255,250,.58)!important;border:0!important;border-bottom:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;
+}
+body:has(#viewAdmin:not(.hidden)) footer.glass-footer{
+  background:rgba(5,43,32,.42)!important;border:0!important;border-top:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;color:#e7fff1!important;
+}
+body:has(#viewAdmin:not(.hidden)) footer.glass-footer *{color:#e7fff1!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer{
+  background:rgba(249,255,251,.62)!important;border:0!important;border-top:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;color:#244b38!important;
+}
+body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer *{color:#244b38!important}
+body:has(#viewAdmin:not(.hidden)) #appHeaderTitle,body:has(#viewAdmin:not(.hidden)) #txtUserNama{color:#f3fff7!important}
+body:has(#viewAdmin:not(.hidden)) #appHeaderSub{color:#a7f3d0!important}
+body:has(#viewAdmin:not(.hidden)) #txtUserRole{color:#6ee7b7!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) #appHeaderTitle,body.theme-light:has(#viewAdmin:not(.hidden)) #txtUserNama{color:#173d2d!important}
+body.theme-light:has(#viewAdmin:not(.hidden)) #appHeaderSub,body.theme-light:has(#viewAdmin:not(.hidden)) #txtUserRole{color:#087b53!important}
+/* Saat modul terbuka, area Admin transparan terhadap kanvas aplikasi: tidak ada panel kotak kedua. */
+#viewAdmin.admin-console.admin-module-open{
+  position:relative!important;isolation:isolate!important;display:block!important;width:100%!important;max-width:none!important;
+  min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,62px))!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;color:inherit!important;overflow:visible!important;
+}
+#viewAdmin.admin-console.admin-module-open>.admin-shell{
+  display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:0!important;
+  background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+}
+#viewAdmin.admin-console.admin-module-open>.admin-shell>:not(#adminModulePage){display:none!important}
+#viewAdmin.admin-console.admin-module-open #adminModulePage{
+  display:block!important;position:relative!important;inset:auto!important;z-index:auto!important;width:100%!important;max-width:none!important;
+  min-height:calc(100dvh - var(--bs-admin-header-h,76px) - var(--bs-admin-footer-h,62px))!important;height:auto!important;
+  margin:0!important;padding:clamp(18px,3vw,36px) clamp(14px,3.2vw,42px) 36px!important;
+  overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;color:inherit!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModulePage::before,#viewAdmin.admin-console.admin-module-open #adminModulePage::after{content:none!important;display:none!important}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:clamp(12px,1.8vw,20px)!important;
+  width:min(1440px,100%)!important;max-width:1440px!important;min-width:0!important;margin:0 auto!important;padding:0 0 28px!important;
+  color:#173e2e!important;background:transparent!important;background-image:none!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminModuleMount>*{min-width:0!important;max-width:100%!important}
+/* Heading/loading konsisten dan terbaca pada kedua mode. */
+#viewAdmin.admin-console.admin-module-open .admin-module-heading{background:transparent!important;border-color:rgba(120,170,145,.28)!important}
+#viewAdmin.admin-console.admin-module-open .admin-module-loading{padding:12px 0;color:#527365!important;font-size:14px!important;font-weight:750!important;opacity:1!important}
+body:not(.theme-light) #viewAdmin.admin-console.admin-module-open .admin-module-loading{color:#c5e7d4!important}
+/* Kartu direktori kelas: kompak, kontras tinggi, mudah dipindai. */
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))!important;gap:12px!important;align-items:stretch!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:space-between!important;
+  gap:10px!important;min-width:0!important;min-height:132px!important;height:100%!important;padding:15px 16px!important;
+  text-align:left!important;background:linear-gradient(145deg,#ffffff 0%,#effaf3 100%)!important;
+  border:1px solid #c9e6d4!important;border-radius:18px!important;color:#173d2d!important;
+  box-shadow:0 5px 16px rgba(12,74,48,.07)!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important;
+}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card:hover{transform:translateY(-2px)!important;border-color:#79cba0!important;box-shadow:0 9px 22px rgba(12,74,48,.12)!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-meta{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-code{color:#08764f!important;font-size:11px!important;font-weight:900!important;letter-spacing:.08em!important;opacity:1!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-count{flex:0 0 auto!important;padding:5px 9px!important;border-radius:999px!important;background:#d7f5e3!important;color:#075c3e!important;font-size:11px!important;font-weight:850!important;opacity:1!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-name{display:block!important;margin:0!important;color:#143d2d!important;font-size:clamp(17px,2vw,21px)!important;font-weight:900!important;line-height:1.25!important;opacity:1!important;overflow-wrap:anywhere!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-action{display:block!important;margin:0!important;color:#087b53!important;font-size:12px!important;font-weight:800!important;line-height:1.4!important;opacity:1!important}
+#viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card *{text-shadow:none!important}
+@media(max-width:640px){
+ #viewAdmin.admin-console.admin-module-open #adminModulePage{padding:16px 13px 30px!important}
+ #viewAdmin.admin-console.admin-module-open #adminClassDirectory{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-directory-card{min-height:116px!important;padding:12px!important;border-radius:15px!important;gap:8px!important}
+ #viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-name{font-size:16px!important}
+ #viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-action{font-size:11px!important}
+ #viewAdmin.admin-console.admin-module-open #adminClassDirectory .admin-class-count{font-size:10px!important;padding:4px 7px!important}
+}
+@media(max-width:350px){#viewAdmin.admin-console.admin-module-open #adminClassDirectory{grid-template-columns:1fr!important}}
+/* Mode terang: modul tetap transparan; mode gelap: ikut kanvas gelap aplikasi. */
+body.theme-light #viewAdmin.admin-console.admin-module-open,
+body.theme-light #viewAdmin.admin-console.admin-module-open #adminModulePage{background:transparent!important;background-image:none!important;color:#173d2d!important}
+body:not(.theme-light) #viewAdmin.admin-console.admin-module-open,
+body:not(.theme-light) #viewAdmin.admin-console.admin-module-open #adminModulePage{background:transparent!important;background-image:none!important;color:#effff5!important}
+</style>
 
 </body>
 </html>
