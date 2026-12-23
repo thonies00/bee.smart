@@ -66,8 +66,8 @@
     #appBody { min-height: 100vh; }
     .smart7-logo-frame {
       position: relative !important; display: flex !important; align-items: center !important;
-      justify-content: center !important; width: 32px !important; height: 32px !important;
-      min-width: 32px !important; min-height: 32px !important; flex: 0 0 32px !important;
+      justify-content: center !important; width: 40px !important; height: 40px !important;
+      min-width: 40px !important; min-height: 40px !important; flex: 0 0 40px !important;
       overflow: visible !important; box-sizing: border-box !important;
     }
     .smart7-logo-frame > svg.smart7-logo-burst {
@@ -91,7 +91,7 @@
     .smart7-login-logo-frame.has-custom-logo > :not(.smart7-logo-image) { display:none !important; }
     #loginLogoImage { padding:0 !important; }
     /* Area login transparan: tanpa lingkaran, bingkai, border, atau bayangan. */
-    .smart7-login-logo-frame { position:relative !important; width:48px !important; height:48px !important; min-width:48px !important; min-height:48px !important; margin-left:auto !important; margin-right:auto !important; overflow:visible !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+    .smart7-login-logo-frame { position:relative !important; width:60px !important; height:60px !important; min-width:60px !important; min-height:60px !important; margin-left:auto !important; margin-right:auto !important; overflow:visible !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
     /* Logo unggahan tanpa efek cahaya atau halo. */
     .smart7-login-logo-frame > svg { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; }
 
@@ -867,6 +867,24 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
 @media(max-width:370px){#viewAdmin.admin-console.admin-module-open .admin-workspace-back{font-size:10px!important;padding:7px 8px!important}}
 </style>
 
+
+<style id="beesmart-logo-size-heartbeat-final">
+/* Logo BeeSmart: ukuran seimbang dan satu detak untuk logo unggahan maupun logo bawaan. */
+.smart7-logo-frame { width:40px !important; height:40px !important; min-width:40px !important; min-height:40px !important; flex:0 0 40px !important; }
+.smart7-login-logo-frame { width:60px !important; height:60px !important; min-width:60px !important; min-height:60px !important; }
+.smart7-logo-frame, .smart7-login-logo-frame { animation:beesmartLogoHeartbeat 1.45s ease-in-out infinite !important; transform-origin:center center; }
+.smart7-logo-frame > img.smart7-logo-image, .smart7-login-logo-frame > img.smart7-logo-image {
+  width:90% !important; height:90% !important; inset:5% !important; max-width:90% !important; max-height:90% !important;
+  animation:none !important; object-fit:contain !important; image-rendering:auto; filter:none !important;
+}
+@keyframes beesmartLogoHeartbeat {
+  0%,100% { transform:scale(1); }
+  13% { transform:scale(1.065); }
+  25% { transform:scale(1); }
+  38% { transform:scale(1.105); }
+  54% { transform:scale(1); }
+}
+</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
