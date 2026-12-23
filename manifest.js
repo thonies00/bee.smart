@@ -5,8 +5,7 @@ module.exports = async function handler(req, res) {
   const icons = android
     ? [
         { src: '/pwa-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-        { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
       ]
     : [{ src: '/beesmart-logo.png', sizes: '383x383', type: 'image/png', purpose: 'any' }];
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
