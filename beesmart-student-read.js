@@ -42,9 +42,12 @@
    const history=Object.values(byDate).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
    history.forEach(row=>{const max=cfg.reduce((s,h)=>s+Math.max(0,...(Array.isArray(h.scores)?h.scores.map(num):[])),0);row.totalSkor=max?Math.round(row.rawScore/max*100):row.rawScore;});
    const todayRow=byDate[t]||null,completeToday=!!todayRow&&cfg.length>0&&cfg.every(h=>String(todayRow.habits[h.id]||'').trim()!=='');
-   // Tanggungan dihitung sejak tanggal mulai pemantauan yang tersimpan pada profil.
-   // Hari ini sengaja dikecualikan: baru dianggap belum mengisi setelah 00.00 WIB esok hari.
-   const monitoringStart=iso(auth.profile.tanggalMulaiPantau||auth.profile.tanggal_mulai_pantau||'');
+   // Acuan utama tanggungan adalah tanggal mulai PERIODE AKTIF.
+   // Tanggal pada profil hanya menjadi fallback untuk data periode lama yang belum memiliki tanggal mulai.
+   // Hari ini dikecualikan: baru dianggap belum mengisi setelah 00.00 WIB esok hari.
+   const periodStart=iso(period.tanggal_mulai||period.start_date||period.startDate||'');
+   const profileStart=iso(auth.profile.tanggalMulaiPantau||auth.profile.tanggal_mulai_pantau||'');
+   const monitoringStart=periodStart||profileStart;
    const missedDates=[];
    if(monitoringStart && cfg.length){
      const startMs=Date.parse(monitoringStart+'T00:00:00Z');

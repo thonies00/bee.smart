@@ -369,6 +369,23 @@
         color: #b45309 !important; font-weight: 700 !important; 
     }
     
+    /* BeeSmart: kontras progres habit pada mode terang.
+       Override global text-slate-* tidak boleh membuat teks gelap di atas kartu progres gelap. */
+    body.theme-light #s7HabitProgressSticky {
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #1e293b !important;
+        box-shadow: 0 4px 14px rgba(15,23,42,.07) !important;
+    }
+    body.theme-light #s7HabitProgressText { color: #334155 !important; font-weight: 800 !important; }
+    body.theme-light #s7HabitProgressPercent { color: #0369a1 !important; font-weight: 900 !important; }
+    body.theme-light #s7HabitFormStatus { color: #475569 !important; font-weight: 600 !important; }
+    body.theme-light .habit-option-btn { color: #334155 !important; }
+    body.theme-light .habit-option-btn.bg-gradient-to-r {
+        color: #ffffff !important;
+        font-weight: 800 !important;
+    }
+
     /* Scrollbar Modern */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -556,7 +573,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="beesmart-supabase.js?v=51"></script>
   <script src="beesmart-auth-bridge.js?v=50"></script>
-  <script src="beesmart-student-read.js?v=50"></script>
+  <script src="beesmart-student-read.js?v=54"></script>
   <script src="beesmart-teacher-read.js?v=52"></script>
   <script src="beesmart-public-read.js?v=50"></script>
   <script src="beesmart-gas-compat.js?v=53"></script>
@@ -1795,7 +1812,7 @@ function loadSpecificChartPub() {
       </div>
       <form id="formSiswaHabit" onsubmit="submitFormSiswa(event)">
         <!-- Indikator kemajuan pengisian; aturan wajib lengkap tetap sama. -->
-        <div id="s7HabitProgressSticky" class="mb-5 rounded-xl border border-cyan-500/20 bg-slate-950/95 backdrop-blur-md p-3 md:p-4 shadow-lg" aria-live="polite">
+        <div id="s7HabitProgressSticky" class="mb-5 rounded-xl border border-cyan-500/20 bg-slate-950/95 backdrop-blur-md p-3 md:p-4 shadow-lg s7-habit-progress" aria-live="polite">
           <div class="flex items-center justify-between gap-3 mb-2">
             <span id="s7HabitProgressText" class="text-xs font-bold text-slate-200">0 dari 0 habit selesai</span>
             <span id="s7HabitProgressPercent" class="text-xs font-black text-cyan-300">0%</span>
