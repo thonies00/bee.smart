@@ -18,16 +18,20 @@
   
   <link rel="manifest" href="/manifest.webmanifest" id="beeSmartManifestLink">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" id="beeSmartFavicon">
-  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" id="beeSmartFavicon64">
   <link rel="apple-touch-icon" href="/pwa-icon-192.png" id="beeSmartAppleIcon">
   <script>
     (function(){
-      function setPwaIdentity(url){
-        const safe=String(url||'').trim();if(!safe)return;
-        const apple=document.getElementById('beeSmartAppleIcon');if(apple)apple.href=safe;
-        const favicon=document.getElementById('beeSmartFavicon');if(favicon)favicon.href=safe;
-        // Manifest tetap berasal dari endpoint same-origin agar memenuhi syarat instalasi PWA.
-        // Endpoint membaca ikon PNG 192/512 yang disimpan saat Admin mengunggah logo.
+      // Android memakai ikon khusus instalasi HP; desktop memakai identitas utama BeeSmart.
+      var isAndroid=/Android/i.test(navigator.userAgent||'');
+      var manifest=document.getElementById('beeSmartManifestLink');
+      if(manifest && !isAndroid) manifest.href='/manifest-desktop.webmanifest';
+      var favicon=document.getElementById('beeSmartFavicon');
+      var favicon64=document.getElementById('beeSmartFavicon64');
+      if(!isAndroid){if(favicon)favicon.href='/favicon-32.png';if(favicon64)favicon64.href='/favicon-64.png';}
+      function setPwaIdentity(){
+        // Logo yang diunggah Admin hanya mengubah logo di dalam aplikasi.
+        // Ikon instalasi dan splash mengikuti aset platform yang ditetapkan, bukan URL logo admin.
       }
       window.BeeSmartSetPwaIdentity=setPwaIdentity;
       window.__beeSmartDeferredInstall=null;
@@ -5526,8 +5530,7 @@ function applyHeaderSettings_(s) {
   if(document.getElementById('appHeaderSub')) document.getElementById('appHeaderSub').innerText = "Be Consistent, Be Better!";
   applyTheme(s.themeMode, s.themeColor);
   applyLogoToApp(s.logoUrl || '');
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); if(String(u.role||'').toLowerCase()==='admin' && s.logoUrl && !window.__beeSmartPwaIconSyncStarted){window.__beeSmartPwaIconSyncStarted=true;syncPwaIconsFromLogo_(s.logoUrl);} } catch(_) {}
-  const logoUrlInput = document.getElementById('settingLogoUrl'); if (logoUrlInput) logoUrlInput.value = s.logoUrl || '';
+const logoUrlInput = document.getElementById('settingLogoUrl'); if (logoUrlInput) logoUrlInput.value = s.logoUrl || '';
   const logoPreview = document.getElementById('settingLogoPreview'); if (logoPreview) { logoPreview.src = normalizeLogoImageUrl_(s.logoUrl || ''); logoPreview.style.display = s.logoUrl ? 'block' : 'none'; }
   let mdInput = document.getElementById('settingModeTema'); let clInput = document.getElementById('settingColorPicker');
   if(mdInput) mdInput.value = s.themeMode || 'dark';
@@ -6844,7 +6847,7 @@ function applyLogoToApp(url) {
       img.onerror = () => { img.classList.remove('is-ready'); img.style.display = 'none'; img.style.visibility = 'hidden'; img.removeAttribute('src'); };
       img.src = url;
     } else {
-      // Identitas bawaan memakai logo resmi BeeSmart yang sama dengan ikon PWA.
+      // Identitas bawaan memakai logo utama BeeSmart; ikon PWA HP dikelola terpisah.
       // SVG lama disembunyikan agar tidak terjadi perbedaan logo antara header dan layar login.
       if (frame) { frame.classList.remove('has-custom-logo'); frame.classList.remove('logo-pending'); }
       fallback.forEach(el => { el.style.display = 'none'; el.classList.add('hidden'); });
@@ -6864,16 +6867,7 @@ function applyLogoToApp(url) {
   }
 }
 
-async function syncPwaIconsFromLogo_(url){
-  try{
-    if(!url){google.script.run.withFailureHandler(()=>{}).savePwaIcons({icon192:'',icon512:''});return;}
-    const img=new Image();if(!String(url).startsWith('data:'))img.crossOrigin='anonymous';
-    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Logo tidak dapat diproses menjadi ikon aplikasi.'));img.src=url;});
-    const make=size=>{const c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d');ctx.clearRect(0,0,size,size);const scale=Math.min(size/img.width,size/img.height)*.82;const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);return c.toDataURL('image/png');};
-    const icons={icon192:make(192),icon512:make(512)};
-    google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')console.warn('[BeeSmart PWA] Ikon belum tersimpan:',r&&r.message);}).withFailureHandler(e=>console.warn('[BeeSmart PWA] Gagal menyimpan ikon:',e&&e.message)).savePwaIcons(icons);
-  }catch(e){console.warn('[BeeSmart PWA] Logo tetap digunakan di header; ikon PWA memakai ikon bawaan.',e);}
-}
+// Ikon PWA/splash adalah aset tetap khusus platform; unggahan logo Admin tidak mengubahnya.
 
 function uploadLogoSMART7() {
   const input = document.getElementById('settingLogoFile'); const file = input && input.files && input.files[0];
@@ -6885,7 +6879,7 @@ function uploadLogoSMART7() {
   reader.onload = e => google.script.run.withSuccessHandler(res => {
     if(btn){btn.disabled=false;btn.innerText='UNGGAH & TERAPKAN LOGO';}
     alert(res.message || 'Proses unggah selesai.');
-    if(res.status==='success' && res.url){applyLogoToApp(res.url);syncPwaIconsFromLogo_(res.url);const inp=document.getElementById('settingLogoUrl');if(inp)inp.value=res.url;input.value='';}
+    if(res.status==='success' && res.url){applyLogoToApp(res.url);const inp=document.getElementById('settingLogoUrl');if(inp)inp.value=res.url;input.value='';}
   }).withFailureHandler(err=>{if(btn){btn.disabled=false;btn.innerText='UNGGAH & TERAPKAN LOGO';}alert('Unggah gagal: '+err.message);}).uploadAppLogo(e.target.result,file.name,file.type,getLogoEditorToken_());
   reader.readAsDataURL(file);
 }
@@ -6902,7 +6896,6 @@ function simpanLogoUrlSMART7() {
     if (res.status === 'success') {
       if (input) input.value = url;
       applyLogoToApp(url);
-      syncPwaIconsFromLogo_(url);
     }
   }).withFailureHandler(err => { finish(); alert('Gagal menyimpan link logo: ' + (err && err.message ? err.message : err)); })
     .saveLogoUrl(url, getLogoEditorToken_());
@@ -6914,7 +6907,7 @@ function simpanLogoUrlSMART7() {
 }
 function hapusLogoSMART7() {
   if(!confirm('Gunakan kembali logo bawaan BeeSmart?')) return;
-  google.script.run.withSuccessHandler(res=>{alert(res.message);if(res.status==='success'){document.getElementById('settingLogoUrl').value='';applyLogoToApp('');syncPwaIconsFromLogo_('');}}).saveLogoUrl('',getLogoEditorToken_());
+  google.script.run.withSuccessHandler(res=>{alert(res.message);if(res.status==='success'){document.getElementById('settingLogoUrl').value='';applyLogoToApp('');}}).saveLogoUrl('',getLogoEditorToken_());
 }
 </script>
 
