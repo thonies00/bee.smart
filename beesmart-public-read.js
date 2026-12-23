@@ -36,7 +36,11 @@
   if(!normalized||normalized.status!=='success') throw new Error('Respons dashboard publik tidak valid. Periksa bentuk hasil RPC beesmart_public_dashboard.');
   const total=Math.max(0,Number(normalized.totalSiswa)||0);
   const completed=Math.max(0,Math.min(total,Number(normalized.sudahMengisi)||0));
-  const habits=Array.isArray(normalized.habitsConfig)?normalized.habitsConfig:[];
+  const habitsFromMain=Array.isArray(normalized.habitsConfig)?normalized.habitsConfig:[];
+  const chartData=!charts.error?unwrap(charts.data):null;
+  const habitsFromCharts=chartData&&Array.isArray(chartData.habitsConfig)?chartData.habitsConfig:
+    (chartData&&Array.isArray(chartData.habitTrends)?chartData.habitTrends.map(h=>({id:h.id,label:h.label})):[]);
+  const habits=habitsFromMain.length?habitsFromMain:habitsFromCharts;
   const score=Array.isArray(normalized.fullScoreList)?normalized.fullScoreList:[];
   const streak=Array.isArray(normalized.fullStreakList)?normalized.fullStreakList:[];
   const baseMissing=Array.isArray(normalized.belumMengisiList)?normalized.belumMengisiList:[];
@@ -57,7 +61,6 @@
   const missing=missedRpc.error?baseMissing:[...missingMap.values()].filter(row=>Number(row.missedDaysOverall)>0)
    .sort((a,b)=>Number(b.missedDaysOverall)-Number(a.missedDaysOverall)||String(a.nama||'').localeCompare(String(b.nama||''),'id'));
   const tables=normalized.tables&&typeof normalized.tables==='object'?normalized.tables:{};
-  const chartData=!charts.error?unwrap(charts.data):null;
   const chartAverages=chartData&&chartData.classAverages&&typeof chartData.classAverages==='object'?chartData.classAverages:{};
   const tableAverages=tables.classAverages&&typeof tables.classAverages==='object'?tables.classAverages:{};
   // Jangan biarkan objek chart yang ada tetapi berisi array kosong menimpa tabel
@@ -68,7 +71,7 @@
    habitAverages:chooseRows(chartData&&chartData.habitAverages,tables.habitAverages)
   };
   const warnings=Array.isArray(normalized.readWarnings)?normalized.readWarnings.slice():[];
-  if(charts.error||!chartData){warnings.push('Grafik agregat belum tersedia: '+(charts.error&&charts.error.message?charts.error.message:'RPC grafik belum mengembalikan data.'));}
+  if(charts.error||!chartData||chartData.status!=='success'){warnings.push('Grafik agregat belum tersedia: '+(charts.error&&charts.error.message?charts.error.message:'RPC grafik belum mengembalikan data berstatus success.'));}
   if(missedRpc.error){warnings.push('Jumlah hari belum lengkap belum tersedia: '+missedRpc.error.message);}
   return {...normalized,totalSiswa:total,sudahMengisi:completed,belumMengisi:Math.max(0,total-completed),habitsConfig:habits,fullScoreList:score,fullStreakList:streak,belumMengisiList:missing,totalSedekah:Math.max(0,Number(normalized.totalSedekah)||0),tables:safeTables,chartData:chartData||null,partial:!!normalized.partial||!chartData,readWarnings:warnings};
  }

@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','savePwaIcons','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','registerPeriodReportBackup','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','generateSchoolWideReportPDF','generateSchoolWideReportExcel','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa','adminImporSiswaMassal']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -15,6 +15,7 @@
     const activePeriod = async () => { const q=await db.from('monitoring_periods').select('period_id,tanggal_mulai,tanggal_selesai,status').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1); if(q.error) throw q.error; const p=(q.data||[])[0]; if(!p) throw fail('Tidak ada periode pemantauan aktif.'); return p; };
     const roleKey = p => String(p && p.role || '').toLowerCase().replace(/[\s_-]+/g,'');
     const roleIs = (p, part) => roleKey(p).includes(String(part||'').toLowerCase().replace(/[\s_-]+/g,''));
+    const requireAdmin = async (action='mengelola pengaturan sekolah') => { const a=await current(); if(!roleIs(a.profile,'admin')) throw fail('Akses ditolak. Hanya Admin yang dapat '+action+'.'); return a; };
     const validDate = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x||'').slice(0,10));
     const inPeriod = (d,p) => validDate(d) && String(d).slice(0,10)>=p.tanggal_mulai && (!p.tanggal_selesai || String(d).slice(0,10)<=p.tanggal_selesai);
     const requireTeacher = async () => { const a=await current(); if(!roleIs(a.profile,'wali')&&!roleIs(a.profile,'admin')&&!roleIs(a.profile,'guru')) throw fail('Hanya wali kelas yang dapat membuat laporan.'); return a; };
@@ -30,16 +31,37 @@
       return wanted;
     };
     const allRows = async (table, order='id') => { const out=[],size=1000; for(let from=0;;from+=size){let q=db.from(table).select('*'); if(order)q=q.order(order,{ascending:true}); if(order!=='id')q=q.order('id',{ascending:true}); q=q.range(from,from+size-1); const r=await q; if(r.error)throw r.error; const batch=r.data||[];out.push(...batch);if(batch.length<size)break;} return out; };
+    const scopedRows = async (table, nisnScope, order='id') => {
+      if(nisnScope===null) return allRows(table,order);
+      const wanted=[...new Set((nisnScope||[]).map(x=>String(x||'').trim()).filter(Boolean))];
+      if(!wanted.length) return [];
+      const out=[],size=1000;
+      for(let from=0;;from+=size){let q=db.from(table).select('*').in('nisn',wanted);if(order)q=q.order(order,{ascending:true});if(order!=='id')q=q.order('id',{ascending:true});q=q.range(from,from+size-1);const r=await q;if(r.error)throw r.error;const batch=r.data||[];out.push(...batch);if(batch.length<size)break;}
+      return out;
+    };
+    const teacherNisnScope = async (account) => {
+      const role=roleKey(account&&account.profile);
+      if(role.includes('admin')) return null;
+      if(!role.includes('wali')) throw fail('Laporan hanya tersedia untuk Admin atau Wali Kelas.');
+      const q=await db.schema('public').rpc('beesmart_teacher_student_directory');
+      if(q.error) throw fail('Cakupan kelas Wali Kelas gagal diverifikasi: '+q.error.message+'. Terapkan migrasi TAHAP42_WALI_KELAS_SCOPE_PENUGASAN.sql.');
+      let rows=q.data;
+      if(typeof rows==='string'){try{rows=JSON.parse(rows);}catch(_){rows=[];}}
+      if(rows&& !Array.isArray(rows)){rows=rows.rows||rows.students||rows.data||[];}
+      const ns=[...new Set((Array.isArray(rows)?rows:[]).map(x=>String(x&&x.nisn||'').trim()).filter(Boolean))];
+      if(!ns.length) throw fail('Belum ada siswa pada kelas yang ditugaskan kepada akun Wali Kelas ini. Hubungi Admin.');
+      return ns;
+    };
     const activePeriodRows = async () => { const q=await db.from('monitoring_periods').select('*').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1);if(q.error)throw q.error;const p=(q.data||[])[0];if(!p)throw fail('Tidak ada periode pemantauan aktif.');return p; };
     const xlsxBase64 = (sheets, filename) => { if(!w.XLSX)throw fail('Pustaka Excel belum dimuat. Muat ulang halaman dan periksa koneksi internet.');const wb=w.XLSX.utils.book_new();Object.keys(sheets).forEach(name=>{const rows=sheets[name]||[];const ws=w.XLSX.utils.aoa_to_sheet(rows.length?rows:[['Tidak ada data']]);w.XLSX.utils.book_append_sheet(wb,ws,String(name).slice(0,31));});return {status:'success',data:w.XLSX.write(wb,{bookType:'xlsx',type:'base64'}),filename,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}; };
     const loadJsPdf = async () => { if(w.jspdf&&w.jspdf.jsPDF)return w.jspdf.jsPDF; await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';s.onload=resolve;s.onerror=()=>reject(fail('Pustaka PDF gagal dimuat. Periksa koneksi internet.'));document.head.appendChild(s);});if(!w.jspdf||!w.jspdf.jsPDF)throw fail('Pustaka PDF tidak tersedia.');return w.jspdf.jsPDF; };
     const pdfBase64 = async (title, subtitle, headers, rows, filename, orientation='landscape') => { const JsPDF=await loadJsPdf();const doc=new JsPDF({orientation,unit:'mm',format:'a4'});const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();let y=16;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(title,pageW/2,y,{align:'center'});y+=7;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(subtitle,pageW/2,y,{align:'center'});y+=10;const margin=10,usable=pageW-2*margin,colW=usable/Math.max(1,headers.length);const drawRow=(cells,isHead)=>{let x=margin;const h=8; if(y+h>pageH-12){doc.addPage();y=14;}cells.forEach((v,i)=>{if(isHead){doc.setFillColor(20,125,62);doc.setTextColor(255,255,255);doc.rect(x,y,colW,h,'F');}else{doc.setTextColor(30,41,59);doc.setDrawColor(203,213,225);doc.rect(x,y,colW,h);}doc.setFont('helvetica',isHead?'bold':'normal');doc.setFontSize(headers.length>7?6:8);const txt=String(v==null?'':v);doc.text(doc.splitTextToSize(txt,Math.max(5,colW-2))[0]||'',x+1,y+5);x+=colW;});y+=h;};drawRow(headers,true);(rows||[]).forEach(r=>{if(r&&r[0]==='__PAGE__'){doc.addPage();y=14;return;}drawRow(r,false);});const b=doc.output('datauristring').split(',')[1];return {status:'success',data:b,filename,mimeType:'application/pdf'}; };
     const monthKey = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).slice(0,7);
-    const getReportData = async (period) => {
+    const getReportData = async (period, nisnScope=null) => {
       const [profiles,habits,entries,sedekah,puasa,presensi,streaks,journals,validations]=await Promise.all([
-        allRows('profiles','nama'),allRows('habit_config','created_at'),allRows('habit_entries','tanggal'),allRows('sedekah_logs','tanggal'),allRows('puasa_logs','tanggal'),allRows('presensi_logs','tanggal'),allRows('streak_status','last_update'),allRows('journals','tanggal'),allRows('parent_validations','tanggal')
+        scopedRows('profiles',nisnScope,'nama'),allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal')
       ]);
-      const students=profiles.filter(x=>roleIs({role:x.role},'siswa')&&String(x.nisn||'').trim()).map(x=>({nisn:String(x.nisn).trim(),nama:String(x.nama||'Tanpa Nama'),status:String(x.status_siswa||'')})).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+      const students=profiles.filter(x=>roleIs({role:x.role},'siswa')&&String(x.nisn||'').trim()&&String(x.username||'').toLowerCase()!=='contoh.siswa'&&String(x.nama||'').trim().toLowerCase()!=='contoh siswa').map(x=>({nisn:String(x.nisn).trim(),nama:String(x.nama||'Tanpa Nama'),status:String(x.status_siswa||'')})).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
       const periodFilter=(rows)=>rows.filter(r=>r.period_id?String(r.period_id)===String(period.period_id):inPeriod(r.tanggal||r.last_update,period));
       const hs=habits.filter(h=>h.is_active!==false);const es=periodFilter(entries),ss=periodFilter(sedekah),ps=periodFilter(puasa),prs=periodFilter(presensi),sts=periodFilter(streaks),js=periodFilter(journals),vs=periodFilter(validations);
       const byNisn=new Map(students.map(s=>[s.nisn,{...s,habitScores:{},habitCounts:{},sedekah:0,puasa:0,presensi:{Hadir:0,Sakit:0,Izin:0,Alpha:0},streak:0,entries:[]} ]));
@@ -50,7 +72,7 @@
       prs.forEach(r=>{const s=byNisn.get(String(r.nisn||'').trim());if(s){const k=String(r.status||'').toLowerCase();if(k.includes('hadir'))s.presensi.Hadir++;else if(k.includes('sakit'))s.presensi.Sakit++;else if(k.includes('izin'))s.presensi.Izin++;else if(k.includes('alpha'))s.presensi.Alpha++;}});
       sts.forEach(r=>{const s=byNisn.get(String(r.nisn||'').trim());if(s)s.streak=Number(r.streak_count)||0;});
       const m=monthKey;const monthlyEntries=es.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlySedekah=ss.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlyPuasa=ps.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlyPresensi=prs.filter(r=>String(r.tanggal||'').slice(0,7)===m);
-      return {students,habits:hs,period,byNisn,entries:monthlyEntries,sedekah:monthlySedekah,puasa:monthlyPuasa,presensi:monthlyPresensi,journals:js,validations:vs};
+      return {students,habits:hs,period,byNisn,entries:monthlyEntries,sedekah:monthlySedekah,puasa:monthlyPuasa,presensi:monthlyPresensi,periodEntries:es,periodSedekah:ss,periodPuasa:ps,periodPresensi:prs,periodStreaks:sts,journals:js,validations:vs};
     };
     if (method === 'getSiswaDashboardScoreSummary') {
       if (!w.BeeSmartStudentRead) throw fail('Modul dashboard siswa belum dimuat.');
@@ -67,7 +89,7 @@
     }
     if (method === 'getGuruDashboardData') {
       if (!w.BeeSmartTeacherRead) throw fail('Modul dashboard wali kelas belum dimuat.');
-      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1]);
+      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3], args[4]);
     }
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
@@ -96,7 +118,11 @@
       return {...d,logs:(d.history||[]).slice(0,30),habitNarratives,calendarRows,calendarSummary:summary,trackingStartDate:start,notes:notes.map(r=>({waktu:String(r.tanggal||'').slice(0,10),catatan:r.catatan||''})).sort((x,y)=>y.waktu.localeCompare(x.waktu)),targetDateFill:targetDate,todayHabits:historyByDate[targetDate]?historyByDate[targetDate].habits:null,validationByDate,unvalidatedDates:(d.history||[]).filter(h=>!validationByDate[h.tanggal]).map(h=>h.tanggal)};
     }
     if (method === 'resetAllMonitoringData') {
-      throw fail('Reset lama melalui Google Apps Script dinonaktifkan. Gunakan menu Periode & Reset yang memakai bukti ekspor terverifikasi di Supabase. Tidak ada data yang dihapus.');
+      await requireAdmin('mereset data aktivitas');
+      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)||!['keep','delete'].includes(archiveChoice)) throw fail('Backup terverifikasi dan pilihan arsip wajib tersedia.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
+      if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'getSiswaAnalyticsTables') {
       const a=await current(),p=a.profile,nisn=String(args[0]||'').trim();
@@ -119,22 +145,21 @@
       return {status:'success',tables:{classAverages:{harian:daily.filter(x=>x.rawDate<=todayKey).slice(0,10),mingguan:agg(weekKey,weekLabel,5),bulanan:agg(monthKey,monthLabel,4)},habitAverages}};
     }
     if (method === 'createMonitoringPeriod') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat membuat periode.');
+      await requireAdmin('membuat periode pemantauan');
       const x=args[0]||{},name=String(x.name||'').trim(),startDate=String(x.startDate||'').slice(0,10);
       if(!name||!validDate(startDate)) return {status:'error',message:'Nama periode dan tanggal mulai wajib diisi.'};
       const r=await db.schema('public').rpc('beesmart_create_monitoring_period',{p_name:name,p_start_date:startDate});
       if(r.error) throw r.error; return r.data||{status:'success',message:'Periode baru berhasil dibuat.'};
     }
     if (method === 'endMonitoringPeriod') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mengakhiri periode.');
+      await requireAdmin('mengakhiri periode pemantauan');
       const x=args[0]||{},endDate=x.endDate?String(x.endDate).slice(0,10):new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
       if(!validDate(endDate)) return {status:'error',message:'Tanggal akhir periode tidak valid.'};
       const r=await db.schema('public').rpc('beesmart_end_monitoring_period',{p_end_date:endDate});
       if(r.error) throw r.error; return r.data||{status:'success',message:'Periode berhasil diakhiri.'};
     }
     if (method === 'getPeriodReportData') {
-      const a=await current();
-      if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mengekspor laporan seluruh periode.');
+      await requireAdmin('mengekspor laporan seluruh periode');
       const pageSize=1000;
       async function allRows(table, orderColumn) {
         const out=[];
@@ -216,15 +241,26 @@
       return {status:'success',generatedAt:stamp,school:'SMP Birrul Walidain Muhammadiyah Sragen',sheets,filename:'BeeSmart_Laporan_Seluruh_Periode_'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).replaceAll('-','')+'.xlsx'};
     }
     if (method === 'registerPeriodReportExport') {
-      const a=await current(); if(!roleIs(a.profile,'wali')) throw fail('Hanya wali kelas yang dapat mendaftarkan hasil ekspor.');
-      const reportKey=String(args[1]||'').trim();
-      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Penanda ekspor laporan tidak valid.');
-      const r=await db.schema('public').rpc('beesmart_register_period_report_export',{p_report_key:reportKey});
+      await requireAdmin('mendaftarkan hasil ekspor periode');
+      throw fail('Pendaftaran ekspor tanpa backup server tidak lagi diterima. Unggah backup terverifikasi terlebih dahulu.');
+    }
+    if (method === 'registerPeriodReportBackup') {
+      const a=await requireAdmin('mendaftarkan backup periode');
+      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), objectPath=String(x.objectPath||'').trim();
+      const fileSize=Number(x.fileSize||0), sha256=String(x.sha256||'').toLowerCase();
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Penanda backup tidak valid.');
+      if(!objectPath.startsWith(String(a.session.user.id)+'/') || !objectPath.endsWith('/'+reportKey+'.xlsx')) throw fail('Lokasi backup tidak sesuai dengan akun Admin.');
+      if(!Number.isSafeInteger(fileSize)||fileSize<1024||fileSize>50*1024*1024||! /^[a-f0-9]{64}$/.test(sha256)) throw fail('Ukuran atau checksum backup tidak valid.');
+      const r=await db.schema('public').rpc('beesmart_register_period_backup',{p_report_key:reportKey,p_object_path:objectPath,p_file_size:fileSize,p_sha256:sha256});
       if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'resetMonitoringPeriodHistory') {
-      await current();
-      throw fail('Reset riwayat periode sementara dikunci. Registrasi ekspor saat ini hanya mencatat token dari browser, belum membuktikan bahwa file backup tersimpan utuh di penyimpanan server. Tidak ada data yang dihapus.');
+      await requireAdmin('mereset riwayat periode');
+      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
+      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Backup terverifikasi belum tersedia. Ekspor laporan dan unggah backup terlebih dahulu.');
+      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
+      if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'getAdvancedChartData') {
       const timeframe = String(args[0] || 'HARIAN').toUpperCase();
@@ -235,7 +271,15 @@
         throw fail('Rentang grafik tidak dikenali.');
       }
 
-      const period = await activePeriod();
+      const selectedPeriodId=String(args[5]||'').trim();
+      let period;
+      if(selectedPeriodId){
+        const actor=await current();
+        if(!roleIs(actor.profile,'admin')) throw fail('Pemilihan periode arsip hanya tersedia untuk Admin.');
+        const chosen=await db.from('monitoring_periods').select('period_id,tanggal_mulai,tanggal_selesai,status').eq('period_id',selectedPeriodId).limit(1);
+        if(chosen.error) throw chosen.error; period=(chosen.data||[])[0];
+        if(!period) throw fail('Periode yang dipilih tidak ditemukan.');
+      } else { period = await activePeriod(); }
       const start = String(period.tanggal_mulai || '').slice(0, 10);
       if (!validDate(start)) throw fail('Tanggal mulai periode aktif tidak valid.');
 
@@ -247,7 +291,9 @@
       }).formatToParts(now);
       const part = type => wibParts.find(x => x.type === type)?.value || '';
       const todayKey = `${part('year')}-${part('month')}-${part('day')}`;
-      if (todayKey < start) return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
+      const periodEnd=String(period.tanggal_selesai||todayKey).slice(0,10);
+      const reportEnd=periodEnd<todayKey?periodEnd:todayKey;
+      if (reportEnd < start) return { labels: [], data: [], isUp: true, delta: '0', currentScore: 0 };
 
       // Ambil hanya kolom dan rentang yang diperlukan. Hindari memindai seluruh
       // riwayat lintas periode pada setiap pergantian grafik.
@@ -274,39 +320,11 @@
         fetchPaged(
           'habit_entries',
           'id,period_id,nisn,tanggal,habit_id,jawaban',
-          q => q.eq('period_id', period.period_id).gte('tanggal', start).lte('tanggal', todayKey),
+          q => q.eq('period_id', period.period_id).gte('tanggal', start).lte('tanggal', reportEnd),
           'tanggal'
         ),
         needProfiles
-          ? (async () => {
-              // Profil siswa berada pada schema beesmart pada instalasi migrasi.
-              // Gunakan schema yang sama dengan direktori wali kelas; fallback ke
-              // schema default hanya untuk instalasi lama yang masih menyimpan profiles di sana.
-              const out = [];
-              const size = 1000;
-              const readProfiles = async schemaClient => {
-                const rows = [];
-                for (let from = 0; ; from += size) {
-                  const q = await schemaClient.from('profiles').select('id,nisn,nama,role')
-                    .order('nama', { ascending: true }).order('id', { ascending: true })
-                    .range(from, from + size - 1);
-                  if (q.error) throw q.error;
-                  const batch = q.data || [];
-                  rows.push(...batch);
-                  if (batch.length < size) break;
-                }
-                return rows;
-              };
-              try {
-                return await readProfiles(db.schema('beesmart'));
-              } catch (schemaError) {
-                try { return await readProfiles(db); }
-                catch (fallbackError) {
-                  throw fail('Direktori profil untuk grafik keseluruhan gagal dibaca. Schema beesmart: '
-                    + schemaError.message + '; schema default: ' + fallbackError.message);
-                }
-              }
-            })()
+          ? fetchPaged('profiles', 'id,nisn,nama,role', q => q, 'nama')
           : Promise.resolve([])
       ]);
 
@@ -373,7 +391,7 @@
 
       filteredRows.forEach(row => {
         const dateKey = String(row.tanggal || '').slice(0, 10);
-        if (!validDate(dateKey) || dateKey < start || dateKey > todayKey) return;
+        if (!validDate(dateKey) || dateKey < start || dateKey > reportEnd) return;
         const habit = habitById.get(String(row.habit_id || '').toLowerCase());
         if (!habit) return;
 
@@ -412,7 +430,7 @@
       };
 
       if (timeframe === 'HARIAN') {
-        for (let date = new Date(first); date <= today; date.setUTCDate(date.getUTCDate() + 1)) {
+        for (let date = new Date(first); date <= parseKey(reportEnd); date.setUTCDate(date.getUTCDate() + 1)) {
           const key = keyOf(date);
           labels.push(formatDay(date));
           values.push(Math.round(dailyPercent(key) * 10) / 10);
@@ -480,9 +498,7 @@
       if(r.error) throw r.error; if(!r.data||r.data.status!=='success') throw fail(r.data&&r.data.message||'Batch sedekah gagal disimpan.'); return r.data;
     }
     if (method === 'saveThemeSettings') {
-      const auth = await w.BeeSmartDB.getCurrentSession();
-      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
-      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengubah tema aplikasi.');
+      await requireAdmin('mengubah tema aplikasi');
       const mode = String(args[0] || '').toLowerCase();
       const color = String(args[1] || '').trim();
       if (!['light','dark','auto'].includes(mode)) return {status:'error',message:'Mode tema tidak valid.'};
@@ -493,9 +509,7 @@
       return {status:'success',message:'Tema berhasil disimpan dan akan digunakan oleh seluruh pengguna.'};
     }
     if (method === 'saveLogoUrl') {
-      const auth = await w.BeeSmartDB.getCurrentSession();
-      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
-      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengubah logo aplikasi.');
+      await requireAdmin('mengubah logo aplikasi');
       const url = String(args[0] || '').trim();
       if (url && !/^https:\/\//i.test(url) && !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(url)) return {status:'error',message:'Logo harus berupa URL HTTPS atau gambar yang diunggah.'};
       const saved = await db.from('app_settings').upsert({setting_key:'LOGO_URL',setting_value:url},{onConflict:'setting_key'});
@@ -503,9 +517,7 @@
       return {status:'success',message:url?'Link logo berhasil disimpan.':'Logo bawaan BeeSmart berhasil diaktifkan kembali.',url:url};
     }
     if (method === 'uploadAppLogo') {
-      const auth = await w.BeeSmartDB.getCurrentSession();
-      const role = String(auth && auth.profile && auth.profile.role || '').toLowerCase();
-      if (!role.includes('wali') && !role.includes('admin') && !role.includes('guru')) throw fail('Hanya wali kelas yang dapat mengunggah logo aplikasi.');
+      await requireAdmin('mengunggah logo aplikasi');
       const dataUrl = String(args[0] || '');
       const mime = String(args[2] || '').toLowerCase();
       if (!/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(dataUrl)) return {status:'error',message:'Format gambar tidak didukung.'};
@@ -514,6 +526,15 @@
       const saved = await db.from('app_settings').upsert({setting_key:'LOGO_URL',setting_value:dataUrl},{onConflict:'setting_key'});
       if (saved.error) throw saved.error;
       return {status:'success',message:'Logo berhasil diunggah dan diterapkan.',url:dataUrl};
+    }
+    if (method === 'savePwaIcons') {
+      await requireAdmin('memperbarui ikon instalasi aplikasi');
+      const x=args[0]||{}, icon192=String(x.icon192||''), icon512=String(x.icon512||'');
+      const valid=v=>!v || (/^data:image\/png;base64,/i.test(v)&&v.length<700000);
+      if(!valid(icon192)||!valid(icon512)) throw fail('Ikon PWA harus PNG dan berukuran wajar.');
+      const rows=[{setting_key:'PWA_ICON_192',setting_value:icon192},{setting_key:'PWA_ICON_512',setting_value:icon512}];
+      const saved=await db.from('app_settings').upsert(rows,{onConflict:'setting_key'});if(saved.error)throw saved.error;
+      return {status:'success',message:'Ikon PWA berhasil diperbarui.'};
     }
     if (method === 'getAppSettings') {
       const {data,error}=await db.from('app_settings').select('*'); if(error) throw error;
@@ -647,23 +668,91 @@
       const file= xlsxBase64(sheets,'BeeSmart_Backup_'+(periodId?String(periodId).replace(/[^A-Za-z0-9_-]/g,'_'):'Seluruh_Data')+'.xlsx');return file;
     }
     if (method === 'generateSedekahRekapExcel' || method === 'generateSedekahRekapPDF') {
-      await requireTeacher();const month=String(args[0]||monthKey);if(!/^\d{4}-\d{2}$/.test(month))throw fail('Format bulan harus YYYY-MM.');const period=await activePeriodRows();const d=await getReportData(period);const sums=new Map();
+      const account=await requireTeacher();const scope=await teacherNisnScope(account);const month=String(args[0]||monthKey);if(!/^\d{4}-\d{2}$/.test(month))throw fail('Format bulan harus YYYY-MM.');const period=await activePeriodRows();const d=await getReportData(period,scope);const sums=new Map();
       d.sedekah.filter(r=>String(r.tanggal||'').slice(0,7)===month).forEach(r=>{const n=String(r.nisn||'').trim();const s=d.byNisn.get(n);if(!s)return;const v=sums.get(n)||{nama:s.nama,total:0,catatan:0};v.total+=Number(r.nominal)||0;v.catatan++;sums.set(n,v);});
       const rows=Array.from(sums.entries()).map(([nisn,x])=>({nisn,...x})).sort((a,b)=>b.total-a.total||a.nama.localeCompare(b.nama,'id'));const total=rows.reduce((a,x)=>a+x.total,0);const table=rows.map((x,i)=>[i+1,x.nama,x.nisn,x.total,x.catatan]);
       if(method==='generateSedekahRekapExcel')return xlsxBase64({'REKAP SEDEKAH':[['REKAP SEDEKAH BeeSmart'],['Bulan',month],[],['No','Nama Siswa','NISN','Jumlah (Rp)','Jumlah Catatan'],...table,['','','TOTAL',total,rows.reduce((a,x)=>a+x.catatan,0)]]},'Rekap_Sedekah_'+month+'.xlsx');
       return await pdfBase64('REKAP SEDEKAH BeeSmart','Bulan '+month,['No','Nama Siswa','NISN','Jumlah Rp','Catatan'],[...table,['','TOTAL','',total,rows.reduce((a,x)=>a+x.catatan,0)]],'Rekap_Sedekah_'+month+'.pdf','portrait');
     }
     if (method === 'generateLaporanKelasExcel' || method === 'generateLaporanKelasPDF') {
-      await requireTeacher();const period=await activePeriodRows();const d=await getReportData(period);const today=monthKey;const days=Number(today.slice(0,4))===new Date().getFullYear()?Number(today.slice(5,7))===new Date().getMonth()+1?new Date().getDate():new Date(Number(today.slice(0,4)),Number(today.slice(5,7)),0).getDate():new Date(Number(today.slice(0,4)),Number(today.slice(5,7)),0).getDate();
+      const account=await requireTeacher();const scope=await teacherNisnScope(account);const period=await activePeriodRows();const d=await getReportData(period,scope);const today=monthKey;const days=Number(today.slice(0,4))===new Date().getFullYear()?Number(today.slice(5,7))===new Date().getMonth()+1?new Date().getDate():new Date(Number(today.slice(0,4)),Number(today.slice(5,7)),0).getDate():new Date(Number(today.slice(0,4)),Number(today.slice(5,7)),0).getDate();
       const headers=['No','Nama Siswa','NISN','Rata-rata Skor','Streak','Sedekah (Rp)','Puasa (Hari)','Hadir','Sakit','Izin','Alpha',...d.habits.map(h=>h.label+' (%)')];
       const maxDaily=d.habits.reduce((sum,h)=>sum+Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(Number):[])),0);const monthStart=today+'-01';const periodStart=String(period.tanggal_mulai||monthStart).slice(0,10);const elapsedStart=periodStart>monthStart?periodStart:monthStart;const elapsedDays=Math.max(1,Math.floor((new Date(today+'T12:00:00+07:00')-new Date(elapsedStart+'T12:00:00+07:00'))/86400000)+1);const rows=d.students.map((s,i)=>{const x=d.byNisn.get(s.nisn);const totalRaw=d.entries.filter(r=>String(r.nisn)===s.nisn).reduce((sum,r)=>sum+scoreForReport(d.habits.find(z=>String(z.id)===String(r.habit_id))||{},r.jawaban),0);const avg=maxDaily?Math.round(totalRaw/(maxDaily*elapsedDays)*100):0;const habitPct=d.habits.map(h=>{const max=Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(Number):[]));const count=x.habitCounts[h.id]||0;return count&&max?Math.round((x.habitScores[h.id]||0)/(max*count)*100):0;});return [i+1,s.nama,s.nisn,avg,x.streak,x.sedekah,x.puasa,x.presensi.Hadir,x.presensi.Sakit,x.presensi.Izin,x.presensi.Alpha,...habitPct];});
       if(method==='generateLaporanKelasExcel')return xlsxBase64({'LAPORAN KELAS':[['LAPORAN BULANAN PENDIDIKAN KARAKTER KELAS'],['SMP Birrul Walidain Muhammadiyah Sragen'],['Bulan',today],['Periode',period.nama_periode||period.period_id],[],headers,...rows]},'Laporan_Kelas_'+today+'.xlsx');
       return await pdfBase64('LAPORAN PENDIDIKAN KARAKTER KELAS','SMP Birrul Walidain Muhammadiyah Sragen | '+today,['No','Nama','NISN','Rata2','Streak','Sedekah','Puasa','H','S','I','A',...d.habits.map(h=>h.label)],rows,'Laporan_Kelas_'+today+'.pdf','landscape');
     }
     if (method === 'generateRaporSiswaPDF' || method === 'generateRaporSemuaSiswaPDF') {
-      await requireTeacher();const period=await activePeriodRows();const d=await getReportData(period);const target=method==='generateRaporSiswaPDF'?String(args[0]||'').trim():'';if(target&&!d.byNisn.has(target))throw fail('Profil siswa tidak ditemukan atau tidak termasuk dalam data siswa.');const selected=target?[d.byNisn.get(target)]:d.students.map(s=>d.byNisn.get(s.nisn));
-      const reportRows=[];selected.forEach((x,i)=>{const own=d.entries.filter(r=>String(r.nisn)===x.nisn);const raw=own.reduce((sum,r)=>sum+scoreForReport(d.habits.find(z=>String(z.id)===String(r.habit_id))||{},r.jawaban),0);const maxDaily=d.habits.reduce((sum,h)=>sum+Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(Number):[])),0);const mStart=monthKey+'-01',pStart=String(period.tanggal_mulai||mStart).slice(0,10),start=pStart>mStart?pStart:mStart;const days=Math.max(1,Math.floor((new Date(monthKey+'-'+String(new Date().getDate()).padStart(2,'0')+'T12:00:00+07:00')-new Date(start+'T12:00:00+07:00'))/86400000)+1);const avg=maxDaily?Math.round(raw/(maxDaily*days)*100):0;reportRows.push([i+1,x.nama,x.nisn,avg,x.streak,x.sedekah,x.puasa,x.presensi.Hadir,x.presensi.Sakit,x.presensi.Izin,x.presensi.Alpha]);d.habits.forEach(h=>{const count=x.habitCounts[h.id]||0;reportRows.push(['',h.label,'',count?String(x.habitScores[h.id]||0)+' poin / '+count+' catatan':'Belum ada pengisian','','','','','','','']);});if(i<selected.length-1)reportRows.push(['__PAGE__']);});
-      return await pdfBase64(target?'RAPOR PENDIDIKAN KARAKTER':'RAPOR KARAKTER SELURUH SISWA','SMP Birrul Walidain Muhammadiyah Sragen | Periode '+(period.nama_periode||period.period_id),['No','Nama','NISN','Rata2','Streak','Sedekah','Puasa','Hadir','Sakit','Izin','Alpha'],reportRows,target?'Rapor_Karakter_'+target+'.pdf':'Rapor_Karakter_Seluruh_Siswa.pdf','landscape');
+      const account=await requireTeacher();const scope=await teacherNisnScope(account);const period=await activePeriodRows();const d=await getReportData(period,scope);const target=method==='generateRaporSiswaPDF'?String(args[0]||'').trim():'';if(target&&!d.byNisn.has(target))throw fail('Profil siswa tidak ditemukan atau tidak termasuk dalam data siswa.');const selected=target?[d.byNisn.get(target)]:d.students.map(s=>d.byNisn.get(s.nisn));if(!selected.length)throw fail('Belum ada profil siswa yang dapat dimasukkan ke rapor.');
+      const JsPDF=await loadJsPdf();const doc=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();
+      const todayWib=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});const start=String(period.tanggal_mulai||todayWib).slice(0,10);const end=String(period.tanggal_selesai&&period.tanggal_selesai<todayWib?period.tanggal_selesai:todayWib).slice(0,10);const dayCount=Math.max(1,Math.floor((new Date(end+'T12:00:00+07:00')-new Date(start+'T12:00:00+07:00'))/86400000)+1);
+      const maxByHabit=h=>Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(Number):[]));const maxDaily=d.habits.reduce((sum,h)=>sum+maxByHabit(h),0);const money=v=>'Rp '+(Number(v)||0).toLocaleString('id-ID');
+      selected.forEach((student,index)=>{
+        if(index)doc.addPage();const x=d.byNisn.get(student.nisn);const raw=d.habits.reduce((sum,h)=>sum+(Number(x.habitScores[h.id])||0),0);const avg=maxDaily?Math.round(raw/(maxDaily*dayCount)*100):0;
+        doc.setFillColor(7,74,49);doc.rect(0,0,pageW,35,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('BeeSmart',14,14);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('SMP Birrul Walidain Muhammadiyah Sragen',14,21);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('RAPOR KEBIASAAN BAIK',pageW-14,14,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Laporan periode pemantauan',pageW-14,21,{align:'right'});
+        doc.setTextColor(23,61,45);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(student.nama,14,48);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(82,107,94);doc.text('NISN: '+student.nisn,14,55);doc.text('Periode: '+(period.nama_periode||period.period_id),14,61);doc.text(start+' s.d. '+end+'  ·  '+dayCount+' hari kalender',14,67);
+        const cards=[['RATA-RATA CAPAIAN',avg+'%'],['STREAK TERAKHIR',String(x.streak)+' hari'],['SEDEKAH',money(x.sedekah)],['PUASA',String(x.puasa)+' hari']];const cardGap=4,cardW=(pageW-28-cardGap*3)/4;cards.forEach((c,i)=>{const cx=14+i*(cardW+cardGap);doc.setFillColor(235,247,239);doc.roundedRect(cx,74,cardW,20,3,3,'F');doc.setTextColor(8,123,83);doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text(c[0],cx+3,81);doc.setTextColor(23,61,45);doc.setFontSize(11);doc.text(c[1],cx+3,89);});
+        let y=105;doc.setTextColor(23,61,45);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('CAPAIAN SETIAP HABIT',14,y);y+=7;doc.setFillColor(8,123,83);doc.roundedRect(14,y,pageW-28,8,1.5,1.5,'F');doc.setTextColor(255,255,255);doc.setFontSize(7);doc.text('NAMA HABIT',17,y+5.3);doc.text('SKOR',pageW-63,y+5.3);doc.text('PENGISIAN',pageW-43,y+5.3);doc.text('CAPAIAN',pageW-17,y+5.3,{align:'right'});y+=11;
+        d.habits.forEach((h,hi)=>{if(y>pageH-44){doc.addPage();y=18;}const max=maxByHabit(h),count=Number(x.habitCounts[h.id])||0,score=Number(x.habitScores[h.id])||0,pct=max&&dayCount?Math.max(0,Math.min(100,Math.round(score/(max*dayCount)*100))):0;doc.setDrawColor(220,235,225);doc.line(14,y+3,pageW-14,y+3);doc.setTextColor(35,67,51);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(doc.splitTextToSize(String(h.label||'Habit'),pageW-110)[0]||'-',17,y);doc.text(String(score),pageW-63,y);doc.text(String(count)+'/'+dayCount,pageW-43,y);doc.setFont('helvetica','bold');doc.setTextColor(pct>=80?8:132,pct>=80?116:77,pct>=80?72:14);doc.text(pct+'%',pageW-17,y,{align:'right'});y+=8;});
+        y=Math.max(y+7,Math.min(pageH-39,y+4));doc.setFillColor(245,250,246);doc.roundedRect(14,y,pageW-28,20,3,3,'F');doc.setTextColor(65,88,74);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.text(doc.splitTextToSize('Catatan perhitungan: rata-rata capaian menggunakan seluruh hari kalender dalam periode. Hari tanpa pengisian dihitung 0. Persentase habit dihitung dari skor yang diperoleh dibandingkan skor maksimal selama periode.',pageW-38),18,y+7);
+        const sigY=pageH-20;doc.setTextColor(82,107,94);doc.setFontSize(8);doc.text('Wali Kelas',35,sigY,{align:'center'});doc.text('Orang Tua/Wali',pageW-35,sigY,{align:'center'});doc.setDrawColor(160,190,171);doc.line(17,sigY+13,53,sigY+13);doc.line(pageW-53,sigY+13,pageW-17,sigY+13);
+      });
+      const b=doc.output('datauristring').split(',')[1];return {status:'success',data:b,filename:target?'Rapor_BeeSmart_'+target+'.pdf':'Rapor_Seluruh_Siswa_BeeSmart.pdf',mimeType:'application/pdf'};
+    }
+    if (method === 'generateSchoolWideReportPDF' || method === 'generateSchoolWideReportExcel') {
+      await requireAdmin('mencetak laporan seluruh sekolah');const period=await activePeriodRows();const d=await getReportData(period,null);if(!d.students.length)throw fail('Belum ada profil siswa yang dapat dimasukkan ke laporan sekolah.');const todayWib=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});const start=String(period.tanggal_mulai||todayWib).slice(0,10);const end=String(period.tanggal_selesai&&period.tanggal_selesai<todayWib?period.tanggal_selesai:todayWib).slice(0,10);const days=Math.max(1,Math.floor((new Date(end+'T12:00:00+07:00')-new Date(start+'T12:00:00+07:00'))/86400000)+1);const maxFor=h=>Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(Number):[]));const maxDaily=d.habits.reduce((a,h)=>a+maxFor(h),0);
+      const rows=d.students.map((s,i)=>{const x=d.byNisn.get(s.nisn);const raw=d.habits.reduce((a,h)=>a+(Number(x.habitScores[h.id])||0),0);const avg=maxDaily?Math.round(raw/(maxDaily*days)*100):0;return {no:i+1,nama:s.nama,nisn:s.nisn,rata:avg,streak:x.streak,sedekah:x.sedekah,puasa:x.puasa,hadir:x.presensi.Hadir,sakit:x.presensi.Sakit,izin:x.presensi.Izin,alpha:x.presensi.Alpha,habits:d.habits.map(h=>{const max=maxFor(h);return max?Math.round((Number(x.habitScores[h.id])||0)/(max*days)*100):0;})};});
+      const headers=['No','Nama Siswa','NISN','Rata-rata Capaian (%)','Streak (hari)','Sedekah (Rp)','Puasa (hari)','Hadir','Sakit','Izin','Alpha',...d.habits.map(h=>h.label+' (%)')];
+      if(method==='generateSchoolWideReportExcel'){const habitRows=[['Nama Siswa','NISN','Habit','Skor','Jumlah Pengisian','Capaian Periode (%)']];d.students.forEach(s=>{const x=d.byNisn.get(s.nisn);d.habits.forEach(h=>{const max=maxFor(h);habitRows.push([s.nama,s.nisn,h.label,Number(x.habitScores[h.id])||0,Number(x.habitCounts[h.id])||0,max?Math.round((Number(x.habitScores[h.id])||0)/(max*days)*100):0]);});});return xlsxBase64({'INFO LAPORAN':[['BeeSmart - Laporan Capaian Sekolah'],['Sekolah','SMP Birrul Walidain Muhammadiyah Sragen'],['Periode',period.nama_periode||period.period_id],['Tanggal',start+' s.d. '+end],['Hari kalender',days],['Jumlah siswa',d.students.length],['Catatan','Siswa tanpa pengisian tetap disertakan dan dihitung 0.']],'RINGKASAN SISWA':[headers,...rows.map(r=>[r.no,r.nama,r.nisn,r.rata,r.streak,r.sedekah,r.puasa,r.hadir,r.sakit,r.izin,r.alpha,...r.habits])],'CAPAIAN PER HABIT':habitRows},'BeeSmart_Rekap_Sekolah_'+String(period.period_id).replace(/[^A-Za-z0-9_-]/g,'_')+'.xlsx');}
+      const pdfHeaders=['No','Nama Siswa','NISN','Rata-rata','Streak','Sedekah','Puasa','Hadir','Sakit','Izin','Alpha'];const JsPDF=await loadJsPdf();const doc=new JsPDF({orientation:'landscape',unit:'mm',format:'a4'});const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();let y=16;doc.setFillColor(7,74,49);doc.rect(0,0,pageW,28,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('LAPORAN CAPAIAN HABIT SELURUH SEKOLAH',pageW/2,12,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('SMP Birrul Walidain Muhammadiyah Sragen | '+(period.nama_periode||period.period_id),pageW/2,20,{align:'center'});y=36;const cols=pdfHeaders.length,margin=9,usable=pageW-2*margin,width=usable/cols,rowH=8;const draw=(cells,head)=>{if(y+rowH>pageH-10){doc.addPage();y=14;}let x=margin;cells.forEach((v,i)=>{if(head){doc.setFillColor(8,123,83);doc.setTextColor(255,255,255);doc.rect(x,y,width,rowH,'F');}else{doc.setDrawColor(218,232,222);doc.setTextColor(35,61,46);doc.rect(x,y,width,rowH);}doc.setFont('helvetica',head?'bold':'normal');doc.setFontSize(cols>14?5.2:(cols>10?6:7));const lines=doc.splitTextToSize(String(v??''),Math.max(4,width-1.5));doc.text(lines[0]||'',x+.8,y+5.2);x+=width;});y+=rowH;};draw(pdfHeaders,true);rows.forEach(r=>draw([r.no,r.nama,r.nisn,r.rata+'%',r.streak,r.sedekah,r.puasa,r.hadir,r.sakit,r.izin,r.alpha],false));const b=doc.output('datauristring').split(',')[1];return {status:'success',data:b,filename:'BeeSmart_Rekap_Capaian_Sekolah.pdf',mimeType:'application/pdf'};
+    }
+
+    if (method === 'getAdminStudentDirectory') {
+      await requireAdmin('melihat direktori siswa');
+      const s=db.schema('beesmart');
+      const [pr,pc,cl]=await Promise.all([
+        s.from('profiles').select('id,nama,nisn,username,role,status_siswa,angkatan,tanggal_keluar').eq('role','Siswa').order('nama'),
+        s.from('profile_classes').select('profile_id,class_id,is_active,created_at'),
+        s.from('classes').select('id,code,name,is_active').order('code')
+      ]);
+      if(pr.error) throw pr.error; if(pc.error) throw pc.error; if(cl.error) throw cl.error;
+      return (pr.data||[]).map(p=>{
+        const memberships=(pc.data||[]).filter(m=>m.profile_id===p.id);
+        const active=memberships.filter(m=>m.is_active);
+        // Siswa nonaktif tetap dikelompokkan pada kelas terakhirnya agar tidak
+        // tampak sebagai siswa tanpa kelas; keanggotaan historis tidak diubah.
+        const directoryMemberships=active.length?active:memberships.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,1);
+        const names=directoryMemberships.map(m=>{const c=(cl.data||[]).find(x=>x.id===m.class_id);return c?(c.name||c.code):null;}).filter(Boolean);
+        return {...p,kelas:names.join(', ')||'Belum ditempatkan',class_ids:active.map(m=>m.class_id),directory_class_ids:directoryMemberships.map(m=>m.class_id)};
+      });
+    }
+    if (method === 'getAdminClassOptions') {
+      await requireAdmin('melihat daftar kelas');
+      const q=await db.schema('beesmart').from('classes').select('id,code,name,is_active').eq('is_active',true).order('code');
+      if(q.error) throw q.error; return q.data||[];
+    }
+    if (method === 'adminImporSiswaMassal') {
+      await requireAdmin('mengimpor data siswa');
+      const rows=Array.isArray(args[0])?args[0]:[];
+      if(!rows.length) throw fail('Tidak ada data siswa untuk diimpor.');
+      if(rows.length>500) throw fail('Maksimal 500 siswa per sekali impor.');
+      const q=await db.schema('public').rpc('admin_impor_siswa_massal',{p_rows:rows});
+      if(q.error) throw q.error; return q.data;
+    }
+    if (method === 'adminTambahSiswa' || method === 'adminEditSiswa' ||
+        method === 'adminPindahKelasSiswa' || method === 'adminNonaktifkanSiswa' ||
+        method === 'adminAktifkanKembaliSiswa') {
+      await requireAdmin('mengelola data siswa');
+      const x=args[0]||{};
+      const map={
+        adminTambahSiswa:['admin_tambah_siswa',{p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_class_id:x.class_id}],
+        adminEditSiswa:['admin_edit_siswa',{p_profile_id:x.profile_id,p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null}],
+        adminPindahKelasSiswa:['admin_pindah_kelas_siswa',{p_profile_id:x.profile_id,p_class_id_baru:x.class_id}],
+        adminNonaktifkanSiswa:['admin_nonaktifkan_siswa',{p_profile_id:x}],
+        adminAktifkanKembaliSiswa:['admin_aktifkan_kembali_siswa',{p_profile_id:x.profile_id,p_class_id:x.class_id}]
+      };
+      const [fn,params]=map[method];
+      const q=await db.schema('public').rpc(fn,params);
+      if(q.error) throw q.error; return q.data;
     }
     throw fail('Endpoint '+method+' belum dimigrasikan ke Supabase.');
   }

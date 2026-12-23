@@ -336,7 +336,7 @@ function gantiTanggalValidasiOrtu() {
     if (statusInfo) statusInfo.innerHTML = `<div class="rounded-lg border border-amber-500/20 bg-amber-900/20 p-3 text-[10px] text-amber-200">Laporan ini belum divalidasi.</div>`;
   }
   
-  let tLog = (globalOrtuData.logs || []).find(l => l.tanggal === tgl);
+  let tLog = (globalOrtuData.logs || []).find(l => String(l.tanggal || '').slice(0, 10) === String(tgl || '').slice(0, 10));
   let thHtml = '';
   document.getElementById('ortuHariIniStatusAlert').innerHTML = '';
   

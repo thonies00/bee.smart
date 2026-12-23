@@ -72,10 +72,7 @@
       </div>
     </div>
   </div>
-  <div class="glass-panel p-5 md:p-6 border-pink-500/30 bg-pink-500/5">
-    <h3 class="text-sm font-bold text-pink-400 mb-4 border-b border-pink-500/20 pb-2">⚠️ Siswa Perlu Perhatian (Hari Belum Lengkap)</h3>
-    <div id="pubUnfilledList" class="space-y-2.5 text-xs max-h-72 overflow-y-auto pr-2"></div>
-  </div>
+  <!-- Daftar siswa yang perlu perhatian dihapus dari dashboard publik untuk menjaga privasi siswa. -->
 </div>
 <div id="modalRankingFull" class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
   <div class="glass-panel w-full max-w-lg p-6 max-h-[85vh] flex flex-col shadow-2xl border-cyan-500/30">
@@ -87,10 +84,6 @@
   </div>
 </div>
 <script>
-function escapeHtmlPublic_(value) {
-  return String(value == null ? '' : value).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
-}
-
 function escapePublicHtml(v) { return String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])); }
 let globalPubTables = null, globalPubChartData = null, pubTfOverall = 'MINGGUAN', pubTfSpecific = 'MINGGUAN', glScoreList = [], glStreakList = [];
 let s7PublicRefreshTimer = null, s7PublicFetchPending = false;
@@ -103,7 +96,7 @@ function initPublicDashboard() {
 function fetchPublicData(force) {
   if (s7PublicFetchPending) { if (force) window.S7_PUBLIC_REFRESH_QUEUED = true; return; }
   s7PublicFetchPending = true;
-  google.script.run.withSuccessHandler(res => {
+  const handleSuccess = res => {
     s7PublicFetchPending = false;
     if (window.S7_PUBLIC_REFRESH_QUEUED) { window.S7_PUBLIC_REFRESH_QUEUED = false; setTimeout(() => fetchPublicData(true), 150); }
     if (!res) return;
@@ -124,7 +117,7 @@ function fetchPublicData(force) {
       let trendHtml = s.rankDeltaScore > 0 ? `<span class="text-emerald-400 ml-2 text-[10px] font-bold">▲ +${s.rankDeltaScore}</span>` : (s.rankDeltaScore < 0 ? `<span class="text-pink-400 ml-2 text-[10px] font-bold">▼ ${Math.abs(s.rankDeltaScore)}</span>` : ``);
       
       let rankHtml = '';
-      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(250,204,21,0.8)] border border-yellow-400/50">1</span>`;
+      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center text-xs font-black mr-3 shrink-0 border border-yellow-300" style="color:#071b12!important;-webkit-text-fill-color:#071b12!important;text-shadow:none!important;opacity:1!important">1</span>`;
       else if (i === 1) rankHtml = `<span class="w-6 h-6 rounded-full bg-slate-400/20 text-slate-300 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(203,213,225,0.8)] border border-slate-300/50">2</span>`;
       else if (i === 2) rankHtml = `<span class="w-6 h-6 rounded-full bg-amber-700/20 text-amber-500 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(217,119,6,0.8)] border border-amber-600/50">3</span>`;
       
@@ -137,7 +130,7 @@ function fetchPublicData(force) {
       let trendHtml = s.rankDeltaStreak > 0 ? `<span class="text-emerald-400 ml-2 text-[10px] font-bold">▲ +${s.rankDeltaStreak}</span>` : (s.rankDeltaStreak < 0 ? `<span class="text-pink-400 ml-2 text-[10px] font-bold">▼ ${Math.abs(s.rankDeltaStreak)}</span>` : ``);
       
       let rankHtml = '';
-      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(250,204,21,0.8)] border border-yellow-400/50">1</span>`;
+      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center text-xs font-black mr-3 shrink-0 border border-yellow-300" style="color:#071b12!important;-webkit-text-fill-color:#071b12!important;text-shadow:none!important;opacity:1!important">1</span>`;
       else if (i === 1) rankHtml = `<span class="w-6 h-6 rounded-full bg-slate-400/20 text-slate-300 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(203,213,225,0.8)] border border-slate-300/50">2</span>`;
       else if (i === 2) rankHtml = `<span class="w-6 h-6 rounded-full bg-amber-700/20 text-amber-500 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(217,119,6,0.8)] border border-amber-600/50">3</span>`;
       
@@ -151,7 +144,7 @@ function fetchPublicData(force) {
     
     let htmlUnfilled = '';
     (res.belumMengisiList || []).forEach(s => { 
-      htmlUnfilled += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-slate-200 font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+      htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition"><span class="text-slate-200 font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     document.getElementById('pubUnfilledList').innerHTML = htmlUnfilled || '<div class="p-5 bg-cyan-900/20 text-cyan-400 rounded-xl border border-cyan-500/20 text-center text-sm font-bold shadow-sm">✨ Sempurna! Seluruh siswa aktif mengisi habit.</div>';
     
@@ -160,11 +153,22 @@ function fetchPublicData(force) {
     document.getElementById('selectHabitForChartPub').innerHTML = htmlOpts;
     
     loadOverallChartPub(); loadSpecificChartPub();
-  }).withFailureHandler(err => {
+  };
+  const handleFailure = err => {
     s7PublicFetchPending = false;
     console.warn('Pembaruan dasbor publik gagal:', err);
     // Siklus berikutnya dapat mencoba kembali tanpa refresh manual.
-  }).getPublicDashboardFull();
+  };
+
+  // Gunakan adapter Supabase publik yang juga mengambil RPC grafik.
+  // GAS dipertahankan sebagai fallback kompatibilitas bila adapter belum tersedia.
+  if (window.BeeSmartPublicRead && typeof window.BeeSmartPublicRead.getDashboard === 'function') {
+    window.BeeSmartPublicRead.getDashboard().then(handleSuccess).catch(handleFailure);
+  } else if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(handleSuccess).withFailureHandler(handleFailure).getPublicDashboardFull();
+  } else {
+    handleFailure(new Error('Sumber data dashboard publik tidak tersedia.'));
+  }
 }
 function bukaModalPeringkat(tipe) {
   let h = '';
@@ -174,7 +178,7 @@ function bukaModalPeringkat(tipe) {
       let trendHtml = s.rankDeltaScore > 0 ? `<span class="text-emerald-400 ml-2 text-[10px] font-bold">▲ +${s.rankDeltaScore}</span>` : (s.rankDeltaScore < 0 ? `<span class="text-pink-400 ml-2 text-[10px] font-bold">▼ ${Math.abs(s.rankDeltaScore)}</span>` : ``);
       
       let rankHtml = `<span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-[10px] mr-3 shrink-0">${i+1}</span>`;
-      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(250,204,21,0.8)] border border-yellow-400/50">1</span>`;
+      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center text-xs font-black mr-3 shrink-0 border border-yellow-300" style="color:#071b12!important;-webkit-text-fill-color:#071b12!important;text-shadow:none!important;opacity:1!important">1</span>`;
       else if (i === 1) rankHtml = `<span class="w-6 h-6 rounded-full bg-slate-400/20 text-slate-300 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(203,213,225,0.8)] border border-slate-300/50">2</span>`;
       else if (i === 2) rankHtml = `<span class="w-6 h-6 rounded-full bg-amber-700/20 text-amber-500 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(217,119,6,0.8)] border border-amber-600/50">3</span>`;
       
@@ -185,8 +189,8 @@ function bukaModalPeringkat(tipe) {
     glStreakList.forEach((s, i) => { 
       let trendHtml = s.rankDeltaStreak > 0 ? `<span class="text-emerald-400 ml-2 text-[10px] font-bold">▲ +${s.rankDeltaStreak}</span>` : (s.rankDeltaStreak < 0 ? `<span class="text-pink-400 ml-2 text-[10px] font-bold">▼ ${Math.abs(s.rankDeltaStreak)}</span>` : ``);
       
-      let rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-[10px] mr-3 shrink-0">${i+1}</span>`;
-      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(250,204,21,0.8)] border border-yellow-400/50">1</span>`;
+      let rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-400 text-slate-950 flex items-center justify-center text-[10px] font-black mr-3 shrink-0">${i+1}</span>`;
+      if (i === 0) rankHtml = `<span class="w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center text-xs font-black mr-3 shrink-0 border border-yellow-300" style="color:#071b12!important;-webkit-text-fill-color:#071b12!important;text-shadow:none!important;opacity:1!important">1</span>`;
       else if (i === 1) rankHtml = `<span class="w-6 h-6 rounded-full bg-slate-400/20 text-slate-300 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(203,213,225,0.8)] border border-slate-300/50">2</span>`;
       else if (i === 2) rankHtml = `<span class="w-6 h-6 rounded-full bg-amber-700/20 text-amber-500 flex items-center justify-center text-[10px] mr-3 shrink-0 drop-shadow-[0_0_5px_rgba(217,119,6,0.8)] border border-amber-600/50">3</span>`;
       
@@ -234,9 +238,10 @@ function getPublicRpcChartSeries_(kind, timeframe, habitId) {
   if (!root || root.status !== 'success') return null;
   const tf = ({HARIAN:'harian', MINGGUAN:'mingguan', BULANAN:'bulanan'})[String(timeframe || '').toUpperCase()] || 'harian';
   let rows = [];
-  if (kind === 'overall' || !habitId || habitId === 'all') {
+  if (kind === 'overall') {
     rows = root.classAverages && Array.isArray(root.classAverages[tf]) ? root.classAverages[tf] : [];
   } else {
+    if (!habitId || habitId === 'all') return null;
     const item = (Array.isArray(root.habitTrends) ? root.habitTrends : []).find(x => String(x.id) === String(habitId));
     rows = item && Array.isArray(item[tf]) ? item[tf] : [];
   }

@@ -1,8 +1,4 @@
 <script>
-function escapeHtmlPublic_(value) {
-  return String(value == null ? '' : value).replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
-}
-
 document.addEventListener('DOMContentLoaded', function() {
   // Jalur awal dibuat ringan: jangan memuat dashboard publik bila pengguna sudah login.
   loadHeaderSettings();
@@ -22,7 +18,7 @@ function loadS7Script_(key, src) {
   });
   return S7_SCRIPT_PROMISES[key];
 }
-function ensureS7Chart_() { return loadS7Script_('Chart', 'https://cdn.jsdelivr.net/npm/chart.js'); }
+function ensureS7Chart_() { return loadS7Script_('Chart', 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js'); }
 
 // Cache grafik hanya di memori tab (bukan localStorage/sessionStorage) agar data pribadi
 // tidak tertinggal pada perangkat bersama. Cache dipakai untuk render awal; server tetap
@@ -214,16 +210,12 @@ function applyHeaderSettings_(s) {
 }
 
 function loadHeaderSettings() {
-  try {
-    const cached = JSON.parse(localStorage.getItem('beesmart_global_settings_cache') || 'null');
-    if (cached && ['light','dark','auto'].includes(String(cached.themeMode||'').toLowerCase()) && /^#[0-9a-f]{6}$/i.test(String(cached.themeColor||''))) applyHeaderSettings_(cached);
-  } catch (_) {}
-  google.script.run.withSuccessHandler(function(settings) {
-    if (settings && typeof settings === 'object') {
-      try { localStorage.setItem('beesmart_global_settings_cache', JSON.stringify({themeMode:settings.themeMode||'dark',themeColor:settings.themeColor||'#0BEA38',logoUrl:settings.logoUrl||''})); } catch (_) {}
-      applyHeaderSettings_(settings);
-    }
-  }).withFailureHandler(function(err) { console.warn('Pengaturan global gagal dimuat; cache terakhir dipertahankan.', err); }).getAppSettings();
+  // doGet sudah membaca SETTINGS dan menyisipkan hasilnya ke HTML awal.
+  // Gunakan payload itu agar tidak membuat RPC tambahan saat aplikasi dibuka.
+  const boot = window.BEESMART_BOOT_SETTINGS;
+  if (boot && typeof boot === 'object') { applyHeaderSettings_(boot); return; }
+  // Fallback untuk preview HTML/editor atau deployment lama.
+  google.script.run.withSuccessHandler(applyHeaderSettings_).getAppSettings();
 }
 
 
@@ -318,78 +310,129 @@ function switchView(viewId) {
 }
 
 function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
-  if (typeof Chart === 'undefined') {
-    ensureS7Chart_().then(() => renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor))
-      .catch(err => console.warn(err));
-    return;
-  }
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  labels = Array.isArray(labels) ? labels : [];
-  dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
+
+  const safeLabels = Array.isArray(labels) ? labels.map(v => String(v ?? '')) : [];
+  const safeData = Array.isArray(dataPoints) ? dataPoints.map(v => {
+    if (v === null || v === undefined || v === '') return null;
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
   }) : [];
+
+  if (typeof Chart === 'undefined') {
+    canvas.dataset.chartState = 'loading';
+    ensureS7Chart_()
+      .then(() => {
+        if (typeof Chart === 'undefined') throw new Error('Chart.js berhasil diminta tetapi objek Chart tidak tersedia.');
+        renderStockbitLineChart(canvasId, safeLabels, safeData, strokeColor);
+      })
+      .catch(err => {
+        canvas.dataset.chartState = 'error';
+        console.error('Grafik BeeSmart gagal memuat Chart.js:', err);
+      });
+    return;
+  }
+
+  const ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) {
+    canvas.dataset.chartState = 'error';
+    console.warn('Canvas grafik tidak mendukung context 2D:', canvasId);
+    return;
+  }
+
+  if (canvas.chartInstance) {
+    try { canvas.chartInstance.destroy(); } catch (e) { console.warn('Gagal membersihkan grafik lama:', e); }
+    canvas.chartInstance = null;
+  }
+
+  if (!safeLabels.length || !safeData.length) {
+    canvas.dataset.chartState = 'empty';
+    return;
+  }
+
+  // Samakan panjang data dengan label agar Chart.js tidak menerima indeks yatim.
+  const length = Math.min(safeLabels.length, safeData.length);
+  const chartLabels = safeLabels.slice(0, length);
+  const chartData = safeData.slice(0, length);
   const isLight = document.body.classList.contains('theme-light');
-  const gridColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
-  const tickColor = isLight ? '#0f172a' : '#94a3b8';
+  const gridColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
+  const tickColor = isLight ? '#0f172a' : '#cbd5e1';
+  const gradient = ctx.createLinearGradient(0, 0, 0, Math.max(160, canvas.clientHeight || 256));
+  gradient.addColorStop(0, String(strokeColor || '#0ea5e9') + '26');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
 
-  const bgGradient = ctx.createLinearGradient(0, 0, 0, 180);
-  bgGradient.addColorStop(0, strokeColor + '26');
-  bgGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  if (canvas.chartInstance) canvas.chartInstance.destroy();
-
-  canvas.chartInstance = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: labels,
-      datasets: [{
-        data: dataPoints,
-        borderColor: strokeColor,
-        borderWidth: 1.6,
-        borderCapStyle: 'butt',
-        borderJoinStyle: 'miter',
-        backgroundColor: bgGradient,
-        fill: true,
-        tension: 0,
-        pointRadius: dataPoints.length <= 2 ? 3 : 1.5,
-        pointHoverRadius: 4,
-        pointHitRadius: 8,
-        spanGaps: false
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      normalized: true,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: {
-          grid: { color: gridColor },
-          ticks: {
-            color: tickColor,
-            font: { size: 10, family: "'Plus Jakarta Sans', sans-serif" }
-          },
-          max: 100,
-          min: 0
-        },
-        x: {
-          grid: { display: false },
-          ticks: {
-            color: tickColor,
-            autoSkip: true,
-            maxTicksLimit: 8,
-            maxRotation: 0,
-            minRotation: 0,
-            font: { size: 10, family: "'Plus Jakarta Sans', sans-serif" }
-          }
-        }
+  try {
+    canvas.chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          data: chartData,
+          borderColor: strokeColor || '#0ea5e9',
+          borderWidth: 2,
+          borderCapStyle: 'butt',
+          borderJoinStyle: 'round',
+          backgroundColor: gradient,
+          fill: true,
+          tension: 0,
+          pointRadius: chartData.length <= 2 ? 3 : 1.5,
+          pointHoverRadius: 4,
+          pointHitRadius: 8,
+          spanGaps: false
+        }]
       },
-      interaction: { mode: 'index', intersect: false }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        normalized: true,
+        resizeDelay: 80,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: context => `${Number(context.parsed.y || 0).toFixed(1)}%`
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 0,
+            max: 100,
+            grid: { color: gridColor },
+            ticks: {
+              stepSize: 10,
+              color: tickColor,
+              callback: value => `${value}%`,
+              font: { size: 10, family: "'Plus Jakarta Sans', sans-serif" }
+            }
+          },
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: tickColor,
+              autoSkip: true,
+              maxTicksLimit: 8,
+              maxRotation: 0,
+              minRotation: 0,
+              font: { size: 10, family: "'Plus Jakarta Sans', sans-serif" }
+            }
+          }
+        },
+        interaction: { mode: 'index', intersect: false }
+      }
+    });
+    canvas.dataset.chartState = 'ready';
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (canvas.chartInstance) canvas.chartInstance.resize();
+      });
     }
-  });
+  } catch (err) {
+    canvas.dataset.chartState = 'error';
+    console.error('Grafik BeeSmart gagal dirender:', canvasId, err);
+  }
 }
 
 function handleAuthAction() {
@@ -472,7 +515,7 @@ function initPublicDashboardLegacy_() {
           
           unfilledData.slice(0, 3).forEach(s => { 
             // text-slate-200 diubah ke text-white agar sinkron gelap/terang
-            htmlUnfilled += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+            htmlUnfilled += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 hover:bg-pink-900/40 transition shadow-sm mb-2"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
           });
           
           if(unfilledData.length > 3) {
@@ -499,8 +542,8 @@ function initPublicDashboardLegacy_() {
             if (typeof loadOverallChartPub === 'function') loadOverallChartPub();
             if (typeof loadSpecificChartPub === 'function') loadSpecificChartPub();
           };
-          // Mulai setelah data utama dan tabel siap; jangan menunggu idle hingga 1,8 detik.
-          setTimeout(loadCharts, 0);
+          if ('requestIdleCallback' in window) requestIdleCallback(loadCharts, { timeout: 1800 });
+          else setTimeout(loadCharts, 900);
         }
     } catch(e) { console.error(e); }
   }).getPublicDashboardFull();
@@ -533,7 +576,7 @@ function bukaModalData(tipe) {
   else if (tipe === 'unfilled') {
     title = '⚠️ Siswa Perlu Perhatian';
     (window.globalPubUnfilledList || []).forEach(s => { 
-      h += `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 min-w-0 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="block min-w-0 w-full sm:flex-1 whitespace-normal break-words leading-snug text-white font-semibold">${escapeHtmlPublic_(s.nama)}</span><span class="inline-block self-start sm:self-auto max-w-full min-w-0 whitespace-normal break-words leading-snug text-left text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
+      h += `<div class="flex justify-between items-center p-3 bg-pink-900/20 rounded-xl border border-pink-500/20 mb-2 shadow-sm"><span class="text-white font-semibold">${s.nama}</span><span class="text-pink-400 text-[9px] uppercase font-bold bg-pink-500/10 px-2.5 py-1.5 rounded-md whitespace-nowrap">Belum lengkap ${s.missedDaysOverall != null ? Number(s.missedDaysOverall) + ' hari' : 'jumlah hari belum tersedia'}</span></div>`; 
     });
     if(!h) h = '<div class="p-5 text-center text-slate-500 font-bold">Semua siswa aktif.</div>';
   }
