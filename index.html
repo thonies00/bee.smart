@@ -867,7 +867,31 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
 @media(max-width:370px){#viewAdmin.admin-console.admin-module-open .admin-workspace-back{font-size:10px!important;padding:7px 8px!important}}
 </style>
 
-</head>
+<style id="beesmart-boot-logo-refinement">
+/* BeeSmart boot/logo refinement: clean transparent mark, no frame; native OS splash remains static. */
+.smart7-logo-frame, .smart7-login-logo-frame {
+  border:0 !important; outline:0 !important; box-shadow:none !important;
+  background:transparent !important; border-radius:0 !important; overflow:visible !important;
+}
+.smart7-logo-frame > img.smart7-logo-image, .smart7-login-logo-frame > img.smart7-logo-image {
+  width:72% !important; height:72% !important; inset:14% !important;
+  max-width:72% !important; max-height:72% !important;
+  object-fit:contain !important; border:0 !important; outline:0 !important;
+  box-shadow:none !important; background:transparent !important;
+  animation:beesmartLogoPulse 1.45s ease-in-out infinite !important;
+  transform-origin:center center; image-rendering:auto;
+}
+@keyframes beesmartLogoPulse {
+  0%,100% { transform:scale(1); }
+  13% { transform:scale(1.075); }
+  25% { transform:scale(1); }
+  38% { transform:scale(1.11); }
+  54% { transform:scale(1); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .smart7-logo-frame > img.smart7-logo-image, .smart7-login-logo-frame > img.smart7-logo-image { animation:none !important; }
+}
+</style>\n</head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
   <script>
