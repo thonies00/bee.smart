@@ -91,7 +91,7 @@
     .smart7-login-logo-frame.has-custom-logo > :not(.smart7-logo-image) { display:none !important; }
     #loginLogoImage { padding:0 !important; }
     /* Area login transparan: tanpa lingkaran, bingkai, border, atau bayangan. */
-    .smart7-login-logo-frame { position:relative !important; width:58px !important; height:58px !important; min-width:58px !important; min-height:58px !important; margin-left:auto !important; margin-right:auto !important; overflow:visible !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+    .smart7-login-logo-frame { position:relative !important; width:48px !important; height:48px !important; min-width:48px !important; min-height:48px !important; margin-left:auto !important; margin-right:auto !important; overflow:visible !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
     /* Logo unggahan tanpa efek cahaya atau halo. */
     .smart7-login-logo-frame > svg { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; }
 
@@ -396,8 +396,13 @@
     
     #modalRankingFull, #modalDataFull { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 
-    .smart7-logo-image { width:100%; height:100%; object-fit:contain; border-radius:0 !important; animation:none; transform-origin:center; filter:none; image-rendering:auto; }
-    .smart7-login-logo-frame .smart7-logo-image { animation: smart7Heartbeat 1.35s ease-in-out infinite; }
+    .smart7-logo-image { width:84% !important; height:84% !important; inset:8% !important; object-fit:contain !important; border-radius:0 !important; animation:smart7Heartbeat 1.35s ease-in-out infinite !important; transform-origin:center center; filter:none !important; image-rendering:auto; backface-visibility:hidden; }
+    .smart7-logo-frame, .smart7-login-logo-frame { overflow:visible !important; }
+    .smart7-logo-frame > img.smart7-logo-image, .smart7-login-logo-frame > img.smart7-logo-image {
+      width:84% !important; height:84% !important; inset:8% !important; max-width:84% !important; max-height:84% !important;
+      object-fit:contain !important; filter:none !important; will-change:transform;
+    }
+    @keyframes smart7Heartbeat { 0%,100% { transform:scale(1); } 12% { transform:scale(1.07); } 24% { transform:scale(1); } 36% { transform:scale(1.11); } 52% { transform:scale(1); } }
     @keyframes smart7Heartbeat { 0%, 100% { transform:scale(1); } 12% { transform:scale(1.10); } 24% { transform:scale(1); } 36% { transform:scale(1.16); } 52% { transform:scale(1); } }
     .smart7-logo-frame { overflow:visible; }
 
@@ -3940,8 +3945,8 @@ function openAdminModule(key){
     loadAdminAccounts(); return;
   }
   if(key==='habit'){
-    mount.innerHTML='<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5"><p class="text-sm leading-relaxed text-slate-700">Daftar konfigurasi habit yang digunakan sekolah. Pengubahan struktur, skor, dan pilihan jawaban belum diaktifkan agar tidak mengubah perhitungan maupun riwayat siswa sebelum validasi skema selesai.</p><div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-sm text-slate-500">Memuat konfigurasi…</p></div><p class="mt-4 text-xs leading-relaxed text-amber-800">Riwayat habit siswa tidak disentuh oleh halaman ini.</p></div>';
-    google.script.run.withSuccessHandler(rows=>{const host=document.getElementById('adminHabitConfigList');if(!host)return;host.innerHTML=(rows||[]).map(h=>`<div class="admin-habit-row"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><small class="text-slate-500">${escapeHtmlGuru(h.id)} · ${(h.options?.length||0)} pilihan jawaban · skor maks ${h.maxScore??0}</small></div><span class="inline-flex w-fit rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">TERDAFTAR</span></div>`).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';}).withFailureHandler(e=>{const host=document.getElementById('adminHabitConfigList');if(host)host.textContent=e.message||String(e);}).getHabitConfig();
+    mount.innerHTML='<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5"><p class="text-sm leading-relaxed text-slate-700" style="color:#173f32!important;font-weight:600!important;opacity:1!important;-webkit-text-fill-color:#173f32!important">Daftar konfigurasi habit yang digunakan sekolah. Pengubahan struktur, skor, dan pilihan jawaban belum diaktifkan agar tidak mengubah perhitungan maupun riwayat siswa sebelum validasi skema selesai.</p><div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-sm text-slate-500" style="color:#36584c!important;font-weight:600!important;opacity:1!important">Memuat konfigurasi…</p></div><p class="mt-4 text-xs leading-relaxed text-amber-800">Riwayat habit siswa tidak disentuh oleh halaman ini.</p></div>';
+    google.script.run.withSuccessHandler(rows=>{const host=document.getElementById('adminHabitConfigList');if(!host)return;host.innerHTML=(rows||[]).map(h=>`<div class="admin-habit-row"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><small class="text-slate-600" style="color:#36584c!important;font-weight:600!important;opacity:1!important">${escapeHtmlGuru(h.id)} · ${(h.options?.length||0)} pilihan jawaban · skor maks ${h.maxScore??0}</small></div><span class="inline-flex w-fit rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">TERDAFTAR</span></div>`).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';}).withFailureHandler(e=>{const host=document.getElementById('adminHabitConfigList');if(host)host.textContent=e.message||String(e);}).getHabitConfig();
   }
 }
 
