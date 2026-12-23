@@ -16,14 +16,8 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/desktop-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/desktop-icon-512.png",
-      "sizes": "512x512",
+      "src": "/beesmart-logo.png",
+      "sizes": "383x383",
       "type": "image/png",
       "purpose": "any"
     }

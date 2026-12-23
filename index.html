@@ -17,8 +17,7 @@
   <meta id="beesmart-theme-color" name="theme-color" content="#147D3E">
   
   <link rel="manifest" href="/manifest.webmanifest" id="beeSmartManifestLink">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" id="beeSmartFavicon">
-  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" id="beeSmartFavicon64">
+  <link rel="icon" type="image/png" href="/beesmart-logo.png" id="beeSmartFavicon">
   <link rel="apple-touch-icon" href="/pwa-icon-192.png" id="beeSmartAppleIcon">
   <script>
     (function(){
@@ -27,8 +26,7 @@
       var manifest=document.getElementById('beeSmartManifestLink');
       if(manifest && !isAndroid) manifest.href='/manifest-desktop.webmanifest';
       var favicon=document.getElementById('beeSmartFavicon');
-      var favicon64=document.getElementById('beeSmartFavicon64');
-      if(!isAndroid){if(favicon)favicon.href='/favicon-32.png';if(favicon64)favicon64.href='/favicon-64.png';}
+      if(favicon)favicon.href='/beesmart-logo.png';
       function setPwaIdentity(){
         // Logo yang diunggah Admin hanya mengubah logo di dalam aplikasi.
         // Ikon instalasi dan splash mengikuti aset platform yang ditetapkan, bukan URL logo admin.
