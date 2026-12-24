@@ -584,8 +584,12 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
     (function(){
       let cached={}; try{cached=JSON.parse(localStorage.getItem('beesmart_global_settings_cache')||'{}')||{};}catch(_){}
-      const safeMode=/^(dark|light|auto)$/i.test(String(cached.themeMode||''))?String(cached.themeMode).toLowerCase():'dark';
-      const safeColor=/^#[0-9a-f]{6}$/i.test(String(cached.themeColor||''))?cached.themeColor:'#0BEA38';
+      // Gunakan cache pengaturan global terakhir; fallback ke cache tema lokal
+      // agar perangkat yang pernah memuat pengaturan tidak kembali ke tema default.
+      const cachedMode = cached.themeMode || localStorage.getItem('ehs_theme_mode') || 'dark';
+      const cachedColor = cached.themeColor || localStorage.getItem('ehs_theme_color') || '#0BEA38';
+      const safeMode=/^(dark|light|auto)$/i.test(String(cachedMode))?String(cachedMode).toLowerCase():'dark';
+      const safeColor=/^#[0-9a-f]{6}$/i.test(String(cachedColor))?cachedColor:'#0BEA38';
       window.BEESMART_INITIAL_THEME={mode:safeMode,color:safeColor};
       window.BEESMART_BOOT_SETTINGS={appName:'BeeSmart',appSub:'Be Consistent, Be Better!',themeMode:safeMode,themeColor:safeColor,logoUrl:String(cached.logoUrl||'')};
     })();
@@ -5523,6 +5527,23 @@ function applyTheme(mode, hexColor) {
 
 function applyHeaderSettings_(s) {
   if (!s) return;
+
+  // Simpan snapshot pengaturan server sebagai cache boot untuk kunjungan berikutnya.
+  // Ini mencegah halaman memulai dengan tema default lalu berubah setelah respons server.
+  try {
+    const previous = JSON.parse(localStorage.getItem('beesmart_global_settings_cache') || '{}') || {};
+    const next = Object.assign({}, previous, s);
+    if (/^(dark|light|auto)$/i.test(String(s.themeMode || ''))) {
+      next.themeMode = String(s.themeMode).toLowerCase();
+    }
+    if (/^#[0-9a-f]{6}$/i.test(String(s.themeColor || ''))) {
+      next.themeColor = String(s.themeColor);
+    }
+    localStorage.setItem('beesmart_global_settings_cache', JSON.stringify(next));
+  } catch (e) {
+    console.warn('Cache pengaturan global tidak dapat diperbarui:', e);
+  }
+
   if(document.getElementById('appHeaderTitle')) document.getElementById('appHeaderTitle').innerText = 'BeeSmart';
   // Subjudul aplikasi dipertahankan sesuai identitas BeeSmart.
   if(document.getElementById('appHeaderSub')) document.getElementById('appHeaderSub').innerText = "Be Consistent, Be Better!";
@@ -6618,8 +6639,15 @@ async function s7RenderBadgeCanvas_(streakCount, level) {
   const font = '"Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
   try {
     if (document.fonts && document.fonts.load) {
-      // Font boleh selesai di latar; jangan menahan notifikasi lencana terlalu lama.
-      await Promise.race([document.fonts.load('600 42px "Fredoka"'), new Promise(resolve => setTimeout(resolve, 250))]);
+      // Pastikan Fredoka benar-benar siap sebelum menggambar teks ke canvas.
+      // Canvas tidak memperbarui teks secara otomatis setelah font selesai dimuat.
+      await Promise.all([
+        document.fonts.load('600 48px "Fredoka"'),
+        document.fonts.load('600 168px "Fredoka"'),
+        document.fonts.load('600 62px "Fredoka"'),
+        document.fonts.load('400 38px "Fredoka"')
+      ]);
+      await document.fonts.ready;
     }
   } catch (e) {}
 
@@ -6644,16 +6672,13 @@ async function s7RenderBadgeCanvas_(streakCount, level) {
     });
     if (mascot.naturalWidth) {
       const crop = s7GetVisibleImageBounds_(mascot);
-      const scale = Math.min(680 / crop.w, 680 / crop.h);
+      const scale = Math.min(400 / crop.w, 400 / crop.h);
       const iw = crop.w * scale, ih = crop.h * scale;
       const dx = W / 2 - iw / 2;
       const dy = 610 - ih / 2;
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,.22)';
-      ctx.shadowBlur = 28;
-      ctx.shadowOffsetY = 13;
+      // Gambar aset transparan tanpa bayangan canvas. Shadow pada bitmap
+      // dapat membentuk bidang/kotak di belakang maskot pada beberapa browser.
       ctx.drawImage(mascot, crop.x, crop.y, crop.w, crop.h, dx, dy, iw, ih);
-      ctx.restore();
     }
   }
 
@@ -6668,16 +6693,16 @@ async function s7RenderBadgeCanvas_(streakCount, level) {
     ctx.font = `600 ${numberSize}px ${font}`;
   }
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(streakText, W / 2, 1080, 880);
+  ctx.fillText(streakText, W / 2, 940, 880);
 
   const rawName = (typeof getSiswaNama === 'function' ? getSiswaNama() : '') || 'Siswa BeeSmart';
   const nameInfo = s7BadgeFitName_(ctx, rawName, 920);
   ctx.font = `600 ${Math.min(nameInfo.size, 62)}px ${font}`;
-  ctx.fillText(nameInfo.text, W / 2, 1235);
+  ctx.fillText(nameInfo.text, W / 2, 1085);
 
   ctx.font = `400 38px ${font}`;
   ctx.fillStyle = 'rgba(255,255,255,.97)';
-  ctx.fillText('Konsisten dalam kebaikan itu keren!', W / 2, 1300, 980);
+  ctx.fillText('Konsisten dalam kebaikan itu keren!', W / 2, 1145, 980);
 
   // Footer mengikuti isi footer aplikasi secara dinamis.
   const footerEl = document.querySelector('.glass-footer p') || document.querySelector('.glass-footer');

@@ -1,6 +1,6 @@
 /* BeeSmart PWA service worker — Tahap 47 */
-const CACHE_NAME = 'beesmart-shell-v59';
-const SHELL = ['/', '/manifest.webmanifest', '/manifest-desktop.webmanifest', '/beesmart-logo.png', '/pwa-icon-192.png', '/pwa-icon-512.png'];
+const CACHE_NAME = 'beesmart-shell-v60';
+const SHELL = ['/', '/manifest.webmanifest', '/manifest-desktop.webmanifest', '/beesmart-logo.png', '/pwa-icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
