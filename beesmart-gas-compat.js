@@ -572,6 +572,17 @@ async function bsRunReset(){
       const q=await db.schema('public').rpc('admin_update_habit_label',{p_habit_id:String(x.habitId||'').trim(),p_label:String(x.label||'').trim()});
       if(q.error) throw q.error; return {status:'success',message:'Nama habit berhasil diperbarui.'};
     }
+    if (method === 'updateHabitConfig') {
+      await requireAdmin('mengubah konfigurasi habit');
+      const x=args[0]||{};
+      const q=await db.schema('public').rpc('admin_update_habit_config',{
+        p_habit_id:String(x.habitId||'').trim(),
+        p_label:String(x.label||'').trim(),
+        p_options:x.options
+      });
+      if(q.error) throw q.error;
+      return {status:'success',message:'Konfigurasi habit berhasil diperbarui.'};
+    }
     if (method === 'setHabitActive') {
       await requireAdmin('mengubah status habit');
       const x=args[0]||{};
@@ -592,26 +603,14 @@ async function bsRunReset(){
         const rawOpts=Array.isArray(r.pilihan_jawaban)?r.pilihan_jawaban:[];
         const rawScores=Array.isArray(r.skor_jawaban)?r.skor_jawaban:[];
         const options=rawOpts.map((x,i)=>({label:String(x),score:Number(rawScores[i]||0)}));
-        return {id:String(r.id),label:String(r.label||r.id),options,
-          genderOptions:r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{UMUM:[],PUTRA:[],PUTRI:[]},
-          isActive:r.is_active!==false};
-      });
-    }
-    if (method === 'getAdminHabitConfig') {
-      await requireAdmin('melihat konfigurasi habit');
-      const q=await db.schema('beesmart').from('habit_config')
-        .select('id,label,pilihan_jawaban,skor_jawaban,has_reason,trigger_condition,is_active,opsi_gender')
-        .order('id',{ascending:true});
-      if(q.error) throw q.error;
-      return (q.data||[]).map(r=>{
-        const legacyLabels=Array.isArray(r.pilihan_jawaban)?r.pilihan_jawaban:[];
-        const legacyScores=Array.isArray(r.skor_jawaban)?r.skor_jawaban:[];
-        const legacy=legacyLabels.map((label,i)=>({label:String(label),score:Number(legacyScores[i]??0)}));
-        return {id:r.id,label:r.label||r.id,options:legacy,
-          genderOptions:r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{UMUM:[],PUTRA:[],PUTRI:[]},
-          maxScore:legacy.reduce((m,o)=>Math.max(m,o.score),0),
-          has_reason:r.has_reason===true||String(r.has_reason).toLowerCase()==='true',
-          trigger_condition:r.trigger_condition||'',isActive:r.is_active!==false};
+        const stored=r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{};
+        const genderOptions={
+          UMUM:Array.isArray(stored.UMUM)?stored.UMUM.slice():[],
+          PUTRA:Array.isArray(stored.PUTRA)?stored.PUTRA.slice():[],
+          PUTRI:Array.isArray(stored.PUTRI)?stored.PUTRI.slice():[]
+        };
+        if(!genderOptions.UMUM.length&&!genderOptions.PUTRA.length&&!genderOptions.PUTRI.length)genderOptions.UMUM=options;
+        return {id:String(r.id),label:String(r.label||r.id),options,genderOptions,isActive:r.is_active!==false};
       });
     }
     if (method === 'getHabitConfig') {
