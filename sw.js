@@ -1,9 +1,17 @@
-const CACHE_NAME = 'beesmart-central-logo-v14-preload';
-const APP_SHELL = ['./', './index.html', './manifest.json', './beesmart-logo.png', './app-icon.png'];
+/* BeeSmart Tahap 71 — uji pengambilan app-icon tanpa cache lama */
+const CACHE_NAME = 'beesmart-central-logo-v71-icon-network-first';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './beesmart-logo.png',
+  './app-icon.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
+    // Pre-cache shell; app-icon juga akan diminta ulang dari jaringan saat dipakai.
     await cache.addAll(APP_SHELL);
     await self.skipWaiting();
   })());
@@ -20,8 +28,24 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  // Never intercept cross-origin requests or non-GET requests.
   if (url.origin !== self.location.origin || request.method !== 'GET') return;
+
+  // Uji khusus: jangan layani ikon PWA dari cache lama.
+  if (url.pathname.endsWith('/app-icon.png')) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'reload' });
+        if (fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, fresh.clone());
+        }
+        return fresh;
+      } catch (error) {
+        return (await caches.match(request)) || Response.error();
+      }
+    })());
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

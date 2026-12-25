@@ -14,17 +14,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BeeSmart">
-  <meta id="beesmart-theme-color" name="theme-color" content="#147D3E">
+  <meta name="theme-color" content="#147D3E">
   
-  <link rel="manifest" href="./manifest.json" id="beeSmartManifestLink">
+  <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./beesmart-logo.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="./app-icon.png" id="beeSmartAppleIcon">
+  <link rel="apple-touch-icon" sizes="512x512" href="./app-icon.png">
   <script>
     (function(){
       // Android memakai ikon khusus instalasi HP; desktop memakai identitas utama BeeSmart.
       var isAndroid=/Android/i.test(navigator.userAgent||'');
-      var manifest=document.getElementById('beeSmartManifestLink');
-      if(manifest && !isAndroid) manifest.href='/manifest-desktop.webmanifest';
+      // Manifest Android dipertahankan statis seperti aplikasi lama.
+      // Favicon tetap memakai logo utama BeeSmart.
       function setPwaIdentity(){
         // Logo yang diunggah Admin hanya mengubah logo di dalam aplikasi.
         // Ikon instalasi dan splash mengikuti aset platform yang ditetapkan, bukan URL logo admin.
