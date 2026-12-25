@@ -117,11 +117,18 @@
       const habitNarratives=(d.history||[]).flatMap(h=>(d.habitsConfig||[]).filter(cfg=>cfg.has_reason&&h.reasons&&String(h.reasons[cfg.id]||'').trim()).map(cfg=>({tanggal:h.tanggal,habit:cfg.label,jawaban:(h.habits||{})[cfg.id]||'',uraian:String(h.reasons[cfg.id]).trim()}))).sort((x,y)=>y.tanggal.localeCompare(x.tanggal)).slice(0,100);
       return {...d,logs:(d.history||[]).slice(0,30),habitNarratives,calendarRows,calendarSummary:summary,trackingStartDate:start,notes:notes.map(r=>({waktu:String(r.tanggal||'').slice(0,10),catatan:r.catatan||''})).sort((x,y)=>y.waktu.localeCompare(x.waktu)),targetDateFill:targetDate,todayHabits:historyByDate[targetDate]?historyByDate[targetDate].habits:null,validationByDate,unvalidatedDates:(d.history||[]).filter(h=>!validationByDate[h.tanggal]).map(h=>h.tanggal)};
     }
+    if (method === 'resetMonitoringPeriodHistory') {
+      await requireAdmin('mereset riwayat periode');
+      const x=args[0]||{}, archiveChoice=String(x.archiveChoice||'delete');
+      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_test',{p_archive_choice:archiveChoice});
+      if(r.error) throw r.error; return r.data||{status:'success'};
+    }
     if (method === 'resetAllMonitoringData') {
       await requireAdmin('mereset data aktivitas');
-      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
-      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)||!['keep','delete'].includes(archiveChoice)) throw fail('Backup terverifikasi dan pilihan arsip wajib tersedia.');
-      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
+      const x=args[0]||{}, archiveChoice=String(x.archiveChoice||'delete');
+      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_test',{p_archive_choice:archiveChoice});
       if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'getSiswaAnalyticsTables') {
@@ -254,14 +261,19 @@
       const r=await db.schema('public').rpc('beesmart_register_period_backup',{p_report_key:reportKey,p_object_path:objectPath,p_file_size:fileSize,p_sha256:sha256});
       if(r.error) throw r.error; return r.data||{status:'success'};
     }
-    if (method === 'resetMonitoringPeriodHistory') {
-      await requireAdmin('mereset riwayat periode');
-      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
-      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Backup terverifikasi belum tersedia. Ekspor laporan dan unggah backup terlebih dahulu.');
-      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
-      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
-      if(r.error) throw r.error; return r.data||{status:'success'};
-    }
+async function bsRunReset(){
+  if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');
+  const choice=document.getElementById('bsArchiveChoice').value;
+  const msg=choice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif diakhiri.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';
+  if(!confirm('MODE UJI COBA: '+msg+' Data siswa, akun, konfigurasi habit, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;
+  const btn=document.getElementById('bsResetConfirmBtn');if(btn){btn.disabled=true;btn.textContent='MEMPROSES RESET…';}
+  try{
+    const r=await window.BeeSmartGasCompat.call('resetAllMonitoringData',{archiveChoice:choice});
+    alert(r.message||'');
+    if(r.status==='success'){document.getElementById('bsResetConfirm').checked=false;bsLoadPeriods();fetchGuruDashboardData();}
+  }catch(e){alert(e.message||e);}
+  finally{if(btn){btn.disabled=false;btn.textContent='RESET DATA AKTIVITAS (MODE UJI COBA)';}}
+}
     if (method === 'getAdvancedChartData') {
       const timeframe = String(args[0] || 'HARIAN').toUpperCase();
       const habitId = String(args[1] || 'all');
@@ -548,6 +560,19 @@
       if(!out.logoUrl&&count&&raw.LOGO_DATA_MIME){let b64='';for(let i=0;i<count;i++){const part=raw['LOGO_DATA_'+String(i).padStart(3,'0')];if(!part){b64='';break;}b64+=part;}if(b64)out.logoUrl='data:'+raw.LOGO_DATA_MIME+';base64,'+b64;}
       return out;
     }
+    if (method === 'getAdminHabitConfig') {
+      await requireAdmin('melihat konfigurasi habit');
+      const {data,error}=await db.from('habit_config').select('*').order('created_at',{ascending:true});
+      if(error) throw error;
+      return (data||[]).map(r=>{
+        const rawOpts=Array.isArray(r.pilihan_jawaban)?r.pilihan_jawaban:[];
+        const rawScores=Array.isArray(r.skor_jawaban)?r.skor_jawaban:[];
+        const options=rawOpts.map((x,i)=>({label:String(x),score:Number(rawScores[i]||0)}));
+        return {id:String(r.id),label:String(r.label||r.id),options,
+          genderOptions:r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{UMUM:[],PUTRA:[],PUTRI:[]},
+          isActive:r.is_active!==false};
+      });
+    }
     if (method === 'getHabitConfig') {
       const auth=await w.BeeSmartDB.getCurrentSession();
       const studentGender=String(auth&&auth.profile&&auth.profile.gender||'').toUpperCase();
@@ -557,7 +582,9 @@
         const byGender=r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{};
         const genderOptions=Array.isArray(byGender[studentGender])?byGender[studentGender]:[];
         const commonOptions=Array.isArray(byGender.UMUM)?byGender.UMUM:[];
-        const rawOpts=genderOptions.length||commonOptions.length?[...commonOptions,...genderOptions]:val(r,['pilihan_jawaban','options','opsi','pilihan','answer_options'],[]);
+        const genderLabels=new Set(genderOptions.map(o=>String(o&&o.label||'').trim().toLocaleLowerCase()));
+        const visibleOptions=[...commonOptions.filter(o=>!genderLabels.has(String(o&&o.label||'').trim().toLocaleLowerCase())),...genderOptions];
+        const rawOpts=genderOptions.length||commonOptions.length?visibleOptions:val(r,['pilihan_jawaban','options','opsi','pilihan','answer_options'],[]);
         const rawScores=val(r,['skor_jawaban','scores','skor_opsi','nilai'],[]);
         let opts=[];
         if(Array.isArray(rawOpts)) opts=rawOpts.map((x,i)=>typeof x==='object'?{label:String(val(x,['label','jawaban','name'],'')),score:Number(val(x,['score','skor','nilai'],0))}:{label:String(x),score:Number(rawScores[i]||0)});

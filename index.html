@@ -3710,23 +3710,23 @@ function simpanTargetSiswa(btn) {
     <div class="glass-panel p-5 md:p-6 border-t-2 border-cyan-500">
       <h3 class="text-base font-black text-white mb-2">🗂️ Reset Riwayat Periode</h3>
       <p class="text-xs text-slate-300 mb-3">Buat laporan Excel BeeSmart berisi seluruh laporan habit semua siswa dari seluruh bulan, rekap bulanan, presensi, puasa, sedekah, validasi orang tua, jurnal, catatan wali kelas, dan riwayat streak. File disusun langsung di perangkat ini seperti laporan rapor; tidak membuat file di Google Drive.</p>
-      <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-100 mb-4">Reset hanya dapat dilakukan setelah periode aktif diakhiri, laporan Excel berhasil dibuat dan unduhan dimulai. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan.</div>
+      <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-100 mb-4">Mode uji coba: reset dapat dilakukan tanpa ekspor backup dan meskipun masih ada periode aktif. Data master siswa, akun, konfigurasi habit, dan pengaturan aplikasi tetap dipertahankan.</div>
       <button id="bsPeriodReportExportBtn" onclick="bsExportAllPeriodReport(this)" class="btn-modern px-5 py-3 text-xs font-black w-full sm:w-auto">⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)</button>
-      <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">🔒 Reset riwayat belum tersedia. Ekspor laporan seluruh periode terlebih dahulu.</p>
+      <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">Mode uji coba aktif. Ekspor laporan bersifat opsional.</p>
       <label class="flex gap-2 items-start text-xs text-slate-300 mt-3 mb-3"><input id="bsPeriodResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa seluruh riwayat periode dan data aktivitas akan dihapus setelah laporan Excel dibuat.</label>
-      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" disabled aria-disabled="true" title="Menunggu mekanisme backup server terverifikasi" class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3 opacity-50 cursor-not-allowed">RESET DIKUNCI — BACKUP SERVER BELUM TERVERIFIKASI</button>
+      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" class="w-full rounded-xl bg-rose-600 text-white font-black text-xs p-3">RESET RIWAYAT PERIODE (MODE UJI COBA)</button>
     </div>
     <div class="glass-panel p-5 md:p-6 border-t-2 border-amber-500">
       <h3 class="text-base font-black text-white mb-2">⚠️ Reset Semua Data Aktivitas</h3>
       <p class="text-xs text-slate-400 mb-3">Reset hanya menyentuh data aktivitas dan hasil pemantauan. Data siswa, akun, HABIT_CONFIG, serta seluruh konfigurasi aplikasi tetap dipertahankan.</p>
-      <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100 mb-4">Buat dan unduh backup Excel terlebih dahulu. Setelah itu pilih apakah arsip lama dipertahankan atau dihapus.</div>
+      <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100 mb-4">Mode uji coba: backup tidak diwajibkan. Pilih apakah riwayat lama dipertahankan atau dihapus.</div>
       <div class="flex flex-col sm:flex-row gap-3"><button onclick="bsExportBackup(this)" class="btn-modern px-5 py-3 text-xs font-black">⬇ EKSPOR BACKUP EXCEL (.XLSX)</button><a id="bsBackupDownload" class="hidden rounded-xl border border-emerald-500/30 px-4 py-3 text-xs font-bold text-emerald-300" target="_blank" rel="noopener">Unduh Backup</a></div>
       <div id="bsResetAfterBackup" class="mt-4 border-t border-white/10 pt-4">
-        <p id="bsResetBackupState" class="text-xs text-amber-200 mb-3">🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu; tombol reset akan aktif setelah backup berhasil dibuat.</p>
+        <p id="bsResetBackupState" class="text-xs text-amber-200 mb-3">Mode uji coba aktif. Backup bersifat opsional.</p>
         <label class="block text-xs text-slate-300 mb-2">Pilihan arsip setelah backup</label>
         <select id="bsArchiveChoice" class="pill-input p-3 w-full mb-3"><option value="keep">Pertahankan arsip periode lama</option><option value="delete">Hapus arsip periode lama dan data aktivitas historis</option></select>
         <label class="flex gap-2 items-start text-xs text-slate-300 mb-3"><input id="bsResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa data aktivitas akan direset. Data pondasi dan pengaturan aplikasi tidak akan dihapus.</label>
-        <button id="bsResetConfirmBtn" onclick="bsRunReset()" disabled class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3 opacity-50 cursor-not-allowed">RESET TERKUNCI — BUAT BACKUP TERVERIFIKASI</button>
+        <button id="bsResetConfirmBtn" onclick="bsRunReset()" class="w-full rounded-xl bg-rose-600 text-white font-black text-xs p-3">RESET DATA AKTIVITAS (MODE UJI COBA)</button>
       </div>
     </div>
   </div>
@@ -3979,26 +3979,71 @@ function openAdminModule(key){
     loadAdminAccounts(); return;
   }
   if(key==='habit'){
-    mount.innerHTML='<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5"><p class="text-sm leading-relaxed text-slate-700" style="color:#173f32!important;font-weight:600!important;opacity:1!important;-webkit-text-fill-color:#173f32!important">Daftar konfigurasi habit yang digunakan sekolah. Pengubahan struktur, skor, dan pilihan jawaban belum diaktifkan agar tidak mengubah perhitungan maupun riwayat siswa sebelum validasi skema selesai.</p><div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-sm text-slate-500" style="color:#36584c!important;font-weight:600!important;opacity:1!important">Memuat konfigurasi…</p></div><p class="mt-4 text-xs leading-relaxed text-amber-800">Riwayat habit siswa tidak disentuh oleh halaman ini.</p></div>';
-    google.script.run.withSuccessHandler(rows=>{const host=document.getElementById('adminHabitConfigList');if(!host)return;host.innerHTML=(rows||[]).map(h=>`<div class="admin-habit-row block"><div class="flex flex-wrap items-center justify-between gap-2"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><small class="block text-slate-600">${escapeHtmlGuru(h.id)} · ${(h.options?.length||0)} opsi aktif untuk sesi ini</small></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">TERDAFTAR</span></div><label class="mt-3 block text-xs font-bold text-slate-700">Opsi per gender (JSON)<textarea id="habitGenderOptions_${escapeHtmlGuru(h.id)}" rows="5" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 font-mono text-xs text-slate-800">${escapeHtmlGuru(JSON.stringify(h.opsi_gender||{},null,2))}</textarea></label><button type="button" onclick="saveAdminHabitGenderOptions('${escapeHtmlGuru(h.id)}')" class="mt-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Simpan opsi gender</button></div>`).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';}).withFailureHandler(e=>{const host=document.getElementById('adminHabitConfigList');if(host)host.textContent=e.message||String(e);}).getHabitConfig();
+    mount.innerHTML=`<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5">
+      <p class="text-sm leading-relaxed text-slate-700" style="color:#173f32!important;font-weight:600!important;opacity:1!important">Konfigurasi opsi jawaban per gender. Skor hanya memengaruhi nilai; streak tetap berdasarkan kelengkapan jawaban, bukan skor.</p>
+      <div class="mt-4 rounded-xl border border-emerald-200 bg-white p-4 text-slate-800">
+        <h3 class="font-black text-sm">Tambah habit baru</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2"><input id="adminNewHabitId" class="rounded-lg border border-slate-300 p-2 text-sm" placeholder="ID unik, contoh: HABIT_12"><input id="adminNewHabitLabel" class="rounded-lg border border-slate-300 p-2 text-sm" placeholder="Nama habit"></div>
+        <label class="mt-2 block text-xs font-bold">Opsi awal JSON<textarea id="adminNewHabitOptions" rows="6" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900">{
+  "UMUM": [],
+  "PUTRA": [{"label":"Sudah","score":10},{"label":"Belum","score":0}],
+  "PUTRI": [{"label":"Sudah","score":10},{"label":"Belum","score":0}]
+}</textarea></label>
+        <button type="button" onclick="createAdminHabitConfig()" class="mt-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Tambah habit</button>
+      </div>
+      <div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 gap-4"><p class="text-sm text-slate-500">Memuat konfigurasi…</p></div>
+      <p class="mt-4 text-xs leading-relaxed text-amber-800">Setiap siswa tetap wajib menjawab seluruh habit aktif. Opsi UMUM ditampilkan untuk semua siswa, ditambah opsi sesuai gender.</p></div>`;
+    loadAdminHabitConfigPanel();
   }
 }
 
-async function saveAdminHabitGenderOptions(habitId){const el=document.getElementById('habitGenderOptions_'+habitId);if(!el)return;let options;try{options=JSON.parse(el.value||'{}');if(!options||Array.isArray(options)||typeof options!=='object')throw new Error('JSON harus berupa objek.');}catch(e){alert('JSON opsi tidak valid: '+e.message);return;}try{await adminTeacherRpc('admin_update_habit_gender_options',{p_habit_id:habitId,p_options:options});showToastS7_('Opsi gender berhasil disimpan.','success');}catch(e){alert('Gagal menyimpan opsi: '+(e.message||e));}}
-
-let S7_ADMIN_TEACHER_IMPORT_ROWS=[];
-function downloadAdminTeacherTemplate(){if(typeof XLSX==='undefined'){alert('Pustaka Excel belum termuat.');return;}const wb=XLSX.utils.book_new();const rows=[['Nama Lengkap','Username','Peran','Kode Kelas'],['Contoh Guru','contoh.guru','Guru',''],['Contoh Wali Kelas','contoh.wali','WaliKelas','VII-E']];XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Data Guru');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['PETUNJUK'],['Hapus baris contoh. Satu baris untuk satu guru.'],['Peran hanya Guru atau WaliKelas.'],['Guru: Kode Kelas kosong. WaliKelas: wajib isi kode kelas.'],['Beberapa kelas dipisahkan koma, contoh VII-E,VIII-A.'],['Impor tidak membuat akun login. Username harus unik.']]),'Petunjuk');XLSX.writeFile(wb,'Template_Impor_Guru_BeeSmart.xlsx');}
-function previewAdminTeacherImport(){const f=document.getElementById('adminTeacherImportFile').files[0],h=document.getElementById('adminTeacherImportPreview'),b=document.getElementById('adminTeacherImportBtn');if(!f){h.textContent='Pilih file terlebih dahulu.';return;}if(typeof XLSX==='undefined'){h.textContent='Pustaka Excel belum termuat.';return;}b.disabled=true;const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),m=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});if(m.length<2)throw Error('File belum memiliki data.');const norm=x=>String(x||'').toLowerCase().replace(/[ _-]+/g,'').replace(/[^a-z0-9]/g,''),head=m[0].map(norm),ix={nama:head.indexOf('namalengkap'),username:head.indexOf('username'),role:head.indexOf('peran'),kelas:head.indexOf('kodekelas')};if(ix.nama<0||ix.username<0||ix.role<0)throw Error('Kolom wajib: Nama Lengkap, Username, Peran.');const rows=[];m.slice(1).forEach((r,i)=>{let x={nama:String(r[ix.nama]||'').trim(),username:String(r[ix.username]||'').trim().toLowerCase(),role:String(r[ix.role]||'').trim().replace(/\s+/g,''),kode_kelas:ix.kelas<0?[]:String(r[ix.kelas]||'').toUpperCase().split(/[,;]+/).map(v=>v.trim()).filter(Boolean),baris_excel:i+2,validasi:[]};if(!x.nama&&!x.username&&!x.role&&!x.kode_kelas.length)return;if(!x.nama)x.validasi.push('Nama kosong');if(!x.username)x.validasi.push('Username kosong');if(!['Guru','WaliKelas'].includes(x.role))x.validasi.push('Peran tidak valid');if(x.role==='WaliKelas'&&!x.kode_kelas.length)x.validasi.push('Kode kelas wajib');if(x.role==='Guru'&&x.kode_kelas.length)x.validasi.push('Guru tidak memakai penugasan kelas');rows.push(x);});if(!rows.length||rows.length>300)throw Error('Jumlah data harus 1–300 baris.');const seen=new Set();rows.forEach(x=>{if(seen.has(x.username))x.validasi.push('Username ganda dalam file');seen.add(x.username);});S7_ADMIN_TEACHER_IMPORT_ROWS=rows;const n=rows.filter(x=>!x.validasi.length).length;h.innerHTML=`<b>${rows.length} baris</b> · ${n} valid · ${rows.length-n} perlu diperbaiki<div class="mt-2 max-h-48 overflow-auto">${rows.slice(0,80).map(x=>`<p class="border-t py-1">Baris ${x.baris_excel}: ${escapeAdminTeacher(x.nama)} — ${escapeAdminTeacher(x.role)} — ${escapeAdminTeacher(x.validasi.join(', ')||'Siap')}</p>`).join('')}</div>`;b.textContent='Impor '+n+' profil';b.disabled=!n;b.onclick=runAdminTeacherImport;}catch(e){h.textContent=e.message||String(e);b.disabled=false;}};rd.onerror=()=>{h.textContent='File gagal dibaca.';b.disabled=false;};rd.readAsArrayBuffer(f);}
-async function runAdminTeacherImport(){const rows=S7_ADMIN_TEACHER_IMPORT_ROWS.filter(x=>!x.validasi.length);if(!rows.length||!confirm(`Impor ${rows.length} profil? Akun login tidak dibuat.`))return;const b=document.getElementById('adminTeacherImportBtn'),h=document.getElementById('adminTeacherImportResult');b.disabled=true;b.textContent='Mengimpor…';try{const r=await adminTeacherRpc('admin_impor_guru_massal',{p_rows:rows.map(x=>({nama:x.nama,username:x.username,role:x.role,kode_kelas:x.kode_kelas,baris_excel:x.baris_excel}))});h.classList.remove('hidden');h.innerHTML=`<div class="rounded-xl bg-emerald-50 p-3">Impor selesai: <b>${r.berhasil||0} berhasil</b>, <b>${r.gagal||0} gagal</b>${(r.errors||[]).map(e=>`<p>Baris ${e.baris_excel}: ${escapeAdminTeacher(e.pesan)}</p>`).join('')}</div>`;await loadAdminTeachers();b.textContent='Periksa file';b.onclick=previewAdminTeacherImport;}catch(e){h.classList.remove('hidden');h.textContent='Impor gagal: '+(e.message||e);b.textContent='Coba lagi';b.onclick=runAdminTeacherImport;}finally{b.disabled=false;}}
-
-async function adminTeacherRpc(name,args={}){
+async function adminHabitRpc(name,args){
   const session=await window.BeeSmartDB.getCurrentSession();
-  if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');
-  const db=window.BeeSmartDB.getClient();
-  const result=await db.rpc(name,args);
+  if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');
+  const result=await window.BeeSmartDB.getClient().schema('public').rpc(name,args);
   if(result.error)throw result.error;
   return result.data;
 }
+async function saveAdminHabitGenderOptions(habitId){
+  const field=document.getElementById('habitGenderOptions_'+habitId);if(!field)return;
+  let options;try{options=JSON.parse(field.value||'{}');}catch(e){alert('JSON opsi tidak valid: '+e.message);return;}
+  if(!options||typeof options!=='object'||Array.isArray(options)||!['UMUM','PUTRA','PUTRI'].every(k=>Array.isArray(options[k]))){alert('Format harus objek JSON berisi array UMUM, PUTRA, dan PUTRI.');return;}
+  if(!confirm('Simpan opsi habit ini? Skor berlaku untuk pengisian berikutnya; skor jawaban lama tetap tersimpan.'))return;
+  try{const r=await adminHabitRpc('admin_update_habit_gender_options',{p_habit_id:habitId,p_options:options});alert(r?.message||'Opsi gender berhasil disimpan.');loadAdminHabitConfigPanel();}
+  catch(e){alert('Gagal menyimpan opsi: '+(e.message||e));}
+}
+async function createAdminHabitConfig(){
+  const habitId=document.getElementById('adminNewHabitId').value.trim(),label=document.getElementById('adminNewHabitLabel').value.trim();
+  let options;try{options=JSON.parse(document.getElementById('adminNewHabitOptions').value);}catch(e){alert('JSON opsi tidak valid: '+e.message);return;}
+  if(!habitId||!label)return alert('ID dan nama habit wajib diisi.');
+  if(!options||typeof options!=='object'||Array.isArray(options)||!['UMUM','PUTRA','PUTRI'].every(k=>Array.isArray(options[k])))return alert('Opsi harus memuat array UMUM, PUTRA, dan PUTRI.');
+  if(!confirm('Tambahkan habit baru? Habit akan langsung aktif dan wajib dijawab siswa.'))return;
+  try{const r=await adminHabitRpc('admin_create_habit_config',{p_habit_id:habitId,p_label:label,p_options:options});alert(r.message||'Habit ditambahkan.');loadAdminHabitConfigPanel();}
+  catch(e){alert('Gagal menambah habit: '+(e.message||e));}
+}
+async function renameAdminHabitConfig(habitId,oldLabel){
+  const label=prompt('Nama habit:',oldLabel);if(label===null||!label.trim())return;
+  try{const r=await adminHabitRpc('admin_update_habit_label',{p_habit_id:habitId,p_label:label.trim()});alert(r.message||'Nama diperbarui.');loadAdminHabitConfigPanel();}
+  catch(e){alert(e.message||e);}
+}
+async function toggleAdminHabitActive(habitId,isActive){
+  const activate=String(isActive)==='true';
+  if(!confirm(activate?'Aktifkan habit? Siswa wajib mengisinya mulai sekarang.':'Nonaktifkan habit? Riwayat jawaban lama tetap dipertahankan.'))return;
+  try{const r=await adminHabitRpc('admin_set_habit_active',{p_habit_id:habitId,p_is_active:activate});alert(r.message||'Status diperbarui.');loadAdminHabitConfigPanel();}
+  catch(e){alert(e.message||e);}
+}
+function loadAdminHabitConfigPanel(){
+  const host=document.getElementById('adminHabitConfigList');if(!host)return;
+  host.innerHTML='<p class="text-sm text-slate-500">Memuat ulang konfigurasi…</p>';
+  google.script.run.withSuccessHandler(rows=>{
+    const target=document.getElementById('adminHabitConfigList');if(!target)return;
+    target.innerHTML=(rows||[]).map(h=>{
+      const opts=h.genderOptions||{UMUM:[],PUTRA:[],PUTRI:[]},safe=JSON.stringify({UMUM:opts.UMUM||[],PUTRA:opts.PUTRA||[],PUTRI:opts.PUTRI||[]},null,2);
+      return `<article class="rounded-xl border border-emerald-200 bg-white p-4 text-slate-800"><div class="flex flex-wrap items-center justify-between gap-2"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><p class="text-xs text-slate-500">${escapeHtmlGuru(h.id)}</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">${h.isActive===false?'NONAKTIF':'AKTIF'}</span></div><div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="renameAdminHabitConfig('${escapeHtmlGuru(h.id)}','${escapeHtmlGuru(h.label||h.id)}')" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold">Ubah nama</button><button type="button" onclick="toggleAdminHabitActive('${escapeHtmlGuru(h.id)}',${h.isActive===false?'true':'false'})" class="rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-white">${h.isActive===false?'Aktifkan':'Nonaktifkan'}</button></div><label class="mt-3 block text-xs font-bold text-slate-700">Opsi jawaban JSON<textarea id="habitGenderOptions_${escapeHtmlGuru(h.id)}" rows="8" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900">${escapeHtmlGuru(safe)}</textarea></label><button type="button" onclick="saveAdminHabitGenderOptions('${escapeHtmlGuru(h.id)}')" class="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Simpan opsi</button></article>`;
+    }).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';
+  }).withFailureHandler(e=>{host.textContent=e.message||String(e);}).getAdminHabitConfig();
+}
+
 function escapeAdminTeacher(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let S7_ADMIN_TEACHER_ROWS=[];
 async function loadAdminTeachers(){
@@ -4706,19 +4751,29 @@ function bsExportAllPeriodReport(button){
     finally{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}}
   }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(bsAdminToken_());
 }
-function bsRunPeriodHistoryReset(){
-  if(!bsPeriodReportKey)return alert('Buat dan verifikasi backup Excel terlebih dahulu.');
+async function bsRunPeriodHistoryReset(){
   const confirmBox=document.getElementById('bsPeriodResetConfirm');if(!confirmBox||!confirmBox.checked)return alert('Centang konfirmasi reset terlebih dahulu.');
   const archiveChoice=document.getElementById('bsArchiveChoice').value;
-  const message=archiveChoice==='keep'?'Riwayat lama akan dipertahankan sebagai arsip dan tidak dihapus.':'Seluruh riwayat aktivitas dan periode lama akan dihapus. Data master, akun, konfigurasi habit, dan pengaturan tetap dipertahankan.';
-  if(!confirm('KONFIRMASI RESET\n\n'+message+'\n\nBackup privat sudah diverifikasi. Lanjutkan?'))return;
+  const message=archiveChoice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif akan diakhiri.':'Seluruh riwayat aktivitas dan periode lama dihapus permanen.';
+  if(!confirm('MODE UJI COBA — RESET RIWAYAT\\n\\n'+message+'\\n\\nData siswa, akun, konfigurasi habit, dan pengaturan aplikasi tetap dipertahankan. Lanjutkan?'))return;
   const btn=document.getElementById('bsPeriodResetBtn');if(btn){btn.disabled=true;btn.textContent='MEMPROSES RESET…';}
-  google.script.run.withSuccessHandler(r=>{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE';}alert(r&&r.message||'');if(r&&r.status==='success'){bsPeriodReportKey='';confirmBox.checked=false;const st=document.getElementById('bsPeriodReportState');if(st)st.textContent='Reset berhasil. Backup tetap tersimpan di penyimpanan privat.';bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE';}alert(e.message||e);}).resetMonitoringPeriodHistory({reportKey:bsPeriodReportKey,archiveChoice});
+  try{const r=await window.BeeSmartGasCompat.call('resetMonitoringPeriodHistory',{archiveChoice});alert(r&&r.message||'');if(r&&r.status==='success'){confirmBox.checked=false;const state=document.getElementById('bsPeriodReportState');if(state)state.textContent='Reset uji coba berhasil.';bsLoadPeriods();fetchGuruDashboardData();}}
+  catch(e){alert(e.message||e);}
+  finally{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE (MODE UJI COBA)';}}
 }
 
 function bsExportPeriod(periodId){google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return alert(r?.message||'Ekspor periode gagal.');if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else window.open(r.downloadUrl||r.url,'_blank');}).withFailureHandler(e=>alert(e.message||e)).exportMonitoringBackupExcel(bsAdminToken_(),periodId);}
 function bsExportBackup(b){bsExportAllPeriodReport(b);}
-function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backup Excel di server terlebih dahulu.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama dipertahankan dan dapat dilihat kembali.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';bsPeriodReportKey='';document.getElementById('bsResetConfirm').checked=false;const legacyReset=document.getElementById('bsResetConfirmBtn');if(legacyReset){legacyReset.disabled=true;legacyReset.textContent='RESET TERKUNCI — BUAT BACKUP TERVERIFIKASI';legacyReset.classList.add('opacity-50','cursor-not-allowed');}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),reportKey:bsBackupFileId,archiveChoice:choice});}
+async function bsRunReset(){
+  if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');
+  const choice=document.getElementById('bsArchiveChoice').value;
+  const msg=choice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif diakhiri.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';
+  if(!confirm('MODE UJI COBA: '+msg+' Data siswa, akun, konfigurasi habit, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;
+  const btn=document.getElementById('bsResetConfirmBtn');if(btn){btn.disabled=true;btn.textContent='MEMPROSES RESET…';}
+  try{const r=await window.BeeSmartGasCompat.call('resetAllMonitoringData',{archiveChoice:choice});alert(r.message||'');if(r.status==='success'){document.getElementById('bsResetConfirm').checked=false;bsLoadPeriods();fetchGuruDashboardData();}}
+  catch(e){alert(e.message||e);}
+  finally{if(btn){btn.disabled=false;btn.textContent='RESET DATA AKTIVITAS (MODE UJI COBA)';}}
+}
 
 </script>
 
