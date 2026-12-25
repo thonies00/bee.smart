@@ -1,11 +1,13 @@
 /* BeeSmart Tahap 71 — uji pengambilan app-icon tanpa cache lama */
-const CACHE_NAME = 'beesmart-central-logo-v71-icon-network-first';
+const CACHE_NAME = 'beesmart-final-splash-icons-v73';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './beesmart-logo.png',
-  './app-icon.png'
+  './app-icon.png',
+  './app-icon-hd.png',
+  './pwa-icon-192.png'
 ];
 
 self.addEventListener('install', event => {
