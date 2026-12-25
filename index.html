@@ -18,7 +18,7 @@
   
   <link rel="manifest" href="/manifest.webmanifest" id="beeSmartManifestLink">
   <link rel="icon" type="image/png" href="/beesmart-logo.png" id="beeSmartFavicon">
-  <link rel="apple-touch-icon" href="/pwa-icon-512.png" id="beeSmartAppleIcon">
+  <link rel="apple-touch-icon" href="/app-icon.png" id="beeSmartAppleIcon">
   <script>
     (function(){
       // Android memakai ikon khusus instalasi HP; desktop memakai identitas utama BeeSmart.
@@ -947,14 +947,7 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
         <!-- LOGO SMART-7 -->
         <div class="smart7-logo-frame logo-pending relative flex items-center justify-center w-8 h-8 md:w-10 md:h-10 shrink-0">
           <img id="appHeaderLogo" class="hidden smart7-logo-image absolute inset-0 z-20" alt="" aria-hidden="true">
-          <svg class="smart7-logo-burst absolute inset-0 w-full h-full text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)] animate-[spin_15s_linear_infinite]" viewBox="0 0 100 100" fill="currentColor">
-            <polygon points="50,0 55.18,30.68 75,6.7 64.14,35.86 93.3,25 69.32,44.82 100,50 69.32,55.18 93.3,75 64.14,64.14 75,93.3 55.18,69.32 50,100 44.82,69.32 25,93.3 35.86,64.14 6.7,75 30.68,55.18 0,50 30.68,44.82 6.7,25 35.86,35.86 25,6.7 44.82,30.68" />
-          </svg>
-          <div class="smart7-logo-core relative z-10 bg-slate-900 rounded-full w-4 h-4 md:w-5 md:h-5 flex items-center justify-center shadow-[inset_0_0_8px_rgba(0,0,0,0.8)] border-[1.5px] border-yellow-500/80">
-            <svg class="w-3 h-3 text-emerald-400 drop-shadow-[0_0_4px_rgba(52,211,153,1)]" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-            </svg>
-          </div>
+          <!-- Header menggunakan aset logo BeeSmart saja; tanpa burst, centang tambahan, atau glow. -->
         </div>
         
         <!-- TEKS JUDUL SMART-7 DAN SUBJUDUL -->
@@ -5235,14 +5228,7 @@ function loadSpecificChartOrtu() {
     <!-- LOGO LOGIN (SINKRON DENGAN LOGO UTAMA SMART-7) -->
     <div class="smart7-login-logo-frame logo-pending mx-auto mb-4 flex items-center justify-center relative">
       <img id="loginLogoImage" class="hidden smart7-logo-image absolute inset-0 z-20 p-1" alt="" aria-hidden="true">
-      <svg class="absolute inset-0 w-full h-full text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)] animate-[spin_15s_linear_infinite] scale-110" viewBox="0 0 100 100" fill="currentColor">
-        <polygon points="50,0 55.18,30.68 75,6.7 64.14,35.86 93.3,25 69.32,44.82 100,50 69.32,55.18 93.3,75 64.14,64.14 75,93.3 55.18,69.32 50,100 44.82,69.32 25,93.3 35.86,64.14 6.7,75 30.68,55.18 0,50 30.68,44.82 6.7,25 35.86,35.86 25,6.7 44.82,30.68" />
-      </svg>
-      <div class="relative z-10 bg-slate-900 rounded-full w-8 h-8 flex items-center justify-center shadow-[inset_0_0_8px_rgba(0,0,0,0.8)] border-2 border-yellow-500/80">
-        <svg class="w-5 h-5 text-emerald-400 drop-shadow-[0_0_4px_rgba(52,211,153,1)]" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-        </svg>
-      </div>
+      <!-- Logo login hanya memakai aset master beesmart-logo.png; tanpa burst, centang, glow, atau dekorasi SVG. -->
     </div>
     
     <h2 class="text-2xl font-black text-white tracking-tight">Login Portal</h2>

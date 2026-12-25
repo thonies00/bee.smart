@@ -1,8 +1,8 @@
 # BeeSmart Tahap 56 — Ikon PWA Utuh
 
 - Sumber gambar: `beesmart-logo.png` (383 × 383 px, RGBA), dipertahankan tanpa perubahan.
-- `pwa-icon-512.png` dibuat dari seluruh kanvas sumber dengan penskalaan seragam 383 → 512 px; tidak ada crop, tidak ada pemotongan ruang transparan, dan latar transparan dikompositkan ke hitam.
-- Seluruh kebutuhan ikon PWA, instalasi, dan splash menggunakan langsung `pwa-icon-512.png`; tidak ada varian 192 px.
+- `app-icon.png` dibuat dari seluruh kanvas sumber dengan penskalaan seragam 383 → 512 px; tidak ada crop, tidak ada pemotongan ruang transparan, dan latar transparan dikompositkan ke hitam.
+- Seluruh kebutuhan ikon PWA, instalasi, dan splash menggunakan langsung `app-icon.png`; tidak ada varian 192 px.
 - Android manifest hanya mendeklarasikan ikon dengan purpose `any`; tidak mendeklarasikan `maskable` agar sistem tidak diminta melakukan pemotongan ke safe-zone maskable.
 - `beesmart-logo.png` untuk logo di dalam aplikasi dan desktop tetap tidak diubah.
 - `background_color` splash Android tetap hitam. Cache service worker dinaikkan agar ikon baru diambil.
