@@ -1,22 +1,14 @@
 {
-  "id": "/",
-  "name": "BeeSmart - Be Consistent, Be Better!",
+  "name": "BeeSmart",
   "short_name": "BeeSmart",
-  "description": "Sistem Mandiri Anak Rajin dan Takwa",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait-primary",
   "background_color": "#000000",
-  "theme_color": "#087b53",
-  "prefer_related_applications": false,
+  "theme_color": "#05301f",
   "icons": [
     {
-      "src": "/app-icon.png",
+      "src": "./app-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
