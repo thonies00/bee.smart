@@ -576,7 +576,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
   <script src="beesmart-student-read.js?v=54"></script>
   <script src="beesmart-teacher-read.js?v=52"></script>
   <script src="beesmart-public-read.js?v=50"></script>
-  <script src="beesmart-gas-compat.js?v=54"></script>
+  <script src="beesmart-gas-compat.js?v=55"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -3903,7 +3903,26 @@ function openAdminModule(key){
   if(key==='tema'||key==='periode'){
     const id=key==='tema'?'panel_guru_tema':'panel_guru_periode';
     const panel=document.getElementById(id);
-    if(panel){panel.classList.remove('hidden');mount.appendChild(panel);if(key==='periode')bsLoadPeriods();}
+    if(panel){
+      mount.replaceChildren();
+      panel.classList.remove('hidden');
+      mount.appendChild(panel);
+      if(key==='tema'){
+        const loadTheme=()=>google.script.run.withSuccessHandler(settings=>{
+          const s=settings||{};
+          const mode=document.getElementById('settingModeTema');
+          const color=document.getElementById('settingColorHex');
+          const picker=document.getElementById('settingColorPicker');
+          if(mode&&s.themeMode)mode.value=s.themeMode;
+          if(color&&s.themeColor)color.value=s.themeColor;
+          if(picker&&s.themeColor)picker.value=s.themeColor;
+          const logo=document.getElementById('settingLogoUrl');if(logo&&s.logoUrl)logo.value=s.logoUrl;
+          const preview=document.getElementById('settingLogoPreview');if(preview&&s.logoUrl)preview.src=s.logoUrl;
+        }).withFailureHandler(err=>console.warn('Gagal memuat pengaturan tema:',err)).getAppSettings();
+        loadTheme();
+      }
+      if(key==='periode')bsLoadPeriods();
+    }
     else mount.textContent='Panel pengaturan tidak ditemukan.';
     return;
   }
@@ -3996,7 +4015,8 @@ function openAdminModule(key){
         <label class="mt-3 block text-xs font-bold">ID habit<input id="adminHabitId" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="HABIT_12"></label>
         <label class="mt-3 block text-xs font-bold">Nama habit<input id="adminHabitLabel" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Nama habit"></label>
         <div class="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-          <label class="block text-sm font-bold text-slate-800">Kelompok opsi jawaban<select id="adminHabitGenderGroup" onchange="renderAdminHabitOptionRows()" class="mt-2 w-full rounded-lg border border-emerald-200 bg-white p-3"><option value="UMUM">UMUM — tampil untuk semua siswa</option><option value="PUTRA">PUTRA — khusus siswa putra</option><option value="PUTRI">PUTRI — khusus siswa putri</option></select></label>
+          <h5 class="text-sm font-bold text-slate-800">Daftar jawaban dan skor</h5>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Tambahkan sebanyak apa pun pilihan jawaban. Tanpa kode = semua siswa. Awali dengan <b>P:</b> untuk putri atau <b>L:</b> untuk putra. Contoh: Ya (10), Tidak (0), Telat (5), P: Tidak karena haid (10).</p>
           <div id="adminHabitOptionRows" class="mt-3 space-y-2"></div>
           <button type="button" onclick="addAdminHabitOption()" class="mt-3 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-bold text-emerald-800">+ Tambah opsi jawaban</button>
         </div>
@@ -7333,7 +7353,7 @@ async function loadAdminHabitList(){
     host.innerHTML=(rows||[]).map(h=>'<article class="flex flex-col gap-3 rounded-xl border border-emerald-100 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"><div><b class="text-slate-800">'+escapeHtmlGuru(h.label||h.id)+'</b><p class="text-xs text-slate-500">'+escapeHtmlGuru(h.id)+' · '+(h.isActive===false?'Nonaktif':'Aktif')+'</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="editAdminHabit('+JSON.stringify(h.id).replace(/</g,'\\u003c')+')" class="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-bold">Edit</button><button type="button" onclick="toggleAdminHabit('+JSON.stringify(h.id)+','+(h.isActive===false?'true':'false')+')" class="rounded-lg border border-amber-300 px-3 py-2 text-xs font-bold">'+(h.isActive===false?'Aktifkan':'Nonaktifkan')+'</button><button type="button" onclick="deleteAdminHabit('+JSON.stringify(h.id)+')" class="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-700">Hapus</button></div></article>').join('')||'<p class="text-sm text-slate-500">Belum ada habit.</p>';
   }catch(e){host.innerHTML='<p class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">Gagal memuat daftar habit: '+escapeHtmlGuru(e.message||String(e))+'</p>';}
 }
-let adminHabitEditingOptions={UMUM:[],PUTRA:[],PUTRI:[]};
+let adminHabitEditingOptions=[];
 function openAdminHabitEditor(row){
   const box=document.getElementById('adminHabitEditor');if(!box)return;
   document.getElementById('adminHabitEditorTitle').textContent=row?'Edit konfigurasi habit':'Tambah habit baru';
@@ -7342,34 +7362,39 @@ function openAdminHabitEditor(row){
   document.getElementById('adminHabitId').disabled=!!row;
   document.getElementById('adminHabitLabel').value=row?row.label:'';
   const source=row&&row.genderOptions||{};
-  adminHabitEditingOptions={
-    UMUM:Array.isArray(source.UMUM)?source.UMUM.map(x=>({...x})):[],
-    PUTRA:Array.isArray(source.PUTRA)?source.PUTRA.map(x=>({...x})):[],
-    PUTRI:Array.isArray(source.PUTRI)?source.PUTRI.map(x=>({...x})):[]
-  };
-  document.getElementById('adminHabitGenderGroup').value='UMUM';
+  adminHabitEditingOptions=[
+    ...(Array.isArray(source.UMUM)?source.UMUM.map(x=>({label:String(x.label||''),score:Number(x.score||0)})):[]),
+    ...(Array.isArray(source.PUTRA)?source.PUTRA.map(x=>({label:'L: '+String(x.label||''),score:Number(x.score||0)})):[]),
+    ...(Array.isArray(source.PUTRI)?source.PUTRI.map(x=>({label:'P: '+String(x.label||''),score:Number(x.score||0)})):[])
+  ];
   renderAdminHabitOptionRows();
   box.classList.remove('hidden');box.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function renderAdminHabitOptionRows(){
-  const group=document.getElementById('adminHabitGenderGroup')?.value||'UMUM';
   const host=document.getElementById('adminHabitOptionRows');if(!host)return;
-  const rows=adminHabitEditingOptions[group]||[];
-  host.innerHTML=rows.map((o,i)=>'<div class="grid grid-cols-[minmax(0,1fr)_90px_42px] gap-2 items-center rounded-lg bg-white p-2 border border-emerald-100"><label class="min-w-0 text-[11px] font-bold text-slate-600">Jawaban<input data-option-label="'+i+'" value="'+escapeHtmlGuru(o.label||'')+'" oninput="updateAdminHabitOption('+i+',\'label\',this.value)" class="mt-1 w-full rounded-md border border-slate-200 p-2 text-sm text-slate-900" placeholder="Teks jawaban"></label><label class="text-[11px] font-bold text-slate-600">Skor<input type="number" step="any" data-option-score="'+i+'" value="'+Number(o.score||0)+'" oninput="updateAdminHabitOption('+i+',\'score\',this.value)" class="mt-1 w-full rounded-md border border-slate-200 p-2 text-sm text-slate-900"></label><button type="button" onclick="removeAdminHabitOption('+i+')" aria-label="Hapus opsi" class="mt-4 rounded-md border border-rose-200 p-2 text-rose-700">×</button></div>').join('')||'<p class="rounded-lg bg-white p-3 text-xs text-slate-500">Belum ada opsi untuk kelompok ini. Tambahkan opsi jawaban di bawah.</p>';
+  host.innerHTML=adminHabitEditingOptions.map((o,i)=>'<div class="grid grid-cols-[minmax(0,1fr)_90px_42px] gap-2 items-center rounded-lg bg-white p-2 border border-emerald-100"><label class="min-w-0 text-[11px] font-bold text-slate-600">Jawaban / kode gender<input data-option-label="'+i+'" value="'+escapeHtmlGuru(o.label||'')+'" oninput="updateAdminHabitOption('+i+',\'label\',this.value)" class="mt-1 w-full rounded-md border border-slate-200 p-2 text-sm text-slate-900" placeholder="Contoh: P: Tidak karena haid"></label><label class="text-[11px] font-bold text-slate-600">Skor<input type="number" step="any" data-option-score="'+i+'" value="'+Number(o.score||0)+'" oninput="updateAdminHabitOption('+i+',\'score\',this.value)" class="mt-1 w-full rounded-md border border-slate-200 p-2 text-sm text-slate-900"></label><button type="button" onclick="removeAdminHabitOption('+i+')" aria-label="Hapus opsi" class="mt-4 rounded-md border border-rose-200 p-2 text-rose-700">×</button></div>').join('')||'<p class="rounded-lg bg-white p-3 text-xs text-slate-500">Belum ada pilihan jawaban. Tekan Tambah opsi jawaban.</p>';
 }
 function updateAdminHabitOption(index,key,value){
-  const group=document.getElementById('adminHabitGenderGroup').value;
-  const row=adminHabitEditingOptions[group][index];if(!row)return;
-  row[key]=key==='score'?Number(value):value;
+  const row=adminHabitEditingOptions[index];if(!row)return;
+  row[key]=key==='score'?(value===''?'':Number(value)):value;
 }
-function addAdminHabitOption(){
-  const group=document.getElementById('adminHabitGenderGroup').value;
-  adminHabitEditingOptions[group].push({label:'',score:0});
-  renderAdminHabitOptionRows();
-}
-function removeAdminHabitOption(index){
-  const group=document.getElementById('adminHabitGenderGroup').value;
-  adminHabitEditingOptions[group].splice(index,1);renderAdminHabitOptionRows();
+function addAdminHabitOption(){adminHabitEditingOptions.push({label:'',score:0});renderAdminHabitOptionRows();}
+function removeAdminHabitOption(index){adminHabitEditingOptions.splice(index,1);renderAdminHabitOptionRows();}
+function parseCodedHabitOptions(rows){
+  const out={UMUM:[],PUTRA:[],PUTRI:[]};
+  rows.forEach((o,i)=>{
+    const raw=String(o.label||'').trim(),score=Number(o.score);
+    if(!raw||String(o.score).trim()===''||!Number.isFinite(score))throw new Error('Jawaban dan skor pada baris '+(i+1)+' harus lengkap.');
+    const match=raw.match(/^([PL])\s*:\s*(.+)$/i);
+    const group=match?(match[1].toUpperCase()==='P'?'PUTRI':'PUTRA'):'UMUM';
+    const label=match?match[2].trim():raw;
+    if(!label)throw new Error('Teks jawaban kosong pada baris '+(i+1)+'.');
+    if(out[group].some(x=>x.label.toLocaleLowerCase()===label.toLocaleLowerCase()))throw new Error('Jawaban "'+label+'" terduplikasi untuk kelompok '+group+'.');
+    out[group].push({label,score});
+  });
+  if(!out.UMUM.length&&!out.PUTRA.length)throw new Error('Belum ada opsi untuk siswa putra. Tambahkan jawaban umum atau awali opsi dengan P:/L:.');
+  if(!out.UMUM.length&&!out.PUTRI.length)throw new Error('Belum ada opsi untuk siswa putri. Tambahkan jawaban umum atau awali opsi dengan P:/L:.');
+  return out;
 }
 function closeAdminHabitEditor(){document.getElementById('adminHabitEditor')?.classList.add('hidden');}
 async function editAdminHabit(id){
@@ -7378,22 +7403,18 @@ async function editAdminHabit(id){
 }
 async function saveAdminHabitEditor(){
   const id=document.getElementById('adminHabitId').value.trim(),label=document.getElementById('adminHabitLabel').value.trim();
-  const options=adminHabitEditingOptions;
   if(!id||!label)return alert('ID dan nama habit wajib diisi.');
-  for(const group of ['UMUM','PUTRA','PUTRI']){
-    for(const option of options[group]){
-      if(!String(option.label||'').trim()||!Number.isFinite(Number(option.score)))return alert('Lengkapi teks jawaban dan skor setiap opsi.');
-    }
-  }
-  if(!(options.UMUM.length||options.PUTRA.length)||!(options.UMUM.length||options.PUTRI.length))return alert('Pastikan siswa PUTRA dan PUTRI masing-masing memiliki setidaknya satu opsi jawaban (UMUM atau khusus gender).');
+  let options;
+  try{options=parseCodedHabitOptions(adminHabitEditingOptions);}catch(e){return alert(e.message||e);}
   const editId=document.getElementById('adminHabitEditId').value;
+  const saveBtn=document.querySelector('#adminHabitEditor button[onclick="saveAdminHabitEditor()"]');
+  if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Menyimpan…';}
   try{
-    if(editId){
-      await window.BeeSmartGasCompat.call('updateHabitLabel',{habitId:editId,label});
-      await window.BeeSmartGasCompat.call('saveHabitGenderOptions',{habitId:editId,options});
-    }else await window.BeeSmartGasCompat.call('createHabitConfig',{habitId:id,label,options});
+    if(editId)await window.BeeSmartGasCompat.call('updateHabitConfig',{habitId:editId,label,options});
+    else await window.BeeSmartGasCompat.call('createHabitConfig',{habitId:id,label,options});
     closeAdminHabitEditor();await loadAdminHabitList();alert('Konfigurasi habit berhasil disimpan.');
   }catch(e){alert('Gagal menyimpan habit: '+(e.message||e));}
+  finally{if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='Simpan habit';}}
 }
 async function toggleAdminHabit(id,isActive){
   if(!confirm((isActive?'Aktifkan':'Nonaktifkan')+' habit '+id+'?'))return;
@@ -7405,29 +7426,47 @@ async function deleteAdminHabit(id){
   await toggleAdminHabit(id,false);
 }
 async function exportAdminHabits(){
-  try{const rows=await window.BeeSmartGasCompat.call('getAdminHabitConfig');const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BeeSmart_Konfigurasi_Habit.json';a.click();URL.revokeObjectURL(url);}
-  catch(e){alert(e.message||e);}
+  try{
+    const rows=await window.BeeSmartGasCompat.call('getAdminHabitConfig');
+    const jsonBlob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}),url=URL.createObjectURL(jsonBlob),a=document.createElement('a');
+    a.href=url;a.download='BeeSmart_Konfigurasi_Habit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if(typeof XLSX==='undefined')return;
+    const data=[['ID Habit','Nama Habit','Jawaban (kode opsional)','Skor','Aktif']];
+    (rows||[]).forEach(h=>{
+      const g=h.genderOptions||{};
+      (g.UMUM||[]).forEach(o=>data.push([h.id,h.label,o.label,Number(o.score||0),h.isActive===false?'TIDAK':'YA']));
+      (g.PUTRA||[]).forEach(o=>data.push([h.id,h.label,'L: '+o.label,Number(o.score||0),h.isActive===false?'TIDAK':'YA']));
+      (g.PUTRI||[]).forEach(o=>data.push([h.id,h.label,'P: '+o.label,Number(o.score||0),h.isActive===false?'TIDAK':'YA']));
+    });
+    const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=[{wch:22},{wch:30},{wch:38},{wch:12},{wch:12}];ws['!autofilter']={ref:'A1:E'+Math.max(1,data.length)};
+    const guide=XLSX.utils.aoa_to_sheet([['PETUNJUK EKSPOR KONFIGURASI HABIT'],['Satu baris mewakili satu opsi jawaban. Satu habit boleh memiliki 2, 3, 4, atau lebih banyak jawaban.'],['Tanpa kode = berlaku untuk semua siswa.'],['Awali jawaban dengan P: untuk khusus putri. Contoh: P: Tidak karena haid.'],['Awali jawaban dengan L: untuk khusus putra. Contoh: L: Contoh jawaban putra.'],['Skor ditulis pada kolom Skor di baris yang sama dengan jawaban.'],['Semua siswa tetap wajib menjawab habit aktif. Skor tidak memengaruhi streak.']]);guide['!cols']=[{wch:115}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data Habit');XLSX.utils.book_append_sheet(wb,guide,'Petunjuk');XLSX.writeFile(wb,'BeeSmart_Konfigurasi_Habit.xlsx');
+  }catch(e){alert(e.message||e);}
 }
 function downloadAdminHabitTemplate(){
   if(typeof XLSX==='undefined')return alert('Pustaka Excel belum termuat. Muat ulang halaman.');
   const rows=[
-    ['ID Habit','Nama Habit','Kelompok Gender','Label Jawaban','Skor','Aktif'],
-    ['HABIT_CONTOH','Contoh habit','UMUM','Sudah',10,'YA'],
-    ['HABIT_CONTOH','Contoh habit','UMUM','Belum',0,'YA'],
-    ['HABIT_CONTOH','Contoh habit','PUTRI','Berhalangan',10,'YA']
+    ['ID Habit','Nama Habit','Jawaban (kode opsional)','Skor','Aktif'],
+    ['HABIT_CONTOH','Shalat tepat waktu','Ya',10,'YA'],
+    ['HABIT_CONTOH','Shalat tepat waktu','Tidak',0,'YA'],
+    ['HABIT_CONTOH','Shalat tepat waktu','Telat',5,'YA'],
+    ['HABIT_CONTOH','Shalat tepat waktu','P: Tidak karena haid',10,'YA'],
+    ['HABIT_CONTOH','Shalat tepat waktu','L: Contoh opsi khusus putra',8,'YA']
   ];
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:22},{wch:30},{wch:20},{wch:28},{wch:12},{wch:12}];ws['!autofilter']={ref:'A1:F4'};
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:22},{wch:30},{wch:40},{wch:12},{wch:12}];ws['!autofilter']={ref:'A1:E6'};
   const guide=XLSX.utils.aoa_to_sheet([
     ['PETUNJUK IMPOR KONFIGURASI HABIT BEESMART'],
-    ['1. Satu baris mewakili satu opsi jawaban. Satu habit dapat memiliki banyak baris.'],
-    ['2. ID Habit harus sama untuk semua opsi dari habit yang sama dan harus unik dari habit yang sudah ada.'],
-    ['3. Kelompok Gender hanya UMUM, PUTRA, atau PUTRI. UMUM tampil untuk semua siswa. PUTRA/PUTRI hanya tampil untuk gender terkait.'],
-    ['4. Setiap siswa tetap wajib menjawab setiap habit aktif. Perbedaan opsi gender tidak mengubah kewajiban menjawab.'],
-    ['5. Skor hanya digunakan untuk penilaian. Skor tidak menentukan streak; streak ditentukan oleh kelengkapan jawaban.'],
-    ['6. Skor boleh 0 atau angka lain. Nilai 0 tetap merupakan jawaban yang sudah diisi.'],
-    ['7. Aktif isi YA atau TIDAK. Untuk semua baris dengan ID yang sama, gunakan status yang sama.'],
-    ['8. Hapus semua baris contoh sebelum impor. Jangan mengubah nama header pada baris pertama.'],
-    ['9. Impor menambahkan habit baru. ID yang sudah terdaftar akan dilewati, tidak menimpa konfigurasi lama.']
+    ['Satu baris = satu pilihan jawaban. Satu habit boleh mempunyai sebanyak apa pun pilihan jawaban. Contoh di Data Habit memiliki lima pilihan.'],
+    ['Baris-baris yang memiliki ID Habit sama akan digabung menjadi satu soal/habit.'],
+    ['Tanpa kode gender: jawaban berlaku untuk semua siswa, baik putra maupun putri. Contoh: Ya, Tidak, Telat.'],
+    ['Kode P: di awal jawaban: hanya ditampilkan kepada siswa PUTRI. Contoh: P: Tidak karena haid.'],
+    ['Kode L: di awal jawaban: hanya ditampilkan kepada siswa PUTRA. Contoh: L: Opsi khusus putra.'],
+    ['Kolom Skor berada pada baris yang sama dengan jawaban. Skor boleh 0 atau angka lain.'],
+    ['Setiap siswa tetap wajib memilih satu jawaban untuk setiap habit aktif. Opsi khusus gender tidak membuat habit menjadi opsional.'],
+    ['Skor hanya untuk penilaian dan rekap. Skor TIDAK memengaruhi streak. Streak dihitung dari kelengkapan jawaban.'],
+    ['ID Habit harus unik dan sama pada seluruh baris pilihan dari satu habit. ID yang sudah ada akan dilewati saat impor.'],
+    ['Hapus baris contoh sebelum mengimpor data sekolah. Jangan ubah judul kolom baris pertama.'],
+    ['Kolom Aktif isi YA atau TIDAK dan harus konsisten pada seluruh baris dengan ID Habit yang sama.']
   ]);guide['!cols']=[{wch:125}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data Habit');XLSX.utils.book_append_sheet(wb,guide,'Petunjuk');XLSX.writeFile(wb,'Template_Impor_Konfigurasi_Habit_BeeSmart.xlsx');
 }
@@ -7436,38 +7475,51 @@ async function previewAdminHabitImport(event){
   const state=document.getElementById('adminHabitImportState');
   try{
     if(typeof XLSX==='undefined')throw new Error('Pustaka Excel belum termuat.');
-    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-    const ws=wb.Sheets['Data Habit']||wb.Sheets[wb.SheetNames[0]];
-    const rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});
-    if(!rows.length)throw new Error('Sheet Data Habit kosong.');
-    const norm=s=>String(s||'').toLowerCase().replace(/[ _-]+/g,'').trim();
-    const head=Object.keys(rows[0]);const find=(...names)=>names.map(norm).map(n=>head.find(k=>norm(k)===n)).find(Boolean);
-    const keys={id:find('ID Habit'),label:find('Nama Habit'),gender:find('Kelompok Gender'),answer:find('Label Jawaban'),score:find('Skor'),active:find('Aktif')};
-    if(Object.values(keys).some(x=>!x))throw new Error('Header tidak sesuai. Unduh dan gunakan template impor BeeSmart.');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Data Habit']||wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});if(!rows.length)throw new Error('Sheet Data Habit kosong.');
+    const norm=s=>String(s||'').toLowerCase().replace(/[ _-]+/g,'').trim(),head=Object.keys(rows[0]);
+    const find=(...names)=>names.map(norm).map(n=>head.find(k=>norm(k)===n)).find(Boolean);
+    const keys={id:find('ID Habit'),label:find('Nama Habit'),answer:find('Jawaban (kode opsional)','Label Jawaban'),score:find('Skor'),active:find('Aktif'),legacyGender:find('Kelompok Gender')};
+    if(!keys.id||!keys.label||!keys.answer||!keys.score||!keys.active)throw new Error('Header tidak sesuai. Unduh template terbaru BeeSmart.');
     const grouped=new Map();
     rows.forEach((r,i)=>{
-      const id=String(r[keys.id]||'').trim(),label=String(r[keys.label]||'').trim(),gender=String(r[keys.gender]||'').trim().toUpperCase(),answer=String(r[keys.answer]||'').trim(),score=Number(r[keys.score]),active=String(r[keys.active]||'YA').trim().toUpperCase();
-      if(!id&&!label&&!gender&&!answer)return;
-      if(!id||!label||!['UMUM','PUTRA','PUTRI'].includes(gender)||!answer||!Number.isFinite(score)||!['YA','TIDAK','YES','NO','TRUE','FALSE','1','0'].includes(active))throw new Error('Baris '+(i+2)+' tidak valid. Periksa ID, nama, kelompok gender, label, skor, dan status aktif.');
-      if(!grouped.has(id))grouped.set(id,{id,label,options:{UMUM:[],PUTRA:[],PUTRI:[]},active:!['TIDAK','NO','FALSE','0'].includes(active)});
-      const item=grouped.get(id);if(item.label!==label||item.active!==(!['TIDAK','NO','FALSE','0'].includes(active)))throw new Error('Nama atau status aktif berbeda untuk ID '+id+'.');
-      item.options[gender].push({label:answer,score});
+      const id=String(r[keys.id]||'').trim(),label=String(r[keys.label]||'').trim(),answer=String(r[keys.answer]||'').trim(),scoreText=String(r[keys.score]??'').trim(),score=Number(scoreText),active=String(r[keys.active]||'YA').trim().toUpperCase();
+      if(!id&&!label&&!answer&&!scoreText)return;
+      if(!id||!label||!answer||!scoreText||!Number.isFinite(score)||!['YA','TIDAK','YES','NO','TRUE','FALSE','1','0'].includes(active))throw new Error('Baris '+(i+2)+' tidak valid. Periksa ID, nama, jawaban, skor, dan status aktif.');
+      const flag=!['TIDAK','NO','FALSE','0'].includes(active);
+      if(!grouped.has(id))grouped.set(id,{id,label,rawOptions:[],active:flag});
+      const item=grouped.get(id);if(item.label!==label||item.active!==flag)throw new Error('Nama atau status aktif berbeda untuk ID '+id+'.');
+      // Support old workbook format (Kelompok Gender column) as well as new P:/L: prefix.
+      let coded=answer;
+      if(keys.legacyGender){
+        const legacy=String(r[keys.legacyGender]||'UMUM').trim().toUpperCase();
+        if(!['UMUM','PUTRA','PUTRI'].includes(legacy))throw new Error('Kelompok gender tidak valid pada baris '+(i+2)+'.');
+        coded=legacy==='PUTRI'?'P: '+answer:legacy==='PUTRA'?'L: '+answer:answer;
+      }
+      item.rawOptions.push({label:coded,score});
     });
-    const existing=await window.BeeSmartGasCompat.call('getAdminHabitConfig');const ids=new Set((existing||[]).map(x=>String(x.id)));
-    const fresh=[...grouped.values()].filter(x=>!ids.has(x.id));
-    if(!fresh.length)throw new Error('Semua ID habit dalam file sudah terdaftar. Tidak ada perubahan.');
-    for(const item of fresh){
-      if(!(item.options.UMUM.length||item.options.PUTRA.length)||!(item.options.UMUM.length||item.options.PUTRI.length))throw new Error('Habit '+item.id+' belum memiliki opsi untuk semua kelompok gender.');
+    if(!grouped.size)throw new Error('Tidak ada data habit yang dapat diimpor.');
+    const fresh=[];
+    for(const item of grouped.values()){
+      item.options=parseCodedHabitOptions(item.rawOptions);
+      fresh.push(item);
     }
-    if(!confirm('Ditemukan '+fresh.length+' habit baru. Impor sekarang? ID yang sudah ada akan dilewati.'))return;
+    const existing=await window.BeeSmartGasCompat.call('getAdminHabitConfig'),ids=new Set((existing||[]).map(x=>String(x.id)));
+    const toAdd=fresh.filter(x=>!ids.has(x.id));if(!toAdd.length)throw new Error('Semua ID habit dalam file sudah terdaftar. Tidak ada perubahan.');
+    if(!confirm('Ditemukan '+toAdd.length+' habit baru dengan total '+toAdd.reduce((n,x)=>n+x.rawOptions.length,0)+' pilihan jawaban. Impor sekarang? ID yang sudah ada akan dilewati.'))return;
     let added=0,failed=[];
-    for(const item of fresh){try{await window.BeeSmartGasCompat.call('createHabitConfig',{habitId:item.id,label:item.label,options:item.options});if(!item.active)await window.BeeSmartGasCompat.call('setHabitActive',{habitId:item.id,isActive:false});added++;}catch(e){failed.push(item.id+': '+(e.message||e));}}
-    state.textContent='Impor selesai. Ditambahkan: '+added+'. Dilewati karena ID sudah ada: '+(grouped.size-fresh.length)+'. Gagal: '+failed.length+(failed.length?' — '+failed.join('; '):'');
+    for(const item of toAdd){
+      try{
+        await window.BeeSmartGasCompat.call('createHabitConfig',{habitId:item.id,label:item.label,options:item.options});
+        if(!item.active)await window.BeeSmartGasCompat.call('setHabitActive',{habitId:item.id,isActive:false});
+        added++;
+      }catch(e){failed.push(item.id+': '+(e.message||e));}
+    }
+    state.textContent='Impor selesai. Habit ditambahkan: '+added+'. Dilewati karena ID sudah ada: '+(fresh.length-toAdd.length)+'. Gagal: '+failed.length+(failed.length?' — '+failed.join('; '):'');
     await loadAdminHabitList();
   }catch(e){state.textContent='Impor gagal: '+(e.message||e);}
   finally{event.target.value='';}
 }
-
 function adminPromoteButton(c){
   if(!c||!c.is_active)return '';
   const id=String(c.id||'').replace(/[^a-zA-Z0-9-]/g,'');

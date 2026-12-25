@@ -1,0 +1,11 @@
+# QA
+- Semua file JavaScript eksternal: lulus `node --check`.
+- Semua blok JavaScript inline index.html, Siswa.html, WaliKelas.html: lulus `node --check`.
+- Tidak ada lagi deklarasi ganda `adminHabitEditingOptions`.
+- Theme module clears loading placeholder before mounting the theme panel.
+- Theme module fetches saved settings when opened.
+- Habit editor supports arbitrary number of options, with optional P:/L: prefix.
+- XLSX template shows 5 options for one habit and explanatory Petunjuk sheet.
+- XLSX importer supports coded format and previous legacy Gender Group column.
+- XLSX and JSON export available.
+- Not tested against live Supabase/Vercel; deployment and runtime RPC behavior still require verification.
