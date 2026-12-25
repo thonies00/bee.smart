@@ -4022,7 +4022,7 @@ function openAdminModule(key){
         </div>
         <p class="mt-3 rounded-lg bg-sky-50 p-3 text-xs leading-relaxed text-sky-900">Setiap habit tetap wajib dijawab oleh semua siswa. Skor hanya untuk penilaian; skor tidak menentukan streak. Streak ditentukan oleh kelengkapan jawaban, bukan besar nilai.</p>
         <div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="saveAdminHabitEditor()" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">Simpan habit</button><button type="button" onclick="closeAdminHabitEditor()" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Batal</button></div>
-      </div><p id="adminHabitImportState" class="mt-3 text-xs text-slate-600"></p>
+      </div><p id="adminHabitImportState" role="status" aria-live="polite" class="mt-3 rounded-lg p-2 text-sm font-semibold text-slate-700"></p>
     </section>`;
     loadAdminHabitList();
   }
@@ -4126,8 +4126,13 @@ function downloadAdminStudentImportErrors(){if(typeof XLSX==='undefined'||!S7_AD
 let S7_ADMIN_STUDENTS = [];
 let S7_ADMIN_STUDENT_CLASSES = [];
 function adminStudentCall(method,payload,success,failure){
-  const runner=google.script.run.withSuccessHandler(success).withFailureHandler(failure);
-  if(payload===undefined) runner[method](); else runner[method](payload);
+  if(!window.BeeSmartGasCompat||typeof window.BeeSmartGasCompat.call!=='function'){
+    const e=new Error('Adapter Supabase belum siap. Muat ulang halaman dan coba kembali.');
+    if(typeof failure==='function')failure(e);else console.error(e);return;
+  }
+  const request=payload===undefined?window.BeeSmartGasCompat.call(method):window.BeeSmartGasCompat.call(method,payload);
+  Promise.resolve(request).then(result=>{if(typeof success==='function')success(result);})
+    .catch(error=>{console.error('[BeeSmart admin]',method,error);if(typeof failure==='function')failure(error);else showToastS7_(error.message||String(error),'error');});
 }
 function loadAdminStudentClassOptions(){
   adminStudentCall('getAdminClassOptions',undefined,rows=>{
@@ -4191,12 +4196,24 @@ function editAdminStudent(id){
   document.getElementById('adminStudentClassWrap').classList.add('hidden');
   document.getElementById('adminStudentForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function saveAdminStudent(ev){
-  ev.preventDefault();const id=document.getElementById('adminStudentProfileId').value;
+async function saveAdminStudent(ev){
+  if(ev){ev.preventDefault();ev.stopPropagation();}
+  const id=document.getElementById('adminStudentProfileId').value;
   const x={nama:document.getElementById('adminStudentName').value.trim(),nisn:document.getElementById('adminStudentNisn').value.trim(),username:document.getElementById('adminStudentUsername').value.trim(),gender:document.getElementById('adminStudentGender').value,angkatan:document.getElementById('adminStudentAngkatan').value.trim(),class_id:document.getElementById('adminStudentClass').value};
-  const state=document.getElementById('adminStudentFormState'),btn=document.getElementById('adminStudentSaveBtn');btn.disabled=true;state.textContent='Menyimpan…';
-  const method=id?'adminEditSiswa':'adminTambahSiswa',payload=id?{...x,profile_id:id}:x;
-  adminStudentCall(method,payload,()=>{state.textContent='Data siswa berhasil disimpan.';resetAdminStudentForm();loadAdminStudentDirectory();btn.disabled=false;},e=>{state.textContent=e.message||String(e);btn.disabled=false;});
+  const state=document.getElementById('adminStudentFormState'),btn=document.getElementById('adminStudentSaveBtn');
+  const say=(message,kind)=>{if(state){state.textContent=message;state.className='rounded-lg p-3 text-sm font-semibold '+(kind==='error'?'bg-rose-50 text-rose-800':'bg-emerald-50 text-emerald-800');}};
+  if(!x.nama||!x.nisn||!x.username||!x.gender||(!id&&!x.class_id)){say('Lengkapi nama, NISN, username, jenis kelamin, dan kelas untuk siswa baru.','error');return;}
+  if(!['PUTRA','PUTRI'].includes(x.gender)){say('Pilih jenis kelamin Putra atau Putri.','error');return;}
+  if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}
+  say(id?'Sedang menyimpan perubahan identitas siswa…':'Sedang menambahkan siswa…','loading');
+  try{
+    const method=id?'adminEditSiswa':'adminTambahSiswa';
+    const payload=id?{...x,profile_id:id}:x;
+    await window.BeeSmartGasCompat.call(method,payload);
+    say('Data siswa berhasil disimpan. Direktori sedang diperbarui.','success');
+    resetAdminStudentForm();await loadAdminStudentDirectory();
+  }catch(e){console.error('[BeeSmart] Simpan siswa gagal',e);say('Gagal menyimpan: '+(e.message||String(e)),'error');}
+  finally{if(btn){btn.disabled=false;btn.textContent=document.getElementById('adminStudentProfileId').value?'Simpan perubahan':'Simpan siswa';}}
 }
 function moveAdminStudent(id){
   const s=S7_ADMIN_STUDENTS.find(x=>x.id===id);if(!s)return;
@@ -7341,6 +7358,20 @@ body:not(.theme-light) .admin-console .admin-report-heading h2{color:#f0fff5!imp
 @media(max-width:760px){.admin-school-report-actions{grid-template-columns:1fr}.admin-report-action{min-height:66px}}
 @media(max-width:420px){.admin-school-report-tools{padding:13px;border-radius:17px}.admin-report-action{padding:11px}.admin-report-action strong{font-size:12px}.admin-report-action small{font-size:10px}}
 @media(display-mode:standalone){html,body{min-height:100dvh}body>main{padding-bottom:calc(var(--bs-admin-footer-h,58px) + env(safe-area-inset-bottom,0px) + 26px)!important}.glass-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}}
+/* BeeSmart accessibility contrast layer — applies across student, parent, teacher, public and admin views. */
+/* Muted utility text must remain readable on pale cards in both themes. */
+:is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-emerald-50,.bg-emerald-50\/40,.bg-emerald-50\/50,.glass-panel) :is(.text-slate-400,.text-slate-500,.text-slate-600,.text-gray-400,.text-gray-500,.text-gray-600){color:#334155!important}
+/* Dark theme cards that are actually light surfaces always use dark readable text. */
+body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-emerald-50,.bg-emerald-50\/40,.bg-emerald-50\/50) :is(p,span,label,small,strong,b,h1,h2,h3,h4,li):not(button):not(button *){color:#173d2d}
+body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-emerald-50,.bg-emerald-50\/40,.bg-emerald-50\/50) :is(.text-rose-600,.text-rose-700,.text-rose-800,.text-red-600,.text-red-700,.text-amber-700,.text-amber-800,.text-emerald-700,.text-emerald-800,.text-blue-700,.text-sky-700){color:inherit}
+/* Disabled controls remain legible; disabled is a state, not invisible text. */
+:is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) button:disabled,
+:is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) [aria-disabled="true"]{opacity:.78!important}
+#adminHabitOptionRows>div{background:#f8fffb!important;border-color:#cbd5e1!important}
+#adminHabitOptionRows label{color:#334155!important}
+#adminHabitOptionRows input{background:#fff!important;color:#0f172a!important;border-color:#cbd5e1!important}
+#adminHabitEditor :is(h4,h5,p,label){color:#173d2d}
+#adminHabitEditor .text-slate-600{color:#334155!important}
 </style>
 
 
@@ -7350,7 +7381,7 @@ async function loadAdminHabitList(){
   host.innerHTML='<p class="text-sm text-slate-500">Memuat semua habit…</p>';
   try{
     const rows=await window.BeeSmartGasCompat.call('getAdminHabitConfig');
-    host.innerHTML=(rows||[]).map(h=>'<article class="flex flex-col gap-3 rounded-xl border border-emerald-100 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"><div><b class="text-slate-800">'+escapeHtmlGuru(h.label||h.id)+'</b><p class="text-xs text-slate-500">'+escapeHtmlGuru(h.id)+' · '+(h.isActive===false?'Nonaktif':'Aktif')+'</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="editAdminHabit('+JSON.stringify(h.id).replace(/</g,'\\u003c')+')" class="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-bold">Edit</button><button type="button" onclick="toggleAdminHabit('+JSON.stringify(h.id)+','+(h.isActive===false?'true':'false')+')" class="rounded-lg border border-amber-300 px-3 py-2 text-xs font-bold">'+(h.isActive===false?'Aktifkan':'Nonaktifkan')+'</button><button type="button" onclick="deleteAdminHabit('+JSON.stringify(h.id)+')" class="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-700">Hapus</button></div></article>').join('')||'<p class="text-sm text-slate-500">Belum ada habit.</p>';
+    host.innerHTML=(rows||[]).map(h=>{const hid=String(h.id||'');const safeId=hid.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n]/g,' ');return '<article class="flex flex-col gap-3 rounded-xl border border-emerald-100 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"><div><b class="text-slate-800">'+escapeHtmlGuru(h.label||h.id)+'</b><p class="text-xs text-slate-600">'+escapeHtmlGuru(h.id)+' · '+(h.isActive===false?'Nonaktif':'Aktif')+'</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="editAdminHabit(\''+safeId+'\')" class="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-emerald-900">Edit</button><button type="button" onclick="toggleAdminHabit(\''+safeId+'\','+(h.isActive===false?'true':'false')+')" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900">'+(h.isActive===false?'Aktifkan':'Nonaktifkan')+'</button><button type="button" onclick="deleteAdminHabit(\''+safeId+'\')" class="rounded-lg border border-rose-300 bg-white px-3 py-2 text-xs font-bold text-rose-800">Hapus</button></div></article>';}).join('')||'<p class="text-sm text-slate-600">Belum ada habit.</p>';
   }catch(e){host.innerHTML='<p class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">Gagal memuat daftar habit: '+escapeHtmlGuru(e.message||String(e))+'</p>';}
 }
 let adminHabitEditingOptions=[];
@@ -7403,17 +7434,20 @@ async function editAdminHabit(id){
 }
 async function saveAdminHabitEditor(){
   const id=document.getElementById('adminHabitId').value.trim(),label=document.getElementById('adminHabitLabel').value.trim();
-  if(!id||!label)return alert('ID dan nama habit wajib diisi.');
-  let options;
-  try{options=parseCodedHabitOptions(adminHabitEditingOptions);}catch(e){return alert(e.message||e);}
+  const state=document.getElementById('adminHabitImportState');
+  const say=(m,error=false)=>{if(state){state.textContent=m;state.className='mt-3 rounded-lg p-3 text-sm font-semibold '+(error?'bg-rose-50 text-rose-800':'bg-emerald-50 text-emerald-800');}};
+  if(!id||!label){say('ID dan nama habit wajib diisi.',true);return;}
+  let options;try{options=parseCodedHabitOptions(adminHabitEditingOptions);}catch(e){say(e.message||String(e),true);return;}
   const editId=document.getElementById('adminHabitEditId').value;
   const saveBtn=document.querySelector('#adminHabitEditor button[onclick="saveAdminHabitEditor()"]');
   if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Menyimpan…';}
+  say('Menyimpan konfigurasi habit…');
   try{
-    if(editId)await window.BeeSmartGasCompat.call('updateHabitConfig',{habitId:editId,label,options});
-    else await window.BeeSmartGasCompat.call('createHabitConfig',{habitId:id,label,options});
-    closeAdminHabitEditor();await loadAdminHabitList();alert('Konfigurasi habit berhasil disimpan.');
-  }catch(e){alert('Gagal menyimpan habit: '+(e.message||e));}
+    const method=editId?'updateHabitConfig':'createHabitConfig';
+    await window.BeeSmartGasCompat.call(method,{habitId:editId||id,label,options});
+    say('Konfigurasi habit berhasil disimpan.');
+    closeAdminHabitEditor();await loadAdminHabitList();
+  }catch(e){console.error('[BeeSmart] Simpan habit gagal',e);say('Gagal menyimpan habit: '+(e.message||String(e)),true);}
   finally{if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='Simpan habit';}}
 }
 async function toggleAdminHabit(id,isActive){
