@@ -306,23 +306,23 @@
     <div class="glass-panel p-5 md:p-6 border-t-2 border-cyan-500">
       <h3 class="text-base font-black text-white mb-2">🗂️ Reset Riwayat Periode</h3>
       <p class="text-xs text-slate-300 mb-3">Buat laporan Excel BeeSmart berisi seluruh laporan habit semua siswa dari seluruh bulan, rekap bulanan, presensi, puasa, sedekah, validasi orang tua, jurnal, catatan wali kelas, dan riwayat streak. File disusun langsung di perangkat ini seperti laporan rapor; tidak membuat file di Google Drive.</p>
-      <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-100 mb-4">Mode uji coba: reset dapat dilakukan tanpa ekspor backup dan meskipun masih ada periode aktif. Data master siswa, akun, konfigurasi habit, dan pengaturan aplikasi tetap dipertahankan.</div>
+      <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-100 mb-4">Reset hanya dapat dilakukan setelah periode aktif diakhiri, laporan Excel berhasil dibuat dan unduhan dimulai. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan.</div>
       <button id="bsPeriodReportExportBtn" onclick="bsExportAllPeriodReport(this)" class="btn-modern px-5 py-3 text-xs font-black w-full sm:w-auto">⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)</button>
-      <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">Mode uji coba aktif. Ekspor laporan bersifat opsional.</p>
-      <label class="flex gap-2 items-start text-xs text-slate-300 mt-3 mb-3"><input id="bsPeriodResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa pilihan hapus akan menghapus riwayat aktivitas dan periode lama secara permanen.</label>
-      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" class="w-full rounded-xl bg-rose-600 text-white font-black text-xs p-3">RESET RIWAYAT PERIODE (MODE UJI COBA)</button>
+      <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">🔒 Reset riwayat belum tersedia. Ekspor laporan seluruh periode terlebih dahulu.</p>
+      <label class="flex gap-2 items-start text-xs text-slate-300 mt-3 mb-3"><input id="bsPeriodResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa seluruh riwayat periode dan data aktivitas akan dihapus setelah laporan Excel dibuat.</label>
+      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" disabled class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs p-3 opacity-40 cursor-not-allowed">RESET RIWAYAT PERIODE</button>
     </div>
     <div class="glass-panel p-5 md:p-6 border-t-2 border-amber-500">
       <h3 class="text-base font-black text-white mb-2">⚠️ Reset Semua Data Aktivitas</h3>
       <p class="text-xs text-slate-400 mb-3">Reset hanya menyentuh data aktivitas dan hasil pemantauan. Data siswa, akun, HABIT_CONFIG, serta seluruh konfigurasi aplikasi tetap dipertahankan.</p>
-      <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100 mb-4">Mode uji coba: backup tidak diwajibkan. Pilih apakah riwayat lama dipertahankan atau dihapus.</div>
+      <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100 mb-4">Buat dan unduh backup Excel terlebih dahulu. Setelah itu pilih apakah arsip lama dipertahankan atau dihapus.</div>
       <div class="flex flex-col sm:flex-row gap-3"><button onclick="bsExportBackup(this)" class="btn-modern px-5 py-3 text-xs font-black">⬇ EKSPOR BACKUP EXCEL (.XLSX)</button><a id="bsBackupDownload" class="hidden rounded-xl border border-emerald-500/30 px-4 py-3 text-xs font-bold text-emerald-300" target="_blank" rel="noopener">Unduh Backup</a></div>
       <div id="bsResetAfterBackup" class="mt-4 border-t border-white/10 pt-4">
-        <p id="bsResetBackupState" class="text-xs text-amber-200 mb-3">Mode uji coba aktif. Backup bersifat opsional.</p>
+        <p id="bsResetBackupState" class="text-xs text-amber-200 mb-3">🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu; tombol reset akan aktif setelah backup berhasil dibuat.</p>
         <label class="block text-xs text-slate-300 mb-2">Pilihan arsip setelah backup</label>
         <select id="bsArchiveChoice" class="pill-input p-3 w-full mb-3"><option value="keep">Pertahankan arsip periode lama</option><option value="delete">Hapus arsip periode lama dan data aktivitas historis</option></select>
         <label class="flex gap-2 items-start text-xs text-slate-300 mb-3"><input id="bsResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa data aktivitas akan direset. Data pondasi dan pengaturan aplikasi tidak akan dihapus.</label>
-        <button id="bsResetConfirmBtn" onclick="bsRunReset()" class="w-full rounded-xl bg-rose-600 text-white font-black text-xs p-3">RESET DATA AKTIVITAS (MODE UJI COBA)</button>
+        <button id="bsResetConfirmBtn" onclick="bsRunReset()" disabled class="w-full rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs p-3 opacity-40 cursor-not-allowed">KONFIRMASI RESET SEMUA DATA</button>
       </div>
     </div>
   </div>
@@ -826,29 +826,24 @@ function bsExportAllPeriodReport(button){
     finally{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}}
   }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(token);
 }
-async function bsRunPeriodHistoryReset(){
-  const confirmBox=document.getElementById('bsPeriodResetConfirm');if(!confirmBox||!confirmBox.checked)return alert('Centang konfirmasi reset terlebih dahulu.');
-  const archiveChoice=document.getElementById('bsArchiveChoice').value;
-  const message=archiveChoice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif diakhiri.':'Seluruh riwayat aktivitas dan periode lama dihapus permanen.';
-  if(!confirm('MODE UJI COBA — RESET RIWAYAT\\n\\n'+message+'\\n\\nData siswa, akun, konfigurasi habit, dan pengaturan aplikasi tetap dipertahankan. Lanjutkan?'))return;
-  const b=document.getElementById('bsPeriodResetBtn');if(b){b.disabled=true;b.textContent='MEMPROSES RESET…';}
-  try{const r=await window.BeeSmartGasCompat.call('resetMonitoringPeriodHistory',{archiveChoice});alert(r?.message||'');if(r?.status==='success'){confirmBox.checked=false;bsLoadPeriods();fetchGuruDashboardData();}}
-  catch(e){alert(e.message||e);}
-  finally{if(b){b.disabled=false;b.textContent='RESET RIWAYAT PERIODE (MODE UJI COBA)';}}
+function bsRunPeriodHistoryReset(){
+  if(!bsPeriodReportKey)return alert('Ekspor laporan Excel seluruh periode terlebih dahulu.');
+  if(!document.getElementById('bsPeriodResetConfirm').checked)return alert('Centang konfirmasi reset terlebih dahulu.');
+  if(!confirm('PERINGATAN: Seluruh riwayat periode dan data aktivitas BeeSmart akan dihapus setelah laporan Excel dibuat. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan. Lanjutkan?'))return;
+  const b=document.getElementById('bsPeriodResetBtn');if(b){b.disabled=true;b.textContent='MEReset RIWAYAT...';}
+  google.script.run.withSuccessHandler(r=>{
+    if(b){b.disabled=true;b.textContent='RESET RIWAYAT PERIODE';b.classList.add('opacity-40','cursor-not-allowed');}
+    alert(r?.message||'');
+    if(r&&r.status==='success'){
+      bsPeriodReportKey='';document.getElementById('bsPeriodResetConfirm').checked=false;
+      const st=document.getElementById('bsPeriodReportState');if(st){st.textContent='🔒 Riwayat telah direset. Buat periode baru dengan tanggal mulai bebas.';st.className='text-xs text-amber-200 mt-3';}
+      bsLoadPeriods();fetchGuruDashboardData();
+    }else if(b){b.disabled=false;b.classList.remove('opacity-40','cursor-not-allowed');}
+  }).withFailureHandler(err=>{if(b){b.disabled=false;b.textContent='RESET RIWAYAT PERIODE';b.classList.remove('opacity-40','cursor-not-allowed');}alert(err.message||err);}).resetMonitoringPeriodHistory({token:bsAdminToken_(),reportKey:bsPeriodReportKey});
 }
 function bsExportPeriod(periodId){google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return alert(r?.message||'Ekspor periode gagal.');if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else window.open(r.downloadUrl||r.url,'_blank');}).withFailureHandler(e=>alert(e.message||e)).exportMonitoringBackupExcel(bsAdminToken_(),periodId);}
-function bsExportBackup(b){bsExportAllPeriodReport(b);}
-async function bsRunReset(){
-  if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');
-  const choice=document.getElementById('bsArchiveChoice').value;
-  const msg=choice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif diakhiri.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';
-  if(!confirm('MODE UJI COBA: '+msg+' Data siswa, akun, konfigurasi habit, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;
-  const b=document.getElementById('bsResetConfirmBtn');if(b){b.disabled=true;b.textContent='MEMPROSES RESET…';}
-  try{const r=await window.BeeSmartGasCompat.call('resetAllMonitoringData',{archiveChoice:choice});alert(r?.message||'');if(r?.status==='success'){document.getElementById('bsResetConfirm').checked=false;bsLoadPeriods();fetchGuruDashboardData();}}
-  catch(e){alert(e.message||e);}
-  finally{if(b){b.disabled=false;b.textContent='RESET DATA AKTIVITAS (MODE UJI COBA)';}}
-}
-
+function bsExportBackup(b){const token=bsAdminToken_();if(b){b.disabled=true;b.textContent='MEMBUAT BACKUP...';}google.script.run.withSuccessHandler(r=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}if(!r||r.status!=='success')return alert(r?.message||'Ekspor gagal.');bsBackupFileId='';const a=document.getElementById('bsBackupDownload');if(r.data){downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');a.removeAttribute('href');a.classList.add('hidden');}else if(r.downloadUrl||r.url){a.href=r.downloadUrl||r.url;a.classList.remove('hidden');}const resetPanel=document.getElementById('bsResetAfterBackup');if(resetPanel)resetPanel.classList.add('hidden');const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='✅ File backup berhasil dibuat dan unduhan lokal dimulai. Reset periode tetap dikunci sampai mekanisme bukti backup server diverifikasi.';rs.className='text-xs text-emerald-300 mb-3';}alert('Backup Excel berhasil dibuat dan unduhan lokal dimulai. Reset belum dibuka agar data tidak terhapus tanpa bukti backup yang terverifikasi.');}).withFailureHandler(e=>{if(b){b.disabled=false;b.textContent='⬇ EKSPOR BACKUP EXCEL (.XLSX)';}alert(e.message||e);}).exportMonitoringBackupExcel(token,'');}
+function bsRunReset(){if(!bsBackupFileId)return alert('Ekspor backup Excel terlebih dahulu.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama akan dipertahankan.':'Arsip lama dan data aktivitas historis akan dihapus setelah backup.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';document.getElementById('bsResetConfirm').checked=false;const rb=document.getElementById('bsResetConfirmBtn');if(rb){rb.disabled=true;rb.classList.add('opacity-40','cursor-not-allowed');}const rs=document.getElementById('bsResetBackupState');if(rs){rs.textContent='🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu.';rs.className='text-xs text-amber-200 mb-3';}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),backupFileId:bsBackupFileId,archiveChoice:choice});}
 
 </script>
 

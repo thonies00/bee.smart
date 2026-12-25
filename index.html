@@ -3710,23 +3710,23 @@ function simpanTargetSiswa(btn) {
     <div class="glass-panel p-5 md:p-6 border-t-2 border-cyan-500">
       <h3 class="text-base font-black text-white mb-2">🗂️ Reset Riwayat Periode</h3>
       <p class="text-xs text-slate-300 mb-3">Buat laporan Excel BeeSmart berisi seluruh laporan habit semua siswa dari seluruh bulan, rekap bulanan, presensi, puasa, sedekah, validasi orang tua, jurnal, catatan wali kelas, dan riwayat streak. File disusun langsung di perangkat ini seperti laporan rapor; tidak membuat file di Google Drive.</p>
-      <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-100 mb-4">Mode uji coba: reset dapat dilakukan tanpa ekspor backup dan meskipun masih ada periode aktif. Data master siswa, akun, konfigurasi habit, dan pengaturan aplikasi tetap dipertahankan.</div>
+      <div class="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-100 mb-4">Reset hanya dapat dilakukan setelah periode aktif diakhiri, laporan Excel berhasil dibuat dan unduhan dimulai. Data master siswa, akun, HABIT_CONFIG, dan pengaturan aplikasi tetap dipertahankan.</div>
       <button id="bsPeriodReportExportBtn" onclick="bsExportAllPeriodReport(this)" class="btn-modern px-5 py-3 text-xs font-black w-full sm:w-auto">⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)</button>
-      <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">Mode uji coba aktif. Ekspor laporan bersifat opsional.</p>
+      <p id="bsPeriodReportState" class="text-xs text-amber-200 mt-3">🔒 Reset riwayat belum tersedia. Ekspor laporan seluruh periode terlebih dahulu.</p>
       <label class="flex gap-2 items-start text-xs text-slate-300 mt-3 mb-3"><input id="bsPeriodResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa seluruh riwayat periode dan data aktivitas akan dihapus setelah laporan Excel dibuat.</label>
-      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" class="w-full rounded-xl bg-rose-600 text-white font-black text-xs p-3">RESET RIWAYAT PERIODE (MODE UJI COBA)</button>
+      <button id="bsPeriodResetBtn" onclick="bsRunPeriodHistoryReset()" disabled aria-disabled="true" title="Menunggu mekanisme backup server terverifikasi" class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3 opacity-50 cursor-not-allowed">RESET DIKUNCI — BACKUP SERVER BELUM TERVERIFIKASI</button>
     </div>
     <div class="glass-panel p-5 md:p-6 border-t-2 border-amber-500">
       <h3 class="text-base font-black text-white mb-2">⚠️ Reset Semua Data Aktivitas</h3>
       <p class="text-xs text-slate-400 mb-3">Reset hanya menyentuh data aktivitas dan hasil pemantauan. Data siswa, akun, HABIT_CONFIG, serta seluruh konfigurasi aplikasi tetap dipertahankan.</p>
-      <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100 mb-4">Mode uji coba: backup tidak diwajibkan. Pilih apakah riwayat lama dipertahankan atau dihapus.</div>
+      <div class="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-100 mb-4">Buat dan unduh backup Excel terlebih dahulu. Setelah itu pilih apakah arsip lama dipertahankan atau dihapus.</div>
       <div class="flex flex-col sm:flex-row gap-3"><button onclick="bsExportBackup(this)" class="btn-modern px-5 py-3 text-xs font-black">⬇ EKSPOR BACKUP EXCEL (.XLSX)</button><a id="bsBackupDownload" class="hidden rounded-xl border border-emerald-500/30 px-4 py-3 text-xs font-bold text-emerald-300" target="_blank" rel="noopener">Unduh Backup</a></div>
       <div id="bsResetAfterBackup" class="mt-4 border-t border-white/10 pt-4">
-        <p id="bsResetBackupState" class="text-xs text-amber-200 mb-3">Mode uji coba aktif. Backup bersifat opsional.</p>
+        <p id="bsResetBackupState" class="text-xs text-amber-200 mb-3">🔒 Reset belum tersedia. Buat backup Excel terlebih dahulu; tombol reset akan aktif setelah backup berhasil dibuat.</p>
         <label class="block text-xs text-slate-300 mb-2">Pilihan arsip setelah backup</label>
         <select id="bsArchiveChoice" class="pill-input p-3 w-full mb-3"><option value="keep">Pertahankan arsip periode lama</option><option value="delete">Hapus arsip periode lama dan data aktivitas historis</option></select>
         <label class="flex gap-2 items-start text-xs text-slate-300 mb-3"><input id="bsResetConfirm" type="checkbox" class="mt-0.5"> Saya memahami bahwa data aktivitas akan direset. Data pondasi dan pengaturan aplikasi tidak akan dihapus.</label>
-        <button id="bsResetConfirmBtn" onclick="bsRunReset()" class="w-full rounded-xl bg-rose-600 text-white font-black text-xs p-3">RESET DATA AKTIVITAS (MODE UJI COBA)</button>
+        <button id="bsResetConfirmBtn" onclick="bsRunReset()" disabled class="w-full rounded-xl bg-slate-500 text-white font-black text-xs p-3 opacity-50 cursor-not-allowed">RESET TERKUNCI — BUAT BACKUP TERVERIFIKASI</button>
       </div>
     </div>
   </div>
@@ -3935,7 +3935,6 @@ function openAdminModule(key){
       <form id="adminStudentForm" class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5 space-y-3" onsubmit="saveAdminStudent(event)">
         <h3 id="adminStudentFormTitle" class="font-black text-slate-800">Tambah siswa</h3><input type="hidden" id="adminStudentProfileId">
         <label class="block text-sm font-bold text-slate-700">Nama lengkap<input id="adminStudentName" required maxlength="160" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"></label>
-        <label class="block text-sm font-bold text-slate-700">Jenis kelamin<select id="adminStudentGender" required class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"><option value="">Pilih jenis kelamin</option><option value="PUTRA">Putra</option><option value="PUTRI">Putri</option></select></label>
         <label class="block text-sm font-bold text-slate-700">NISN<input id="adminStudentNisn" required maxlength="30" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"></label>
         <label class="block text-sm font-bold text-slate-700">Username<input id="adminStudentUsername" required maxlength="80" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900"></label>
         <label class="block text-sm font-bold text-slate-700">Angkatan<input id="adminStudentAngkatan" maxlength="40" class="mt-1 w-full rounded-xl border border-emerald-100 bg-white p-3 text-slate-900" placeholder="2026"></label>
@@ -3946,7 +3945,6 @@ function openAdminModule(key){
       <section class="min-w-0"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Direktori siswa</h3><button type="button" onclick="loadAdminStudentDirectory()" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800">Muat ulang</button></div>
       <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_220px]">
         <input id="adminStudentSearch" oninput="renderAdminStudentRows()" placeholder="Cari nama, NISN, atau username…" class="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-900">
-        <select id="adminStudentGenderFilter" onchange="renderAdminStudentRows()" class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900"><option value="">Semua gender</option><option value="PUTRA">Putra</option><option value="PUTRI">Putri</option><option value="BELUM">Belum diatur</option></select>
         <select id="adminStudentClassFilter" onchange="renderAdminStudentRows()" class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900"><option value="">Semua kelas</option></select>
       </div>
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span class="text-xs text-slate-500">Daftar dikelompokkan berdasarkan kelas aktif.</span><button type="button" onclick="setAdminStudentGroupsOpen(true)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Buka semua kelas</button><button type="button" onclick="setAdminStudentGroupsOpen(false)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Tutup semua kelas</button></div>
@@ -3979,71 +3977,43 @@ function openAdminModule(key){
     loadAdminAccounts(); return;
   }
   if(key==='habit'){
-    mount.innerHTML=`<div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5">
-      <p class="text-sm leading-relaxed text-slate-700" style="color:#173f32!important;font-weight:600!important;opacity:1!important">Konfigurasi opsi jawaban per gender. Skor hanya memengaruhi nilai; streak tetap berdasarkan kelengkapan jawaban, bukan skor.</p>
-      <div class="mt-4 rounded-xl border border-emerald-200 bg-white p-4 text-slate-800">
-        <h3 class="font-black text-sm">Tambah habit baru</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2"><input id="adminNewHabitId" class="rounded-lg border border-slate-300 p-2 text-sm" placeholder="ID unik, contoh: HABIT_12"><input id="adminNewHabitLabel" class="rounded-lg border border-slate-300 p-2 text-sm" placeholder="Nama habit"></div>
-        <label class="mt-2 block text-xs font-bold">Opsi awal JSON<textarea id="adminNewHabitOptions" rows="6" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900">{
-  "UMUM": [],
-  "PUTRA": [{"label":"Sudah","score":10},{"label":"Belum","score":0}],
-  "PUTRI": [{"label":"Sudah","score":10},{"label":"Belum","score":0}]
-}</textarea></label>
-        <button type="button" onclick="createAdminHabitConfig()" class="mt-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Tambah habit</button>
+    mount.innerHTML=`<section class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h3 class="text-lg font-black text-slate-800">Daftar konfigurasi habit</h3><p class="mt-1 text-sm text-slate-600">Semua habit sekolah ditampilkan. Edit untuk mengatur jawaban, skor, gender, dan ketentuan pengisian.</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openAdminHabitEditor()" class="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-black text-white">+ Tambah habit</button>
+          <button type="button" onclick="document.getElementById('adminHabitImportFile').click()" class="rounded-xl border border-emerald-300 bg-white px-4 py-3 text-sm font-bold text-emerald-800">Impor habit</button>
+          <button type="button" onclick="exportAdminHabits()" class="rounded-xl border border-emerald-300 bg-white px-4 py-3 text-sm font-bold text-emerald-800">Ekspor habit</button>
+          <input id="adminHabitImportFile" type="file" accept=".json" class="hidden" onchange="previewAdminHabitImport(event)">
+        </div>
       </div>
-      <div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 gap-4"><p class="text-sm text-slate-500">Memuat konfigurasi…</p></div>
-      <p class="mt-4 text-xs leading-relaxed text-amber-800">Setiap siswa tetap wajib menjawab seluruh habit aktif. Opsi UMUM ditampilkan untuk semua siswa, ditambah opsi sesuai gender.</p></div>`;
-    loadAdminHabitConfigPanel();
+      <div id="adminHabitConfigList" class="mt-4 grid grid-cols-1 gap-3"><p class="text-sm text-slate-500">Memuat semua habit…</p></div>
+      <div id="adminHabitEditor" class="mt-5 hidden rounded-2xl border border-emerald-200 bg-white p-4 text-slate-800">
+        <h4 id="adminHabitEditorTitle" class="text-base font-black">Tambah habit</h4><input id="adminHabitEditId" type="hidden">
+        <label class="mt-3 block text-xs font-bold">ID habit<input id="adminHabitId" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="HABIT_12"></label>
+        <label class="mt-3 block text-xs font-bold">Nama habit<input id="adminHabitLabel" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Nama habit"></label>
+        <label class="mt-3 block text-xs font-bold">Opsi jawaban dan skor per gender<textarea id="adminHabitOptions" rows="12" class="mt-1 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs" spellcheck="false"></textarea></label>
+        <p class="mt-2 text-xs text-slate-500">Format opsi: {"label":"Berhalangan","score":0}. Nilai 0 tidak memengaruhi streak.</p>
+        <div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="saveAdminHabitEditor()" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white">Simpan habit</button><button type="button" onclick="closeAdminHabitEditor()" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">Batal</button></div>
+      </div><p id="adminHabitImportState" class="mt-3 text-xs text-slate-600"></p>
+    </section>`;
+    loadAdminHabitList();
   }
 }
 
-async function adminHabitRpc(name,args){
+let S7_ADMIN_TEACHER_IMPORT_ROWS=[];
+function downloadAdminTeacherTemplate(){if(typeof XLSX==='undefined'){alert('Pustaka Excel belum termuat.');return;}const wb=XLSX.utils.book_new();const rows=[['Nama Lengkap','Username','Peran','Kode Kelas'],['Contoh Guru','contoh.guru','Guru',''],['Contoh Wali Kelas','contoh.wali','WaliKelas','VII-E']];XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Data Guru');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['PETUNJUK'],['Hapus baris contoh. Satu baris untuk satu guru.'],['Peran hanya Guru atau WaliKelas.'],['Guru: Kode Kelas kosong. WaliKelas: wajib isi kode kelas.'],['Beberapa kelas dipisahkan koma, contoh VII-E,VIII-A.'],['Impor tidak membuat akun login. Username harus unik.']]),'Petunjuk');XLSX.writeFile(wb,'Template_Impor_Guru_BeeSmart.xlsx');}
+function previewAdminTeacherImport(){const f=document.getElementById('adminTeacherImportFile').files[0],h=document.getElementById('adminTeacherImportPreview'),b=document.getElementById('adminTeacherImportBtn');if(!f){h.textContent='Pilih file terlebih dahulu.';return;}if(typeof XLSX==='undefined'){h.textContent='Pustaka Excel belum termuat.';return;}b.disabled=true;const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),m=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});if(m.length<2)throw Error('File belum memiliki data.');const norm=x=>String(x||'').toLowerCase().replace(/[ _-]+/g,'').replace(/[^a-z0-9]/g,''),head=m[0].map(norm),ix={nama:head.indexOf('namalengkap'),username:head.indexOf('username'),role:head.indexOf('peran'),kelas:head.indexOf('kodekelas')};if(ix.nama<0||ix.username<0||ix.role<0)throw Error('Kolom wajib: Nama Lengkap, Username, Peran.');const rows=[];m.slice(1).forEach((r,i)=>{let x={nama:String(r[ix.nama]||'').trim(),username:String(r[ix.username]||'').trim().toLowerCase(),role:String(r[ix.role]||'').trim().replace(/\s+/g,''),kode_kelas:ix.kelas<0?[]:String(r[ix.kelas]||'').toUpperCase().split(/[,;]+/).map(v=>v.trim()).filter(Boolean),baris_excel:i+2,validasi:[]};if(!x.nama&&!x.username&&!x.role&&!x.kode_kelas.length)return;if(!x.nama)x.validasi.push('Nama kosong');if(!x.username)x.validasi.push('Username kosong');if(!['Guru','WaliKelas'].includes(x.role))x.validasi.push('Peran tidak valid');if(x.role==='WaliKelas'&&!x.kode_kelas.length)x.validasi.push('Kode kelas wajib');if(x.role==='Guru'&&x.kode_kelas.length)x.validasi.push('Guru tidak memakai penugasan kelas');rows.push(x);});if(!rows.length||rows.length>300)throw Error('Jumlah data harus 1–300 baris.');const seen=new Set();rows.forEach(x=>{if(seen.has(x.username))x.validasi.push('Username ganda dalam file');seen.add(x.username);});S7_ADMIN_TEACHER_IMPORT_ROWS=rows;const n=rows.filter(x=>!x.validasi.length).length;h.innerHTML=`<b>${rows.length} baris</b> · ${n} valid · ${rows.length-n} perlu diperbaiki<div class="mt-2 max-h-48 overflow-auto">${rows.slice(0,80).map(x=>`<p class="border-t py-1">Baris ${x.baris_excel}: ${escapeAdminTeacher(x.nama)} — ${escapeAdminTeacher(x.role)} — ${escapeAdminTeacher(x.validasi.join(', ')||'Siap')}</p>`).join('')}</div>`;b.textContent='Impor '+n+' profil';b.disabled=!n;b.onclick=runAdminTeacherImport;}catch(e){h.textContent=e.message||String(e);b.disabled=false;}};rd.onerror=()=>{h.textContent='File gagal dibaca.';b.disabled=false;};rd.readAsArrayBuffer(f);}
+async function runAdminTeacherImport(){const rows=S7_ADMIN_TEACHER_IMPORT_ROWS.filter(x=>!x.validasi.length);if(!rows.length||!confirm(`Impor ${rows.length} profil? Akun login tidak dibuat.`))return;const b=document.getElementById('adminTeacherImportBtn'),h=document.getElementById('adminTeacherImportResult');b.disabled=true;b.textContent='Mengimpor…';try{const r=await adminTeacherRpc('admin_impor_guru_massal',{p_rows:rows.map(x=>({nama:x.nama,username:x.username,role:x.role,kode_kelas:x.kode_kelas,baris_excel:x.baris_excel}))});h.classList.remove('hidden');h.innerHTML=`<div class="rounded-xl bg-emerald-50 p-3">Impor selesai: <b>${r.berhasil||0} berhasil</b>, <b>${r.gagal||0} gagal</b>${(r.errors||[]).map(e=>`<p>Baris ${e.baris_excel}: ${escapeAdminTeacher(e.pesan)}</p>`).join('')}</div>`;await loadAdminTeachers();b.textContent='Periksa file';b.onclick=previewAdminTeacherImport;}catch(e){h.classList.remove('hidden');h.textContent='Impor gagal: '+(e.message||e);b.textContent='Coba lagi';b.onclick=runAdminTeacherImport;}finally{b.disabled=false;}}
+
+async function adminTeacherRpc(name,args={}){
   const session=await window.BeeSmartDB.getCurrentSession();
-  if(!session?.profile||String(session.profile.role||'').toLowerCase()!=='admin')throw new Error('Akses hanya untuk Admin.');
-  const result=await window.BeeSmartDB.getClient().schema('public').rpc(name,args);
+  if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');
+  const db=window.BeeSmartDB.getClient();
+  const result=await db.rpc(name,args);
   if(result.error)throw result.error;
   return result.data;
 }
-async function saveAdminHabitGenderOptions(habitId){
-  const field=document.getElementById('habitGenderOptions_'+habitId);if(!field)return;
-  let options;try{options=JSON.parse(field.value||'{}');}catch(e){alert('JSON opsi tidak valid: '+e.message);return;}
-  if(!options||typeof options!=='object'||Array.isArray(options)||!['UMUM','PUTRA','PUTRI'].every(k=>Array.isArray(options[k]))){alert('Format harus objek JSON berisi array UMUM, PUTRA, dan PUTRI.');return;}
-  if(!confirm('Simpan opsi habit ini? Skor berlaku untuk pengisian berikutnya; skor jawaban lama tetap tersimpan.'))return;
-  try{const r=await adminHabitRpc('admin_update_habit_gender_options',{p_habit_id:habitId,p_options:options});alert(r?.message||'Opsi gender berhasil disimpan.');loadAdminHabitConfigPanel();}
-  catch(e){alert('Gagal menyimpan opsi: '+(e.message||e));}
-}
-async function createAdminHabitConfig(){
-  const habitId=document.getElementById('adminNewHabitId').value.trim(),label=document.getElementById('adminNewHabitLabel').value.trim();
-  let options;try{options=JSON.parse(document.getElementById('adminNewHabitOptions').value);}catch(e){alert('JSON opsi tidak valid: '+e.message);return;}
-  if(!habitId||!label)return alert('ID dan nama habit wajib diisi.');
-  if(!options||typeof options!=='object'||Array.isArray(options)||!['UMUM','PUTRA','PUTRI'].every(k=>Array.isArray(options[k])))return alert('Opsi harus memuat array UMUM, PUTRA, dan PUTRI.');
-  if(!confirm('Tambahkan habit baru? Habit akan langsung aktif dan wajib dijawab siswa.'))return;
-  try{const r=await adminHabitRpc('admin_create_habit_config',{p_habit_id:habitId,p_label:label,p_options:options});alert(r.message||'Habit ditambahkan.');loadAdminHabitConfigPanel();}
-  catch(e){alert('Gagal menambah habit: '+(e.message||e));}
-}
-async function renameAdminHabitConfig(habitId,oldLabel){
-  const label=prompt('Nama habit:',oldLabel);if(label===null||!label.trim())return;
-  try{const r=await adminHabitRpc('admin_update_habit_label',{p_habit_id:habitId,p_label:label.trim()});alert(r.message||'Nama diperbarui.');loadAdminHabitConfigPanel();}
-  catch(e){alert(e.message||e);}
-}
-async function toggleAdminHabitActive(habitId,isActive){
-  const activate=String(isActive)==='true';
-  if(!confirm(activate?'Aktifkan habit? Siswa wajib mengisinya mulai sekarang.':'Nonaktifkan habit? Riwayat jawaban lama tetap dipertahankan.'))return;
-  try{const r=await adminHabitRpc('admin_set_habit_active',{p_habit_id:habitId,p_is_active:activate});alert(r.message||'Status diperbarui.');loadAdminHabitConfigPanel();}
-  catch(e){alert(e.message||e);}
-}
-function loadAdminHabitConfigPanel(){
-  const host=document.getElementById('adminHabitConfigList');if(!host)return;
-  host.innerHTML='<p class="text-sm text-slate-500">Memuat ulang konfigurasi…</p>';
-  google.script.run.withSuccessHandler(rows=>{
-    const target=document.getElementById('adminHabitConfigList');if(!target)return;
-    target.innerHTML=(rows||[]).map(h=>{
-      const opts=h.genderOptions||{UMUM:[],PUTRA:[],PUTRI:[]},safe=JSON.stringify({UMUM:opts.UMUM||[],PUTRA:opts.PUTRA||[],PUTRI:opts.PUTRI||[]},null,2);
-      return `<article class="rounded-xl border border-emerald-200 bg-white p-4 text-slate-800"><div class="flex flex-wrap items-center justify-between gap-2"><div><b class="text-sm">${escapeHtmlGuru(h.label||h.id)}</b><p class="text-xs text-slate-500">${escapeHtmlGuru(h.id)}</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">${h.isActive===false?'NONAKTIF':'AKTIF'}</span></div><div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="renameAdminHabitConfig('${escapeHtmlGuru(h.id)}','${escapeHtmlGuru(h.label||h.id)}')" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold">Ubah nama</button><button type="button" onclick="toggleAdminHabitActive('${escapeHtmlGuru(h.id)}',${h.isActive===false?'true':'false'})" class="rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-white">${h.isActive===false?'Aktifkan':'Nonaktifkan'}</button></div><label class="mt-3 block text-xs font-bold text-slate-700">Opsi jawaban JSON<textarea id="habitGenderOptions_${escapeHtmlGuru(h.id)}" rows="8" class="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900">${escapeHtmlGuru(safe)}</textarea></label><button type="button" onclick="saveAdminHabitGenderOptions('${escapeHtmlGuru(h.id)}')" class="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Simpan opsi</button></article>`;
-    }).join('')||'<p class="text-sm text-slate-500">Belum ada konfigurasi habit.</p>';
-  }).withFailureHandler(e=>{host.textContent=e.message||String(e);}).getAdminHabitConfig();
-}
-
 function escapeAdminTeacher(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let S7_ADMIN_TEACHER_ROWS=[];
 async function loadAdminTeachers(){
@@ -4071,10 +4041,10 @@ async function assignAdminTeacherClass(profileId,active){const sel=document.getE
 let S7_ADMIN_IMPORT_ROWS = [];
 function downloadAdminStudentTemplate(){
   if(typeof XLSX==='undefined'){alert('Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.');return;}
-  const rows=[['Nama Lengkap','Jenis Kelamin','NISN','Username','Angkatan','Kode Kelas'],['Contoh Nama Siswa','PUTRA','0000000000','contoh.siswa','2026','VII-E']];
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:16},{wch:18},{wch:24},{wch:14},{wch:16}];
-  ws['!autofilter']={ref:'A1:F2'};
-  const guide=XLSX.utils.aoa_to_sheet([['PETUNJUK PENGISIAN'],['Satu baris untuk satu siswa. Hapus baris contoh sebelum mengunggah.'],['Nama Lengkap, Jenis Kelamin, NISN, Username, Angkatan, dan Kode Kelas wajib diisi.'],['Jenis Kelamin harus PUTRA atau PUTRI.'],['NISN dan Username harus unik. Jangan menambahkan akun login pada file ini.'],['Kode Kelas harus sama dengan kode kelas yang terdaftar di BeeSmart, misalnya VII-E.'],['Impor hanya membuat profil siswa dan keanggotaan kelas.']]);guide['!cols']=[{wch:110}];
+  const rows=[['Nama Lengkap','NISN','Username','Angkatan','Kode Kelas'],['Contoh Nama Siswa','0000000000','contoh.siswa','2026','VII-E']];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:18},{wch:24},{wch:14},{wch:16}];
+  ws['!autofilter']={ref:'A1:E2'};
+  const guide=XLSX.utils.aoa_to_sheet([['PETUNJUK PENGISIAN'],['Satu baris untuk satu siswa. Hapus baris contoh sebelum mengunggah.'],['Nama Lengkap, NISN, Username, Angkatan, dan Kode Kelas wajib diisi.'],['NISN dan Username harus unik. Jangan menambahkan akun login pada file ini.'],['Kode Kelas harus sama dengan kode kelas yang terdaftar di BeeSmart, misalnya VII-E.'],['Impor hanya membuat profil siswa dan keanggotaan kelas.']]);guide['!cols']=[{wch:110}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data Siswa');XLSX.utils.book_append_sheet(wb,guide,'Petunjuk');XLSX.writeFile(wb,'Template_Impor_Siswa_BeeSmart.xlsx');
 }
 function normalizeAdminStudentHeader(v){return String(v||'').toLowerCase().trim().replace(/[ _-]+/g,'').replace(/[^a-z0-9]/g,'');}
@@ -4087,15 +4057,15 @@ function previewAdminStudentImport(){
     const wb=XLSX.read(reader.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];if(!ws)throw new Error('Lembar Data Siswa tidak ditemukan.');
     const matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});if(matrix.length<2)throw new Error('File belum berisi baris data.');
     const headers=matrix[0].map(normalizeAdminStudentHeader),find=(...names)=>names.map(normalizeAdminStudentHeader).map(n=>headers.indexOf(n)).find(i=>i>=0);
-    const ix={nama:find('Nama Lengkap','Nama','nama_lengkap'),nisn:find('NISN'),username:find('Username'),angkatan:find('Angkatan','Tahun Angkatan'),kelas:find('Kode Kelas','Kelas','KodeKelas'),gender:find('Jenis Kelamin','Gender','JenisKelamin')};
+    const ix={nama:find('Nama Lengkap','Nama','nama_lengkap'),nisn:find('NISN'),username:find('Username'),angkatan:find('Angkatan','Tahun Angkatan'),kelas:find('Kode Kelas','Kelas','KodeKelas')};
     const missing=Object.entries(ix).filter(([,v])=>v===undefined).map(([k])=>k);
     if(missing.length)throw new Error('Kolom wajib tidak ditemukan: '+missing.join(', ')+'. Gunakan template BeeSmart.');
-    const rows=[];matrix.slice(1).forEach((r,i)=>{const x={nama:String(r[ix.nama]||'').trim(),nisn:String(r[ix.nisn]||'').trim(),username:String(r[ix.username]||'').trim(),angkatan:String(r[ix.angkatan]||'').trim(),kode_kelas:String(r[ix.kelas]||'').trim().toUpperCase(),baris_excel:i+2};x.gender=String(r[ix.gender]||'').trim().toUpperCase();if(!x.nama&&!x.nisn&&!x.username&&!x.angkatan&&!x.kode_kelas&&!x.gender)return;rows.push(x);});
+    const rows=[];matrix.slice(1).forEach((r,i)=>{const x={nama:String(r[ix.nama]||'').trim(),nisn:String(r[ix.nisn]||'').trim(),username:String(r[ix.username]||'').trim(),angkatan:String(r[ix.angkatan]||'').trim(),kode_kelas:String(r[ix.kelas]||'').trim().toUpperCase(),baris_excel:i+2};if(!x.nama&&!x.nisn&&!x.username&&!x.angkatan&&!x.kode_kelas)return;rows.push(x);});
     if(!rows.length)throw new Error('Tidak ada baris siswa yang dapat diimpor.');
     if(rows.length>500)throw new Error('Maksimal 500 siswa per sekali impor. Bagi file menjadi beberapa bagian.');
-    const dupN=new Set(),dupU=new Set();rows.forEach(x=>{const n=x.nisn.toLowerCase(),u=x.username.toLowerCase();x.validasi=[];if(!x.nama)x.validasi.push('Nama kosong');if(!x.nisn)x.validasi.push('NISN kosong');if(!x.username)x.validasi.push('Username kosong');if(!x.angkatan)x.validasi.push('Angkatan kosong');if(!x.kode_kelas)x.validasi.push('Kode kelas kosong');if(!['PUTRA','PUTRI'].includes(x.gender))x.validasi.push('Jenis kelamin wajib PUTRA atau PUTRI');if(n&&dupN.has(n))x.validasi.push('NISN ganda dalam file');if(u&&dupU.has(u))x.validasi.push('Username ganda dalam file');if(n)dupN.add(n);if(u)dupU.add(u);});
+    const dupN=new Set(),dupU=new Set();rows.forEach(x=>{const n=x.nisn.toLowerCase(),u=x.username.toLowerCase();x.validasi=[];if(!x.nama)x.validasi.push('Nama kosong');if(!x.nisn)x.validasi.push('NISN kosong');if(!x.username)x.validasi.push('Username kosong');if(!x.angkatan)x.validasi.push('Angkatan kosong');if(!x.kode_kelas)x.validasi.push('Kode kelas kosong');if(n&&dupN.has(n))x.validasi.push('NISN ganda dalam file');if(u&&dupU.has(u))x.validasi.push('Username ganda dalam file');if(n)dupN.add(n);if(u)dupU.add(u);});
     S7_ADMIN_IMPORT_ROWS=rows;const invalid=rows.filter(x=>x.validasi.length).length;
-    host.innerHTML=`<div class="rounded-xl border border-slate-200 bg-white p-3"><b>${rows.length} baris siswa ditemukan.</b><span class="ml-2 text-emerald-700">${rows.length-invalid} lolos pemeriksaan awal</span><span class="ml-2 text-rose-700">${invalid} perlu diperbaiki</span><div class="mt-3 max-h-52 overflow-auto"><table class="w-full text-left text-xs"><thead><tr><th class="p-2">Baris</th><th class="p-2">Nama</th><th class="p-2">NISN</th><th class="p-2">Gender</th><th class="p-2">Kelas</th><th class="p-2">Validasi</th></tr></thead><tbody>${rows.slice(0,100).map(x=>`<tr class="border-t"><td class="p-2">${x.baris_excel}</td><td class="p-2">${escapeHtmlGuru(x.nama)}</td><td class="p-2">${escapeHtmlGuru(x.nisn)}</td><td class="p-2">${escapeHtmlGuru(x.gender)}</td><td class="p-2">${escapeHtmlGuru(x.kode_kelas)}</td><td class="p-2 ${x.validasi.length?'text-rose-700':'text-emerald-700'}">${x.validasi.length?escapeHtmlGuru(x.validasi.join(', ')):'Siap'}</td></tr>`).join('')}</tbody></table></div>${rows.length>100?'<p class="mt-2 text-xs text-slate-500">Pratinjau dibatasi 100 baris pertama.</p>':''}</div>`;
+    host.innerHTML=`<div class="rounded-xl border border-slate-200 bg-white p-3"><b>${rows.length} baris siswa ditemukan.</b><span class="ml-2 text-emerald-700">${rows.length-invalid} lolos pemeriksaan awal</span><span class="ml-2 text-rose-700">${invalid} perlu diperbaiki</span><div class="mt-3 max-h-52 overflow-auto"><table class="w-full text-left text-xs"><thead><tr><th class="p-2">Baris</th><th class="p-2">Nama</th><th class="p-2">NISN</th><th class="p-2">Kelas</th><th class="p-2">Validasi</th></tr></thead><tbody>${rows.slice(0,100).map(x=>`<tr class="border-t"><td class="p-2">${x.baris_excel}</td><td class="p-2">${escapeHtmlGuru(x.nama)}</td><td class="p-2">${escapeHtmlGuru(x.nisn)}</td><td class="p-2">${escapeHtmlGuru(x.kode_kelas)}</td><td class="p-2 ${x.validasi.length?'text-rose-700':'text-emerald-700'}">${x.validasi.length?escapeHtmlGuru(x.validasi.join(', ')):'Siap'}</td></tr>`).join('')}</tbody></table></div>${rows.length>100?'<p class="mt-2 text-xs text-slate-500">Pratinjau dibatasi 100 baris pertama.</p>':''}</div>`;
     const result=document.getElementById('adminStudentImportResult');if(result)result.classList.add('hidden');
     if(btn){btn.textContent='Impor '+(rows.length-invalid)+' siswa valid';btn.disabled=rows.length===invalid;btn.onclick=runAdminStudentImport;}
   }catch(e){S7_ADMIN_IMPORT_ROWS=[];if(host)host.textContent=e.message||String(e);if(btn){btn.textContent='Periksa file';btn.onclick=previewAdminStudentImport;btn.disabled=false;}}};
@@ -4107,7 +4077,7 @@ function runAdminStudentImport(){
   if(unknown.length){const host=document.getElementById('adminStudentImportPreview');host.insertAdjacentHTML('beforeend',`<p class="mt-2 text-rose-700">Kode kelas tidak dikenal: ${escapeHtmlGuru([...new Set(unknown.map(x=>x.kode_kelas))].join(', '))}. Periksa kode kelas atau muat ulang pilihan kelas.</p>`);return;}
   if(!confirm(`Impor ${valid.length} siswa ke BeeSmart? Baris yang gagal akan dilaporkan; data lama tidak dihapus.`))return;
   const btn=document.getElementById('adminStudentImportBtn'),host=document.getElementById('adminStudentImportResult');if(btn){btn.disabled=true;btn.textContent='Mengimpor…';}
-  const payload=valid.map(x=>({nama:x.nama,gender:x.gender,nisn:x.nisn,username:x.username,angkatan:x.angkatan,kode_kelas:x.kode_kelas,baris_excel:x.baris_excel}));
+  const payload=valid.map(x=>({nama:x.nama,nisn:x.nisn,username:x.username,angkatan:x.angkatan,kode_kelas:x.kode_kelas,baris_excel:x.baris_excel}));
   adminStudentCall('adminImporSiswaMassal',payload,result=>{
     if(host){host.classList.remove('hidden');const errors=result?.errors||[];host.innerHTML=`<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><b class="text-emerald-900">Impor selesai</b><div class="mt-2 grid grid-cols-3 gap-2 text-center"><div><strong class="block text-xl">${Number(result?.berhasil||0)}</strong><span class="text-xs">Berhasil</span></div><div><strong class="block text-xl">${Number(result?.gagal||0)}</strong><span class="text-xs">Gagal</span></div><div><strong class="block text-xl">${valid.length}</strong><span class="text-xs">Diproses</span></div></div>${errors.length?`<div class="mt-3 max-h-48 overflow-auto rounded-lg bg-white p-3 text-xs">${errors.map(e=>`<p>Baris ${e.baris_excel}: ${escapeHtmlGuru(e.pesan)}</p>`).join('')}</div><button type="button" class="mt-3 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-bold" onclick="downloadAdminStudentImportErrors()">Unduh laporan kesalahan</button>`:''}</div>`;}
     if(btn){btn.disabled=false;btn.textContent='Periksa file';btn.onclick=previewAdminStudentImport;}
@@ -4141,14 +4111,12 @@ function renderAdminStudentRows(){
   const host=document.getElementById('adminStudentList');if(!host)return;
   const q=String(document.getElementById('adminStudentSearch')?.value||'').toLowerCase().trim();
   const selectedClass=String(document.getElementById('adminStudentClassFilter')?.value||'');
-  const selectedGender=String(document.getElementById('adminStudentGenderFilter')?.value||'');
   const classById=new Map(S7_ADMIN_STUDENT_CLASSES.map(c=>[String(c.id),c]));
   const matches=S7_ADMIN_STUDENTS.filter(s=>{
     const text=[s.nama,s.nisn,s.username,s.kelas,s.status_siswa].some(v=>String(v||'').toLowerCase().includes(q));
     const memberships=Array.isArray(s.directory_class_ids)?s.directory_class_ids.map(String):(Array.isArray(s.class_ids)?s.class_ids.map(String):[]);
     const inClass=!selectedClass||memberships.includes(selectedClass);
-    const g=String(s.gender||'').toUpperCase();const inGender=!selectedGender||(selectedGender==='BELUM'?!g:g===selectedGender);
-    return text&&inClass&&inGender;
+    return text&&inClass;
   });
   const groups=new Map();
   matches.forEach(s=>{
@@ -4158,7 +4126,7 @@ function renderAdminStudentRows(){
     ids.forEach(id=>{const c=classById.get(id);if(!groups.has(id))groups.set(id,{label:c.name||c.code,code:c.code||c.name,students:[]});groups.get(id).students.push(s);});
   });
   const sorted=[...groups.entries()].sort((a,b)=>a[1].code.localeCompare(b[1].code,'id'));
-  const studentCard=s=>`<article class="rounded-xl border border-slate-200 bg-white p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">${escapeHtmlGuru(s.nama||'Tanpa nama')}</div><div class="text-xs text-slate-500 mt-1">NISN: ${escapeHtmlGuru(s.nisn||'—')} · Username: ${escapeHtmlGuru(s.username||'—')}</div><div class="text-xs text-slate-500 mt-1">Jenis kelamin: ${escapeHtmlGuru(String(s.gender||'').toUpperCase()==='PUTRA'?'Putra':String(s.gender||'').toUpperCase()==='PUTRI'?'Putri':'Belum diatur')}</div><div class="text-xs text-slate-500 mt-1">Angkatan: ${escapeHtmlGuru(s.angkatan||'—')}</div><span class="inline-flex mt-2 rounded-full px-2 py-1 text-[10px] font-bold ${s.status_siswa==='Aktif'?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${escapeHtmlGuru(s.status_siswa||'—')}</span></div><div class="flex flex-wrap gap-2 shrink-0"><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminStudent('${s.id}')">Edit</button>${s.status_siswa==='Aktif'?`<button type="button" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800" onclick="moveAdminStudent('${s.id}')">Pindah kelas</button><button type="button" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700" onclick="deactivateAdminStudent('${s.id}')">Nonaktifkan</button>`:`<button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="reactivateAdminStudent('${s.id}')">Aktifkan</button>`}</div></article>`;
+  const studentCard=s=>`<article class="rounded-xl border border-slate-200 bg-white p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">${escapeHtmlGuru(s.nama||'Tanpa nama')}</div><div class="text-xs text-slate-500 mt-1">NISN: ${escapeHtmlGuru(s.nisn||'—')} · Username: ${escapeHtmlGuru(s.username||'—')}</div><div class="text-xs text-slate-500 mt-1">Angkatan: ${escapeHtmlGuru(s.angkatan||'—')}</div><span class="inline-flex mt-2 rounded-full px-2 py-1 text-[10px] font-bold ${s.status_siswa==='Aktif'?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${escapeHtmlGuru(s.status_siswa||'—')}</span></div><div class="flex flex-wrap gap-2 shrink-0"><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminStudent('${s.id}')">Edit</button>${s.status_siswa==='Aktif'?`<button type="button" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800" onclick="moveAdminStudent('${s.id}')">Pindah kelas</button><button type="button" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700" onclick="deactivateAdminStudent('${s.id}')">Nonaktifkan</button>`:`<button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="reactivateAdminStudent('${s.id}')">Aktifkan</button>`}</div></article>`;
   host.innerHTML=sorted.map(([id,g])=>`<details class="admin-student-class-group overflow-hidden rounded-2xl border border-emerald-100 bg-emerald-50/40" open><summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3"><span class="min-w-0"><span class="block text-sm font-black text-slate-800">${escapeHtmlGuru(g.label)}</span><span class="mt-0.5 block text-[11px] font-semibold text-slate-500">${id==='__unassigned__'?'Perlu penempatan kelas':'Kode '+escapeHtmlGuru(g.code)}</span></span><span class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">${g.students.length} siswa</span></summary><div class="space-y-2 border-t border-emerald-100 p-3">${g.students.sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id')).map(studentCard).join('')}</div></details>`).join('')||'<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tidak ada siswa yang cocok pada kelas atau pencarian tersebut.</p>';
   const state=document.getElementById('adminStudentListState');if(state)state.textContent=`Menampilkan ${matches.length} siswa unik dari ${S7_ADMIN_STUDENTS.length} siswa · ${sorted.length} kelompok kelas. Siswa dengan lebih dari satu keanggotaan aktif muncul pada setiap kelas terkait.`;
 }
@@ -4176,7 +4144,6 @@ function editAdminStudent(id){
   document.getElementById('adminStudentProfileId').value=s.id;
   document.getElementById('adminStudentName').value=s.nama||'';
   document.getElementById('adminStudentNisn').value=s.nisn||'';
-  document.getElementById('adminStudentGender').value=String(s.gender||'').toUpperCase();
   document.getElementById('adminStudentUsername').value=s.username||'';
   document.getElementById('adminStudentAngkatan').value=s.angkatan||'';
   document.getElementById('adminStudentFormTitle').textContent='Ubah identitas siswa';
@@ -4186,7 +4153,7 @@ function editAdminStudent(id){
 }
 function saveAdminStudent(ev){
   ev.preventDefault();const id=document.getElementById('adminStudentProfileId').value;
-  const x={nama:document.getElementById('adminStudentName').value.trim(),gender:document.getElementById('adminStudentGender').value,nisn:document.getElementById('adminStudentNisn').value.trim(),username:document.getElementById('adminStudentUsername').value.trim(),angkatan:document.getElementById('adminStudentAngkatan').value.trim(),class_id:document.getElementById('adminStudentClass').value};
+  const x={nama:document.getElementById('adminStudentName').value.trim(),nisn:document.getElementById('adminStudentNisn').value.trim(),username:document.getElementById('adminStudentUsername').value.trim(),angkatan:document.getElementById('adminStudentAngkatan').value.trim(),class_id:document.getElementById('adminStudentClass').value};
   const state=document.getElementById('adminStudentFormState'),btn=document.getElementById('adminStudentSaveBtn');btn.disabled=true;state.textContent='Menyimpan…';
   const method=id?'adminEditSiswa':'adminTambahSiswa',payload=id?{...x,profile_id:id}:x;
   adminStudentCall(method,payload,()=>{state.textContent='Data siswa berhasil disimpan.';resetAdminStudentForm();loadAdminStudentDirectory();btn.disabled=false;},e=>{state.textContent=e.message||String(e);btn.disabled=false;});
@@ -4277,7 +4244,7 @@ async function loadAdminClassManagement(){
     const r=await db.from('classes').select('id,code,name,is_active').order('name',{ascending:true});
     if(r.error)throw r.error;
     const rows=r.data||[];
-    host.innerHTML=rows.map(c=>`<article class="rounded-2xl border border-emerald-100 bg-white p-4 text-slate-800"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-black tracking-widest text-emerald-700">${escapeHtmlGuru(c.code)}</div><h4 class="mt-1 text-lg font-black">${escapeHtmlGuru(c.name)}</h4></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${c.is_active?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${c.is_active?'AKTIF':'NONAKTIF'}</span></div><div class="mt-3 flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminClass('${String(c.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(c.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(c.name).replace(/[&<>\"']/g,'')}')">Ubah</button><button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700" onclick="toggleAdminClass('${String(c.id).replace(/[^a-zA-Z0-9-]/g,'')}',${c.is_active?'false':'true'})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button></div></article>`).join('')||'<p class="text-sm text-slate-500">Belum ada kelas.</p>';
+    host.innerHTML=rows.map(c=>`<article class="rounded-2xl border border-emerald-100 bg-white p-4 text-slate-800"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-black tracking-widest text-emerald-700">${escapeHtmlGuru(c.code)}</div><h4 class="mt-1 text-lg font-black">${escapeHtmlGuru(c.name)}</h4></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${c.is_active?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${c.is_active?'AKTIF':'NONAKTIF'}</span></div><div class="mt-3 flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800" onclick="editAdminClass('${String(c.id).replace(/[^a-zA-Z0-9-]/g,'')}','${String(c.code).replace(/[^a-zA-Z0-9_-]/g,'')}','${String(c.name).replace(/[&<>\"']/g,'')}')">Ubah</button><button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700" onclick="toggleAdminClass('${String(c.id).replace(/[^a-zA-Z0-9-]/g,'')}',${c.is_active?'false':'true'})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button>${adminPromoteButton(c)}</div></article>`).join('')||'<p class="text-sm text-slate-500">Belum ada kelas.</p>';
   }catch(e){host.textContent='Gagal memuat kelas: '+(e.message||String(e));}
 }
 function resetAdminClassForm(){const f=document.getElementById('adminClassForm');if(f)f.reset();const id=document.getElementById('adminClassEditId');if(id)id.value='';const b=document.getElementById('adminClassSaveBtn');if(b)b.textContent='Simpan kelas';}
@@ -4751,29 +4718,19 @@ function bsExportAllPeriodReport(button){
     finally{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}}
   }).withFailureHandler(err=>{if(button){button.disabled=false;button.textContent='⬇ EKSPOR SELURUH LAPORAN PERIODE (.XLSX)';}if(state)state.textContent='Gagal mengambil data laporan. Riwayat tetap aman.';alert(err.message||err);}).getPeriodReportData(bsAdminToken_());
 }
-async function bsRunPeriodHistoryReset(){
+function bsRunPeriodHistoryReset(){
+  if(!bsPeriodReportKey)return alert('Buat dan verifikasi backup Excel terlebih dahulu.');
   const confirmBox=document.getElementById('bsPeriodResetConfirm');if(!confirmBox||!confirmBox.checked)return alert('Centang konfirmasi reset terlebih dahulu.');
   const archiveChoice=document.getElementById('bsArchiveChoice').value;
-  const message=archiveChoice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif akan diakhiri.':'Seluruh riwayat aktivitas dan periode lama dihapus permanen.';
-  if(!confirm('MODE UJI COBA — RESET RIWAYAT\\n\\n'+message+'\\n\\nData siswa, akun, konfigurasi habit, dan pengaturan aplikasi tetap dipertahankan. Lanjutkan?'))return;
+  const message=archiveChoice==='keep'?'Riwayat lama akan dipertahankan sebagai arsip dan tidak dihapus.':'Seluruh riwayat aktivitas dan periode lama akan dihapus. Data master, akun, konfigurasi habit, dan pengaturan tetap dipertahankan.';
+  if(!confirm('KONFIRMASI RESET\n\n'+message+'\n\nBackup privat sudah diverifikasi. Lanjutkan?'))return;
   const btn=document.getElementById('bsPeriodResetBtn');if(btn){btn.disabled=true;btn.textContent='MEMPROSES RESET…';}
-  try{const r=await window.BeeSmartGasCompat.call('resetMonitoringPeriodHistory',{archiveChoice});alert(r&&r.message||'');if(r&&r.status==='success'){confirmBox.checked=false;const state=document.getElementById('bsPeriodReportState');if(state)state.textContent='Reset uji coba berhasil.';bsLoadPeriods();fetchGuruDashboardData();}}
-  catch(e){alert(e.message||e);}
-  finally{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE (MODE UJI COBA)';}}
+  google.script.run.withSuccessHandler(r=>{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE';}alert(r&&r.message||'');if(r&&r.status==='success'){bsPeriodReportKey='';confirmBox.checked=false;const st=document.getElementById('bsPeriodReportState');if(st)st.textContent='Reset berhasil. Backup tetap tersimpan di penyimpanan privat.';bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>{if(btn){btn.disabled=false;btn.textContent='RESET RIWAYAT PERIODE';}alert(e.message||e);}).resetMonitoringPeriodHistory({reportKey:bsPeriodReportKey,archiveChoice});
 }
 
 function bsExportPeriod(periodId){google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success')return alert(r?.message||'Ekspor periode gagal.');if(r.data)downloadBase64Guru(r.data,r.filename,r.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');else window.open(r.downloadUrl||r.url,'_blank');}).withFailureHandler(e=>alert(e.message||e)).exportMonitoringBackupExcel(bsAdminToken_(),periodId);}
 function bsExportBackup(b){bsExportAllPeriodReport(b);}
-async function bsRunReset(){
-  if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');
-  const choice=document.getElementById('bsArchiveChoice').value;
-  const msg=choice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif diakhiri.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';
-  if(!confirm('MODE UJI COBA: '+msg+' Data siswa, akun, konfigurasi habit, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;
-  const btn=document.getElementById('bsResetConfirmBtn');if(btn){btn.disabled=true;btn.textContent='MEMPROSES RESET…';}
-  try{const r=await window.BeeSmartGasCompat.call('resetAllMonitoringData',{archiveChoice:choice});alert(r.message||'');if(r.status==='success'){document.getElementById('bsResetConfirm').checked=false;bsLoadPeriods();fetchGuruDashboardData();}}
-  catch(e){alert(e.message||e);}
-  finally{if(btn){btn.disabled=false;btn.textContent='RESET DATA AKTIVITAS (MODE UJI COBA)';}}
-}
+function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backup Excel di server terlebih dahulu.');if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');const choice=document.getElementById('bsArchiveChoice').value;const msg=choice==='keep'?'Arsip lama dipertahankan dan dapat dilihat kembali.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';if(!confirm('PERINGATAN: '+msg+' Data siswa, akun, HABIT_CONFIG, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;google.script.run.withSuccessHandler(r=>{alert(r.message||'');if(r.status==='success'){bsBackupFileId='';bsPeriodReportKey='';document.getElementById('bsResetConfirm').checked=false;const legacyReset=document.getElementById('bsResetConfirmBtn');if(legacyReset){legacyReset.disabled=true;legacyReset.textContent='RESET TERKUNCI — BUAT BACKUP TERVERIFIKASI';legacyReset.classList.add('opacity-50','cursor-not-allowed');}bsLoadPeriods();fetchGuruDashboardData();}}).withFailureHandler(e=>alert(e.message||e)).resetAllMonitoringData({token:bsAdminToken_(),reportKey:bsBackupFileId,archiveChoice:choice});}
 
 </script>
 
@@ -7345,6 +7302,100 @@ body:not(.theme-light) .admin-console .admin-report-heading h2{color:#f0fff5!imp
 @media(max-width:420px){.admin-school-report-tools{padding:13px;border-radius:17px}.admin-report-action{padding:11px}.admin-report-action strong{font-size:12px}.admin-report-action small{font-size:10px}}
 @media(display-mode:standalone){html,body{min-height:100dvh}body>main{padding-bottom:calc(var(--bs-admin-footer-h,58px) + env(safe-area-inset-bottom,0px) + 26px)!important}.glass-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}}
 </style>
+
+
+<script>
+async function loadAdminHabitList(){
+  const host=document.getElementById('adminHabitConfigList');if(!host)return;
+  host.innerHTML='<p class="text-sm text-slate-500">Memuat semua habit…</p>';
+  try{
+    const rows=await window.BeeSmartGasCompat.call('getAdminHabitConfig');
+    host.innerHTML=(rows||[]).map(h=>'<article class="flex flex-col gap-3 rounded-xl border border-emerald-100 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"><div><b class="text-slate-800">'+escapeHtmlGuru(h.label||h.id)+'</b><p class="text-xs text-slate-500">'+escapeHtmlGuru(h.id)+' · '+(h.isActive===false?'Nonaktif':'Aktif')+'</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="editAdminHabit('+JSON.stringify(h.id).replace(/</g,'\\u003c')+')" class="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-bold">Edit</button><button type="button" onclick="toggleAdminHabit('+JSON.stringify(h.id)+','+(h.isActive===false?'true':'false')+')" class="rounded-lg border border-amber-300 px-3 py-2 text-xs font-bold">'+(h.isActive===false?'Aktifkan':'Nonaktifkan')+'</button><button type="button" onclick="deleteAdminHabit('+JSON.stringify(h.id)+')" class="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-700">Hapus</button></div></article>').join('')||'<p class="text-sm text-slate-500">Belum ada habit.</p>';
+  }catch(e){host.innerHTML='<p class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">Gagal memuat daftar habit: '+escapeHtmlGuru(e.message||String(e))+'</p>';}
+}
+function openAdminHabitEditor(row){
+  const box=document.getElementById('adminHabitEditor');if(!box)return;
+  document.getElementById('adminHabitEditorTitle').textContent=row?'Edit habit':'Tambah habit';
+  document.getElementById('adminHabitEditId').value=row?row.id:'';
+  document.getElementById('adminHabitId').value=row?row.id:'';
+  document.getElementById('adminHabitId').disabled=!!row;
+  document.getElementById('adminHabitLabel').value=row?row.label:'';
+  document.getElementById('adminHabitOptions').value=JSON.stringify(row&&row.genderOptions||{UMUM:[],PUTRA:[],PUTRI:[]},null,2);
+  box.classList.remove('hidden');box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function closeAdminHabitEditor(){document.getElementById('adminHabitEditor')?.classList.add('hidden');}
+async function editAdminHabit(id){
+  try{const rows=await window.BeeSmartGasCompat.call('getAdminHabitConfig');const row=(rows||[]).find(x=>String(x.id)===String(id));if(!row)throw new Error('Habit tidak ditemukan.');openAdminHabitEditor(row);}
+  catch(e){alert(e.message||e);}
+}
+async function saveAdminHabitEditor(){
+  const id=document.getElementById('adminHabitId').value.trim(),label=document.getElementById('adminHabitLabel').value.trim();
+  let options;try{options=JSON.parse(document.getElementById('adminHabitOptions').value);}catch(e){return alert('JSON opsi tidak valid: '+e.message);}
+  if(!id||!label||!options||!['UMUM','PUTRA','PUTRI'].every(k=>Array.isArray(options[k])))return alert('Isi ID, nama, dan array opsi UMUM, PUTRA, PUTRI.');
+  for(const k of ['UMUM','PUTRA','PUTRI'])for(const o of options[k])if(!o.label||!Number.isFinite(Number(o.score)))return alert('Setiap opsi harus memiliki label dan skor numerik.');
+  const editId=document.getElementById('adminHabitEditId').value;
+  try{
+    if(editId){await window.BeeSmartGasCompat.call('updateHabitLabel',{habitId:editId,label});await window.BeeSmartGasCompat.call('saveHabitGenderOptions',{habitId:editId,options});}
+    else await window.BeeSmartGasCompat.call('createHabitConfig',{habitId:id,label,options});
+    closeAdminHabitEditor();await loadAdminHabitList();alert('Konfigurasi habit tersimpan.');
+  }catch(e){alert('Gagal menyimpan habit: '+(e.message||e));}
+}
+async function toggleAdminHabit(id,isActive){
+  if(!confirm((isActive?'Aktifkan':'Nonaktifkan')+' habit '+id+'?'))return;
+  try{await window.BeeSmartGasCompat.call('setHabitActive',{habitId:id,isActive});await loadAdminHabitList();}
+  catch(e){alert(e.message||e);}
+}
+async function deleteAdminHabit(id){
+  if(!confirm('Hapus habit '+id+'? Untuk menjaga riwayat, habit akan dinonaktifkan dan tidak dihapus secara fisik.'))return;
+  await toggleAdminHabit(id,false);
+}
+async function exportAdminHabits(){
+  try{const rows=await window.BeeSmartGasCompat.call('getAdminHabitConfig');const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BeeSmart_Konfigurasi_Habit.json';a.click();URL.revokeObjectURL(url);}
+  catch(e){alert(e.message||e);}
+}
+async function previewAdminHabitImport(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  const state=document.getElementById('adminHabitImportState');
+  try{
+    const rows=JSON.parse(await file.text());if(!Array.isArray(rows)||!rows.length)throw new Error('File JSON harus berupa array konfigurasi habit.');
+    if(!confirm('Impor '+rows.length+' habit? ID yang sudah ada akan dilewati; habit baru akan ditambahkan.'))return;
+    let added=0,skipped=0,failed=[];
+    const existing=await window.BeeSmartGasCompat.call('getAdminHabitConfig');const ids=new Set((existing||[]).map(x=>String(x.id)));
+    for(const row of rows){try{if(!row.id||!row.label||ids.has(String(row.id))){skipped++;continue;}const options=row.genderOptions||{UMUM:[],PUTRA:[],PUTRI:[]};await window.BeeSmartGasCompat.call('createHabitConfig',{habitId:row.id,label:row.label,options});added++;}catch(e){failed.push((row.id||'?')+': '+(e.message||e));}}
+    state.textContent='Impor selesai. Ditambahkan: '+added+', dilewati: '+skipped+', gagal: '+failed.length+(failed.length?' — '+failed.join('; '):'');await loadAdminHabitList();
+  }catch(e){state.textContent='Impor gagal: '+(e.message||e);}
+  finally{event.target.value='';}
+}
+function adminPromoteButton(c){
+  if(!c||!c.is_active)return '';
+  const id=String(c.id||'').replace(/[^a-zA-Z0-9-]/g,'');
+  const name=String(c.name||'').replace(/[&<>"']/g,'');
+  return '<button type="button" class="rounded-lg border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800" onclick="promoteAdminClassStudents(\''+id+'\',\''+name+'\')">Naikkan kelas</button>';
+}
+async function promoteAdminClassStudents(sourceClassId,sourceClassName){
+  if(!confirm('Naikkan seluruh siswa aktif dari '+sourceClassName+' ke kelas tujuan? Riwayat habit dan akun tetap dipertahankan.'))return;
+  try{
+    const session=await window.BeeSmartDB.getCurrentSession();
+    if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');
+    const db=window.BeeSmartDB.getClient();
+    const [classesResult,membersResult]=await Promise.all([
+      db.schema('beesmart').from('classes').select('id,code,name').eq('is_active',true).neq('id',sourceClassId).order('code'),
+      db.schema('beesmart').from('profile_classes').select('profile_id').eq('class_id',sourceClassId).eq('is_active',true)
+    ]);
+    if(classesResult.error)throw classesResult.error;if(membersResult.error)throw membersResult.error;
+    const targets=classesResult.data||[],members=membersResult.data||[];
+    if(!targets.length||!members.length)throw new Error(!targets.length?'Belum ada kelas tujuan aktif.':'Tidak ada siswa aktif di kelas asal.');
+    const choice=prompt('Pilih kelas tujuan dengan mengetik nomornya:\\n'+targets.map((c,i)=>(i+1)+'. '+c.code+' — '+c.name).join('\\n'));
+    if(choice===null)return;const target=targets[Number(choice)-1];if(!target)throw new Error('Nomor kelas tujuan tidak valid.');
+    if(!confirm('Pindahkan '+members.length+' siswa dari '+sourceClassName+' ke '+target.name+'?'))return;
+    let done=0,failed=0;
+    for(const member of members){const r=await db.schema('public').rpc('admin_pindah_kelas_siswa',{p_profile_id:member.profile_id,p_class_id_baru:target.id});if(r.error)failed++;else done++;}
+    alert('Kenaikan kelas selesai. Berhasil: '+done+', gagal: '+failed+'.');
+    if(typeof loadAdminClassManagement==='function')await loadAdminClassManagement();
+    if(typeof loadAdminClassDirectory==='function')await loadAdminClassDirectory();
+  }catch(e){alert('Kenaikan kelas gagal: '+(e.message||e));}
+}
+</script>
 
 </body>
 </html>

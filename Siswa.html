@@ -891,7 +891,7 @@ function bindS7HabitDraftEvents_() {
 
 function applySiswaHabitConfig_(configList) {
   if (!Array.isArray(configList) || !configList.length) return;
-  const signature = configList.map(h => `${h.id}:${h.label}:${(h.options||[]).map(o=>String(o.label??o)).join(',')}`).join('|');
+  const signature = configList.map(h => `${h.id}:${h.label}:${(h.options||[]).length}`).join('|');
   if (window.S7_HABIT_CONFIG_SIGNATURE === signature && document.getElementById('formSiswaHabit')?.dataset.ready === '1') return;
   window.S7_HABIT_CONFIG_SIGNATURE = signature;
   globalHabitConfig = configList;
