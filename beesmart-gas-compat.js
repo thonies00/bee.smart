@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','savePwaIcons','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','registerPeriodReportBackup','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','generateSchoolWideReportPDF','generateSchoolWideReportExcel','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa','adminImporSiswaMassal']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','saveHabitGenderOptions','setHabitActive','updateHabitLabel','createHabitConfig','getAdminHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','savePwaIcons','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','registerPeriodReportBackup','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','generateSchoolWideReportPDF','generateSchoolWideReportExcel','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa','adminImporSiswaMassal']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -117,11 +117,18 @@
       const habitNarratives=(d.history||[]).flatMap(h=>(d.habitsConfig||[]).filter(cfg=>cfg.has_reason&&h.reasons&&String(h.reasons[cfg.id]||'').trim()).map(cfg=>({tanggal:h.tanggal,habit:cfg.label,jawaban:(h.habits||{})[cfg.id]||'',uraian:String(h.reasons[cfg.id]).trim()}))).sort((x,y)=>y.tanggal.localeCompare(x.tanggal)).slice(0,100);
       return {...d,logs:(d.history||[]).slice(0,30),habitNarratives,calendarRows,calendarSummary:summary,trackingStartDate:start,notes:notes.map(r=>({waktu:String(r.tanggal||'').slice(0,10),catatan:r.catatan||''})).sort((x,y)=>y.waktu.localeCompare(x.waktu)),targetDateFill:targetDate,todayHabits:historyByDate[targetDate]?historyByDate[targetDate].habits:null,validationByDate,unvalidatedDates:(d.history||[]).filter(h=>!validationByDate[h.tanggal]).map(h=>h.tanggal)};
     }
+    if (method === 'resetMonitoringPeriodHistory') {
+      await requireAdmin('mereset riwayat periode');
+      const x=args[0]||{}, archiveChoice=String(x.archiveChoice||'delete');
+      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_test',{p_archive_choice:archiveChoice});
+      if(r.error) throw r.error; return r.data||{status:'success'};
+    }
     if (method === 'resetAllMonitoringData') {
       await requireAdmin('mereset data aktivitas');
-      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
-      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)||!['keep','delete'].includes(archiveChoice)) throw fail('Backup terverifikasi dan pilihan arsip wajib tersedia.');
-      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
+      const x=args[0]||{}, archiveChoice=String(x.archiveChoice||'delete');
+      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
+      const r=await db.schema('public').rpc('beesmart_reset_period_history_test',{p_archive_choice:archiveChoice});
       if(r.error) throw r.error; return r.data||{status:'success'};
     }
     if (method === 'getSiswaAnalyticsTables') {
@@ -254,14 +261,19 @@
       const r=await db.schema('public').rpc('beesmart_register_period_backup',{p_report_key:reportKey,p_object_path:objectPath,p_file_size:fileSize,p_sha256:sha256});
       if(r.error) throw r.error; return r.data||{status:'success'};
     }
-    if (method === 'resetMonitoringPeriodHistory') {
-      await requireAdmin('mereset riwayat periode');
-      const x=args[0]||{}, reportKey=String(x.reportKey||'').trim(), archiveChoice=String(x.archiveChoice||'keep');
-      if(!/^PR-[A-Za-z0-9-]{8,100}$/.test(reportKey)) throw fail('Backup terverifikasi belum tersedia. Ekspor laporan dan unggah backup terlebih dahulu.');
-      if(!['keep','delete'].includes(archiveChoice)) throw fail('Pilihan arsip tidak dikenal.');
-      const r=await db.schema('public').rpc('beesmart_reset_period_history_verified',{p_report_key:reportKey,p_archive_choice:archiveChoice});
-      if(r.error) throw r.error; return r.data||{status:'success'};
-    }
+async function bsRunReset(){
+  if(!document.getElementById('bsResetConfirm').checked)return alert('Centang konfirmasi terlebih dahulu.');
+  const choice=document.getElementById('bsArchiveChoice').value;
+  const msg=choice==='keep'?'Riwayat lama dipertahankan sebagai arsip dan periode aktif diakhiri.':'Seluruh arsip dan data aktivitas lama dihapus permanen.';
+  if(!confirm('MODE UJI COBA: '+msg+' Data siswa, akun, konfigurasi habit, dan pengaturan tetap dipertahankan. Lanjutkan?'))return;
+  const btn=document.getElementById('bsResetConfirmBtn');if(btn){btn.disabled=true;btn.textContent='MEMPROSES RESET…';}
+  try{
+    const r=await window.BeeSmartGasCompat.call('resetAllMonitoringData',{archiveChoice:choice});
+    alert(r.message||'');
+    if(r.status==='success'){document.getElementById('bsResetConfirm').checked=false;bsLoadPeriods();fetchGuruDashboardData();}
+  }catch(e){alert(e.message||e);}
+  finally{if(btn){btn.disabled=false;btn.textContent='RESET DATA AKTIVITAS (MODE UJI COBA)';}}
+}
     if (method === 'getAdvancedChartData') {
       const timeframe = String(args[0] || 'HARIAN').toUpperCase();
       const habitId = String(args[1] || 'all');
@@ -548,16 +560,65 @@
       if(!out.logoUrl&&count&&raw.LOGO_DATA_MIME){let b64='';for(let i=0;i<count;i++){const part=raw['LOGO_DATA_'+String(i).padStart(3,'0')];if(!part){b64='';break;}b64+=part;}if(b64)out.logoUrl='data:'+raw.LOGO_DATA_MIME+';base64,'+b64;}
       return out;
     }
+    if (method === 'createHabitConfig') {
+      await requireAdmin('menambah konfigurasi habit');
+      const x=args[0]||{};
+      const q=await db.schema('public').rpc('admin_create_habit_config',{p_habit_id:String(x.habitId||'').trim(),p_label:String(x.label||'').trim(),p_options:x.options});
+      if(q.error) throw q.error; return {status:'success',message:'Habit berhasil ditambahkan.'};
+    }
+    if (method === 'updateHabitLabel') {
+      await requireAdmin('mengubah nama habit');
+      const x=args[0]||{};
+      const q=await db.schema('public').rpc('admin_update_habit_label',{p_habit_id:String(x.habitId||'').trim(),p_label:String(x.label||'').trim()});
+      if(q.error) throw q.error; return {status:'success',message:'Nama habit berhasil diperbarui.'};
+    }
+    if (method === 'setHabitActive') {
+      await requireAdmin('mengubah status habit');
+      const x=args[0]||{};
+      const q=await db.schema('public').rpc('admin_set_habit_active',{p_habit_id:String(x.habitId||'').trim(),p_is_active:!!x.isActive});
+      if(q.error) throw q.error; return {status:'success',message:'Status habit berhasil diperbarui.'};
+    }
+    if (method === 'saveHabitGenderOptions') {
+      await requireAdmin('mengubah opsi habit');
+      const x=args[0]||{};
+      const q=await db.schema('public').rpc('admin_update_habit_gender_options',{p_habit_id:String(x.habitId||'').trim(),p_options:x.options});
+      if(q.error) throw q.error; return {status:'success',message:'Opsi habit berhasil disimpan.'};
+    }
+    if (method === 'getAdminHabitConfig') {
+      await requireAdmin('melihat konfigurasi habit');
+      const {data,error}=await db.schema('beesmart').from('habit_config').select('*').order('id',{ascending:true});
+      if(error) throw error;
+      return (data||[]).map(r=>{
+        const rawOpts=Array.isArray(r.pilihan_jawaban)?r.pilihan_jawaban:[];
+        const rawScores=Array.isArray(r.skor_jawaban)?r.skor_jawaban:[];
+        const options=rawOpts.map((x,i)=>({label:String(x),score:Number(rawScores[i]||0)}));
+        const stored=r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{};
+        const genderOptions={
+          UMUM:Array.isArray(stored.UMUM)?stored.UMUM.slice():[],
+          PUTRA:Array.isArray(stored.PUTRA)?stored.PUTRA.slice():[],
+          PUTRI:Array.isArray(stored.PUTRI)?stored.PUTRI.slice():[]
+        };
+        if(!genderOptions.UMUM.length&&!genderOptions.PUTRA.length&&!genderOptions.PUTRI.length)genderOptions.UMUM=options;
+        return {id:String(r.id),label:String(r.label||r.id),options,genderOptions,isActive:r.is_active!==false};
+      });
+    }
     if (method === 'getHabitConfig') {
+      const auth=await w.BeeSmartDB.getCurrentSession();
+      const studentGender=String(auth&&auth.profile&&auth.profile.gender||'').toUpperCase();
       const {data,error}=await db.from('habit_config').select('*'); if(error) throw error;
       return (data||[]).filter(r=>val(r,['is_active','aktif','active'],true)!==false && String(val(r,['is_active','aktif','active'],'true')).toLowerCase()!=='false').map(r=>{
         const id=String(val(r,['habit_id','id','kode'],'')).trim();
-        const rawOpts=val(r,['pilihan_jawaban','options','opsi','pilihan','answer_options'],[]);
+        const byGender=r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{};
+        const genderOptions=Array.isArray(byGender[studentGender])?byGender[studentGender]:[];
+        const commonOptions=Array.isArray(byGender.UMUM)?byGender.UMUM:[];
+        const genderLabels=new Set(genderOptions.map(o=>String(o&&o.label||'').trim().toLocaleLowerCase()));
+        const visibleOptions=[...commonOptions.filter(o=>!genderLabels.has(String(o&&o.label||'').trim().toLocaleLowerCase())),...genderOptions];
+        const rawOpts=genderOptions.length||commonOptions.length?visibleOptions:val(r,['pilihan_jawaban','options','opsi','pilihan','answer_options'],[]);
         const rawScores=val(r,['skor_jawaban','scores','skor_opsi','nilai'],[]);
         let opts=[];
         if(Array.isArray(rawOpts)) opts=rawOpts.map((x,i)=>typeof x==='object'?{label:String(val(x,['label','jawaban','name'],'')),score:Number(val(x,['score','skor','nilai'],0))}:{label:String(x),score:Number(rawScores[i]||0)});
         else if(typeof rawOpts==='string') { const labels=rawOpts.split(/[|;]/).map(x=>x.trim()).filter(Boolean); const scores=Array.isArray(rawScores)?rawScores:String(rawScores||'').split(/[|,;]/); opts=labels.map((x,i)=>({label:String(x),score:Number(scores[i]||0)})); }
-        return {id,label:String(val(r,['label','nama_habit','habit_name','name'],id)),options:opts,maxScore:opts.reduce((m,x)=>Math.max(m,x.score),0),has_reason:['true','1','ya'].includes(String(val(r,['has_reason','perlu_alasan','alasan'],'false')).toLowerCase()),trigger_condition:String(val(r,['trigger_condition','kondisi pemicu'],'')||'')};
+        return {id,label:String(val(r,['label','nama_habit','habit_name','name'],id)),opsi_gender:r.opsi_gender||{},options:opts,maxScore:opts.reduce((m,x)=>Math.max(m,x.score),0),has_reason:['true','1','ya'].includes(String(val(r,['has_reason','perlu_alasan','alasan'],'false')).toLowerCase()),trigger_condition:String(val(r,['trigger_condition','kondisi pemicu'],'')||'')};
       }).filter(x=>x.id);
     }
     if (method === 'getMonitoringPeriods') {
@@ -710,7 +771,7 @@
       await requireAdmin('melihat direktori siswa');
       const s=db.schema('beesmart');
       const [pr,pc,cl]=await Promise.all([
-        s.from('profiles').select('id,nama,nisn,username,role,status_siswa,angkatan,tanggal_keluar').eq('role','Siswa').order('nama'),
+        s.from('profiles').select('id,nama,nisn,username,gender,role,status_siswa,angkatan,tanggal_keluar').eq('role','Siswa').order('nama'),
         s.from('profile_classes').select('profile_id,class_id,is_active,created_at'),
         s.from('classes').select('id,code,name,is_active').order('code')
       ]);
@@ -735,7 +796,7 @@
       const rows=Array.isArray(args[0])?args[0]:[];
       if(!rows.length) throw fail('Tidak ada data siswa untuk diimpor.');
       if(rows.length>500) throw fail('Maksimal 500 siswa per sekali impor.');
-      const q=await db.schema('public').rpc('admin_impor_siswa_massal',{p_rows:rows});
+      const q=await db.schema('public').rpc('admin_impor_siswa_massal_v2',{p_rows:rows});
       if(q.error) throw q.error; return q.data;
     }
     if (method === 'adminTambahSiswa' || method === 'adminEditSiswa' ||
@@ -744,8 +805,8 @@
       await requireAdmin('mengelola data siswa');
       const x=args[0]||{};
       const map={
-        adminTambahSiswa:['admin_tambah_siswa',{p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_class_id:x.class_id}],
-        adminEditSiswa:['admin_edit_siswa',{p_profile_id:x.profile_id,p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null}],
+        adminTambahSiswa:['admin_tambah_siswa_v2',{p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_class_id:x.class_id,p_gender:x.gender}],
+        adminEditSiswa:['admin_edit_siswa_v2',{p_profile_id:x.profile_id,p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_gender:x.gender}],
         adminPindahKelasSiswa:['admin_pindah_kelas_siswa',{p_profile_id:x.profile_id,p_class_id_baru:x.class_id}],
         adminNonaktifkanSiswa:['admin_nonaktifkan_siswa',{p_profile_id:x}],
         adminAktifkanKembaliSiswa:['admin_aktifkan_kembali_siswa',{p_profile_id:x.profile_id,p_class_id:x.class_id}]

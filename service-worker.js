@@ -1,35 +1,70 @@
-/* BeeSmart PWA service worker — Tahap 47 */
-const CACHE_NAME = 'beesmart-shell-v4';
-const SHELL = ['/', '/manifest.webmanifest', '/beesmart-logo.png', '/favicon-32.png', '/favicon-64.png', '/pwa-icon-192.png', '/pwa-icon-512.png'];
+/* BeeSmart PWA service worker — Tahap 69: alur mengikuti aplikasi lama */
+const CACHE_NAME = 'beesmart-pwa-old-flow-v69';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './beesmart-logo.png',
+  './app-icon.png'
+];
+
 self.addEventListener('install', event => {
-  event.waitUntil((async()=>{
-    const cache=await caches.open(CACHE_NAME);
-    // Cache aset secara terpisah agar satu endpoint yang gagal tidak membatalkan instalasi SW.
-    await Promise.all(SHELL.map(async url=>{try{const response=await fetch(url,{cache:'reload'});if(response.ok)await cache.put(url,response);}catch(_){}}));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener('activate', event => {
-  event.waitUntil((async()=>{
-    const keys=await caches.keys();
-    await Promise.all(keys.filter(key=>key.startsWith('beesmart-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)));
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(
+      names
+        .filter(name => name !== CACHE_NAME && (
+          name.startsWith('beesmart-shell-') ||
+          name.startsWith('beesmart-pwa-old-flow-')
+        ))
+        .map(name => caches.delete(name))
+    );
     await self.clients.claim();
   })());
 });
+
 self.addEventListener('fetch', event => {
-  const request=event.request;
-  if(request.method!=='GET')return;
-  const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return;
-  if(request.mode==='navigate'){
-    event.respondWith((async()=>{
-      try{const response=await fetch(request);if(response&&response.ok){const cache=await caches.open(CACHE_NAME);await cache.put('/',response.clone());}return response;}
-      catch(_){return (await caches.match(request))||(await caches.match('/'))||Response.error();}
+  const request = event.request;
+  const url = new URL(request.url);
+
+  // Hanya menangani permintaan GET dari origin aplikasi sendiri.
+  if (url.origin !== self.location.origin || request.method !== 'GET') return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put('./index.html', fresh.clone());
+        return fresh;
+      } catch (error) {
+        return (await caches.match('./index.html')) || Response.error();
+      }
     })());
     return;
   }
-  event.respondWith((async()=>{
-    const cached=await caches.match(request);if(cached)return cached;
-    try{return await fetch(request);}catch(_){return Response.error();}
+
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(request);
+      if (response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (error) {
+      return Response.error();
+    }
   })());
 });
