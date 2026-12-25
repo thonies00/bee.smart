@@ -549,15 +549,20 @@
       return out;
     }
     if (method === 'getHabitConfig') {
+      const auth=await w.BeeSmartDB.getCurrentSession();
+      const studentGender=String(auth&&auth.profile&&auth.profile.gender||'').toUpperCase();
       const {data,error}=await db.from('habit_config').select('*'); if(error) throw error;
       return (data||[]).filter(r=>val(r,['is_active','aktif','active'],true)!==false && String(val(r,['is_active','aktif','active'],'true')).toLowerCase()!=='false').map(r=>{
         const id=String(val(r,['habit_id','id','kode'],'')).trim();
-        const rawOpts=val(r,['pilihan_jawaban','options','opsi','pilihan','answer_options'],[]);
+        const byGender=r.opsi_gender&&typeof r.opsi_gender==='object'?r.opsi_gender:{};
+        const genderOptions=Array.isArray(byGender[studentGender])?byGender[studentGender]:[];
+        const commonOptions=Array.isArray(byGender.UMUM)?byGender.UMUM:[];
+        const rawOpts=genderOptions.length||commonOptions.length?[...commonOptions,...genderOptions]:val(r,['pilihan_jawaban','options','opsi','pilihan','answer_options'],[]);
         const rawScores=val(r,['skor_jawaban','scores','skor_opsi','nilai'],[]);
         let opts=[];
         if(Array.isArray(rawOpts)) opts=rawOpts.map((x,i)=>typeof x==='object'?{label:String(val(x,['label','jawaban','name'],'')),score:Number(val(x,['score','skor','nilai'],0))}:{label:String(x),score:Number(rawScores[i]||0)});
         else if(typeof rawOpts==='string') { const labels=rawOpts.split(/[|;]/).map(x=>x.trim()).filter(Boolean); const scores=Array.isArray(rawScores)?rawScores:String(rawScores||'').split(/[|,;]/); opts=labels.map((x,i)=>({label:String(x),score:Number(scores[i]||0)})); }
-        return {id,label:String(val(r,['label','nama_habit','habit_name','name'],id)),options:opts,maxScore:opts.reduce((m,x)=>Math.max(m,x.score),0),has_reason:['true','1','ya'].includes(String(val(r,['has_reason','perlu_alasan','alasan'],'false')).toLowerCase()),trigger_condition:String(val(r,['trigger_condition','kondisi pemicu'],'')||'')};
+        return {id,label:String(val(r,['label','nama_habit','habit_name','name'],id)),opsi_gender:r.opsi_gender||{},options:opts,maxScore:opts.reduce((m,x)=>Math.max(m,x.score),0),has_reason:['true','1','ya'].includes(String(val(r,['has_reason','perlu_alasan','alasan'],'false')).toLowerCase()),trigger_condition:String(val(r,['trigger_condition','kondisi pemicu'],'')||'')};
       }).filter(x=>x.id);
     }
     if (method === 'getMonitoringPeriods') {
@@ -710,7 +715,7 @@
       await requireAdmin('melihat direktori siswa');
       const s=db.schema('beesmart');
       const [pr,pc,cl]=await Promise.all([
-        s.from('profiles').select('id,nama,nisn,username,role,status_siswa,angkatan,tanggal_keluar').eq('role','Siswa').order('nama'),
+        s.from('profiles').select('id,nama,nisn,username,gender,role,status_siswa,angkatan,tanggal_keluar').eq('role','Siswa').order('nama'),
         s.from('profile_classes').select('profile_id,class_id,is_active,created_at'),
         s.from('classes').select('id,code,name,is_active').order('code')
       ]);
@@ -735,7 +740,7 @@
       const rows=Array.isArray(args[0])?args[0]:[];
       if(!rows.length) throw fail('Tidak ada data siswa untuk diimpor.');
       if(rows.length>500) throw fail('Maksimal 500 siswa per sekali impor.');
-      const q=await db.schema('public').rpc('admin_impor_siswa_massal',{p_rows:rows});
+      const q=await db.schema('public').rpc('admin_impor_siswa_massal_v2',{p_rows:rows});
       if(q.error) throw q.error; return q.data;
     }
     if (method === 'adminTambahSiswa' || method === 'adminEditSiswa' ||
@@ -744,8 +749,8 @@
       await requireAdmin('mengelola data siswa');
       const x=args[0]||{};
       const map={
-        adminTambahSiswa:['admin_tambah_siswa',{p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_class_id:x.class_id}],
-        adminEditSiswa:['admin_edit_siswa',{p_profile_id:x.profile_id,p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null}],
+        adminTambahSiswa:['admin_tambah_siswa_v2',{p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_class_id:x.class_id,p_gender:x.gender}],
+        adminEditSiswa:['admin_edit_siswa_v2',{p_profile_id:x.profile_id,p_nama:x.nama,p_nisn:x.nisn,p_username:x.username,p_angkatan:x.angkatan||null,p_gender:x.gender}],
         adminPindahKelasSiswa:['admin_pindah_kelas_siswa',{p_profile_id:x.profile_id,p_class_id_baru:x.class_id}],
         adminNonaktifkanSiswa:['admin_nonaktifkan_siswa',{p_profile_id:x}],
         adminAktifkanKembaliSiswa:['admin_aktifkan_kembali_siswa',{p_profile_id:x.profile_id,p_class_id:x.class_id}]

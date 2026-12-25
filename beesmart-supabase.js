@@ -32,7 +32,7 @@
   }
   function cleanUsername(value) { return String(value == null ? '' : value).trim().toLowerCase(); }
   function profileSelect() {
-    return 'id,auth_user_id,auth_user_id_ortu,username,username_ortu,nama,role,nisn,status_siswa,tanggal_mulai_pantau';
+    return 'id,auth_user_id,auth_user_id_ortu,username,username_ortu,nama,role,nisn,status_siswa,tanggal_mulai_pantau,gender';
   }
   async function findProfileByColumn(column, userId) {
     const sb = getClient();
@@ -65,6 +65,7 @@
       role: role,
       nisn: row.nisn || '',
       statusSiswa: row.status_siswa || 'Aktif',
+      gender: String(row.gender || '').toUpperCase(),
       tanggalMulaiPantau: row.tanggal_mulai_pantau || null,
       isParent: !!isParent
     };
