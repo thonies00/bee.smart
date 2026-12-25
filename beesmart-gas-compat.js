@@ -563,7 +563,7 @@ async function bsRunReset(){
     if (method === 'createHabitConfig') {
       await requireAdmin('menambah konfigurasi habit');
       const x=args[0]||{};
-      const q=await db.schema('public').rpc('admin_create_habit_config',{p_habit_id:String(x.habitId||'').trim(),p_label:String(x.label||'').trim(),p_options:x.options});
+      const q=await db.schema('public').rpc('admin_create_habit_config',{p_habit_id:String(x.habitId||'').trim(),p_label:String(x.label||'').trim(),p_options:x.options,p_has_reason:String(x.reasonMode||'false')});
       if(q.error) throw q.error; return {status:'success',message:'Habit berhasil ditambahkan.'};
     }
     if (method === 'updateHabitLabel') {
@@ -578,7 +578,8 @@ async function bsRunReset(){
       const q=await db.schema('public').rpc('admin_update_habit_config',{
         p_habit_id:String(x.habitId||'').trim(),
         p_label:String(x.label||'').trim(),
-        p_options:x.options
+        p_options:x.options,
+        p_has_reason:String(x.reasonMode||'false')
       });
       if(q.error) throw q.error;
       return {status:'success',message:'Konfigurasi habit berhasil diperbarui.'};
@@ -610,7 +611,8 @@ async function bsRunReset(){
           PUTRI:Array.isArray(stored.PUTRI)?stored.PUTRI.slice():[]
         };
         if(!genderOptions.UMUM.length&&!genderOptions.PUTRA.length&&!genderOptions.PUTRI.length)genderOptions.UMUM=options;
-        return {id:String(r.id),label:String(r.label||r.id),options,genderOptions,isActive:r.is_active!==false};
+        const reasonMode=String(r.has_reason||'false').toLowerCase();
+        return {id:String(r.id),label:String(r.label||r.id),options,genderOptions,isActive:r.is_active!==false,has_reason:['true','1','ya','optional','required'].includes(reasonMode),reasonMode:['optional','required'].includes(reasonMode)?reasonMode:(['true','1','ya'].includes(reasonMode)?'required':'false'),trigger_condition:String(r.trigger_condition||'')};
       });
     }
     if (method === 'getHabitConfig') {
@@ -629,7 +631,7 @@ async function bsRunReset(){
         let opts=[];
         if(Array.isArray(rawOpts)) opts=rawOpts.map((x,i)=>typeof x==='object'?{label:String(val(x,['label','jawaban','name'],'')),score:Number(val(x,['score','skor','nilai'],0))}:{label:String(x),score:Number(rawScores[i]||0)});
         else if(typeof rawOpts==='string') { const labels=rawOpts.split(/[|;]/).map(x=>x.trim()).filter(Boolean); const scores=Array.isArray(rawScores)?rawScores:String(rawScores||'').split(/[|,;]/); opts=labels.map((x,i)=>({label:String(x),score:Number(scores[i]||0)})); }
-        return {id,label:String(val(r,['label','nama_habit','habit_name','name'],id)),opsi_gender:r.opsi_gender||{},options:opts,maxScore:opts.reduce((m,x)=>Math.max(m,x.score),0),has_reason:['true','1','ya'].includes(String(val(r,['has_reason','perlu_alasan','alasan'],'false')).toLowerCase()),trigger_condition:String(val(r,['trigger_condition','kondisi pemicu'],'')||'')};
+        return {id,label:String(val(r,['label','nama_habit','habit_name','name'],id)),opsi_gender:r.opsi_gender||{},options:opts,maxScore:opts.reduce((m,x)=>Math.max(m,x.score),0),has_reason:['true','1','ya','optional','required'].includes(String(val(r,['has_reason','perlu_alasan','alasan'],'false')).toLowerCase()),reason_mode:['optional','required'].includes(String(val(r,['has_reason'],'false')).toLowerCase())?String(r.has_reason).toLowerCase():(['true','1','ya'].includes(String(val(r,['has_reason'],'false')).toLowerCase())?'required':'false'),trigger_condition:String(val(r,['trigger_condition','kondisi pemicu'],'')||'')};
       }).filter(x=>x.id);
     }
     if (method === 'getMonitoringPeriods') {

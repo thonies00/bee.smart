@@ -576,7 +576,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
   <script src="beesmart-student-read.js?v=54"></script>
   <script src="beesmart-teacher-read.js?v=52"></script>
   <script src="beesmart-public-read.js?v=50"></script>
-  <script src="beesmart-gas-compat.js?v=55"></script>
+  <script src="beesmart-gas-compat.js?v=56"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -905,6 +905,19 @@ body.theme-light .s7-toast-item { color:#0f172a !important; }
   38% { transform:scale(1.105); }
   54% { transform:scale(1); }
 }
+</style>
+<style id="beesmart-admin-accessible-contrast-v2">
+.admin-workspace-page #adminModuleMount :is(p,label,small,span,li,td,th,.text-slate-400,.text-slate-500,.text-slate-600,.text-slate-700){color:#263b32!important}
+.admin-workspace-page #adminModuleMount :is(input,select,textarea){background:#fff!important;color:#10251b!important;border-color:#9bb9a8!important}
+.admin-workspace-page #adminModuleMount :is(input,select,textarea)::placeholder{color:#536b5e!important;opacity:1!important}
+.admin-workspace-page #adminModuleMount :is(.bg-white,.bg-emerald-50,.bg-emerald-50\/60,.bg-slate-50,.bg-sky-50\/70){color:#1c3529!important}
+body:not(.theme-light) .admin-workspace-page #adminModuleMount :is(p,label,small,span,li,td,th,.text-slate-400,.text-slate-500,.text-slate-600,.text-slate-700){color:#e2f3e9!important}
+body:not(.theme-light) .admin-workspace-page #adminModuleMount :is(input,select,textarea){background:#102b20!important;color:#f1fff6!important;border-color:#527b65!important}
+body:not(.theme-light) .admin-workspace-page #adminModuleMount :is(input,select,textarea)::placeholder{color:#c0d9ca!important;opacity:1!important}
+body:not(.theme-light) .admin-workspace-page #adminModuleMount :is(.bg-white,.bg-emerald-50,.bg-emerald-50\/60,.bg-slate-50,.bg-sky-50\/70){background:#123426!important;color:#effff5!important}
+#adminHabitEditor{background:#fff!important;color:#172b21!important}
+#adminHabitEditor :is(label,p,h4,h5){color:#1d382b!important}
+#adminHabitEditor input,#adminHabitEditor select{background:#fff!important;color:#10251b!important}
 </style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
@@ -2816,7 +2829,9 @@ function renderDynamicHabitForm(configList) {
       reason.id = `reason_${item.id}`;
       reason.dataset.reasonId = String(item.id);
       reason.className = 'habit-reason-input w-full pill-input px-4 py-2.5 text-[10px] sm:text-xs focus:border-amber-400 bg-black/20';
-      reason.placeholder = 'Beri keterangan spesifik (Wajib diisi)...';
+      reason.placeholder = item.reason_mode === 'required' ? 'Keterangan wajib diisi…' : 'Keterangan (opsional)…';
+      reason.required = item.reason_mode === 'required';
+      reason.dataset.reasonRequired = String(item.reason_mode === 'required');
       reasonBox.appendChild(reason);
       group.appendChild(reasonBox);
     }
@@ -3187,7 +3202,7 @@ function submitFormSiswa(event) {
     const rId = ri.getAttribute('data-reason-id');
     const box = document.getElementById(`box_reason_${rId}`);
     if (box && !box.classList.contains('hidden')) {
-      if (!ri.value || ri.value.trim() === '') allReasonFilled = false;
+      if (ri.dataset.reasonRequired === 'true' && (!ri.value || ri.value.trim() === '')) allReasonFilled = false;
       reasons[rId] = ri.value;
     }
   });
@@ -4014,6 +4029,12 @@ function openAdminModule(key){
         <h4 id="adminHabitEditorTitle" class="text-base font-black">Tambah habit</h4><input id="adminHabitEditId" type="hidden">
         <label class="mt-3 block text-xs font-bold">ID habit<input id="adminHabitId" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="HABIT_12"></label>
         <label class="mt-3 block text-xs font-bold">Nama habit<input id="adminHabitLabel" class="mt-1 w-full rounded-lg border border-slate-300 p-3" placeholder="Nama habit"></label>
+        <label class="mt-3 block text-sm font-bold text-slate-800">Jawaban uraian
+          <select id="adminHabitReasonMode" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-slate-900">
+            <option value="false">Tidak digunakan</option><option value="optional">Opsional</option><option value="required">Wajib diisi</option>
+          </select>
+          <span class="mt-1 block text-xs font-medium text-slate-600">Uraian tidak memengaruhi skor atau streak. Jika diaktifkan, kolom uraian muncul sesuai kondisi pemicu habit.</span>
+        </label>
         <div class="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
           <h5 class="text-sm font-bold text-slate-800">Daftar jawaban dan skor</h5>
           <p class="mt-1 text-xs leading-relaxed text-slate-600">Tambahkan sebanyak apa pun pilihan jawaban. Tanpa kode = semua siswa. Awali dengan <b>P:</b> untuk putri atau <b>L:</b> untuk putra. Contoh: Ya (10), Tidak (0), Telat (5), P: Tidak karena haid (10).</p>
@@ -7392,6 +7413,7 @@ function openAdminHabitEditor(row){
   document.getElementById('adminHabitId').value=row?row.id:'';
   document.getElementById('adminHabitId').disabled=!!row;
   document.getElementById('adminHabitLabel').value=row?row.label:'';
+  document.getElementById('adminHabitReasonMode').value=row?(row.reasonMode|| (row.has_reason?'required':'false')):'false';
   const source=row&&row.genderOptions||{};
   adminHabitEditingOptions=[
     ...(Array.isArray(source.UMUM)?source.UMUM.map(x=>({label:String(x.label||''),score:Number(x.score||0)})):[]),
@@ -7444,7 +7466,7 @@ async function saveAdminHabitEditor(){
   say('Menyimpan konfigurasi habit…');
   try{
     const method=editId?'updateHabitConfig':'createHabitConfig';
-    await window.BeeSmartGasCompat.call(method,{habitId:editId||id,label,options});
+    await window.BeeSmartGasCompat.call(method,{habitId:editId||id,label,options,reasonMode:document.getElementById('adminHabitReasonMode').value});
     say('Konfigurasi habit berhasil disimpan.');
     closeAdminHabitEditor();await loadAdminHabitList();
   }catch(e){console.error('[BeeSmart] Simpan habit gagal',e);say('Gagal menyimpan habit: '+(e.message||String(e)),true);}
