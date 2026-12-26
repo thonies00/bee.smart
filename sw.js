@@ -1,5 +1,7 @@
-/* BeeSmart Tahap 71 — uji pengambilan app-icon tanpa cache lama */
-const CACHE_NAME = 'beesmart-central-logo-v71-icon-network-first';
+/* BeeSmart Tahap 72 — perbaikan cache agar deployment terbaru selalu dimuat.
+ * Strategi network-first untuk aset aplikasi; cache hanya menjadi fallback offline.
+ */
+const CACHE_NAME = 'beesmart-network-first-v72';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +13,6 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Pre-cache shell; app-icon juga akan diminta ulang dari jaringan saat dipakai.
     await cache.addAll(APP_SHELL);
     await self.skipWaiting();
   })());
@@ -20,7 +21,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => name !== CACHE_NAME).map(name => caches.delete(name)));
+    await Promise.all(
+      names.filter(name => name.startsWith('beesmart-') && name !== CACHE_NAME).map(name => caches.delete(name))
+    );
     await self.clients.claim();
   })());
 });
@@ -28,47 +31,28 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
+
+  // Jangan mengintervensi request eksternal, non-GET, atau endpoint data dinamis.
   if (url.origin !== self.location.origin || request.method !== 'GET') return;
-
-  // Uji khusus: jangan layani ikon PWA dari cache lama.
-  if (url.pathname.endsWith('/app-icon.png')) {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(request, { cache: 'reload' });
-        if (fresh.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, fresh.clone());
-        }
-        return fresh;
-      } catch (error) {
-        return (await caches.match(request)) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(request, { cache: 'no-store' });
-        const cache = await caches.open(CACHE_NAME);
-        cache.put('./index.html', fresh.clone());
-        return fresh;
-      } catch (error) {
-        return (await caches.match('./index.html')) || Response.error();
-      }
-    })());
-    return;
-  }
+  const isNavigation = request.mode === 'navigate';
+  const isStaticAsset = /\.(?:html?|js|mjs|css|json|webmanifest|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|otf)$/i.test(url.pathname);
+  if (!isNavigation && !isStaticAsset) return;
 
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
+    const cache = await caches.open(CACHE_NAME);
     try {
-      const response = await fetch(request);
-      if (response.ok) (await caches.open(CACHE_NAME)).put(request, response.clone());
-      return response;
+      // no-store melewati HTTP cache browser sehingga aset deployment baru diminta.
+      const fresh = await fetch(request, { cache: 'no-store' });
+      if (fresh && fresh.ok && fresh.type !== 'opaque') {
+        await cache.put(request, fresh.clone());
+      }
+      return fresh;
     } catch (error) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (isNavigation) {
+        return (await caches.match('./index.html')) || Response.error();
+      }
       return Response.error();
     }
   })());
