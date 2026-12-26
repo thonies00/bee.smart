@@ -98,9 +98,12 @@
     if (method === 'getOrangTuaDashboardData') {
       const a=await current(),p=a.profile,nisn=String(args[0]||'').trim();
       if(!roleIs(p,'orang tua')&&!roleIs(p,'ortu')) throw fail('Fitur ini hanya untuk akun orang tua.');
-      if(!p.isParent || !nisn || nisn!==String(p.nisn||'').trim()) throw fail('Akun orang tua tidak terhubung dengan siswa yang diminta.');
+      if(!p.isParent || !nisn) throw fail('Akun orang tua tidak terhubung dengan siswa yang diminta.');
+      let allowed=nisn===String(p.nisn||'').trim();
+      if(!allowed){const access=await db.schema('public').rpc('parent_can_access_student',{p_nisn:nisn});if(access.error)throw access.error;allowed=access.data===true;}
+      if(!allowed)throw fail('Akun keluarga tidak memiliki akses ke siswa yang diminta.');
       if(!w.BeeSmartStudentRead || typeof w.BeeSmartStudentRead.getDashboardForParent!=='function') throw fail('Modul pembacaan data anak belum siap.');
-      const d=await w.BeeSmartStudentRead.getDashboardForParent();
+      const d=await w.BeeSmartStudentRead.getDashboardForParent(nisn);
       const period=d.period; if(!period) return {status:'success',logs:[],habitNarratives:[],calendarRows:[],calendarSummary:{},trackingStartDate:'',notes:[],habitsConfig:[],todayHabits:null,targetDateFill:String(args[2]||new Date().toISOString().slice(0,10)),validationByDate:{},unvalidatedDates:[],missedDates:[],streak:d.streak,partial:true};
       const periodId=String(period.period_id||period.id||'');
       const [notes,validations]=await Promise.all([
@@ -110,7 +113,7 @@
       const validationByDate={};validations.forEach(r=>{const day=String(r.tanggal||'').slice(0,10);if(day)validationByDate[day]={status:String(r.status||'Sesuai'),catatan:String(r.catatan||''),keteranganWali:String(r.keterangan_wali||'')};});
       const historyByDate={};(d.history||[]).forEach(r=>{historyByDate[String(r.tanggal||'').slice(0,10)]=r;});
       const todayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-      const targetDate=String(args[2]||todayKey).slice(0,10),start=String(a.profile.tanggalMulaiPantau||period.tanggal_mulai||'').slice(0,10);
+      const targetDate=String(args[2]||todayKey).slice(0,10),start=String(period.tanggal_mulai||a.profile.tanggalMulaiPantau||'').slice(0,10);
       const cursor=new Date(todayKey+'T12:00:00+07:00'),calendarRows=[];
       for(let offset=29;offset>=0;offset--){const x=new Date(cursor);x.setDate(x.getDate()-offset);const dateKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(x);const log=historyByDate[dateKey]||null;const completeCount=log?(d.habitsConfig||[]).filter(h=>String((log.habits||{})[h.id]||'').trim()!=='').length:0;const before=!!(start&&dateKey<start);const habitStatus=before?'Belum dalam pemantauan':(!log?'Belum mengisi':((d.habitsConfig||[]).length&&completeCount>=(d.habitsConfig||[]).length?'Sudah lengkap':'Belum lengkap'));const validation=validationByDate[dateKey]||null;calendarRows.push({tanggal:dateKey,habits:log?log.habits:{},totalSkor:log?Number(log.totalSkor||0):0,habitStatus,validationStatus:validation?(validation.status==='Tidak Sesuai'?'Perlu konfirmasi':'Sudah divalidasi'):(log?'Menunggu validasi':'—'),hasLog:!!log,beforeMonitoring:before});}
       const summary={lengkap:0,belumLengkap:0,belumMengisi:0,belumDipantau:0,menunggu:0,perluKonfirmasi:0};calendarRows.forEach(r=>{if(r.habitStatus==='Sudah lengkap')summary.lengkap++;else if(r.habitStatus==='Belum lengkap')summary.belumLengkap++;else if(r.habitStatus==='Belum dalam pemantauan')summary.belumDipantau++;else summary.belumMengisi++;if(r.validationStatus==='Menunggu validasi')summary.menunggu++;if(r.validationStatus==='Perlu konfirmasi')summary.perluKonfirmasi++;});
@@ -279,6 +282,18 @@ async function bsRunReset(){
       const habitId = String(args[1] || 'all');
       const nisnFilter = String(args[2] || '').trim();
       const namaFilter = String(args[3] || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (nisnFilter && nisnFilter.toLowerCase() !== 'all') {
+        const actor = await current(), actorProfile = actor.profile;
+        if (roleIs(actorProfile, 'orang tua') || roleIs(actorProfile, 'ortu')) {
+          let allowed = nisnFilter === String(actorProfile.nisn || '').trim();
+          if (!allowed) {
+            const access = await db.schema('public').rpc('parent_can_access_student', { p_nisn: nisnFilter });
+            if (access.error) throw access.error;
+            allowed = access.data === true;
+          }
+          if (!allowed) throw fail('Akun keluarga tidak memiliki akses grafik siswa yang diminta.');
+        }
+      }
       if (!['HARIAN', 'MINGGUAN', 'BULANAN'].includes(timeframe)) {
         throw fail('Rentang grafik tidak dikenali.');
       }
@@ -666,7 +681,9 @@ async function bsRunReset(){
       const a=await current(),p=a.profile,x=args[0]||{};
       if(!roleIs(p,'orang tua') && !roleIs(p,'ortu')) throw fail('Fitur ini hanya untuk akun orang tua.');
       const nisn=String(x.nisn||'').trim(),d=String(x.tanggal||'').slice(0,10),response=String(x.response||'').trim();
-      if(!nisn||nisn!==String(p.nisn||'').trim()) throw fail('Orang tua hanya dapat menanggapi jurnal anak yang terhubung ke akunnya.');
+      let allowed=!!nisn&&nisn===String(p.nisn||'').trim();
+      if(nisn&&!allowed){const access=await db.schema('public').rpc('parent_can_access_student',{p_nisn:nisn});if(access.error)throw access.error;allowed=access.data===true;}
+      if(!allowed)throw fail('Akun keluarga tidak memiliki akses ke siswa yang dipilih.');
       if(!validDate(d)||!response) return {status:'error',message:'Identitas, tanggal, atau tanggapan jurnal tidak valid.'};
       if(response.length>1200) return {status:'error',message:'Tanggapan maksimal 1.200 karakter.'};
       const period=await activePeriod(); if(!inPeriod(d,period)) return {status:'error',message:'Tanggal berada di luar periode pemantauan aktif.'};
@@ -706,7 +723,7 @@ async function bsRunReset(){
     }
     if (method === 'saveParentValidation') {
       const a=await current(),p=a.profile,x=args[0]||{};if(!roleIs(p,'orang tua')&&!roleIs(p,'ortu'))throw fail('Validasi ini hanya dapat dikirim oleh akun orang tua.');
-      const nisn=String(x.nisn||'').trim(),d=String(x.tanggal||'').slice(0,10),status=String(x.status||'Sesuai').trim();if(!nisn||nisn!==String(p.nisn||'').trim()||!validDate(d))return {status:'error',message:'Identitas siswa atau tanggal validasi tidak valid.'};
+      const nisn=String(x.nisn||'').trim(),d=String(x.tanggal||'').slice(0,10),status=String(x.status||'Sesuai').trim();let allowed=!!nisn&&nisn===String(p.nisn||'').trim();if(nisn&&!allowed){const access=await db.schema('public').rpc('parent_can_access_student',{p_nisn:nisn});if(access.error)throw access.error;allowed=access.data===true;}if(!allowed||!validDate(d))return {status:'error',message:'Akun keluarga tidak memiliki akses ke siswa atau tanggal validasi tidak valid.'};
       if(!['Sesuai','Tidak Sesuai','Perlu Bimbingan'].includes(status))return {status:'error',message:'Pilihan status validasi tidak dikenali.'};const period=await activePeriod();if(!inPeriod(d,period))return {status:'error',message:'Tanggal validasi berada di luar periode pemantauan aktif.'};
       const q=await db.from('parent_validations').select('id').eq('period_id',period.period_id).eq('nisn',nisn).eq('tanggal',d).order('created_at',{ascending:false}).limit(1);if(q.error)throw q.error;
       const payload={period_id:period.period_id,nisn,nama:String(x.nama||p.namaSiswa||p.nama||'').trim(),tanggal:d,status,catatan:String(x.catatan||'').trim(),keterangan_wali:String(x.keteranganWali||x.keterangan_wali||'').trim(),validated_by:p.authUserId,updated_at:new Date().toISOString()};

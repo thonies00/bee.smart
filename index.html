@@ -919,6 +919,22 @@ body:not(.theme-light) .admin-workspace-page #adminModuleMount :is(.bg-white,.bg
 #adminHabitEditor :is(label,p,h4,h5){color:#1d382b!important}
 #adminHabitEditor input,#adminHabitEditor select{background:#fff!important;color:#10251b!important}
 </style>
+
+<style id="beesmart-desktop-polish-v1">
+  .bs-desktop-refresh{display:none;align-items:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08));color:inherit;font-size:11px;font-weight:800;letter-spacing:.01em;box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);transition:transform .2s ease,background .2s ease,box-shadow .2s ease;white-space:nowrap}
+  .bs-desktop-refresh:hover{transform:translateY(-1px);background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.13));box-shadow:0 11px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.42)}
+  .bs-desktop-refresh:active{transform:scale(.96)}
+  .bs-desktop-refresh .bs-refresh-orbit{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;font-size:20px;line-height:1;font-weight:500}
+  .bs-desktop-refresh.is-refreshing .bs-refresh-orbit{animation:bsRefreshSpin .75s linear infinite}
+  .bs-desktop-refresh:disabled{opacity:.72;cursor:wait}
+  @keyframes bsRefreshSpin{to{transform:rotate(360deg)}}
+  @media(min-width:768px){.bs-installed-desktop .bs-desktop-refresh{display:inline-flex}}
+  @media(prefers-reduced-motion:reduce){.bs-desktop-refresh,.bs-desktop-refresh .bs-refresh-orbit{transition:none;animation:none!important}}
+  #viewAdmin.admin-console.admin-module-open .admin-module-heading{display:flex!important;align-items:center!important;gap:18px!important}
+  #viewAdmin.admin-console.admin-module-open .admin-workspace-back{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+  @media(max-width:640px){#viewAdmin.admin-console.admin-module-open .admin-module-heading{align-items:flex-start!important;flex-direction:column!important;gap:10px!important}}
+</style>
+
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -975,6 +991,9 @@ body:not(.theme-light) .admin-workspace-page #adminModuleMount :is(.bg-white,.bg
           <p id="txtUserRole" class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider">Role</p>
         </div>
         <button id="beeSmartInstallBtn" type="button" onclick="BeeSmartInstallPWA()" class="hidden rounded-xl border border-emerald-300/30 bg-emerald-500/15 px-3 py-2 text-[10px] md:text-xs font-bold text-emerald-100 whitespace-nowrap">＋ Instal</button>
+        <button id="beeSmartDesktopRefresh" type="button" onclick="BeeSmartRefreshInstalledApp()" aria-label="Segarkan BeeSmart" title="Segarkan aplikasi" class="bs-desktop-refresh" hidden>
+          <span class="bs-refresh-orbit" aria-hidden="true">↻</span><span class="bs-refresh-label">Refresh</span>
+        </button>
         <button id="btnLoginLogout" onclick="handleAuthAction()" class="btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all">Login</button>
       </div>
     </div>
@@ -1285,6 +1304,9 @@ function loadSpecificChartPub() {
         </section>
         <section id="adminModulePage" class="hidden admin-workspace-page">
           <div class="admin-module-heading">
+            <button type="button" class="admin-workspace-back" onclick="closeAdminModule()" aria-label="Kembali ke menu utama Admin">
+              <span aria-hidden="true">←</span><span>Menu Utama</span>
+            </button>
             <div class="admin-module-heading-copy">
               <div class="admin-section-kicker">ADMINISTRATOR / SCHOOL MANAGEMENT</div>
               <h1 id="adminModuleTitle">Administrasi Sekolah</h1>
@@ -4011,8 +4033,28 @@ function openAdminModule(key){
       <div class="flex flex-col md:flex-row gap-2"><input id="adminAccountSearch" oninput="renderAdminAccountRows()" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900" placeholder="Cari nama atau username…"><select id="adminAccountFilter" onchange="renderAdminAccountRows()" class="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900"><option value="all">Semua status</option><option value="unlinked">Belum terhubung</option><option value="linked">Terhubung</option><option value="disabled">Dinonaktifkan</option></select><button type="button" onclick="loadAdminAccounts()" class="rounded-xl border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">Muat ulang</button></div>
       <p id="adminAccountState" class="text-xs text-slate-500" aria-live="polite">Menyiapkan daftar akun…</p>
       <div id="adminAccountList" class="space-y-3"><div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat data akun…</div></div>
+      <section class="mt-7 space-y-4 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-4 md:p-5">
+        <div><h3 class="text-lg font-black text-indigo-950">Manajemen Akun Keluarga</h3><p class="mt-1 text-sm text-indigo-900/75">Satu akun orang tua dapat terhubung dengan beberapa anak. Hubungan hanya ditetapkan oleh Admin.</p></div>
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <form id="adminFamilyCreateForm" class="space-y-3 rounded-xl border border-indigo-100 bg-white/90 p-4" onsubmit="createAdminFamily(event)">
+            <h4 class="font-extrabold text-slate-800">Buat akun keluarga baru</h4>
+            <label class="block text-xs font-bold text-slate-600">Username keluarga<input id="adminFamilyUsername" required maxlength="80" pattern="[A-Za-z0-9._-]+" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm" placeholder="keluarga.contoh"></label>
+            <label class="block text-xs font-bold text-slate-600">Kata sandi sementara<input id="adminFamilyPassword" type="password" required minlength="8" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm" placeholder="Minimal 8 karakter"></label>
+            <label class="block text-xs font-bold text-slate-600">Anak pertama<select id="adminFamilyFirstChild" required class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"><option value="">Memuat siswa…</option></select></label>
+            <button type="submit" class="rounded-xl bg-indigo-700 px-4 py-3 text-sm font-extrabold text-white">Buat akun dan hubungkan anak</button>
+          </form>
+          <div class="space-y-3 rounded-xl border border-indigo-100 bg-white/90 p-4">
+            <h4 class="font-extrabold text-slate-800">Tambahkan anak ke keluarga</h4>
+            <label class="block text-xs font-bold text-slate-600">Akun keluarga<select id="adminFamilyTarget" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"><option value="">Pilih akun keluarga…</option></select></label>
+            <label class="block text-xs font-bold text-slate-600">Siswa<select id="adminFamilyAddChild" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"><option value="">Pilih siswa…</option></select></label>
+            <button type="button" onclick="addAdminFamilyChild()" class="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-extrabold text-indigo-900">Hubungkan anak</button>
+            <p class="text-xs leading-relaxed text-slate-500">Siswa yang sudah terhubung ke keluarga aktif lain tidak dapat ditautkan kembali sebelum relasi lamanya dinonaktifkan.</p>
+          </div>
+        </div>
+        <div><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 class="font-extrabold text-slate-800">Daftar keluarga dan anak</h4><button type="button" onclick="loadAdminFamilies()" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-800">Muat ulang</button></div><p id="adminFamilyState" class="mb-3 text-xs text-slate-500" aria-live="polite">Memuat relasi keluarga…</p><div id="adminFamilyList" class="space-y-3"><p class="text-sm text-slate-500">Memuat akun keluarga…</p></div></div>
+      </section>
     </section>`;
-    loadAdminAccounts(); return;
+    loadAdminAccounts(); loadAdminFamilies(); return;
   }
   if(key==='habit'){
     mount.innerHTML=`<section class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5">
@@ -4320,6 +4362,37 @@ async function createAdminAccount(profileId,kind){
 async function linkAdminAccount(profileId,kind){if(!confirm('Cari akun Auth berdasarkan email internal sesuai username profil, lalu tautkan jika belum digunakan profil lain?'))return;try{const r=await adminAccountRequest({action:'link',profile_id:profileId,kind});showToastS7_(r.message||'Akun berhasil ditautkan.','success');await loadAdminAccounts();}catch(e){showToastS7_(e.message||String(e),'error');}}
 async function resetAdminAccountPassword(profileId,kind){const password=prompt('Masukkan kata sandi baru (minimal 8 karakter):');if(password===null)return;if(password.length<8){showToastS7_('Kata sandi minimal 8 karakter.','error');return;}if(!confirm('Ubah kata sandi akun ini? Pengguna perlu memakai kata sandi baru saat login berikutnya.'))return;try{const r=await adminAccountRequest({action:'reset_password',profile_id:profileId,kind,password});showToastS7_(r.message||'Kata sandi diperbarui.','success');}catch(e){showToastS7_(e.message||String(e),'error');}}
 async function toggleAdminAccountAccess(profileId,kind,enabled){const verb=enabled?'mengaktifkan kembali':'menonaktifkan';if(!confirm(`Yakin ${verb} akses akun ini? Riwayat dan profil tidak akan dihapus.`))return;try{const r=await adminAccountRequest({action:'set_access',profile_id:profileId,kind,enabled});showToastS7_(r.message||'Status akses diperbarui.','success');await loadAdminAccounts();}catch(e){showToastS7_(e.message||String(e),'error');}}
+
+let S7_ADMIN_FAMILIES=[];
+let S7_ADMIN_FAMILY_STUDENTS=[];
+async function loadAdminFamilies(){
+  const host=document.getElementById('adminFamilyList'),state=document.getElementById('adminFamilyState');if(!host)return;
+  host.innerHTML='<div class="rounded-xl bg-white p-4 text-sm text-slate-500">Memuat keluarga…</div>';
+  try{
+    const data=await adminAccountRequest({action:'family_list'});
+    S7_ADMIN_FAMILIES=Array.isArray(data.families)?data.families:[];
+    S7_ADMIN_FAMILY_STUDENTS=Array.isArray(data.students)?data.students:[];
+    const studentOptions='<option value="">Pilih siswa…</option>'+S7_ADMIN_FAMILY_STUDENTS.map(x=>`<option value="${escapeHtmlGuru(x.id)}">${escapeHtmlGuru(x.nama||'Tanpa nama')} · ${escapeHtmlGuru(x.nisn||'')}</option>`).join('');
+    ['adminFamilyFirstChild','adminFamilyAddChild'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=studentOptions;});
+    const target=document.getElementById('adminFamilyTarget');if(target)target.innerHTML='<option value="">Pilih akun keluarga…</option>'+S7_ADMIN_FAMILIES.filter(f=>f.is_active).map(f=>`<option value="${escapeHtmlGuru(f.id)}">${escapeHtmlGuru(f.username)} (${(f.children||[]).filter(c=>c.is_active).length} anak)</option>`).join('');
+    if(state)state.textContent=`${S7_ADMIN_FAMILIES.length} akun keluarga · ${S7_ADMIN_FAMILIES.reduce((n,f)=>n+(f.children||[]).filter(c=>c.is_active).length,0)} relasi anak aktif.`;
+    host.innerHTML=S7_ADMIN_FAMILIES.map(f=>{
+      const children=(f.children||[]).map(c=>`<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-800">${escapeHtmlGuru(c.nama)}</div><div class="text-xs text-slate-500">NISN ${escapeHtmlGuru(c.nisn||'—')} · ${escapeHtmlGuru(c.status_siswa||'')}</div></div>${c.is_active?`<button type="button" onclick="removeAdminFamilyChild('${f.id}','${c.relation_id}')" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Putuskan</button>`:'<span class="text-[11px] font-bold text-slate-400">Relasi nonaktif</span>'}</div>`).join('')||'<p class="text-xs text-slate-400">Belum ada anak terhubung.</p>';
+      const disabled=!f.is_active||f.banned;
+      return `<article class="rounded-xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="font-black text-slate-900">${escapeHtmlGuru(f.username)}</div><div class="mt-1 text-xs text-slate-500">${escapeHtmlGuru(f.email||'Akun Auth belum ditemukan')} · ${f.last_sign_in_at?'Login terakhir '+new Date(f.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login'}</div></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${disabled?'bg-rose-100 text-rose-800':'bg-emerald-100 text-emerald-800'}">${disabled?'NONAKTIF':'AKTIF'}</span></div><div class="mt-3 space-y-2">${children}</div><div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="toggleAdminFamilyAccess('${f.id}',${disabled?'true':'false'})" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800">${disabled?'Aktifkan akun':'Nonaktifkan akun'}</button><button type="button" onclick="resetAdminFamilyPassword('${f.id}')" class="rounded-lg border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800">Reset password</button></div></article>`;
+    }).join('')||'<div class="rounded-xl bg-white p-4 text-sm text-slate-500">Belum ada akun keluarga.</div>';
+  }catch(e){host.innerHTML=`<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">Gagal memuat akun keluarga: ${escapeHtmlGuru(e.message||String(e))}</div>`;if(state)state.textContent='Pemuatan gagal.';}
+}
+async function createAdminFamily(event){
+  event.preventDefault();const username=document.getElementById('adminFamilyUsername')?.value.trim();const password=document.getElementById('adminFamilyPassword')?.value;const profile_id=document.getElementById('adminFamilyFirstChild')?.value;
+  if(!username||!password||!profile_id){showToastS7_('Lengkapi username, kata sandi, dan anak pertama.','error');return;}
+  if(!confirm(`Buat akun keluarga ${username} dan hubungkan anak yang dipilih?`))return;
+  try{const r=await adminAccountRequest({action:'family_create',username,password,profile_id});document.getElementById('adminFamilyCreateForm')?.reset();showToastS7_(r.message||'Akun keluarga dibuat.','success');await Promise.all([loadAdminFamilies(),loadAdminAccounts()]);}catch(e){showToastS7_(e.message||String(e),'error');}
+}
+async function addAdminFamilyChild(){const family_id=document.getElementById('adminFamilyTarget')?.value;const profile_id=document.getElementById('adminFamilyAddChild')?.value;if(!family_id||!profile_id){showToastS7_('Pilih akun keluarga dan siswa.','error');return;}if(!confirm('Hubungkan siswa ini ke akun keluarga yang dipilih?'))return;try{const r=await adminAccountRequest({action:'family_add_child',family_id,profile_id});showToastS7_(r.message||'Anak berhasil dihubungkan.','success');await loadAdminFamilies();}catch(e){showToastS7_(e.message||String(e),'error');}}
+async function removeAdminFamilyChild(family_id,relation_id){if(!confirm('Putuskan hubungan anak dari akun keluarga? Akun dan seluruh data siswa tetap dipertahankan.'))return;try{const r=await adminAccountRequest({action:'family_remove_child',family_id,relation_id});showToastS7_(r.message||'Relasi dinonaktifkan.','success');await loadAdminFamilies();}catch(e){showToastS7_(e.message||String(e),'error');}}
+async function toggleAdminFamilyAccess(family_id,enabled){if(!confirm(enabled?'Aktifkan kembali akun keluarga?':'Nonaktifkan akun keluarga? Relasi dan riwayat anak tidak dihapus.'))return;try{const r=await adminAccountRequest({action:'family_set_access',family_id,enabled});showToastS7_(r.message||'Status akun keluarga diperbarui.','success');await loadAdminFamilies();}catch(e){showToastS7_(e.message||String(e),'error');}}
+async function resetAdminFamilyPassword(family_id){const password=prompt('Masukkan kata sandi baru minimal 8 karakter:');if(password===null)return;if(password.length<8){showToastS7_('Kata sandi minimal 8 karakter.','error');return;}if(!confirm('Ubah kata sandi akun keluarga ini?'))return;try{const r=await adminAccountRequest({action:'family_reset_password',family_id,password});showToastS7_(r.message||'Kata sandi diperbarui.','success');}catch(e){showToastS7_(e.message||String(e),'error');}}
 
 async function loadAdminClassDirectory(){
   const host=document.getElementById('adminClassDirectory'),err=document.getElementById('adminClassDirectoryError');if(!host)return;
@@ -4848,6 +4921,10 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
       <h2 class="text-2xl font-black text-white tracking-tight">Portal Orang Tua</h2>
       <p id="ortuChildName" class="text-xs text-cyan-400 font-bold mt-1 uppercase tracking-widest"></p>
     </div>
+    <div id="ortuChildPickerWrap" class="hidden w-full md:w-auto min-w-0 md:min-w-[260px]">
+      <label for="ortuChildSelector" class="block text-[10px] font-extrabold uppercase tracking-widest text-cyan-300 mb-2">Anak yang dipantau</label>
+      <select id="ortuChildSelector" onchange="selectOrtuChild(this.value)" class="w-full rounded-xl border border-cyan-400/25 bg-slate-950/70 px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20"></select>
+    </div>
   </div>
   
   <!-- KARTU RINGKASAN PREMIUM ORTU -->
@@ -4986,7 +5063,27 @@ let ortuTfOverall = 'MINGGUAN', ortuTfSpecific = 'MINGGUAN', globalOrtuData = nu
 let s7OrtuChartsLoaded = false;
 
 function getOrtuNisn() { 
-  return JSON.parse(localStorage.getItem('ehs_user_session') || '{}').nisn || ''; 
+  const u=JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
+  return String(u.activeChildNisn||u.nisn||'').trim();
+}
+function selectOrtuChild(nisn){
+  const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
+  const child=(Array.isArray(u.children)?u.children:[]).find(x=>String(x.nisn||'').trim()===String(nisn||'').trim());
+  if(!child)return;
+  u.activeChildNisn=String(child.nisn).trim();u.nisn=u.activeChildNisn;u.namaSiswa=String(child.nama||'');
+  localStorage.setItem('ehs_user_session',JSON.stringify(u));
+  s7OrtuChartsLoaded=false;globalOrtuData=null;
+  loadOrangTuaView();
+}
+function renderOrtuChildPicker_(){
+  const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
+  const children=Array.isArray(u.children)?u.children:[];
+  const wrap=document.getElementById('ortuChildPickerWrap'),select=document.getElementById('ortuChildSelector');
+  if(!wrap||!select)return;
+  if(children.length<2){wrap.classList.add('hidden');return;}
+  const active=String(u.activeChildNisn||u.nisn||children[0].nisn||'');
+  select.innerHTML=children.map(c=>{const n=String(c.nisn||'');const label=[c.nama||'Siswa',c.kelas||''].filter(Boolean).join(' · ');return `<option value="${escapeOrtuHtml(n)}">${escapeOrtuHtml(label)}</option>`;}).join('');
+  select.value=active;wrap.classList.remove('hidden');
 }
 
 function switchOrtuTab(tabId) {
@@ -5013,6 +5110,7 @@ function switchOrtuTab(tabId) {
 function loadOrangTuaView() {
   s7OrtuChartsLoaded = false;
   const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
+  renderOrtuChildPicker_();
   document.getElementById('ortuChildName').innerText = `Laporan: ${u.namaSiswa || u.nama}`;
   
   google.script.run.withSuccessHandler(res => {
@@ -5693,6 +5791,49 @@ function loadHeaderSettings() {
     .getAppSettings();
 }
 
+
+function s7DetectInstalledDesktop_(){
+  const standalone=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true;
+  const desktop=window.matchMedia?window.matchMedia('(min-width: 768px)').matches:window.innerWidth>=768;
+  document.documentElement.classList.toggle('bs-installed-desktop',standalone&&desktop);
+  const button=document.getElementById('beeSmartDesktopRefresh');
+  if(button)button.hidden=!(standalone&&desktop);
+}
+async function BeeSmartRefreshInstalledApp(){
+  const button=document.getElementById('beeSmartDesktopRefresh');
+  if(button&&button.disabled)return;
+  if(button){button.disabled=true;button.classList.add('is-refreshing');button.setAttribute('aria-busy','true');}
+  try{
+    if('serviceWorker' in navigator){
+      const registrations=await navigator.serviceWorker.getRegistrations();
+      const activeReg=registrations.find(reg=>reg.scope&&location.href.startsWith(reg.scope));
+      if(activeReg){
+        await activeReg.update();
+        // Tunggu worker baru selesai install/aktivasi agar reload tidak kembali
+        // memakai shell lama. sw.js menggunakan skipWaiting saat instalasi.
+        const candidate=activeReg.installing||activeReg.waiting;
+        if(candidate){
+          await new Promise(resolve=>{
+            if(candidate.state==='activated'||candidate.state==='redundant'){resolve();return;}
+            let done=false;const finish=()=>{if(done)return;done=true;candidate.removeEventListener('statechange',onState);resolve();};
+            const onState=()=>{if(candidate.state==='activated'||candidate.state==='redundant')finish();};
+            candidate.addEventListener('statechange',onState);
+            setTimeout(finish,3500);
+          });
+        }
+      }
+    }
+    // Reload halaman tanpa menghapus sesi, pilihan anak, atau data server.
+    window.location.reload();
+  }catch(err){
+    console.warn('Refresh BeeSmart gagal:',err);
+    if(button){button.disabled=false;button.classList.remove('is-refreshing');button.removeAttribute('aria-busy');}
+    if(typeof showToastS7_==='function')showToastS7_('Aplikasi belum dapat disegarkan. Periksa koneksi lalu coba lagi.','error');
+  }
+}
+window.addEventListener('resize',s7DetectInstalledDesktop_);
+window.addEventListener('load',s7DetectInstalledDesktop_);
+if(window.matchMedia){const s7StandaloneQuery=window.matchMedia('(display-mode: standalone)');if(s7StandaloneQuery.addEventListener)s7StandaloneQuery.addEventListener('change',s7DetectInstalledDesktop_);}
 
 function showToastS7_(message, type) {
   let host = document.getElementById('s7ToastHost');
@@ -7266,9 +7407,9 @@ body.theme-light.bs-admin-monitoring-session #appHeaderSub,
 body.theme-light:has(#viewAdmin:not(.hidden)) #txtUserRole,
 body.theme-light.bs-admin-monitoring-session #txtUserRole{color:#087b53!important}
 
-/* Modul tidak lagi menyediakan tombol kembali di dalam halaman; navigasi memakai tombol Back perangkat. */
-#viewAdmin.admin-console.admin-module-open .admin-module-heading{display:block!important;position:relative!important}
-#viewAdmin.admin-console.admin-module-open .admin-workspace-back{display:none!important}
+/* Navigasi modul Admin tetap menyediakan jalan kembali yang terlihat. */
+#viewAdmin.admin-console.admin-module-open .admin-module-heading{display:flex!important;position:relative!important;align-items:center!important;gap:18px!important}
+#viewAdmin.admin-console.admin-module-open .admin-workspace-back{display:inline-flex!important}
 #viewAdmin.admin-console.admin-module-open .admin-module-heading-copy{width:100%!important;max-width:100%!important}
 #viewAdmin.admin-console.admin-module-open .admin-module-heading{padding-right:0!important}
 @media(max-width:640px){

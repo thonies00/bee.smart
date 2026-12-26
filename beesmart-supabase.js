@@ -46,27 +46,48 @@
     if (!authUser || !authUser.id) throw new Error('Identitas akun Supabase tidak ditemukan.');
     // Pisahkan lookup siswa/wali kelas dan orang tua agar relasi akun tidak tertukar.
     const ownProfile = await findProfileByColumn('auth_user_id', authUser.id);
-    const parentProfile = ownProfile ? null : await findProfileByColumn('auth_user_id_ortu', authUser.id);
+    let familyAccount = null, familyChildren = [];
+    if (!ownProfile) {
+      const sb = getClient();
+      const accountResult = await sb.from('parent_accounts').select('id,auth_user_id,username,is_active')
+        .eq('auth_user_id', authUser.id).eq('is_active', true).maybeSingle();
+      if (accountResult.error) throw accountResult.error;
+      familyAccount = accountResult.data || null;
+      if (familyAccount) {
+        const childrenResult = await sb.schema('public').rpc('parent_get_my_children');
+        if (childrenResult.error) throw childrenResult.error;
+        familyChildren = Array.isArray(childrenResult.data) ? childrenResult.data : [];
+        if (!familyChildren.length) throw new Error('Akun keluarga belum memiliki anak yang terhubung dan aktif. Hubungi administrator.');
+      }
+    }
+    // Pemetaan lama tetap menjadi fallback agar akun orang tua yang belum
+    // masuk ke tabel keluarga tetap dapat login.
+    const parentProfile = (!ownProfile && !familyAccount) ? await findProfileByColumn('auth_user_id_ortu', authUser.id) : null;
     const row = ownProfile || parentProfile;
-    if (!row) throw new Error('Akun berhasil diautentikasi, tetapi belum terhubung ke profil BeeSmart. Periksa pemetaan auth_user_id pada tabel profiles.');
-    const isParent = !ownProfile && parentProfile;
+    if (!row && !familyAccount) throw new Error('Akun berhasil diautentikasi, tetapi belum terhubung ke profil BeeSmart. Periksa pemetaan akun pada tabel profiles atau parent_accounts.');
+    const isFamilyParent = !!familyAccount;
+    const isParent = !ownProfile && (!!parentProfile || isFamilyParent);
     const role = isParent ? 'Orang Tua' : String(row.role || '').trim();
     const roleKey = role.toLowerCase();
     if (!roleKey) throw new Error('Role profil belum diisi. Hubungi administrator.');
     if (roleKey.includes('siswa') && row.status_siswa && String(row.status_siswa).toLowerCase() !== 'aktif') {
       throw new Error('Akun siswa tidak aktif. Silakan hubungi wali kelas.');
     }
+    const firstChild = familyChildren[0] || null;
     return {
-      id: row.id,
+      id: isFamilyParent ? familyAccount.id : row.id,
       authUserId: authUser.id,
-      username: isParent ? (row.username_ortu || '') : (row.username || ''),
-      nama: String(row.nama || '').trim(),
-      namaSiswa: String(row.nama || '').trim(),
+      username: isFamilyParent ? (familyAccount.username || '') : (isParent ? (row.username_ortu || '') : (row.username || '')),
+      nama: isFamilyParent ? ('Keluarga ' + (familyAccount.username || '')) : String(row.nama || '').trim(),
+      namaSiswa: isFamilyParent ? String(firstChild && firstChild.nama || 'Pilih anak') : String(row.nama || '').trim(),
       role: role,
-      nisn: row.nisn || '',
-      statusSiswa: row.status_siswa || 'Aktif',
-      gender: String(row.gender || '').toUpperCase(),
-      tanggalMulaiPantau: row.tanggal_mulai_pantau || null,
+      nisn: isFamilyParent ? String(firstChild && firstChild.nisn || '') : (row.nisn || ''),
+      children: isFamilyParent ? familyChildren.map(x => ({profileId:x.student_profile_id,nisn:x.nisn,nama:x.nama,kelas:x.kelas||''})) : (isParent ? [{nisn:row.nisn||'',nama:row.nama||'',kelas:''}] : []),
+      activeChildNisn: isFamilyParent ? String(firstChild && firstChild.nisn || '') : (isParent ? (row.nisn || '') : ''),
+      parentAccountId: isFamilyParent ? familyAccount.id : null,
+      statusSiswa: isFamilyParent ? 'Aktif' : (row.status_siswa || 'Aktif'),
+      gender: isFamilyParent ? '' : String(row.gender || '').toUpperCase(),
+      tanggalMulaiPantau: isFamilyParent ? null : (row.tanggal_mulai_pantau || null),
       isParent: !!isParent
     };
   }

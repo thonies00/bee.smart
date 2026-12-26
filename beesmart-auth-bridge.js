@@ -13,6 +13,9 @@
       role: parent ? 'Orang Tua' : String(profile.role || ''),
       nisn: profile.nisn || '',
       namaSiswa: profile.namaSiswa || profile.nama || '',
+      children: Array.isArray(profile.children) ? profile.children : [],
+      activeChildNisn: profile.activeChildNisn || profile.nisn || '',
+      parentAccountId: profile.parentAccountId || null,
       authUserId: profile.authUserId || '',
       authProvider: 'supabase'
     };
