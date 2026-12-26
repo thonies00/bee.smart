@@ -839,5 +839,12 @@ async function bsRunReset(){
     return function(){const args=[].slice.call(arguments);Promise.resolve().then(()=>callBackend(prop,args)).then(v=>{if(typeof state.success==='function')state.success(v,state.userObject);},e=>{if(typeof state.failure==='function')state.failure(e,state.userObject);else console.error('[BeeSmart adapter]',e);});};
   }});}
   w.google=w.google||{};w.google.script=w.google.script||{};w.google.script.run=runner({success:null,failure:null,userObject:null});
-  w.BeeSmartGasCompat=Object.freeze({migrated:Array.from(migrated),call:callBackend});
+  // Public API used by the migrated UI passes one payload value (object, scalar, or array).
+  // callBackend and google.script.run use an argument-list array. Wrap the payload exactly
+  // once so args[0] is always the payload; this also preserves bulk-import arrays as args[0].
+  function call(method, payload) {
+    const callArgs = arguments.length > 1 ? [payload] : [];
+    return callBackend(method, callArgs);
+  }
+  w.BeeSmartGasCompat=Object.freeze({migrated:Array.from(migrated),call});
 })(window);

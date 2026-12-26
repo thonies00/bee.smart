@@ -571,12 +571,12 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="beesmart-supabase.js?v=74"></script>
-  <script src="beesmart-auth-bridge.js?v=74"></script>
-  <script src="beesmart-student-read.js?v=74"></script>
-  <script src="beesmart-teacher-read.js?v=74"></script>
-  <script src="beesmart-public-read.js?v=74"></script>
-  <script src="beesmart-gas-compat.js?v=74"></script>
+  <script src="beesmart-supabase.js?v=75"></script>
+  <script src="beesmart-auth-bridge.js?v=75"></script>
+  <script src="beesmart-student-read.js?v=75"></script>
+  <script src="beesmart-teacher-read.js?v=75"></script>
+  <script src="beesmart-public-read.js?v=75"></script>
+  <script src="beesmart-gas-compat.js?v=75"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -7672,20 +7672,5 @@ async function promoteAdminClassStudents(sourceClassId,sourceClassName){
 </script>
 
 
-<style id="beesmart-universal-contrast-v74">
-/* Contrast corrections across every BeeSmart view in both themes. */
-body.theme-light :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(p,span,small,label,strong,b,li,td,th,h1,h2,h3,h4,h5):not(button):not(button *){text-shadow:none!important}
-body.theme-light :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is([class*="text-white"],[class*="text-slate-100"],[class*="text-slate-200"],[class*="text-slate-300"],[class*="text-slate-400"],[class*="text-emerald-100"],[class*="text-emerald-200"],[class*="text-green-100"],[class*="text-green-200"],[class*="text-cyan-100"],[class*="text-cyan-200"],[class*="text-amber-100"],[class*="text-amber-200"],[class*="text-yellow-100"],[class*="text-yellow-200"],[class*="text-pink-100"],[class*="text-rose-100"],[class*="text-violet-100"],[class*="text-purple-100"]):not(button):not(button *){color:#244b38!important;opacity:1!important}
-body.theme-light :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(input,textarea,select){color:#173d2d!important;background-color:#fff!important;border-color:#b9d3c4!important}
-body.theme-light :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(input,textarea)::placeholder{color:#64786c!important;opacity:1!important}
-body.theme-light :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) select option{color:#173d2d!important;background:#fff!important}
-body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(input,textarea,select){color:#f1fff6!important}
-body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(input,textarea)::placeholder{color:#b6cbbf!important;opacity:1!important}
-body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) select option{background:#103b2c!important;color:#f1fff6!important}
-body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(.bg-white,.bg-white\/90,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-emerald-50,.bg-emerald-50\/40,.bg-emerald-50\/50,.bg-sky-50) :is(p,span,label,small,strong,b,h1,h2,h3,h4,h5,li,td,th):not(button):not(button *){color:#173d2d!important;opacity:1!important}
-body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(.bg-white,.bg-white\/90,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-emerald-50,.bg-emerald-50\/40,.bg-emerald-50\/50,.bg-sky-50) :is(input,textarea,select){color:#173d2d!important;background:#fff!important}
-body :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewOrangTua,#viewPublic) :is(button,.btn-modern,[role="button"]){-webkit-text-fill-color:currentColor}
-#adminHabitReasonTriggerWrap select{color:#173d2d!important;background:#fff!important}
-</style>
 </body>
 </html>
