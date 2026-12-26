@@ -4208,7 +4208,10 @@ function resetAdminStudentForm(){
   const genderField=document.getElementById('adminStudentGender');if(genderField)genderField.value='';
   document.getElementById('adminStudentFormTitle').textContent='Tambah siswa';
   document.getElementById('adminStudentSaveBtn').textContent='Simpan siswa';
-  document.getElementById('adminStudentClassWrap').classList.remove('hidden');
+  const classWrap=document.getElementById('adminStudentClassWrap');
+  const classSelect=document.getElementById('adminStudentClass');
+  classWrap.classList.remove('hidden');
+  if(classSelect) classSelect.required=true;
 }
 function editAdminStudent(id){
   const s=S7_ADMIN_STUDENTS.find(x=>x.id===id);if(!s)return;
@@ -4220,7 +4223,12 @@ function editAdminStudent(id){
   document.getElementById('adminStudentAngkatan').value=s.angkatan||'';
   document.getElementById('adminStudentFormTitle').textContent='Ubah identitas siswa';
   document.getElementById('adminStudentSaveBtn').textContent='Simpan perubahan';
-  document.getElementById('adminStudentClassWrap').classList.add('hidden');
+  const classWrap=document.getElementById('adminStudentClassWrap');
+  const classSelect=document.getElementById('adminStudentClass');
+  classWrap.classList.add('hidden');
+  // Kelas tidak diedit pada formulir identitas; jangan biarkan validasi
+  // required pada dropdown tersembunyi memblokir submit formulir.
+  if(classSelect) classSelect.required=false;
   document.getElementById('adminStudentForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function saveAdminStudent(ev){
