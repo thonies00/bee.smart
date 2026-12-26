@@ -571,12 +571,12 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="beesmart-supabase.js?v=51"></script>
-  <script src="beesmart-auth-bridge.js?v=50"></script>
-  <script src="beesmart-student-read.js?v=54"></script>
-  <script src="beesmart-teacher-read.js?v=52"></script>
-  <script src="beesmart-public-read.js?v=50"></script>
-  <script src="beesmart-gas-compat.js?v=56"></script>
+  <script src="beesmart-supabase.js?v=73"></script>
+  <script src="beesmart-auth-bridge.js?v=73"></script>
+  <script src="beesmart-student-read.js?v=73"></script>
+  <script src="beesmart-teacher-read.js?v=73"></script>
+  <script src="beesmart-public-read.js?v=73"></script>
+  <script src="beesmart-gas-compat.js?v=73"></script>
   <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -7393,6 +7393,36 @@ body:not(.theme-light) :is(#viewAdmin,#viewGuru,#viewWaliKelas,#viewSiswa,#viewO
 #adminHabitOptionRows input{background:#fff!important;color:#0f172a!important;border-color:#cbd5e1!important}
 #adminHabitEditor :is(h4,h5,p,label){color:#173d2d}
 #adminHabitEditor .text-slate-600{color:#334155!important}
+
+
+/* BeeSmart Tahap 73 — kontras tegas untuk editor konfigurasi habit Admin.
+   Aturan ini sengaja tidak bergantung pada tema global agar teks form tetap terbaca. */
+#viewAdmin #adminHabitEditor{
+  background:#ffffff!important;color:#173d2d!important;border:1px solid #b9dfc9!important;
+  box-shadow:0 12px 30px rgba(13,75,48,.10)!important;
+}
+#viewAdmin #adminHabitEditor :is(h4,h5,p,label,span,strong,small){color:#173d2d!important;opacity:1!important;text-shadow:none!important}
+#viewAdmin #adminHabitEditor label{font-size:13px!important;font-weight:800!important;line-height:1.5!important}
+#viewAdmin #adminHabitEditor :is(input:not([type=hidden]),select,textarea){
+  background:#ffffff!important;color:#102a1f!important;-webkit-text-fill-color:#102a1f!important;
+  border:1px solid #9db9a8!important;border-radius:10px!important;font-size:15px!important;
+  font-weight:600!important;min-height:46px!important;opacity:1!important;
+}
+#viewAdmin #adminHabitEditor :is(input,textarea)::placeholder{color:#64776c!important;-webkit-text-fill-color:#64776c!important;opacity:1!important}
+#viewAdmin #adminHabitEditor select option{background:#ffffff!important;color:#102a1f!important}
+#viewAdmin #adminHabitEditor #adminHabitOptionRows>div{background:#f7fcf9!important;border:1px solid #b9d8c5!important}
+#viewAdmin #adminHabitEditor #adminHabitOptionRows label{color:#294b39!important}
+#viewAdmin #adminHabitEditor #adminHabitOptionRows input{background:#ffffff!important;color:#102a1f!important;-webkit-text-fill-color:#102a1f!important}
+#viewAdmin #adminHabitEditor #adminHabitImportState{font-size:14px!important;line-height:1.55!important}
+#viewAdmin #adminHabitEditor button{font-size:14px!important;font-weight:800!important;min-height:44px!important}
+#viewAdmin #adminHabitEditor button[onclick="saveAdminHabitEditor()"]{background:#087b53!important;color:#ffffff!important}
+#viewAdmin #adminHabitEditor button[onclick="closeAdminHabitEditor()"]{background:#ffffff!important;color:#173d2d!important;border:1px solid #9db9a8!important}
+@media(max-width:640px){
+  #viewAdmin #adminHabitEditor{padding:15px!important}
+  #viewAdmin #adminHabitEditor label{font-size:13px!important}
+  #viewAdmin #adminHabitEditor :is(input:not([type=hidden]),select,textarea){font-size:16px!important}
+}
+
 </style>
 
 

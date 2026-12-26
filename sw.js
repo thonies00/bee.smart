@@ -1,14 +1,7 @@
-/* BeeSmart Tahap 72 — perbaikan cache agar deployment terbaru selalu dimuat.
- * Strategi network-first untuk aset aplikasi; cache hanya menjadi fallback offline.
- */
-const CACHE_NAME = 'beesmart-network-first-v72';
-const APP_SHELL = [
-  './',
-  './index.html',
-  './manifest.json',
-  './beesmart-logo.png',
-  './app-icon.png'
-];
+/* BeeSmart Tahap 73 — network-first untuk aset aplikasi agar deployment baru benar-benar termuat. */
+const CACHE_NAME = 'beesmart-network-first-v73';
+const APP_SHELL = ['./','./index.html','./manifest.json','./beesmart-logo.png','./app-icon.png'];
+const STATIC_EXT = /\.(?:html?|js|css|json|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -21,9 +14,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(
-      names.filter(name => name.startsWith('beesmart-') && name !== CACHE_NAME).map(name => caches.delete(name))
-    );
+    await Promise.all(names.filter(name => name.startsWith('beesmart-') && name !== CACHE_NAME).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
@@ -31,29 +22,23 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-
-  // Jangan mengintervensi request eksternal, non-GET, atau endpoint data dinamis.
   if (url.origin !== self.location.origin || request.method !== 'GET') return;
+  // Do not cache API/RPC responses or dynamic endpoints.
+  if (url.pathname.startsWith('/rest/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/storage/') || url.pathname.startsWith('/functions/')) return;
   const isNavigation = request.mode === 'navigate';
-  const isStaticAsset = /\.(?:html?|js|mjs|css|json|webmanifest|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|otf)$/i.test(url.pathname);
-  if (!isNavigation && !isStaticAsset) return;
-
+  if (!isNavigation && !STATIC_EXT.test(url.pathname)) return;
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
     try {
-      // no-store melewati HTTP cache browser sehingga aset deployment baru diminta.
       const fresh = await fetch(request, { cache: 'no-store' });
-      if (fresh && fresh.ok && fresh.type !== 'opaque') {
-        await cache.put(request, fresh.clone());
+      if (fresh && fresh.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        const key = isNavigation ? './index.html' : request;
+        await cache.put(key, fresh.clone());
       }
       return fresh;
     } catch (error) {
-      const cached = await caches.match(request);
-      if (cached) return cached;
-      if (isNavigation) {
-        return (await caches.match('./index.html')) || Response.error();
-      }
-      return Response.error();
+      const cache = await caches.open(CACHE_NAME);
+      return (await cache.match(isNavigation ? './index.html' : request)) || Response.error();
     }
   })());
 });
