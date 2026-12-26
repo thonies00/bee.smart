@@ -563,7 +563,7 @@ async function bsRunReset(){
     if (method === 'createHabitConfig') {
       await requireAdmin('menambah konfigurasi habit');
       const x=args[0]||{};
-      const q=await db.schema('public').rpc('admin_create_habit_config',{p_habit_id:String(x.habitId||'').trim(),p_label:String(x.label||'').trim(),p_options:x.options,p_has_reason:String(x.reasonMode||'false')});
+      const q=await db.schema('public').rpc('admin_create_habit_config_v2',{p_habit_id:String(x.habitId||'').trim(),p_label:String(x.label||'').trim(),p_options:x.options,p_has_reason:String(x.reasonMode||'false'),p_trigger_condition:String(x.triggerCondition||'')});
       if(q.error) throw q.error; return {status:'success',message:'Habit berhasil ditambahkan.'};
     }
     if (method === 'updateHabitLabel') {
@@ -575,11 +575,12 @@ async function bsRunReset(){
     if (method === 'updateHabitConfig') {
       await requireAdmin('mengubah konfigurasi habit');
       const x=args[0]||{};
-      const q=await db.schema('public').rpc('admin_update_habit_config',{
+      const q=await db.schema('public').rpc('admin_update_habit_config_v2',{
         p_habit_id:String(x.habitId||'').trim(),
         p_label:String(x.label||'').trim(),
         p_options:x.options,
-        p_has_reason:String(x.reasonMode||'false')
+        p_has_reason:String(x.reasonMode||'false'),
+        p_trigger_condition:String(x.triggerCondition||'')
       });
       if(q.error) throw q.error;
       return {status:'success',message:'Konfigurasi habit berhasil diperbarui.'};
