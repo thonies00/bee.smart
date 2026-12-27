@@ -568,6 +568,17 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 }
 @media(min-width:641px){.admin-console.admin-module-open #adminModuleMount #adminClassDirectory{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
 
+
+/* Tahap 78E: ritme vertikal dan jarak komponen Manajemen Akun */
+.admin-account-layout{display:flex;flex-direction:column;gap:16px;min-width:0}
+.admin-account-subnav,.admin-account-intro,.admin-account-summary,.admin-account-filters,.admin-account-state,.admin-account-list{min-width:0}
+.admin-account-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-account-summary>div{min-width:0}
+.admin-account-filters{margin-top:0;margin-bottom:0}
+.admin-account-state{margin:0 0 10px;padding:0 2px;line-height:1.5}
+.admin-account-list{display:flex;flex-direction:column;gap:12px}
+.admin-account-list>article,.admin-account-list>div{margin:0}
+@media(min-width:768px){.admin-account-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4027,8 +4038,8 @@ function openAdminModule(key){
     loadAdminTeachers(); return;
   }
   if(key==='accounts'){
-    mount.innerHTML=`<section class="space-y-4">
-      <div class="rounded-2xl border border-emerald-200 bg-white p-3 shadow-sm">
+    mount.innerHTML=`<section class="admin-account-layout">
+      <div class="rounded-2xl border border-emerald-200 bg-white p-3 shadow-sm admin-account-subnav">
         <div class="mb-2 px-1 text-xs font-black uppercase tracking-wider text-emerald-800">Manajemen Akun</div>
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Submenu Manajemen Akun">
           <button type="button" id="adminAccountTabMain" onclick="switchAdminAccountView('main')" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white" role="tab" aria-selected="true">Akun Siswa/Guru/Admin</button>
@@ -4036,11 +4047,11 @@ function openAdminModule(key){
         </div>
       </div>
       <div id="adminAccountMainView">
-      <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><h3 class="font-black text-emerald-900">Pengelolaan akun login</h3><p class="mt-1 text-sm text-emerald-800">Daftar ini membaca relasi profil dan Supabase Auth. Profil data uji <b>contoh.siswa</b> sengaja dikecualikan. Tidak ada akun yang dibuat atau diubah saat halaman dibuka.</p></div>
-      <div id="adminAccountSummary" class="grid grid-cols-2 md:grid-cols-4 gap-3"><div class="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Memuat ringkasan…</div></div>
-      <section class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 md:p-4"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h4 class="text-sm font-extrabold text-emerald-950">Pencarian dan filter akun</h4><p class="text-xs text-emerald-900/70">Gunakan pencarian atau pilih kelas dan status untuk menyaring daftar.</p></div><button type="button" onclick="loadAdminAccounts()" class="shrink-0 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800">Muat ulang</button></div><div class="grid grid-cols-1 gap-3 md:grid-cols-3"><label class="block min-w-0 text-xs font-bold text-slate-700">Cari nama, NISN, atau username<input id="adminAccountSearch" oninput="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900" placeholder="Ketik kata kunci…"></label><label class="block min-w-0 text-xs font-bold text-slate-700">Kelas siswa<select id="adminAccountClassFilter" onchange="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua kelas</option></select></label><label class="block min-w-0 text-xs font-bold text-slate-700">Status akun<select id="adminAccountFilter" onchange="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua status</option><option value="unlinked">Belum terhubung</option><option value="linked">Terhubung</option><option value="disabled">Dinonaktifkan</option></select></label></div></section>
-      <p id="adminAccountState" class="text-xs text-slate-500" aria-live="polite">Menyiapkan daftar akun…</p>
-      <div id="adminAccountList" class="space-y-3"><div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat data akun…</div></div>
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 admin-account-intro"><h3 class="font-black text-emerald-900">Pengelolaan akun login</h3><p class="mt-1 text-sm text-emerald-800">Daftar ini membaca relasi profil dan Supabase Auth. Semua profil aktif ditampilkan, termasuk profil contoh siswa. Tidak ada akun yang dibuat atau diubah saat halaman dibuka.</p></div>
+      <div id="adminAccountSummary" class="admin-account-summary grid grid-cols-2 md:grid-cols-4"><div class="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Memuat ringkasan…</div></div>
+      <section class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 md:p-4 admin-account-filters"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h4 class="text-sm font-extrabold text-emerald-950">Pencarian dan filter akun</h4><p class="text-xs text-emerald-900/70">Gunakan pencarian atau pilih kelas dan status untuk menyaring daftar.</p></div><button type="button" onclick="loadAdminAccounts()" class="shrink-0 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800">Muat ulang</button></div><div class="grid grid-cols-1 gap-3 md:grid-cols-3"><label class="block min-w-0 text-xs font-bold text-slate-700">Cari nama, NISN, atau username<input id="adminAccountSearch" oninput="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900" placeholder="Ketik kata kunci…"></label><label class="block min-w-0 text-xs font-bold text-slate-700">Kelas siswa<select id="adminAccountClassFilter" onchange="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua kelas</option></select></label><label class="block min-w-0 text-xs font-bold text-slate-700">Status akun<select id="adminAccountFilter" onchange="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua status</option><option value="unlinked">Belum terhubung</option><option value="linked">Terhubung</option><option value="disabled">Dinonaktifkan</option></select></label></div></section>
+      <p id="adminAccountState" class="admin-account-state text-xs text-slate-500" aria-live="polite">Menyiapkan daftar akun…</p>
+      <div id="adminAccountList" class="admin-account-list"><div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat data akun…</div></div>
       </div>
       <div id="adminAccountFamilyView" class="hidden space-y-4">
       <section class="space-y-4 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-4 md:p-5">
@@ -4061,7 +4072,19 @@ function openAdminModule(key){
             <p class="text-xs leading-relaxed text-slate-500">Siswa yang sudah terhubung ke keluarga aktif lain tidak dapat ditautkan kembali sebelum relasi lamanya dinonaktifkan.</p>
           </div>
         </div>
-        <div><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 class="font-extrabold text-slate-800">Daftar keluarga dan anak</h4><button type="button" onclick="loadAdminFamilies()" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-800">Muat ulang</button></div><p id="adminFamilyState" class="mb-3 text-xs text-slate-500" aria-live="polite">Memuat relasi keluarga…</p><div id="adminFamilyList" class="space-y-3"><p class="text-sm text-slate-500">Memuat akun keluarga…</p></div></div>
+        <div class="space-y-3">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 class="font-extrabold text-slate-800">Daftar keluarga dan anak</h4><button type="button" onclick="loadAdminFamilies()" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-800">Muat ulang</button></div>
+          <section class="rounded-xl border border-indigo-100 bg-white/85 p-3 md:p-4 space-y-3">
+            <div><h5 class="text-sm font-extrabold text-indigo-950">Cari dan filter akun keluarga</h5><p class="mt-1 text-xs text-slate-500">Cari username keluarga, email, nama anak, atau NISN. Filter kelas akan menampilkan keluarga yang memiliki anak di kelas tersebut.</p></div>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <label class="block min-w-0 text-xs font-bold text-slate-700">Cari akun / anak<input id="adminFamilySearch" type="search" oninput="renderAdminFamilyRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900" placeholder="Username, nama anak, NISN…"></label>
+              <label class="block min-w-0 text-xs font-bold text-slate-700">Kelas anak<select id="adminFamilyClassFilter" onchange="renderAdminFamilyRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua kelas</option></select></label>
+              <label class="block min-w-0 text-xs font-bold text-slate-700">Status akun<select id="adminFamilyStatusFilter" onchange="renderAdminFamilyRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></label>
+            </div>
+          </section>
+          <p id="adminFamilyState" class="mb-1 text-xs text-slate-500" aria-live="polite">Memuat relasi keluarga…</p>
+          <div id="adminFamilyList" class="space-y-3"><p class="text-sm text-slate-500">Memuat akun keluarga…</p></div>
+        </div>
       </section>
       </div>
     </section>`;
@@ -4350,7 +4373,7 @@ async function loadAdminAccounts(){
   const host=document.getElementById('adminAccountList'),state=document.getElementById('adminAccountState');if(!host)return;
   host.innerHTML='<div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat akun…</div>';if(state)state.textContent='Memeriksa sesi Admin dan memuat relasi akun…';
   try{const data=await adminAccountRequest({action:'list'});S7_ADMIN_ACCOUNT_ROWS=Array.isArray(data.rows)?data.rows:[];
-    const sm=data.summary||{};const cards=[['Slot akun',sm.account_slots??0],['Terhubung',sm.linked??0],['Belum terhubung',sm.unlinked??0],['Data uji dikecualikan',sm.excluded_test_profiles??0]];
+    const sm=data.summary||{};const cards=[['Slot akun',sm.account_slots??0],['Terhubung',sm.linked??0],['Belum terhubung',sm.unlinked??0],['Profil terbaca',sm.profiles??0]];
     const summary=document.getElementById('adminAccountSummary');if(summary)summary.innerHTML=cards.map(([label,value])=>`<div class="rounded-xl border border-emerald-100 bg-white p-3"><div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${label}</div><div class="mt-1 text-2xl font-black text-emerald-800">${Number(value)||0}</div></div>`).join('');
     const classFilter=document.getElementById('adminAccountClassFilter');
     if(classFilter){const keep=classFilter.value||'all';const names=[...new Set(S7_ADMIN_ACCOUNT_ROWS.filter(r=>r.kind==='primary'&&r.role==='Siswa').flatMap(r=>String(r.kelas||'').split(',').map(v=>v.trim())).filter(v=>v&&v!=='Belum ditempatkan'))].sort((a,b)=>a.localeCompare(b,'id'));classFilter.innerHTML='<option value="all">Semua kelas</option>'+names.map(n=>`<option value="${escapeHtmlGuru(n)}">${escapeHtmlGuru(n)}</option>`).join('');classFilter.value=names.includes(keep)?keep:'all';}
@@ -4364,7 +4387,7 @@ function renderAdminAccountRows(){
     if(!linked&&!r.missing_username){actions.push(`<button type="button" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white" onclick="createAdminAccount('${r.profile_id}','${kind}')">Buat akun</button>`);actions.push(`<button type="button" class="rounded-lg border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800" onclick="linkAdminAccount('${r.profile_id}','${kind}')">Hubungkan akun lama</button>`);}
     if(linked){actions.push(`<button type="button" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800" onclick="resetAdminAccountPassword('${r.profile_id}','${kind}')">Reset password</button>`);actions.push(`<button type="button" class="rounded-lg border ${r.banned?'border-emerald-200 text-emerald-800':'border-rose-200 text-rose-700'} px-3 py-2 text-xs font-bold" onclick="toggleAdminAccountAccess('${r.profile_id}','${kind}',${r.banned?'true':'false'})">${r.banned?'Aktifkan':'Nonaktifkan'}</button>`);}
     const last=r.last_sign_in_at?new Date(r.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login';
-    return `<article class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><div class="text-[10px] font-black uppercase tracking-wider text-emerald-700">${escapeHtmlGuru(r.label)} · ${escapeHtmlGuru(r.role||'')}</div><h4 class="mt-1 text-base font-black text-slate-800">${escapeHtmlGuru(r.nama||'Tanpa nama')}</h4><p class="mt-1 text-xs text-slate-500">Username: ${escapeHtmlGuru(r.username||'Belum diisi')}</p>${r.kind==='primary'&&r.role==='Siswa'?`<p class="mt-1 text-[11px] text-slate-500">NISN ${escapeHtmlGuru(r.nisn||'—')} · ${escapeHtmlGuru(r.kelas||'Belum ditempatkan')}</p>`:''}<p class="mt-1 text-[11px] text-slate-500">${escapeHtmlGuru(last)}</p></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${stateClass}">${state}</span></div>${r.missing_username?'<p class="mt-3 text-xs text-amber-800">Username belum diisi pada profil. Lengkapi profil terlebih dahulu.</p>':''}<div class="mt-3 flex flex-wrap gap-2">${actions.join('')||'<span class="text-xs text-slate-400">Tidak ada tindakan yang diperlukan.</span>'}</div></article>`;
+    return `<article style="margin-bottom:12px" class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><div class="text-[10px] font-black uppercase tracking-wider text-emerald-700">${escapeHtmlGuru(r.label)} · ${escapeHtmlGuru(r.role||'')}</div><h4 class="mt-1 text-base font-black text-slate-800">${escapeHtmlGuru(r.nama||'Tanpa nama')}</h4><p class="mt-1 text-xs text-slate-500">Username: ${escapeHtmlGuru(r.username||'Belum diisi')}</p>${r.kind==='primary'&&r.role==='Siswa'?`<p class="mt-1 text-[11px] text-slate-500">NISN ${escapeHtmlGuru(r.nisn||'—')} · ${escapeHtmlGuru(r.kelas||'Belum ditempatkan')}</p>`:''}<p class="mt-1 text-[11px] text-slate-500">${escapeHtmlGuru(last)}</p></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${stateClass}">${state}</span></div>${r.missing_username?'<p class="mt-3 text-xs text-amber-800">Username belum diisi pada profil. Lengkapi profil terlebih dahulu.</p>':''}<div class="mt-3 flex flex-wrap gap-2">${actions.join('')||'<span class="text-xs text-slate-400">Tidak ada tindakan yang diperlukan.</span>'}</div></article>`;
   }).join('')||'<div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tidak ada akun yang cocok dengan pencarian atau filter.</div>';
 }
 async function createAdminAccount(profileId,kind){
@@ -4393,6 +4416,29 @@ function renderAdminFamilyStudentOptions(){
   const options='<option value="">Pilih siswa…</option>'+(rows.length?rows.map(x=>`<option value="${escapeHtmlGuru(x.id)}">${escapeHtmlGuru(x.nama||'Tanpa nama')} · ${escapeHtmlGuru(x.nisn||'')} · ${escapeHtmlGuru(x.kelas||'Belum ditempatkan')}</option>`).join(''):'<option value="" disabled>Tidak ada siswa aktif yang belum terhubung</option>');
   ['adminFamilyFirstChild','adminFamilyAddChild'].forEach(id=>{const el=document.getElementById(id);if(el){const previous=el.value;el.innerHTML=options;if(rows.some(x=>x.id===previous))el.value=previous;}});
 }
+function renderAdminFamilyRows(){
+  const host=document.getElementById('adminFamilyList');if(!host)return;
+  const q=String(document.getElementById('adminFamilySearch')?.value||'').trim().toLowerCase();
+  const classFilter=document.getElementById('adminFamilyClassFilter')?.value||'all';
+  const statusFilter=document.getElementById('adminFamilyStatusFilter')?.value||'all';
+  const rows=S7_ADMIN_FAMILIES.filter(f=>{
+    const children=f.children||[];
+    const hay=[f.username,f.email,...children.flatMap(c=>[c.nama,c.nisn,c.kelas])].join(' ').toLowerCase();
+    if(q&&!hay.includes(q))return false;
+    const inactive=!f.is_active||f.banned;
+    if(statusFilter==='active'&&inactive)return false;
+    if(statusFilter==='inactive'&&!inactive)return false;
+    if(classFilter!=='all'&&!children.some(c=>String(c.kelas||'').split(',').map(x=>x.trim()).includes(classFilter)))return false;
+    return true;
+  });
+  host.innerHTML=rows.map(f=>{
+    const children=(f.children||[]).map(c=>`<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-800">${escapeHtmlGuru(c.nama)}</div><div class="text-xs text-slate-500">NISN ${escapeHtmlGuru(c.nisn||'—')} · ${escapeHtmlGuru(c.kelas||'Belum ditempatkan')} · ${escapeHtmlGuru(c.status_siswa||'')}</div></div>${c.is_active?`<button type="button" onclick="removeAdminFamilyChild('${f.id}','${c.relation_id}')" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Putuskan</button>`:'<span class="text-[11px] font-bold text-slate-400">Relasi nonaktif</span>'}</div>`).join('')||'<p class="text-xs text-slate-400">Belum ada anak terhubung.</p>';
+    const disabled=!f.is_active||f.banned;
+    return `<article class="rounded-xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><div class="font-black text-slate-900">${escapeHtmlGuru(f.username)}</div><div class="mt-1 text-xs text-slate-500">${escapeHtmlGuru(f.email||'Akun Auth belum ditemukan')} · ${f.last_sign_in_at?'Login terakhir '+new Date(f.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login'}</div></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${disabled?'bg-rose-100 text-rose-800':'bg-emerald-100 text-emerald-800'}">${disabled?'NONAKTIF':'AKTIF'}</span></div><div class="mt-3 space-y-2">${children}</div><div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="toggleAdminFamilyAccess('${f.id}',${disabled?'true':'false'})" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800">${disabled?'Aktifkan akun':'Nonaktifkan akun'}</button><button type="button" onclick="resetAdminFamilyPassword('${f.id}')" class="rounded-lg border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800">Reset password</button></div></article>`;
+  }).join('')||'<div class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">Tidak ada akun keluarga yang cocok dengan pencarian atau filter.</div>';
+  const state=document.getElementById('adminFamilyState');
+  if(state&&S7_ADMIN_FAMILIES.length)state.textContent=`Menampilkan ${rows.length} dari ${S7_ADMIN_FAMILIES.length} akun keluarga.`;
+}
 async function loadAdminFamilies(){
   const host=document.getElementById('adminFamilyList'),state=document.getElementById('adminFamilyState');if(!host)return;
   host.innerHTML='<div class="rounded-xl bg-white p-4 text-sm text-slate-500">Memuat keluarga…</div>';
@@ -4403,11 +4449,9 @@ async function loadAdminFamilies(){
     renderAdminFamilyStudentOptions();
     const target=document.getElementById('adminFamilyTarget');if(target)target.innerHTML='<option value="">Pilih akun keluarga…</option>'+S7_ADMIN_FAMILIES.filter(f=>f.is_active).map(f=>`<option value="${escapeHtmlGuru(f.id)}">${escapeHtmlGuru(f.username)} (${(f.children||[]).filter(c=>c.is_active).length} anak)</option>`).join('');
     if(state)state.textContent=`${S7_ADMIN_FAMILIES.length} akun keluarga · ${S7_ADMIN_FAMILIES.reduce((n,f)=>n+(f.children||[]).filter(c=>c.is_active).length,0)} relasi anak aktif.`;
-    host.innerHTML=S7_ADMIN_FAMILIES.map(f=>{
-      const children=(f.children||[]).map(c=>`<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2"><div class="min-w-0"><div class="text-sm font-bold text-slate-800">${escapeHtmlGuru(c.nama)}</div><div class="text-xs text-slate-500">NISN ${escapeHtmlGuru(c.nisn||'—')} · ${escapeHtmlGuru(c.status_siswa||'')}</div></div>${c.is_active?`<button type="button" onclick="removeAdminFamilyChild('${f.id}','${c.relation_id}')" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700">Putuskan</button>`:'<span class="text-[11px] font-bold text-slate-400">Relasi nonaktif</span>'}</div>`).join('')||'<p class="text-xs text-slate-400">Belum ada anak terhubung.</p>';
-      const disabled=!f.is_active||f.banned;
-      return `<article class="rounded-xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="font-black text-slate-900">${escapeHtmlGuru(f.username)}</div><div class="mt-1 text-xs text-slate-500">${escapeHtmlGuru(f.email||'Akun Auth belum ditemukan')} · ${f.last_sign_in_at?'Login terakhir '+new Date(f.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login'}</div></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${disabled?'bg-rose-100 text-rose-800':'bg-emerald-100 text-emerald-800'}">${disabled?'NONAKTIF':'AKTIF'}</span></div><div class="mt-3 space-y-2">${children}</div><div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="toggleAdminFamilyAccess('${f.id}',${disabled?'true':'false'})" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800">${disabled?'Aktifkan akun':'Nonaktifkan akun'}</button><button type="button" onclick="resetAdminFamilyPassword('${f.id}')" class="rounded-lg border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800">Reset password</button></div></article>`;
-    }).join('')||'<div class="rounded-xl bg-white p-4 text-sm text-slate-500">Belum ada akun keluarga.</div>';
+    const classFilter=document.getElementById('adminFamilyClassFilter');
+    if(classFilter){const keep=classFilter.value||'all';const classes=[...new Set(S7_ADMIN_FAMILIES.flatMap(f=>(f.children||[]).map(c=>String(c.kelas||'').split(',').map(x=>x.trim())).flat()).filter(x=>x&&x!=='Belum ditempatkan'))].sort((a,b)=>a.localeCompare(b,'id'));classFilter.innerHTML='<option value="all">Semua kelas</option>'+classes.map(c=>`<option value="${escapeHtmlGuru(c)}">${escapeHtmlGuru(c)}</option>`).join('');classFilter.value=classes.includes(keep)?keep:'all';}
+    renderAdminFamilyRows();
   }catch(e){const raw=String(e?.message||e||'Kesalahan tidak diketahui');const stale=/aksi tidak dikenal/i.test(raw);const detail=stale?'Edge Function Supabase yang sedang aktif belum memuat aksi family_list. Ini bukan masalah pilihan siswa atau data kelas. Deploy ulang folder supabase/functions/beesmart-admin-accounts dari paket terbaru ke proyek Supabase yang sama, pastikan nama fungsi tepat, lalu muat ulang.':raw;S7_ADMIN_FAMILIES=[];S7_ADMIN_FAMILY_STUDENTS=[];renderAdminFamilyStudentOptions();const target=document.getElementById('adminFamilyTarget');if(target)target.innerHTML='<option value="">Daftar keluarga belum tersedia</option>';host.innerHTML=`<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><div class="font-extrabold">Gagal memuat akun keluarga</div><p class="mt-1">${escapeHtmlGuru(detail)}</p><p class="mt-2 text-xs text-rose-700">Pesan dari server: ${escapeHtmlGuru(raw)}</p></div>`;if(state)state.textContent='Pemuatan gagal. Periksa deployment Edge Function.';}
 }
 async function createAdminFamily(event){
