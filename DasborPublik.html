@@ -210,42 +210,40 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
    <article class="bs-public-stat"><div class="bs-public-stat-label" id="lblPubBulanSedekah">Sedekah Bulan Ini <span class="bs-public-stat-icon">♡</span></div><strong id="pubTotalSedekah">Rp 0</strong><small>Akumulasi sedekah pada bulan acuan</small></article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">PENCAPAIAN SISWA</div><h2>Peringkat & Konsistensi</h2><p>Apresiasi untuk capaian skor bulanan dan kebiasaan yang terjaga.</p></div><span class="bs-public-section-index">01</span></div>
-  <article class="bs-public-panel bs-public-mobile-score">
-   <div class="bs-public-panel-head"><h3>🏆 Peringkat Skor Bulan Ini</h3><span class="bs-public-tag">TOP 5 PUTRA & PUTRI</span></div>
-   <div id="pubTopScoreMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div>
-   <button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('score')">Lihat selengkapnya · 5 putra dan 5 putri <span aria-hidden="true">→</span></button>
-  </article>
-  <article class="bs-public-panel bs-public-mobile-streak">
-   <div class="bs-public-panel-head"><h3>🔥 Top 5 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div>
-   <div id="pubTopStreakMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button>
-  </article>
-  <section class="bs-public-rank-grid">
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><h3>🏆 Top 5 Skor · Putra</h3><span class="bs-public-tag">BULAN INI</span></div><div id="pubTopScorePutra" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div></article>
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><h3>🏆 Top 5 Skor · Putri</h3><span class="bs-public-tag">BULAN INI</span></div><div id="pubTopScorePutri" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div></article>
-   <article class="bs-public-panel" style="grid-column:1/-1"><div class="bs-public-panel-head"><h3>🔥 Top 5 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div><div id="pubTopStreakList" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button><div class="bs-public-subnote">Menampilkan lima capaian tertinggi dari seluruh siswa.</div></article>
-  </section>
-  <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan tren habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
-  <section class="bs-public-chart-grid bs-public-chart-single">
+  <section class="bs-public-rank-grid bs-public-rank-grid-v12" aria-label="Peringkat dan konsistensi">
    <article class="bs-public-panel">
-    <div class="bs-public-panel-head bs-public-chart-head">
-     <div class="bs-public-chart-title"><h3 id="pubChartHeading">Tren Keseluruhan Habit</h3><div id="pubChartTrend" class="bs-public-subnote">Rata-rata skor sekolah</div></div>
-     <div class="bs-public-chart-tools">
-      <select id="pubChartMode" class="bs-public-select" aria-label="Pilih jenis grafik" onchange="setPublicChartMode(this.value)">
-       <option value="overall" selected>Tren keseluruhan habit</option><option value="specific">Tren spesifik habit</option>
-      </select>
-      <select id="selectHabitForChartPub" class="bs-public-select hidden" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
-     </div>
-     <div class="bs-public-chart-filter-row">
-      <div id="pubChartDelta" class="bs-public-chart-delta" aria-live="polite"></div>
-      <div class="bs-public-controls" aria-label="Rentang waktu grafik">
-       <button onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
-       <button onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
-       <button onclick="changeChartTimeframePub('overall','BULANAN','btnPubB')" id="btnPubB" class="pub-btn-chart">1M</button>
-      </div>
-     </div>
-    </div>
-    <div id="pubOverallChartWrap" class="bs-public-chart-box"><canvas id="chartPubOverall"></canvas></div>
-    <div id="pubSpecificChartWrap" class="bs-public-chart-box hidden"><canvas id="chartPubSpecific"></canvas></div>
+    <div class="bs-public-panel-head"><h3>🏆 Peringkat Skor Bulan Ini</h3><span class="bs-public-tag">2 PUTRA · 2 PUTRI</span></div>
+    <div id="pubTopScoreMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div>
+    <button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('score')">Lihat selengkapnya · 5 putra dan 5 putri <span aria-hidden="true">→</span></button>
+    <div class="bs-public-subnote">Ditampilkan peringkat pertama dan kedua dari masing-masing kelompok putra dan putri.</div>
+   </article>
+   <article class="bs-public-panel">
+    <div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div>
+    <div id="pubTopStreakMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div>
+    <button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button>
+    <div class="bs-public-subnote">Tiga streak tertinggi seluruh siswa; daftar lengkap menampilkan hingga 10 siswa.</div>
+   </article>
+  </section>
+  <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Pantau perubahan rata-rata skor sekolah dan perkembangan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
+  <section class="bs-public-chart-grid bs-public-chart-grid-v12" aria-label="Grafik capaian habit">
+   <article class="bs-public-panel bs-public-chart-card">
+    <div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah</div></div><div id="pubOverallDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
+    <div class="bs-public-chart-toolbar"><span>Rentang waktu</span><div class="bs-public-controls" aria-label="Rentang waktu tren keseluruhan">
+     <button type="button" onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
+     <button type="button" onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
+     <button type="button" onclick="changeChartTimeframePub('overall','BULANAN','btnPubB')" id="btnPubB" class="pub-btn-chart">1M</button>
+    </div></div>
+    <div id="pubOverallChartWrap" class="bs-public-chart-box bs-public-chart-box-v12"><canvas id="chartPubOverall"></canvas></div>
+   </article>
+   <article class="bs-public-panel bs-public-chart-card">
+    <div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Pilih habit untuk melihat perkembangannya</div></div><div id="pubSpecificDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
+    <select id="selectHabitForChartPub" class="bs-public-select bs-public-habit-select" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
+    <div class="bs-public-chart-toolbar"><span>Rentang waktu</span><div class="bs-public-controls" aria-label="Rentang waktu tren spesifik">
+     <button type="button" onclick="changeChartTimeframePub('specific','HARIAN','btnPubSH')" id="btnPubSH" class="pub-btn-chart active">1D</button>
+     <button type="button" onclick="changeChartTimeframePub('specific','MINGGUAN','btnPubSW')" id="btnPubSW" class="pub-btn-chart">1W</button>
+     <button type="button" onclick="changeChartTimeframePub('specific','BULANAN','btnPubSB')" id="btnPubSB" class="pub-btn-chart">1M</button>
+    </div></div>
+    <div id="pubSpecificChartWrap" class="bs-public-chart-box bs-public-chart-box-v12"><canvas id="chartPubSpecific"></canvas></div>
    </article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">RINGKASAN DATA</div><h2>Rata-Rata & Capaian Habit</h2><p>Rekap tingkat sekolah dengan dasar perhitungan yang tetap mengikuti data agregat.</p></div><span class="bs-public-section-index">03</span></div>
@@ -263,33 +261,43 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 </div>
 <div id="modalRankingFull" class="bs-public-modal hidden" onclick="if(event.target===this)tutupModalPeringkat()"><div class="bs-public-modal-card"><div class="bs-public-modal-head"><h2 id="modalRankTitle">Daftar Peringkat</h2><button onclick="tutupModalPeringkat()" class="bs-public-modal-close" aria-label="Tutup">×</button></div><div id="modalRankBody" class="bs-public-modal-body"></div></div></div>
 
-<style id="beesmart-public-v11-layout">
-/* Mobile: close the oversized title-to-dropdown gap and normalize controls. */
+<style id="beesmart-public-v12-layout">
+/* Ranking: two balanced columns on desktop, stacked cards on phones. */
+#viewPublic .bs-public-rank-grid-v12,
+#viewPublic .bs-public-chart-grid-v12{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;align-items:stretch!important}
+#viewPublic .bs-public-rank-grid-v12>.bs-public-panel,
+#viewPublic .bs-public-chart-grid-v12>.bs-public-panel{min-width:0!important;height:100%!important}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-list{min-height:150px}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-row{gap:10px;min-width:0}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-name{overflow-wrap:anywhere}
+#viewPublic .bs-public-more-link{display:flex!important;width:100%;align-items:center;justify-content:space-between;margin-top:12px}
+#viewPublic .bs-public-chart-card{display:flex!important;flex-direction:column!important;gap:12px!important}
+#viewPublic .bs-public-chart-card .bs-public-panel-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
+#viewPublic .bs-public-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#viewPublic .bs-public-chart-toolbar>span{font-size:11px;font-weight:800;color:#547565}
+#viewPublic .bs-public-habit-select{width:100%;min-width:0;min-height:40px}
+#viewPublic .bs-public-chart-delta{font-size:12px;font-weight:900;white-space:nowrap}
+#viewPublic .bs-public-chart-delta .up{color:#078b5d}
+#viewPublic .bs-public-chart-delta .down{color:#d97706}
+#viewPublic .bs-public-chart-box-v12{position:relative;width:100%;height:285px;min-height:240px;margin:0!important;padding:8px 4px 0!important;background:transparent!important;border:0!important}
+#viewPublic .bs-public-chart-box-v12 canvas{width:100%!important;height:100%!important}
+#viewPublic .bs-public-controls{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:12px;background:#edf7f1}
+#viewPublic .pub-btn-chart{border:0;border-radius:9px;padding:7px 12px;min-width:38px;font-size:11px;font-weight:900;color:#547565;background:transparent;cursor:pointer}
+#viewPublic .pub-btn-chart.active{color:#fff;background:#087c56;box-shadow:0 2px 7px #087c562b}
 @media(max-width:767px){
- #viewPublic .bs-public-chart-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin:0 0 10px!important;padding:0!important}
- #viewPublic .bs-public-chart-title{margin:0!important;padding:0!important;min-height:0!important}
- #viewPublic .bs-public-chart-title h3{margin:0!important}
- #viewPublic .bs-public-chart-title .bs-public-subnote{display:none!important}
- #viewPublic .bs-public-chart-tools{display:flex!important;flex-direction:column!important;gap:7px!important;margin:0!important;padding:0!important}
- #viewPublic .bs-public-chart-tools .bs-public-select{height:40px!important;min-height:40px!important;padding:0 12px!important;font-size:12px!important;border-radius:12px!important}
- #viewPublic .bs-public-chart-filter-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 8px!important;padding:0!important;min-height:30px!important}
- #viewPublic .bs-public-chart-delta{min-height:28px!important;font-size:10px!important}
- #viewPublic .bs-public-chart-filter-row .bs-public-controls{width:auto!important;flex:0 0 auto!important;justify-content:center!important;gap:2px!important;padding:3px!important}
- #viewPublic .bs-public-chart-filter-row .pub-btn-chart{width:auto!important;min-width:32px!important;height:28px!important;min-height:28px!important;padding:0 7px!important;font-size:9px!important}
- #viewPublic .bs-public-chart-box{margin-top:0!important;height:225px!important}
+ #viewPublic .bs-public-rank-grid-v12,
+ #viewPublic .bs-public-chart-grid-v12{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ #viewPublic .bs-public-rank-grid-v12 .bs-public-rank-list{min-height:0}
+ #viewPublic .bs-public-chart-box-v12{height:245px;min-height:220px}
+ #viewPublic .bs-public-chart-toolbar{gap:7px}
+ #viewPublic .bs-public-chart-toolbar>span{font-size:10px}
+ #viewPublic .pub-btn-chart{min-width:34px;padding:7px 9px;font-size:10px}
 }
-/* Desktop: two graphs side by side; ranking and summary cards match mobile. */
 @media(min-width:768px){
- #viewPublic .bs-public-rank-grid,#viewPublic .bs-public-data-grid{display:none!important}
- #viewPublic .bs-public-mobile-score,#viewPublic .bs-public-mobile-streak,#viewPublic .bs-public-mobile-summary{display:block!important}
- #viewPublic .bs-public-chart-head{display:none!important}
- #viewPublic .bs-public-chart-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
- #viewPublic .bs-public-chart-single>article{display:contents!important}
- #viewPublic .bs-public-chart-box{display:block!important;visibility:visible!important;height:310px!important;margin:0!important;padding:15px!important;border:1px solid #dceee4!important;border-radius:16px!important;background:#fff!important}
- #viewPublic #pubOverallChartWrap:before{content:'Tren Keseluruhan Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
- #viewPublic #pubSpecificChartWrap:before{content:'Tren Spesifik Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
- #viewPublic .bs-public-chart-box canvas{height:calc(100% - 28px)!important}
+ #viewPublic .bs-public-rank-grid-v12>.bs-public-panel,
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-panel{padding:20px!important}
 }
 </style>
+
 
 <!-- END DasborPublik -->
