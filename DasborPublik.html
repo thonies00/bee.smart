@@ -210,6 +210,9 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
        <option value="overall" selected>Tren keseluruhan habit</option><option value="specific">Tren spesifik habit</option>
       </select>
       <select id="selectHabitForChartPub" class="bs-public-select hidden" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
+     </div>
+     <div class="bs-public-chart-filter-row">
+      <div id="pubChartDelta" class="bs-public-chart-delta" aria-live="polite">—</div>
       <div class="bs-public-controls" aria-label="Rentang waktu grafik">
        <button onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
        <button onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
