@@ -1220,6 +1220,21 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
  #viewPublic #pubHabitDistribution section>div:first-child{font-size:13px!important}
 }
 
+
+/* V8 single public chart panel */
+#viewPublic .bs-public-chart-single{grid-template-columns:minmax(0,1fr)!important}
+#viewPublic .bs-public-chart-head{align-items:flex-start;gap:14px;flex-wrap:wrap}
+#viewPublic .bs-public-chart-title{min-width:0;flex:1 1 180px}
+#viewPublic .bs-public-chart-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:min(100%,260px)}
+#viewPublic .bs-public-chart-tools .bs-public-select{min-width:190px;max-width:100%}
+#viewPublic .bs-public-chart-tools .bs-public-controls{flex:0 0 auto}
+#viewPublic .bs-public-chart-box.hidden{display:none!important}
+@media(max-width:600px){
+ #viewPublic .bs-public-chart-tools{width:100%;justify-content:flex-start}
+ #viewPublic .bs-public-chart-tools .bs-public-select{width:100%;min-width:0}
+ #viewPublic .bs-public-chart-tools .bs-public-controls{width:100%;justify-content:space-between}
+}
+
 </style>
 <div class="bs-public">
  <div class="bs-public-shell">
@@ -1249,9 +1264,25 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
    <article class="bs-public-panel" style="grid-column:1/-1"><div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div><div id="pubTopStreakList" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button><div class="bs-public-subnote">Menampilkan tiga capaian tertinggi dari seluruh siswa.</div></article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan tren habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
-  <section class="bs-public-chart-grid">
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div id="chartPubOverall_trend" class="bs-public-subnote">Rata-rata skor sekolah</div></div><div class="bs-public-controls"><button onclick="changeChartTimeframePub('overall','HARIAN','btnPubH_o')" id="btnPubH_o" class="pub-btn-o active">1D</button><button onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM_o')" id="btnPubM_o" class="pub-btn-o">1W</button><button onclick="changeChartTimeframePub('overall','BULANAN','btnPubB_o')" id="btnPubB_o" class="pub-btn-o">1M</button></div></div><div class="bs-public-chart-box"><canvas id="chartPubOverall"></canvas></div></article>
-   <article class="bs-public-panel"><div class="bs-public-panel-head" style="align-items:flex-start"><div style="min-width:0"><h3>Tren Spesifik Habit</h3><div id="chartPubSpecific_trend" class="bs-public-subnote">Pilih habit untuk melihat tren.</div><select id="selectHabitForChartPub" onchange="loadSpecificChartPub()" class="bs-public-select" style="margin-top:9px;width:100%"><option value="all">Pilih habit...</option></select></div><div class="bs-public-controls"><button onclick="changeChartTimeframePub('specific','HARIAN','btnPubH_s')" id="btnPubH_s" class="pub-btn-s active">1D</button><button onclick="changeChartTimeframePub('specific','MINGGUAN','btnPubM_s')" id="btnPubM_s" class="pub-btn-s">1W</button><button onclick="changeChartTimeframePub('specific','BULANAN','btnPubB_s')" id="btnPubB_s" class="pub-btn-s">1M</button></div></div><div class="bs-public-chart-box"><canvas id="chartPubSpecific"></canvas></div></article>
+  <section class="bs-public-chart-grid bs-public-chart-single">
+   <article class="bs-public-panel">
+    <div class="bs-public-panel-head bs-public-chart-head">
+     <div class="bs-public-chart-title"><h3 id="pubChartHeading">Tren Keseluruhan Habit</h3><div id="pubChartTrend" class="bs-public-subnote">Rata-rata skor sekolah</div></div>
+     <div class="bs-public-chart-tools">
+      <select id="pubChartMode" class="bs-public-select" aria-label="Pilih jenis grafik" onchange="setPublicChartMode(this.value)">
+       <option value="overall" selected>Tren keseluruhan habit</option><option value="specific">Tren spesifik habit</option>
+      </select>
+      <select id="selectHabitForChartPub" class="bs-public-select hidden" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
+      <div class="bs-public-controls" aria-label="Rentang waktu grafik">
+       <button onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
+       <button onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
+       <button onclick="changeChartTimeframePub('overall','BULANAN','btnPubB')" id="btnPubB" class="pub-btn-chart">1M</button>
+      </div>
+     </div>
+    </div>
+    <div id="pubOverallChartWrap" class="bs-public-chart-box"><canvas id="chartPubOverall"></canvas></div>
+    <div id="pubSpecificChartWrap" class="bs-public-chart-box hidden"><canvas id="chartPubSpecific"></canvas></div>
+   </article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">RINGKASAN DATA</div><h2>Rata-Rata & Capaian Habit</h2><p>Rekap tingkat sekolah dengan dasar perhitungan yang tetap mengikuti data agregat.</p></div><span class="bs-public-section-index">03</span></div>
   <article class="bs-public-panel bs-public-mobile-summary">
@@ -6089,7 +6120,7 @@ async function prosesLogin() {
   } finally { btn.innerText = 'MASUK'; btn.disabled = false; }
 }
 
-let globalPubTables = null, globalPubChartData = null, pubTfOverall = 'HARIAN', pubTfSpecific = 'HARIAN', glScoreList = [], glStreakList = [];
+let globalPubTables = null, globalPubChartData = null, pubTfOverall = 'HARIAN', pubTfSpecific = 'HARIAN', pubChartMode = 'overall', glScoreList = [], glStreakList = [];
 function escapePublicHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pubRankBadge(i){return `<span class="bs-public-rank-no ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span>`;}
 function pubRankRow(s,i,kind){const name=escapePublicHtml(s.nama||'Tanpa nama');const score=Number(s.totalSkorBulanIni)||0;const streak=Math.max(0,Number(s.streak)||0);const value=kind==='streak'?`${getStreakMascotHTML(streak,'s7-public-rank-mascot')} ${streak} hari`:`${score.toLocaleString('id-ID')} Pt`;return `<div class="bs-public-rank-row"><div class="bs-public-rank-left">${pubRankBadge(i)}<span class="bs-public-rank-name">${name}</span></div><span class="bs-public-rank-value ${kind==='streak'?'streak':''}">${value}</span></div>`;}
@@ -6121,7 +6152,7 @@ function initPublicDashboard() {
     renderPublicTables();
     const select=document.getElementById('selectHabitForChartPub');
     if(select){const prior=select.value;select.innerHTML='<option value="all">Pilih habit...</option>'+(res.habitsConfig||[]).map(h=>`<option value="${escapePublicHtml(h.id)}">${escapePublicHtml(h.label)}</option>`).join('');if((res.habitsConfig||[]).some(h=>String(h.id)===String(prior)))select.value=prior;}
-    loadOverallChartPub(); loadSpecificChartPub();
+    setPublicChartMode('overall');
   }).withFailureHandler(err=>console.warn('Pembaruan dasbor publik gagal:',err)).getPublicDashboardFull();
 }
 
@@ -6193,7 +6224,25 @@ function bukaModalRingkasan(tipe){
 function renderPublicTables(){if(!globalPubTables)return;const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;const rows=globalPubTables.classAverages&&Array.isArray(globalPubTables.classAverages[tf])?globalPubTables.classAverages[tf]:[];const avg=document.getElementById('pubTblClassAvg');if(avg)avg.innerHTML=rows.length?rows.map(r=>{const n=Math.max(0,Number(r.jumlahSiswa)||0);return `<tr><td>${escapePublicHtml(r.label)}</td><td><span class="bs-public-participation">${n} dari ${total} siswa</span></td><td style="font-weight:900;color:#087c56;white-space:nowrap">${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`;}).join(''):'<tr><td colspan="3" class="bs-public-empty">Data rata-rata belum tersedia.</td></tr>';const dist=document.getElementById('pubHabitDistribution');const habits=Array.isArray(globalPubTables.habitAverages)?globalPubTables.habitAverages:[];if(dist)dist.innerHTML=habits.length?habits.map(h=>{const opts=Array.isArray(h.breakdown)?h.breakdown:[];const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.count)||0),0);const denom=sum||opts.reduce((a,b)=>a+Math.max(0,Number(b.pct)||0),0);return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb"><div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:900;line-height:1.5">${escapePublicHtml(h.label)}</div>${opts.length?opts.map(o=>{const pct=denom?(sum?((Number(o.count)||0)/denom*100):(Number(o.pct)||0)):0;const count=o.count==null?'':`${Number(o.count).toLocaleString('id-ID')} respons`;return `<div class="bs-public-bar-row"><div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div><div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div><div class="bs-public-bar-caption">${count||'Proporsi dari respons yang tercatat'}</div></div>`;}).join(''):'<div class="bs-public-empty">Belum ada respons tercatat.</div>'}</section>`;}).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';}
 
 
-function changeChartTimeframePub(type,tf,btnId){if(type==='overall'){pubTfOverall=tf;loadOverallChartPub();document.querySelectorAll('.pub-btn-o').forEach(b=>b.classList.toggle('active',b.id===btnId));}else{pubTfSpecific=tf;loadSpecificChartPub();document.querySelectorAll('.pub-btn-s').forEach(b=>b.classList.toggle('active',b.id===btnId));}}
+function setPublicChartMode(mode){
+ pubChartMode=mode==='specific'?'specific':'overall';
+ const overall=document.getElementById('pubOverallChartWrap'),specific=document.getElementById('pubSpecificChartWrap');
+ const habit=document.getElementById('selectHabitForChartPub'),heading=document.getElementById('pubChartHeading'),trend=document.getElementById('pubChartTrend');
+ if(overall)overall.classList.toggle('hidden',pubChartMode!=='overall');
+ if(specific)specific.classList.toggle('hidden',pubChartMode!=='specific');
+ if(habit)habit.classList.toggle('hidden',pubChartMode!=='specific');
+ if(heading)heading.textContent=pubChartMode==='overall'?'Tren Keseluruhan Habit':'Tren Spesifik Habit';
+ if(trend)trend.textContent=pubChartMode==='overall'?'Rata-rata skor sekolah':'Pilih habit untuk melihat tren.';
+ const tf=pubChartMode==='overall'?pubTfOverall:pubTfSpecific;
+ const ids={HARIAN:'btnPubH',MINGGUAN:'btnPubM',BULANAN:'btnPubB'};
+ document.querySelectorAll('.pub-btn-chart').forEach(b=>b.classList.toggle('active',b.id===ids[tf]));
+ if(pubChartMode==='overall')loadOverallChartPub();else loadSpecificChartPub();
+}
+function changeChartTimeframePub(type,tf,btnId){
+ if(pubChartMode==='overall'){pubTfOverall=tf;loadOverallChartPub();}
+ else{pubTfSpecific=tf;loadSpecificChartPub();}
+ document.querySelectorAll('.pub-btn-chart').forEach(b=>b.classList.toggle('active',b.id===btnId));
+}
 
 // Adapter data grafik publik dari hasil RPC agregat yang telah dimuat.
 function getPublicRpcChartSeries_(kind, timeframe, habitId) {
@@ -6216,7 +6265,7 @@ function getPublicRpcChartSeries_(kind, timeframe, habitId) {
 
 function loadOverallChartPub() {
   const res = getPublicRpcChartSeries_('overall', pubTfOverall, 'all');
-  const trend = document.getElementById('chartPubOverall_trend');
+  const trend = document.getElementById('pubChartTrend');
   if (!res || !res.labels.length) {
     if (trend) trend.textContent = 'Data grafik belum tersedia.';
     renderStockbitLineChart('chartPubOverall', [], [], '#0b8c60');
@@ -6230,7 +6279,7 @@ function loadSpecificChartPub() {
   const select = document.getElementById('selectHabitForChartPub');
   let hId = select && select.value ? select.value : 'all';
   const res = getPublicRpcChartSeries_('specific', pubTfSpecific, hId);
-  const trend = document.getElementById('chartPubSpecific_trend');
+  const trend = document.getElementById('pubChartTrend');
   if (!res || !res.labels.length) {
     if (trend) trend.textContent = 'Pilih habit untuk melihat tren.';
     renderStockbitLineChart('chartPubSpecific', [], [], '#168b68');
