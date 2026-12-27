@@ -4028,13 +4028,28 @@ function openAdminModule(key){
   }
   if(key==='accounts'){
     mount.innerHTML=`<section class="space-y-4">
+      <div class="rounded-2xl border border-emerald-200 bg-white p-3 shadow-sm">
+        <div class="mb-2 px-1 text-xs font-black uppercase tracking-wider text-emerald-800">Manajemen Akun</div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Submenu Manajemen Akun">
+          <button type="button" id="adminAccountTabMain" onclick="switchAdminAccountView('main')" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white" role="tab" aria-selected="true">Akun Siswa/Guru/Admin</button>
+          <button type="button" id="adminAccountTabFamily" onclick="switchAdminAccountView('family')" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-900" role="tab" aria-selected="false">Akun Keluarga</button>
+        </div>
+      </div>
+      <div id="adminAccountMainView">
       <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><h3 class="font-black text-emerald-900">Pengelolaan akun login</h3><p class="mt-1 text-sm text-emerald-800">Daftar ini membaca relasi profil dan Supabase Auth. Profil data uji <b>contoh.siswa</b> sengaja dikecualikan. Tidak ada akun yang dibuat atau diubah saat halaman dibuka.</p></div>
       <div id="adminAccountSummary" class="grid grid-cols-2 md:grid-cols-4 gap-3"><div class="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Memuat ringkasan…</div></div>
       <div class="flex flex-col md:flex-row gap-2"><input id="adminAccountSearch" oninput="renderAdminAccountRows()" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900" placeholder="Cari nama atau username…"><select id="adminAccountFilter" onchange="renderAdminAccountRows()" class="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900"><option value="all">Semua status</option><option value="unlinked">Belum terhubung</option><option value="linked">Terhubung</option><option value="disabled">Dinonaktifkan</option></select><button type="button" onclick="loadAdminAccounts()" class="rounded-xl border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-800">Muat ulang</button></div>
       <p id="adminAccountState" class="text-xs text-slate-500" aria-live="polite">Menyiapkan daftar akun…</p>
       <div id="adminAccountList" class="space-y-3"><div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat data akun…</div></div>
-      <section class="mt-7 space-y-4 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-4 md:p-5">
-        <div><h3 class="text-lg font-black text-indigo-950">Manajemen Akun Keluarga</h3><p class="mt-1 text-sm text-indigo-900/75">Satu akun orang tua dapat terhubung dengan beberapa anak. Hubungan hanya ditetapkan oleh Admin.</p></div>
+      </div>
+      <div id="adminAccountFamilyView" class="hidden space-y-4">
+      <section class="space-y-4 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-4 md:p-5">
+        <div><h3 class="text-lg font-black text-indigo-950">Akun Keluarga</h3><p class="mt-1 text-sm text-indigo-900/75">Satu akun orang tua dapat terhubung dengan beberapa anak. Pilih kelas dan status hubungan untuk menemukan siswa dengan cepat.</p></div>
+        <div class="grid grid-cols-1 gap-3 rounded-xl border border-indigo-100 bg-white/90 p-4 md:grid-cols-3">
+          <label class="block text-xs font-bold text-slate-600">Filter kelas<select id="adminFamilyClassFilter" onchange="renderAdminFamilyStudentOptions()" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"><option value="all">Semua kelas</option></select></label>
+          <label class="block text-xs font-bold text-slate-600">Status hubungan<select id="adminFamilyLinkFilter" onchange="renderAdminFamilyStudentOptions()" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"><option value="unlinked">Belum terhubung</option><option value="linked">Sudah terhubung</option><option value="all">Semua siswa</option></select></label>
+          <label class="block text-xs font-bold text-slate-600">Cari siswa<input id="adminFamilyStudentSearch" oninput="renderAdminFamilyStudentOptions()" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm" placeholder="Nama atau NISN"></label>
+        </div>
         <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <form id="adminFamilyCreateForm" class="space-y-3 rounded-xl border border-indigo-100 bg-white/90 p-4" onsubmit="createAdminFamily(event)">
             <h4 class="font-extrabold text-slate-800">Buat akun keluarga baru</h4>
@@ -4053,8 +4068,9 @@ function openAdminModule(key){
         </div>
         <div><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 class="font-extrabold text-slate-800">Daftar keluarga dan anak</h4><button type="button" onclick="loadAdminFamilies()" class="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-800">Muat ulang</button></div><p id="adminFamilyState" class="mb-3 text-xs text-slate-500" aria-live="polite">Memuat relasi keluarga…</p><div id="adminFamilyList" class="space-y-3"><p class="text-sm text-slate-500">Memuat akun keluarga…</p></div></div>
       </section>
+      </div>
     </section>`;
-    loadAdminAccounts(); loadAdminFamilies(); return;
+    loadAdminAccounts(); loadAdminFamilies(); switchAdminAccountView('main'); return;
   }
   if(key==='habit'){
     mount.innerHTML=`<section class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 md:p-5">
@@ -4365,6 +4381,22 @@ async function toggleAdminAccountAccess(profileId,kind,enabled){const verb=enabl
 
 let S7_ADMIN_FAMILIES=[];
 let S7_ADMIN_FAMILY_STUDENTS=[];
+function switchAdminAccountView(view){
+  const family=view==='family';
+  const main=document.getElementById('adminAccountMainView'),familyPanel=document.getElementById('adminAccountFamilyView');
+  if(main)main.classList.toggle('hidden',family);if(familyPanel)familyPanel.classList.toggle('hidden',!family);
+  const a=document.getElementById('adminAccountTabMain'),b=document.getElementById('adminAccountTabFamily');
+  if(a){a.className=family?'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-900':'rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white';a.setAttribute('aria-selected',String(!family));}
+  if(b){b.className=family?'rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-bold text-white':'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-900';b.setAttribute('aria-selected',String(family));}
+  if(family&&!S7_ADMIN_FAMILY_STUDENTS.length)loadAdminFamilies();
+}
+function renderAdminFamilyStudentOptions(){
+  const cls=document.getElementById('adminFamilyClassFilter')?.value||'all',status=document.getElementById('adminFamilyLinkFilter')?.value||'unlinked',search=(document.getElementById('adminFamilyStudentSearch')?.value||'').trim().toLocaleLowerCase('id');
+  const linkedIds=new Set();S7_ADMIN_FAMILIES.forEach(f=>(f.children||[]).forEach(c=>{if(c.is_active)linkedIds.add(c.profile_id);}));
+  const rows=S7_ADMIN_FAMILY_STUDENTS.filter(x=>{const classes=Array.isArray(x.kelas)?x.kelas:String(x.kelas||'').split(',').map(v=>v.trim());const linked=linkedIds.has(x.id);return (cls==='all'||classes.includes(cls))&&(status==='all'||(status==='linked'?linked:!linked))&&(!search||(String(x.nama||'').toLocaleLowerCase('id').includes(search)||String(x.nisn||'').includes(search)));});
+  const options='<option value="">Pilih siswa…</option>'+rows.map(x=>`<option value="${escapeHtmlGuru(x.id)}">${escapeHtmlGuru(x.nama||'Tanpa nama')} · ${escapeHtmlGuru(x.nisn||'')} · ${escapeHtmlGuru(x.kelas||'Belum ditempatkan')}</option>`).join('');
+  ['adminFamilyFirstChild','adminFamilyAddChild'].forEach(id=>{const el=document.getElementById(id);if(el){const previous=el.value;el.innerHTML=options;if(rows.some(x=>x.id===previous))el.value=previous;}});
+}
 async function loadAdminFamilies(){
   const host=document.getElementById('adminFamilyList'),state=document.getElementById('adminFamilyState');if(!host)return;
   host.innerHTML='<div class="rounded-xl bg-white p-4 text-sm text-slate-500">Memuat keluarga…</div>';
@@ -4372,8 +4404,10 @@ async function loadAdminFamilies(){
     const data=await adminAccountRequest({action:'family_list'});
     S7_ADMIN_FAMILIES=Array.isArray(data.families)?data.families:[];
     S7_ADMIN_FAMILY_STUDENTS=Array.isArray(data.students)?data.students:[];
-    const studentOptions='<option value="">Pilih siswa…</option>'+S7_ADMIN_FAMILY_STUDENTS.map(x=>`<option value="${escapeHtmlGuru(x.id)}">${escapeHtmlGuru(x.nama||'Tanpa nama')} · ${escapeHtmlGuru(x.nisn||'')}</option>`).join('');
-    ['adminFamilyFirstChild','adminFamilyAddChild'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=studentOptions;});
+    renderAdminFamilyStudentOptions();
+    const classFilter=document.getElementById('adminFamilyClassFilter');
+    if(classFilter){const keep=classFilter.value||'all';const classNames=[...new Set(S7_ADMIN_FAMILY_STUDENTS.flatMap(x=>Array.isArray(x.kelas)?x.kelas:String(x.kelas||'').split(',').map(v=>v.trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));classFilter.innerHTML='<option value="all">Semua kelas</option>'+classNames.map(c=>`<option value="${escapeHtmlGuru(c)}">${escapeHtmlGuru(c)}</option>`).join('');classFilter.value=classNames.includes(keep)?keep:'all';}
+    renderAdminFamilyStudentOptions();
     const target=document.getElementById('adminFamilyTarget');if(target)target.innerHTML='<option value="">Pilih akun keluarga…</option>'+S7_ADMIN_FAMILIES.filter(f=>f.is_active).map(f=>`<option value="${escapeHtmlGuru(f.id)}">${escapeHtmlGuru(f.username)} (${(f.children||[]).filter(c=>c.is_active).length} anak)</option>`).join('');
     if(state)state.textContent=`${S7_ADMIN_FAMILIES.length} akun keluarga · ${S7_ADMIN_FAMILIES.reduce((n,f)=>n+(f.children||[]).filter(c=>c.is_active).length,0)} relasi anak aktif.`;
     host.innerHTML=S7_ADMIN_FAMILIES.map(f=>{
