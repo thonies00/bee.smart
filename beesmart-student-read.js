@@ -30,6 +30,13 @@
    // period_id adalah kunci relasi pada skema migrasi BeeSmart.
    const periodId=period.period_id||period.id;
    if(!periodId)throw new Error('ID periode aktif tidak ditemukan.');
+   // Evaluasi streak saat login khusus akun siswa. Fungsi ini idempoten
+   // karena hanya memproses tanggal setelah last_evaluated_date.
+   // Mode orang tua tetap read-only dan tidak memicu evaluasi atas nama siswa.
+   if(isStudent){
+     const evaluated=await c.schema('public').rpc('beesmart_evaluate_streak_on_login');
+     if(evaluated.error)throw new Error('Evaluasi streak saat login gagal: '+evaluated.error.message);
+   }
    const [habits,entries,streak,sedekah,journals,presensi,puasa,validations]=await Promise.all([
      query('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
      query('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
