@@ -579,6 +579,55 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 .admin-account-list{display:flex;flex-direction:column;gap:12px}
 .admin-account-list>article,.admin-account-list>div{margin:0}
 @media(min-width:768px){.admin-account-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Tahap 78G: pemisahan visual tegas untuk setiap blok Manajemen Akun.
+   Gunakan selector spesifik + !important karena CSS dashboard lama memiliki aturan .grid global. */
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView{
+  display:flex !important; flex-direction:column !important; gap:16px !important;
+  min-width:0 !important; width:100% !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountSummary{
+  display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  column-gap:14px !important; row-gap:14px !important;
+  padding:2px !important; margin:0 !important; align-items:stretch !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountSummary>*{
+  min-width:0 !important; margin:0 !important; border-radius:16px !important;
+  border:1px solid rgba(16,185,129,.20) !important;
+  box-shadow:0 5px 16px rgba(15,70,48,.07) !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView>.admin-account-intro,
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView>.admin-account-filters{
+  width:100% !important; margin:0 !important; border-radius:18px !important;
+  box-shadow:0 5px 18px rgba(15,70,48,.055) !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView>.admin-account-filters{
+  padding:16px !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView .admin-account-filters>div:last-child{
+  display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:14px !important; column-gap:14px !important; row-gap:12px !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView .admin-account-filters label{
+  display:flex !important; flex-direction:column !important; gap:7px !important;
+  min-width:0 !important; margin:0 !important; padding:0 !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView .admin-account-state{
+  display:block !important; margin:0 !important; padding:0 4px !important;
+  line-height:1.6 !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView #adminAccountList{
+  display:flex !important; flex-direction:column !important; gap:14px !important;
+  margin:0 !important; padding:0 !important;
+}
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView #adminAccountList>*{
+  margin:0 !important; border-radius:17px !important;
+  box-shadow:0 5px 16px rgba(15,70,48,.06) !important;
+}
+@media(max-width:900px){
+ .admin-console.admin-module-open #adminModuleMount #adminAccountSummary{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+ .admin-console.admin-module-open #adminModuleMount #adminAccountMainView .admin-account-filters>div:last-child{grid-template-columns:1fr !important}
+}
 </style>
   <!-- Supabase Auth bridge (Tahap 18). Gunakan hanya publishable/anon key. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
