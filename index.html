@@ -1203,6 +1203,23 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
  #viewPublic .bs-public-rank-value{font-size:11px}
 }
 
+
+/* V7: readable habit distribution and modal controls */
+#viewPublic .bs-public-bar-row{margin:0 0 17px!important}
+#viewPublic .bs-public-bar-meta{font-size:13px!important;line-height:1.45!important;gap:12px}
+#viewPublic .bs-public-bar-meta span{font-size:13px!important;font-weight:700!important;color:#244b39!important}
+#viewPublic .bs-public-bar-meta strong{font-size:13px!important;font-weight:900!important;color:#087b53!important;white-space:nowrap}
+#viewPublic .bs-public-bar-row small,#viewPublic .bs-public-bar-count{font-size:11px!important;color:#526b5e!important}
+#viewPublic #pubHabitDistribution section>div:first-child{font-size:13px!important;line-height:1.5!important}
+.bs-public-modal-period{display:flex;gap:7px;margin:0 0 14px;padding:5px;border-radius:13px;background:#e8f5ed}
+.bs-public-modal-period button{flex:1;min-height:38px;border:0;border-radius:10px;background:transparent;color:#476656;font:800 11px 'Plus Jakarta Sans',sans-serif}
+.bs-public-modal-period button.active{background:#087c56;color:#fff;box-shadow:0 2px 8px rgba(8,124,86,.18)}
+.bs-public-modal-body .bs-public-table th{white-space:nowrap}
+@media(max-width:600px){
+ #viewPublic .bs-public-bar-meta span,#viewPublic .bs-public-bar-meta strong{font-size:12px!important}
+ #viewPublic #pubHabitDistribution section>div:first-child{font-size:13px!important}
+}
+
 </style>
 <div class="bs-public">
  <div class="bs-public-shell">
@@ -1223,18 +1240,18 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
    <button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('score')">Lihat selengkapnya · 5 putra dan 5 putri <span aria-hidden="true">→</span></button>
   </article>
   <article class="bs-public-panel bs-public-mobile-streak">
-   <div class="bs-public-panel-head"><h3>🔥 Top 5 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div>
-   <div id="pubTopStreakMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div>
+   <div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div>
+   <div id="pubTopStreakMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button>
   </article>
   <section class="bs-public-rank-grid">
    <article class="bs-public-panel"><div class="bs-public-panel-head"><h3>🏆 Top 5 Skor · Putra</h3><span class="bs-public-tag">BULAN INI</span></div><div id="pubTopScorePutra" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div></article>
    <article class="bs-public-panel"><div class="bs-public-panel-head"><h3>🏆 Top 5 Skor · Putri</h3><span class="bs-public-tag">BULAN INI</span></div><div id="pubTopScorePutri" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div></article>
-   <article class="bs-public-panel" style="grid-column:1/-1"><div class="bs-public-panel-head"><h3>🔥 Top 5 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div><div id="pubTopStreakList" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><div class="bs-public-subnote">Peringkat streak diambil dari lima capaian tertinggi seluruh siswa, tanpa pembagian gender.</div></article>
+   <article class="bs-public-panel" style="grid-column:1/-1"><div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div><div id="pubTopStreakList" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button><div class="bs-public-subnote">Menampilkan tiga capaian tertinggi dari seluruh siswa.</div></article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan tren habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
   <section class="bs-public-chart-grid">
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div id="chartPubOverall_trend" class="bs-public-subnote">Rata-rata skor sekolah</div></div><div class="bs-public-controls"><button onclick="changeChartTimeframePub('overall','HARIAN','btnPubH_o')" id="btnPubH_o" class="pub-btn-o">1D</button><button onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM_o')" id="btnPubM_o" class="pub-btn-o active">1W</button><button onclick="changeChartTimeframePub('overall','BULANAN','btnPubB_o')" id="btnPubB_o" class="pub-btn-o">1M</button></div></div><div class="bs-public-chart-box"><canvas id="chartPubOverall"></canvas></div></article>
-   <article class="bs-public-panel"><div class="bs-public-panel-head" style="align-items:flex-start"><div style="min-width:0"><h3>Tren Spesifik Habit</h3><div id="chartPubSpecific_trend" class="bs-public-subnote">Pilih habit untuk melihat tren.</div><select id="selectHabitForChartPub" onchange="loadSpecificChartPub()" class="bs-public-select" style="margin-top:9px;width:100%"><option value="all">Pilih habit...</option></select></div><div class="bs-public-controls"><button onclick="changeChartTimeframePub('specific','HARIAN','btnPubH_s')" id="btnPubH_s" class="pub-btn-s">1D</button><button onclick="changeChartTimeframePub('specific','MINGGUAN','btnPubM_s')" id="btnPubM_s" class="pub-btn-s active">1W</button><button onclick="changeChartTimeframePub('specific','BULANAN','btnPubB_s')" id="btnPubB_s" class="pub-btn-s">1M</button></div></div><div class="bs-public-chart-box"><canvas id="chartPubSpecific"></canvas></div></article>
+   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div id="chartPubOverall_trend" class="bs-public-subnote">Rata-rata skor sekolah</div></div><div class="bs-public-controls"><button onclick="changeChartTimeframePub('overall','HARIAN','btnPubH_o')" id="btnPubH_o" class="pub-btn-o active">1D</button><button onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM_o')" id="btnPubM_o" class="pub-btn-o">1W</button><button onclick="changeChartTimeframePub('overall','BULANAN','btnPubB_o')" id="btnPubB_o" class="pub-btn-o">1M</button></div></div><div class="bs-public-chart-box"><canvas id="chartPubOverall"></canvas></div></article>
+   <article class="bs-public-panel"><div class="bs-public-panel-head" style="align-items:flex-start"><div style="min-width:0"><h3>Tren Spesifik Habit</h3><div id="chartPubSpecific_trend" class="bs-public-subnote">Pilih habit untuk melihat tren.</div><select id="selectHabitForChartPub" onchange="loadSpecificChartPub()" class="bs-public-select" style="margin-top:9px;width:100%"><option value="all">Pilih habit...</option></select></div><div class="bs-public-controls"><button onclick="changeChartTimeframePub('specific','HARIAN','btnPubH_s')" id="btnPubH_s" class="pub-btn-s active">1D</button><button onclick="changeChartTimeframePub('specific','MINGGUAN','btnPubM_s')" id="btnPubM_s" class="pub-btn-s">1W</button><button onclick="changeChartTimeframePub('specific','BULANAN','btnPubB_s')" id="btnPubB_s" class="pub-btn-s">1M</button></div></div><div class="bs-public-chart-box"><canvas id="chartPubSpecific"></canvas></div></article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">RINGKASAN DATA</div><h2>Rata-Rata & Capaian Habit</h2><p>Rekap tingkat sekolah dengan dasar perhitungan yang tetap mengikuti data agregat.</p></div><span class="bs-public-section-index">03</span></div>
   <article class="bs-public-panel bs-public-mobile-summary">
@@ -6072,11 +6089,11 @@ async function prosesLogin() {
   } finally { btn.innerText = 'MASUK'; btn.disabled = false; }
 }
 
-let globalPubTables = null, globalPubChartData = null, pubTfOverall = 'MINGGUAN', pubTfSpecific = 'MINGGUAN', glScoreList = [], glStreakList = [];
+let globalPubTables = null, globalPubChartData = null, pubTfOverall = 'HARIAN', pubTfSpecific = 'HARIAN', glScoreList = [], glStreakList = [];
 function escapePublicHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pubRankBadge(i){return `<span class="bs-public-rank-no ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</span>`;}
 function pubRankRow(s,i,kind){const name=escapePublicHtml(s.nama||'Tanpa nama');const score=Number(s.totalSkorBulanIni)||0;const streak=Math.max(0,Number(s.streak)||0);const value=kind==='streak'?`${getStreakMascotHTML(streak,'s7-public-rank-mascot')} ${streak} hari`:`${score.toLocaleString('id-ID')} Pt`;return `<div class="bs-public-rank-row"><div class="bs-public-rank-left">${pubRankBadge(i)}<span class="bs-public-rank-name">${name}</span></div><span class="bs-public-rank-value ${kind==='streak'?'streak':''}">${value}</span></div>`;}
-function pubRenderRankList(target,rows,kind,empty){const el=document.getElementById(target);if(!el)return;el.innerHTML=rows.length?rows.slice(0,5).map((s,i)=>pubRankRow(s,i,kind)).join(''):`<div class="bs-public-empty">${empty}</div>`;}
+function pubRenderRankList(target,rows,kind,empty){const el=document.getElementById(target);if(!el)return;const limit=kind==='streak'?3:5;el.innerHTML=rows.length?rows.slice(0,limit).map((s,i)=>pubRankRow(s,i,kind)).join(''):`<div class="bs-public-empty">${empty}</div>`;}
 function pubScoreByGender(g){return glScoreList.filter(s=>String(s.gender||'').trim().toUpperCase()===g).slice(0,5);}
 function pubUpdateRankings(){const putra=pubScoreByGender('PUTRA'),putri=pubScoreByGender('PUTRI');pubRenderRankList('pubTopScorePutra',putra,'score','Belum ada data skor putra.');pubRenderRankList('pubTopScorePutri',putri,'score','Belum ada data skor putri.');pubRenderRankList('pubTopStreakList',glStreakList,'streak','Belum ada data streak.');pubRenderRankList('pubTopStreakMobile',glStreakList,'streak','Belum ada data streak.');const mobile=document.getElementById('pubTopScoreMobile');if(mobile){const mixed=[];for(let i=0;i<5;i++){if(putra[i])mixed.push({s:putra[i],rank:i,gender:'Putra'});if(putri[i])mixed.push({s:putri[i],rank:i,gender:'Putri'});}mobile.innerHTML=mixed.length?mixed.slice(0,4).map(x=>`<div class="bs-public-rank-row"><div class="bs-public-rank-left">${pubRankBadge(x.rank)}<span class="bs-public-rank-name">${escapePublicHtml(x.s.nama||'Tanpa nama')} <span class="bs-public-rank-gender">${x.gender}</span></span></div><span class="bs-public-rank-value">${(Number(x.s.totalSkorBulanIni)||0).toLocaleString('id-ID')} Pt</span></div>`).join(''):'<div class="bs-public-empty">Belum ada data peringkat.</div>'; }const unknown=glScoreList.filter(s=>!['PUTRA','PUTRI'].includes(String(s.gender||'').trim().toUpperCase())).length;const note=document.getElementById('pubGenderNote');if(note)note.textContent=unknown?`${unknown} siswa belum memiliki data gender yang valid sehingga tidak dimasukkan ke peringkat skor putra/putri. Data gender tidak ditebak.`:'Peringkat skor ditampilkan terpisah berdasarkan gender yang tercatat pada profil siswa.';}
 function initPublicDashboard() {
@@ -6149,18 +6166,31 @@ function tutupModalData() {
   document.getElementById('modalDataFull').classList.add('hidden'); 
 }
 
-function bukaModalPeringkat(tipe){const title=document.getElementById('modalRankTitle'),body=document.getElementById('modalRankBody');if(!title||!body)return;if(tipe==='score'){title.textContent='Peringkat Skor Bulan Ini';const groups=[['Peringkat Putra',pubScoreByGender('PUTRA')],['Peringkat Putri',pubScoreByGender('PUTRI')]];body.innerHTML=groups.map(([label,rows])=>`<section style="margin-bottom:18px"><h3 style="margin:0 0 9px;color:#087c56;font-size:12px;font-weight:900">${label}</h3>${rows.length?rows.map((s,i)=>pubRankRow(s,i,'score')).join(''):'<div class="bs-public-empty">Belum ada data.</div>'}</section>`).join('');}else{title.textContent='Peringkat Streak Gabungan';body.innerHTML=glStreakList.length?glStreakList.slice(0,5).map((s,i)=>pubRankRow(s,i,'streak')).join(''):'<div class="bs-public-empty">Belum ada data streak.</div>'; }document.getElementById('modalRankingFull').classList.remove('hidden');}
+function bukaModalPeringkat(tipe){const title=document.getElementById('modalRankTitle'),body=document.getElementById('modalRankBody');if(!title||!body)return;if(tipe==='score'){title.textContent='Peringkat Skor Bulan Ini';const groups=[['Peringkat Putra',pubScoreByGender('PUTRA')],['Peringkat Putri',pubScoreByGender('PUTRI')]];body.innerHTML=groups.map(([label,rows])=>`<section style="margin-bottom:18px"><h3 style="margin:0 0 9px;color:#087c56;font-size:12px;font-weight:900">${label}</h3>${rows.length?rows.map((s,i)=>pubRankRow(s,i,'score')).join(''):'<div class="bs-public-empty">Belum ada data.</div>'}</section>`).join('');}else{title.textContent='Peringkat Streak Gabungan';body.innerHTML=glStreakList.length?glStreakList.slice(0,10).map((s,i)=>pubRankRow(s,i,'streak')).join(''):'<div class="bs-public-empty">Belum ada data streak.</div>'; }document.getElementById('modalRankingFull').classList.remove('hidden');}
 
 function tutupModalPeringkat() { document.getElementById('modalRankingFull').classList.add('hidden'); }
+
+function renderPublicAverageModal(tf){
+ const body=document.getElementById('modalRankBody');
+ if(!body)return;
+ const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;
+ const rows=globalPubTables?.classAverages?.[tf]||[];
+ const labels={harian:'Harian',mingguan:'Mingguan',bulanan:'Bulanan'};
+ body.innerHTML=`<div class="bs-public-modal-period" role="group" aria-label="Periode rata-rata sekolah">
+  ${Object.entries(labels).map(([key,label])=>`<button type="button" class="${key===tf?'active':''}" onclick="renderPublicAverageModal('${key}')">${label}</button>`).join('')}
+ </div><div class="bs-public-table-wrap"><table class="bs-public-table"><thead><tr><th>Periode</th><th>Partisipasi</th><th>Rata-rata</th></tr></thead><tbody>
+ ${rows.length?rows.map(r=>`<tr><td>${escapePublicHtml(r.label)}</td><td>${Math.max(0,Number(r.jumlahSiswa)||0)} dari ${total} siswa</td><td>${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`).join(''):'<tr><td colspan="3">Data rata-rata belum tersedia untuk periode ini.</td></tr>'}
+ </tbody></table></div>`;
+}
 function bukaModalRingkasan(tipe){
  const title=document.getElementById('modalRankTitle'),body=document.getElementById('modalRankBody');if(!title||!body)return;
- if(tipe==='avg'){title.textContent='Rata-Rata Sekolah';const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';const rows=globalPubTables?.classAverages?.[tf]||[];const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;body.innerHTML=`<div class="bs-public-table-wrap"><table class="bs-public-table"><thead><tr><th>Periode</th><th>Partisipasi</th><th>Rata-rata</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${escapePublicHtml(r.label)}</td><td>${Math.max(0,Number(r.jumlahSiswa)||0)} dari ${total} siswa</td><td>${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`).join(''):'<tr><td colspan="3">Data rata-rata belum tersedia.</td></tr>'}</tbody></table></div>`;}
+ if(tipe==='avg'){title.textContent='Rata-Rata Sekolah';const current=document.getElementById('pubSelectTimeframe')?.value||'harian';renderPublicAverageModal(current);}
  else{title.textContent='Capaian per Habit';body.innerHTML=document.getElementById('pubHabitDistribution')?.innerHTML||'<div class="bs-public-empty">Data belum tersedia.</div>';}
  document.getElementById('modalRankingFull').classList.remove('hidden');
 }
 
 
-function renderPublicTables(){if(!globalPubTables)return;const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;const rows=globalPubTables.classAverages&&Array.isArray(globalPubTables.classAverages[tf])?globalPubTables.classAverages[tf]:[];const avg=document.getElementById('pubTblClassAvg');if(avg)avg.innerHTML=rows.length?rows.map(r=>{const n=Math.max(0,Number(r.jumlahSiswa)||0);return `<tr><td>${escapePublicHtml(r.label)}</td><td><span class="bs-public-participation">${n} dari ${total} siswa</span></td><td style="font-weight:900;color:#087c56;white-space:nowrap">${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`;}).join(''):'<tr><td colspan="3" class="bs-public-empty">Data rata-rata belum tersedia.</td></tr>';const dist=document.getElementById('pubHabitDistribution');const habits=Array.isArray(globalPubTables.habitAverages)?globalPubTables.habitAverages:[];if(dist)dist.innerHTML=habits.length?habits.map(h=>{const opts=Array.isArray(h.breakdown)?h.breakdown:[];const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.count)||0),0);const denom=sum||opts.reduce((a,b)=>a+Math.max(0,Number(b.pct)||0),0);return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb"><div style="margin-bottom:9px;color:#183e2e;font-size:10px;font-weight:900">${escapePublicHtml(h.label)}</div>${opts.length?opts.map(o=>{const pct=denom?(sum?((Number(o.count)||0)/denom*100):(Number(o.pct)||0)):0;const count=o.count==null?'':`${Number(o.count).toLocaleString('id-ID')} respons`;return `<div class="bs-public-bar-row"><div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div><div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div><div class="bs-public-bar-caption">${count||'Proporsi dari respons yang tercatat'}</div></div>`;}).join(''):'<div class="bs-public-empty">Belum ada respons tercatat.</div>'}</section>`;}).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';}
+function renderPublicTables(){if(!globalPubTables)return;const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;const rows=globalPubTables.classAverages&&Array.isArray(globalPubTables.classAverages[tf])?globalPubTables.classAverages[tf]:[];const avg=document.getElementById('pubTblClassAvg');if(avg)avg.innerHTML=rows.length?rows.map(r=>{const n=Math.max(0,Number(r.jumlahSiswa)||0);return `<tr><td>${escapePublicHtml(r.label)}</td><td><span class="bs-public-participation">${n} dari ${total} siswa</span></td><td style="font-weight:900;color:#087c56;white-space:nowrap">${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`;}).join(''):'<tr><td colspan="3" class="bs-public-empty">Data rata-rata belum tersedia.</td></tr>';const dist=document.getElementById('pubHabitDistribution');const habits=Array.isArray(globalPubTables.habitAverages)?globalPubTables.habitAverages:[];if(dist)dist.innerHTML=habits.length?habits.map(h=>{const opts=Array.isArray(h.breakdown)?h.breakdown:[];const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.count)||0),0);const denom=sum||opts.reduce((a,b)=>a+Math.max(0,Number(b.pct)||0),0);return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb"><div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:900;line-height:1.5">${escapePublicHtml(h.label)}</div>${opts.length?opts.map(o=>{const pct=denom?(sum?((Number(o.count)||0)/denom*100):(Number(o.pct)||0)):0;const count=o.count==null?'':`${Number(o.count).toLocaleString('id-ID')} respons`;return `<div class="bs-public-bar-row"><div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div><div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div><div class="bs-public-bar-caption">${count||'Proporsi dari respons yang tercatat'}</div></div>`;}).join(''):'<div class="bs-public-empty">Belum ada respons tercatat.</div>'}</section>`;}).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';}
 
 
 function changeChartTimeframePub(type,tf,btnId){if(type==='overall'){pubTfOverall=tf;loadOverallChartPub();document.querySelectorAll('.pub-btn-o').forEach(b=>b.classList.toggle('active',b.id===btnId));}else{pubTfSpecific=tf;loadSpecificChartPub();document.querySelectorAll('.pub-btn-s').forEach(b=>b.classList.toggle('active',b.id===btnId));}}
@@ -7752,5 +7782,21 @@ async function promoteAdminClassStudents(sourceClassId,sourceClassName){
 </script>
 
 
+<style>
+
+/* V7 global shell: consistent theme-aware header/footer on every page. */
+.glass-header{background:linear-gradient(100deg,rgba(4,45,32,.97),rgba(7,75,54,.96))!important;border-bottom:1px solid rgba(110,231,183,.22)!important;box-shadow:0 5px 22px rgba(0,25,16,.10)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important}
+body.theme-light .glass-header{background:linear-gradient(100deg,#f7fcf9,#eaf7ef)!important;border-bottom:1px solid #d5eade!important;box-shadow:0 4px 18px rgba(20,70,45,.06)!important}
+#appHeaderTitle{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:800!important}
+#appHeaderSub{font-family:'Plus Jakarta Sans',sans-serif!important;font-size:9px!important;line-height:1.35!important;font-weight:700!important;color:#a7f3d0!important}
+@media(min-width:768px){#appHeaderSub{font-size:10px!important}}
+body.theme-light #appHeaderSub{color:#087b53!important}
+footer.glass-footer{min-height:48px!important;box-sizing:border-box!important;padding:9px 14px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(100deg,rgba(4,35,26,.97),rgba(7,59,43,.97))!important;border-top:1px solid rgba(110,231,183,.24)!important;box-shadow:0 -8px 24px rgba(0,25,16,.12)!important;color:#d8f5e4!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important}
+footer.glass-footer p{margin:0!important;max-width:100%!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-size:10px!important;font-weight:700!important;line-height:1.5!important;color:#d8f5e4!important;text-align:center!important;letter-spacing:.005em!important}
+body.theme-light footer.glass-footer{background:linear-gradient(100deg,#f7fcf9,#eaf7ef)!important;border-top:1px solid #d5eade!important;box-shadow:0 -5px 20px rgba(20,70,45,.06)!important;color:#355a47!important}
+body.theme-light footer.glass-footer p{color:#355a47!important}
+@media(min-width:768px){footer.glass-footer p{font-size:11px!important}}
+
+</style>
 </body>
 </html>
