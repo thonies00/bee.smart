@@ -1294,8 +1294,8 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
   </div>
   <section class="bs-public-chart-grid bs-public-chart-grid-v12" aria-label="Grafik capaian habit">
    <article class="bs-public-panel bs-public-chart-card is-mobile-active" data-public-chart="overall">
-    <div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah (Pt)</div></div><div id="pubOverallDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
-    <div class="bs-public-chart-toolbar"><span>Persentase</span><div class="bs-public-controls" aria-label="Persentase tren keseluruhan">
+    <div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah (Pt)</div></div></div>
+    <div class="bs-public-chart-toolbar"><div id="pubOverallDelta" class="bs-public-chart-delta" aria-live="polite"></div><div class="bs-public-controls" aria-label="Rentang grafik keseluruhan">
      <button type="button" onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
      <button type="button" onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
      <button type="button" onclick="changeChartTimeframePub('overall','BULANAN','btnPubB')" id="btnPubB" class="pub-btn-chart">1M</button>
@@ -1303,9 +1303,9 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
     <div id="pubOverallChartWrap" class="bs-public-chart-box bs-public-chart-box-v12"><canvas id="chartPubOverall"></canvas></div>
    </article>
    <article class="bs-public-panel bs-public-chart-card" data-public-chart="specific">
-    <div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div><div id="pubSpecificDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
+    <div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div></div>
     <select id="selectHabitForChartPub" class="bs-public-select bs-public-habit-select" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
-    <div class="bs-public-chart-toolbar"><span>Persentase</span><div class="bs-public-controls" aria-label="Persentase tren spesifik">
+    <div class="bs-public-chart-toolbar"><div id="pubSpecificDelta" class="bs-public-chart-delta" aria-live="polite"></div><div class="bs-public-controls" aria-label="Rentang grafik spesifik">
      <button type="button" onclick="changeChartTimeframePub('specific','HARIAN','btnPubSH')" id="btnPubSH" class="pub-btn-chart active">1D</button>
      <button type="button" onclick="changeChartTimeframePub('specific','MINGGUAN','btnPubSW')" id="btnPubSW" class="pub-btn-chart">1W</button>
      <button type="button" onclick="changeChartTimeframePub('specific','BULANAN','btnPubSB')" id="btnPubSB" class="pub-btn-chart">1M</button>
@@ -1321,7 +1321,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
   </article>
   <section class="bs-public-data-grid">
    <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Rata-Rata Sekolah</h3><div class="bs-public-subnote">Skor rata-rata seluruh siswa aktif; siswa tanpa capaian tetap masuk penyebut sesuai perhitungan sumber.</div></div><select id="pubSelectTimeframe" onchange="renderPublicTables()" class="bs-public-select"><option value="harian">Harian</option><option value="mingguan" selected>Mingguan</option><option value="bulanan">Bulanan</option></select></div><div class="bs-public-table-wrap"><table class="bs-public-table"><thead><tr><th>Periode</th><th>Partisipasi</th><th>Rata-rata</th></tr></thead><tbody id="pubTblClassAvg"><tr><td colspan="3" class="bs-public-empty">Memuat data...</td></tr></tbody></table></div></article>
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Capaian per Habit</h3><div class="bs-public-subnote">Proporsi partisipasi siswa unik pada setiap pilihan jawaban.</div></div></div><div id="pubHabitDistribution"><div class="bs-public-empty">Memuat data...</div></div></article>
+   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Capaian per Habit</h3><div class="bs-public-subnote">Proporsi siswa yang memilih setiap pilihan jawaban.</div></div></div><div id="pubHabitDistribution"><div class="bs-public-empty">Memuat data...</div></div></article>
   </section>
   <div class="bs-public-subnote" id="pubGenderNote" aria-live="polite"></div>
  </div>
@@ -6436,7 +6436,7 @@ function renderPublicTables(){
     return `<div class="bs-public-bar-row">
      <div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div>
      <div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>
-     <div class="bs-public-bar-caption">${respondents.toLocaleString('id-ID')} siswa unik</div>
+     <div class="bs-public-bar-caption">${respondents.toLocaleString('id-ID')} siswa</div>
     </div>`;
    }).join(''):'<div class="bs-public-empty">Belum ada siswa yang mengisi habit ini.</div>'}
   </section>`;
@@ -8124,5 +8124,35 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 @media(min-width:768px){.bs-installed-desktop .bs-desktop-refresh{display:flex!important}}
 </style>
 <button id="beeSmartDesktopRefresh" type="button" onclick="BeeSmartRefreshInstalledApp()" aria-label="Segarkan BeeSmart" title="Segarkan aplikasi" class="bs-desktop-refresh" hidden><span class="bs-refresh-orbit" aria-hidden="true">↻</span></button>
+
+<style id="beesmart-public-mobile-one-chart-readable">
+/* Ponsel: tampilkan tepat satu kartu grafik sesuai pilihan pengguna. */
+@media(max-width:767px){
+ #viewPublic .bs-public-chart-grid-v12{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{display:none!important;width:100%!important;min-height:0!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card.is-mobile-active{display:flex!important}
+ #viewPublic .bs-public-chart-mobile-mode{display:flex!important}
+ #viewPublic .bs-public-chart-card .bs-public-panel-head h3{font-size:16px!important;line-height:1.25!important}
+ #viewPublic .bs-public-chart-card .bs-public-subnote{font-size:13px!important;line-height:1.3!important}
+ #viewPublic .bs-public-chart-mobile-mode label{font-size:13px!important}
+ #viewPublic .bs-public-chart-mobile-mode select,#viewPublic .bs-public-habit-select{font-size:14px!important;min-height:42px!important}
+ #viewPublic .bs-public-chart-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:nowrap!important;min-height:36px!important}
+ #viewPublic .bs-public-chart-delta{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important}
+ #viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{font-size:13px!important;line-height:1!important;padding:7px 9px!important;white-space:nowrap!important}
+ #viewPublic .bs-public-controls{flex:0 0 auto!important}
+ #viewPublic .pub-btn-chart{font-size:12px!important;min-width:38px!important;min-height:32px!important;padding:6px 9px!important}
+ #viewPublic .bs-public-chart-box-v12{height:245px!important;min-height:245px!important;flex:0 0 245px!important}
+ #viewPublic .bs-public-bar-meta span,#viewPublic .bs-public-bar-meta strong{font-size:14px!important;line-height:1.25!important}
+ #viewPublic .bs-public-bar-caption{font-size:12px!important;line-height:1.25!important;white-space:nowrap!important}
+ #viewPublic #pubHabitDistribution section>div:first-child{font-size:14px!important;line-height:1.25!important}
+}
+/* Desktop: pertahankan dua grafik berdampingan; badge persentase tetap di kiri kontrol. */
+@media(min-width:768px){
+ #viewPublic .bs-public-chart-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+ #viewPublic .bs-public-chart-delta{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex:1 1 auto!important;min-width:0!important}
+ #viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{font-size:12px!important}
+}
+</style>
+
 </body>
 </html>
