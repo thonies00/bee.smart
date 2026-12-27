@@ -1257,7 +1257,22 @@ function fetchHabitDataByDate() {
 }
 
 function applyHabitValuesToForm(targetDateStr) {
-  const record = globalSiswaHistory.find(r => r.tanggal === targetDateStr);
+  const foundRecord = globalSiswaHistory.find(r => r.tanggal === targetDateStr);
+  // Hanya tanggal dengan seluruh habit aktif terisi yang dianggap sebagai
+  // catatan sah/terkunci. Data parsial diperlakukan sebagai tanggal kosong.
+  const hasCompleteRecord = !!foundRecord && Array.isArray(globalHabitConfig) &&
+    globalHabitConfig.length > 0 && globalHabitConfig.every(item =>
+      String(foundRecord.habits && foundRecord.habits[item.id] != null
+        ? foundRecord.habits[item.id] : '').trim() !== ''
+    );
+  const record = hasCompleteRecord ? foundRecord : null;
+
+  // Hapus draft lokal lama untuk tanggal dengan data server parsial agar
+  // siswa benar-benar mengisi ulang dari keadaan kosong.
+  if (foundRecord && !hasCompleteRecord) {
+    try { localStorage.removeItem(s7HabitDraftKey_()); } catch (e) {}
+  }
+
   globalHabitConfig.forEach(item => {
     let savedVal = (record && record.habits && record.habits[item.id]) ? record.habits[item.id] : '';
     if(savedVal !== '') selectHabitOption(item.id, savedVal, true);
@@ -1276,8 +1291,7 @@ function applyHabitValuesToForm(targetDateStr) {
   const form = document.getElementById('formSiswaHabit');
   if (form) form.dataset.recordExists = record ? '1' : '0';
   s7UpdateHabitEditLock_();
-  // Prioritaskan draft lokal setelah data riwayat server diterapkan.
-  // Ini mencegah respons log yang datang terlambat menimpa pilihan siswa.
+  // Draft lokal hanya dipulihkan setelah status data server dipastikan.
   restoreS7HabitDraft_();
   updateSiswaHabitProgress_();
 }
