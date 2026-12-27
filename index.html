@@ -582,7 +582,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 
 /* Tahap 78G: pemisahan visual tegas untuk setiap blok Manajemen Akun.
    Gunakan selector spesifik + !important karena CSS dashboard lama memiliki aturan .grid global. */
-.admin-console.admin-module-open #adminModuleMount #adminAccountMainView{
+.admin-console.admin-module-open #adminModuleMount #adminAccountMainView:not(.hidden){
   display:flex !important; flex-direction:column !important; gap:16px !important;
   min-width:0 !important; width:100% !important;
 }
