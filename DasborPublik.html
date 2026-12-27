@@ -159,17 +159,41 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 
 
 /* V8 single public chart panel */
+/* V11: compact chart controls; no artificial vertical gap below chart heading. */
 #viewPublic .bs-public-chart-single{grid-template-columns:minmax(0,1fr)!important}
-#viewPublic .bs-public-chart-head{align-items:flex-start;gap:14px;flex-wrap:wrap}
-#viewPublic .bs-public-chart-title{min-width:0;flex:1 1 180px}
-#viewPublic .bs-public-chart-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:min(100%,260px)}
-#viewPublic .bs-public-chart-tools .bs-public-select{min-width:190px;max-width:100%}
-#viewPublic .bs-public-chart-tools .bs-public-controls{flex:0 0 auto}
+#viewPublic .bs-public-chart-head{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin-bottom:12px}
+#viewPublic .bs-public-chart-title{min-width:0;flex:none;margin:0}
+#viewPublic .bs-public-chart-title .bs-public-subnote{display:none!important}
+#viewPublic .bs-public-chart-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;min-width:0}
+#viewPublic .bs-public-chart-tools .bs-public-select{width:100%;max-width:none;min-width:0;min-height:40px;padding:9px 12px;font-size:12px}
+#viewPublic .bs-public-chart-filter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin:0 0 10px}
+#viewPublic .bs-public-chart-delta{min-width:0;flex:1 1 auto;font-size:11px}
+#viewPublic .bs-public-controls{flex:0 0 auto;gap:3px;padding:3px;border-radius:10px}
+#viewPublic .bs-public-controls button{min-width:35px;min-height:29px;padding:5px 8px;border-radius:7px;font-size:9px}
 #viewPublic .bs-public-chart-box.hidden{display:none!important}
-@media(max-width:600px){
+#viewPublic .bs-public-chart-box{height:250px}
+#viewPublic .bs-public-mobile-score,#viewPublic .bs-public-mobile-streak{display:block!important}
+#viewPublic .bs-public-rank-grid{display:none!important}
+#viewPublic .bs-public-mobile-summary{display:block!important}
+#viewPublic .bs-public-data-grid{display:none!important}
+@media(min-width:768px){
+ #viewPublic .bs-public-chart-head{display:none!important}
+ #viewPublic .bs-public-chart-single>article{display:contents}
+ #viewPublic .bs-public-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px}
+ #viewPublic .bs-public-chart-box{display:block!important;height:300px;padding:15px;border:1px solid #dceee4;border-radius:16px;background:#fff}
+ #viewPublic #pubOverallChartWrap:before{content:'Tren Keseluruhan Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
+ #viewPublic #pubSpecificChartWrap:before{content:'Tren Spesifik Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
+ #viewPublic #pubSpecificChartWrap{display:block!important}
+ #viewPublic .bs-public-chart-box canvas{height:calc(100% - 28px)!important}
+ #viewPublic .bs-public-mobile-score,#viewPublic .bs-public-mobile-streak{display:block!important}
+ #viewPublic .bs-public-mobile-summary{display:block!important}
+}
+@media(max-width:767px){
+ #viewPublic .bs-public-chart-head{display:flex!important}
  #viewPublic .bs-public-chart-tools{width:100%;justify-content:flex-start}
- #viewPublic .bs-public-chart-tools .bs-public-select{width:100%;min-width:0}
- #viewPublic .bs-public-chart-tools .bs-public-controls{width:100%;justify-content:space-between}
+ #viewPublic .bs-public-chart-filter-row{margin-top:0}
+ #viewPublic .bs-public-chart-box{height:230px}
+ #viewPublic .bs-public-controls button{min-width:32px;min-height:28px;padding:4px 7px;font-size:8px}
 }
 
 </style>
@@ -238,4 +262,34 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
  </div>
 </div>
 <div id="modalRankingFull" class="bs-public-modal hidden" onclick="if(event.target===this)tutupModalPeringkat()"><div class="bs-public-modal-card"><div class="bs-public-modal-head"><h2 id="modalRankTitle">Daftar Peringkat</h2><button onclick="tutupModalPeringkat()" class="bs-public-modal-close" aria-label="Tutup">×</button></div><div id="modalRankBody" class="bs-public-modal-body"></div></div></div>
+
+<style id="beesmart-public-v11-layout">
+/* Mobile: close the oversized title-to-dropdown gap and normalize controls. */
+@media(max-width:767px){
+ #viewPublic .bs-public-chart-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin:0 0 10px!important;padding:0!important}
+ #viewPublic .bs-public-chart-title{margin:0!important;padding:0!important;min-height:0!important}
+ #viewPublic .bs-public-chart-title h3{margin:0!important}
+ #viewPublic .bs-public-chart-title .bs-public-subnote{display:none!important}
+ #viewPublic .bs-public-chart-tools{display:flex!important;flex-direction:column!important;gap:7px!important;margin:0!important;padding:0!important}
+ #viewPublic .bs-public-chart-tools .bs-public-select{height:40px!important;min-height:40px!important;padding:0 12px!important;font-size:12px!important;border-radius:12px!important}
+ #viewPublic .bs-public-chart-filter-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 8px!important;padding:0!important;min-height:30px!important}
+ #viewPublic .bs-public-chart-delta{min-height:28px!important;font-size:10px!important}
+ #viewPublic .bs-public-chart-filter-row .bs-public-controls{width:auto!important;flex:0 0 auto!important;justify-content:center!important;gap:2px!important;padding:3px!important}
+ #viewPublic .bs-public-chart-filter-row .pub-btn-chart{width:auto!important;min-width:32px!important;height:28px!important;min-height:28px!important;padding:0 7px!important;font-size:9px!important}
+ #viewPublic .bs-public-chart-box{margin-top:0!important;height:225px!important}
+}
+/* Desktop: two graphs side by side; ranking and summary cards match mobile. */
+@media(min-width:768px){
+ #viewPublic .bs-public-rank-grid,#viewPublic .bs-public-data-grid{display:none!important}
+ #viewPublic .bs-public-mobile-score,#viewPublic .bs-public-mobile-streak,#viewPublic .bs-public-mobile-summary{display:block!important}
+ #viewPublic .bs-public-chart-head{display:none!important}
+ #viewPublic .bs-public-chart-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+ #viewPublic .bs-public-chart-single>article{display:contents!important}
+ #viewPublic .bs-public-chart-box{display:block!important;visibility:visible!important;height:310px!important;margin:0!important;padding:15px!important;border:1px solid #dceee4!important;border-radius:16px!important;background:#fff!important}
+ #viewPublic #pubOverallChartWrap:before{content:'Tren Keseluruhan Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
+ #viewPublic #pubSpecificChartWrap:before{content:'Tren Spesifik Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
+ #viewPublic .bs-public-chart-box canvas{height:calc(100% - 28px)!important}
+}
+</style>
+
 <!-- END DasborPublik -->
