@@ -1065,69 +1065,118 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 </style>
 
 
-<style id="beesmart-role-admin-public-parity-v2">
-/* Shared design language: Admin forest canvas + Public light content panels. */
-#viewWaliKelas.beesmart-role-modern,#viewOrangTua.beesmart-role-modern,#viewSiswa.beesmart-role-modern{
- --role-ink:#173d2c;--role-muted:#587365;--role-line:#cfe8d9;--role-accent:#087c56;
- width:100%!important;max-width:1240px!important;min-width:0!important;margin:0 auto!important;
- padding:clamp(14px,2.4vw,28px)!important;border:1px solid rgba(167,243,208,.16)!important;
- border-radius:28px!important;color:#173d2c!important;
- font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif!important;font-size:14px!important;line-height:1.5!important;
- background:radial-gradient(ellipse at 10% 0%,rgba(10,190,125,.18),transparent 38%),radial-gradient(ellipse at 92% 34%,rgba(44,170,115,.10),transparent 34%),linear-gradient(145deg,#06251b 0%,#083626 48%,#06271d 100%)!important;
- box-shadow:0 18px 48px rgba(0,25,15,.12)!important
+
+<style id="beesmart-role-admin-parity-exact">
+/* Role pages inherit the exact Admin console canvas, typography, hero and spacing tokens. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity{
+  padding:22px 14px 48px!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.10),transparent 36%),radial-gradient(ellipse at 95% 45%,rgba(132,204,22,.08),transparent 32%)!important;
+  color:#172b25!important;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important
 }
-#viewWaliKelas.beesmart-role-modern *,#viewOrangTua.beesmart-role-modern *,#viewSiswa.beesmart-role-modern *{box-sizing:border-box}
-#viewWaliKelas.beesmart-role-modern .glass-panel,#viewOrangTua.beesmart-role-modern .glass-panel,#viewSiswa.beesmart-role-modern .glass-panel,
-#viewWaliKelas.beesmart-role-modern .bg-slate-800,#viewOrangTua.beesmart-role-modern .bg-slate-800,#viewSiswa.beesmart-role-modern .bg-slate-800,
-#viewWaliKelas.beesmart-role-modern .bg-slate-900,#viewOrangTua.beesmart-role-modern .bg-slate-900,#viewSiswa.beesmart-role-modern .bg-slate-900{
- color:#173d2c!important;background:linear-gradient(145deg,#fff 0%,#eff9f3 100%)!important;
- border:1px solid #cfe8d9!important;border-radius:22px!important;box-shadow:0 12px 30px rgba(4,55,34,.10)!important;
- backdrop-filter:blur(14px) saturate(120%);-webkit-backdrop-filter:blur(14px) saturate(120%)
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero{
+  display:block!important;position:relative!important;isolation:isolate!important;
+  width:min(1240px,100%)!important;margin:0 auto 22px!important;
+  min-height:330px!important;padding:26px 30px 20px!important;
+  border-radius:30px!important;overflow:hidden!important;
+  background:linear-gradient(122deg,#073b2b 0%,#075b3c 52%,#0b7650 100%)!important;
+  color:#f3fff8!important;box-shadow:0 22px 60px rgba(5,70,43,.17)!important
 }
-#viewWaliKelas.beesmart-role-modern :is(h1,h2,h3,h4,h5),#viewOrangTua.beesmart-role-modern :is(h1,h2,h3,h4,h5),#viewSiswa.beesmart-role-modern :is(h1,h2,h3,h4,h5){
- color:#173d2c!important;font-family:inherit!important;letter-spacing:-.025em!important;line-height:1.25!important
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero:after{
+ content:'B'!important;position:absolute!important;z-index:-1!important;right:5%!important;top:-82px!important;
+ font-size:390px!important;line-height:1!important;font-weight:900!important;color:rgba(255,255,255,.035)!important;pointer-events:none!important
 }
-#viewWaliKelas.beesmart-role-modern h1,#viewOrangTua.beesmart-role-modern h1,#viewSiswa.beesmart-role-modern h1{font-size:clamp(22px,2.6vw,30px)!important;font-weight:850!important}
-#viewWaliKelas.beesmart-role-modern h2,#viewOrangTua.beesmart-role-modern h2,#viewSiswa.beesmart-role-modern h2{font-size:clamp(19px,2.1vw,24px)!important;font-weight:800!important}
-#viewWaliKelas.beesmart-role-modern h3,#viewOrangTua.beesmart-role-modern h3,#viewSiswa.beesmart-role-modern h3{font-size:clamp(15px,1.7vw,19px)!important;font-weight:750!important}
-#viewWaliKelas.beesmart-role-modern :is(p,.text-slate-400,.text-slate-500,.text-gray-400,.text-gray-500),
-#viewOrangTua.beesmart-role-modern :is(p,.text-slate-400,.text-slate-500,.text-gray-400,.text-gray-500),
-#viewSiswa.beesmart-role-modern :is(p,.text-slate-400,.text-slate-500,.text-gray-400,.text-gray-500){color:#587365!important}
-#viewWaliKelas.beesmart-role-modern :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-gray-100,.text-gray-200),
-#viewOrangTua.beesmart-role-modern :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-gray-100,.text-gray-200),
-#viewSiswa.beesmart-role-modern :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-gray-100,.text-gray-200){color:#234b38!important}
-#viewWaliKelas.beesmart-role-modern :is(.text-cyan-300,.text-cyan-400,.text-emerald-300,.text-emerald-400,.text-green-300,.text-green-400),
-#viewOrangTua.beesmart-role-modern :is(.text-cyan-300,.text-cyan-400,.text-emerald-300,.text-emerald-400,.text-green-300,.text-green-400),
-#viewSiswa.beesmart-role-modern :is(.text-cyan-300,.text-cyan-400,.text-emerald-300,.text-emerald-400,.text-green-300,.text-green-400){color:#087c56!important}
-#viewWaliKelas.beesmart-role-modern :is(.text-yellow-300,.text-yellow-400),#viewOrangTua.beesmart-role-modern :is(.text-yellow-300,.text-yellow-400),#viewSiswa.beesmart-role-modern :is(.text-yellow-300,.text-yellow-400){color:#a66a08!important}
-#viewWaliKelas.beesmart-role-modern :is(.bg-black\/20,.bg-black\/30,.bg-black\/40,.bg-slate-700),
-#viewOrangTua.beesmart-role-modern :is(.bg-black\/20,.bg-black\/30,.bg-black\/40,.bg-slate-700),
-#viewSiswa.beesmart-role-modern :is(.bg-black\/20,.bg-black\/30,.bg-black\/40,.bg-slate-700){background:#edf7f1!important}
-#viewWaliKelas.beesmart-role-modern :is(.border-white\/5,.border-white\/10,.border-slate-600,.border-slate-700),
-#viewOrangTua.beesmart-role-modern :is(.border-white\/5,.border-white\/10,.border-slate-600,.border-slate-700),
-#viewSiswa.beesmart-role-modern :is(.border-white\/5,.border-white\/10,.border-slate-600,.border-slate-700){border-color:#d7ebdf!important}
-#viewWaliKelas.beesmart-role-modern :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
-#viewOrangTua.beesmart-role-modern :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
-#viewSiswa.beesmart-role-modern :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
- min-height:42px;border:1px solid #c9e2d2!important;border-radius:13px!important;background:#fff!important;color:#173d2c!important;
- font:500 14px/1.4 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;box-shadow:0 1px 2px rgba(10,65,42,.035)!important
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-glow{
+ position:absolute!important;width:340px!important;height:340px!important;border-radius:50%!important;right:12%!important;bottom:-250px!important;
+ background:#36d399!important;filter:blur(90px)!important;opacity:.25!important
 }
-#viewWaliKelas.beesmart-role-modern :is(input,textarea)::placeholder,#viewOrangTua.beesmart-role-modern :is(input,textarea)::placeholder,#viewSiswa.beesmart-role-modern :is(input,textarea)::placeholder{color:#81958a!important;opacity:1}
-#viewWaliKelas.beesmart-role-modern :is(input,select,textarea):focus,#viewOrangTua.beesmart-role-modern :is(input,select,textarea):focus,#viewSiswa.beesmart-role-modern :is(input,select,textarea):focus{outline:3px solid rgba(8,123,83,.14)!important;border-color:#15966b!important}
-#viewWaliKelas.beesmart-role-modern table,#viewOrangTua.beesmart-role-modern table,#viewSiswa.beesmart-role-modern table{width:100%;border-collapse:separate;border-spacing:0;border-radius:15px;overflow:hidden}
-#viewWaliKelas.beesmart-role-modern th,#viewOrangTua.beesmart-role-modern th,#viewSiswa.beesmart-role-modern th{background:#e8f5ed!important;color:#315b46!important;font-size:12px!important;font-weight:800!important}
-#viewWaliKelas.beesmart-role-modern td,#viewOrangTua.beesmart-role-modern td,#viewSiswa.beesmart-role-modern td{color:#294b3a!important;border-color:#e0eee5!important;font-size:13px!important}
-#viewWaliKelas.beesmart-role-modern .s7-stats-grid,#viewOrangTua.beesmart-role-modern .s7-stats-grid,#viewSiswa.beesmart-role-modern .s7-stats-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(10px,1.5vw,18px)!important}
-#viewWaliKelas.beesmart-role-modern .s7-stats-grid>.glass-panel,#viewOrangTua.beesmart-role-modern .s7-stats-grid>.glass-panel,#viewSiswa.beesmart-role-modern .s7-stats-grid>.glass-panel{min-width:0!important;min-height:112px}
-#viewWaliKelas.beesmart-role-modern button,#viewOrangTua.beesmart-role-modern button,#viewSiswa.beesmart-role-modern button{font-family:inherit;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
-#viewWaliKelas.beesmart-role-modern button:not(.unstyled),#viewOrangTua.beesmart-role-modern button:not(.unstyled),#viewSiswa.beesmart-role-modern button:not(.unstyled){border-radius:13px}
-#viewWaliKelas.beesmart-role-modern canvas,#viewOrangTua.beesmart-role-modern canvas,#viewSiswa.beesmart-role-modern canvas{max-width:100%}
-@media(max-width:900px){#viewWaliKelas.beesmart-role-modern .s7-stats-grid,#viewOrangTua.beesmart-role-modern .s7-stats-grid,#viewSiswa.beesmart-role-modern .s7-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-top,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{
+ position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-kicker,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{
+ font-size:9px!important;font-weight:800!important;letter-spacing:.17em!important;color:#a7f3d0!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{
+ display:inline-flex!important;align-items:center!important;gap:8px!important;padding:8px 12px!important;
+ border:1px solid rgba(167,243,208,.25)!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;
+ font-size:9px!important;font-weight:800!important;letter-spacing:.08em!important;color:#eafff2!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live-dot{
+ display:inline-block!important;width:7px!important;height:7px!important;border-radius:50%!important;background:#6ee7b7!important;
+ box-shadow:0 0 0 4px rgba(110,231,183,.12)!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy{
+ position:relative!important;z-index:1!important;max-width:620px!important;margin:34px 0 28px!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-eyebrow,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-section-kicker{
+ font-size:9px!important;font-weight:900!important;letter-spacing:.2em!important;color:#34d399!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy h1{
+ font-family:'Plus Jakarta Sans',sans-serif!important;font-size:clamp(34px,6vw,58px)!important;line-height:1.02!important;
+ letter-spacing:-.055em!important;font-weight:850!important;color:#f3fff8!important;margin:12px 0!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy p{
+ max-width:520px!important;color:#d1fae5!important;font-size:12px!important;line-height:1.8!important;margin:0!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{
+ padding-top:15px!important;border-top:1px solid rgba(255,255,255,.13)!important;font-size:8px!important;color:#a7f3d0!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot b{color:#fff!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity>.space-y-6,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity>.admin-shell{
+ width:min(1240px,100%)!important;margin:0 auto!important
+}
+
+/* Admin card surfaces and typography are reused rather than approximated. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+ min-width:0!important;background:rgba(255,255,255,.82)!important;
+ border:1px solid rgba(15,90,61,.10)!important;border-radius:20px!important;
+ box-shadow:0 8px 25px rgba(15,65,45,.045)!important;color:#172b25!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(span,h3,strong,small,p){
+ color:#123e2d!important;opacity:1!important;text-shadow:none!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(span,small,p){color:#648276!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ font-family:'Plus Jakarta Sans',sans-serif!important;font-size:25px!important;font-weight:850!important;
+ line-height:1.15!important;letter-spacing:-.04em!important;margin-top:11px!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel:not(.s7-stats-grid>.glass-panel){
+ background:rgba(255,255,255,.88)!important;border:1px solid rgba(15,90,61,.10)!important;
+ border-radius:20px!important;box-shadow:0 8px 25px rgba(15,65,45,.045)!important;color:#172b25!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(h1,h2,h3,h4,h5,strong,b,label,th,td){
+ color:#173d2d!important;opacity:1!important;text-shadow:none!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(p,small){color:#6b8176!important;opacity:1!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(button,input,select,textarea,table){
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ background:#fff!important;color:#173d2d!important;border:1px solid #c7dfd0!important;border-radius:13px!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(.glass-panel,.admin-stat-card,.admin-module-card){
+ font-family:'Plus Jakarta Sans',sans-serif!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(button,input,select,textarea,table){
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important
+}
 @media(max-width:640px){
- #viewWaliKelas.beesmart-role-modern,#viewOrangTua.beesmart-role-modern,#viewSiswa.beesmart-role-modern{padding:12px!important;border-radius:20px!important}
- #viewWaliKelas.beesmart-role-modern .glass-panel,#viewOrangTua.beesmart-role-modern .glass-panel,#viewSiswa.beesmart-role-modern .glass-panel{border-radius:17px!important}
- #viewWaliKelas.beesmart-role-modern .s7-stats-grid,#viewOrangTua.beesmart-role-modern .s7-stats-grid,#viewSiswa.beesmart-role-modern .s7-stats-grid{gap:9px!important}
- #viewWaliKelas.beesmart-role-modern table,#viewOrangTua.beesmart-role-modern table,#viewSiswa.beesmart-role-modern table{display:block;max-width:100%;overflow-x:auto}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity{padding:13px 10px 34px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero{min-height:300px!important;padding:20px 19px 16px!important;border-radius:23px!important;margin-bottom:15px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero:after{font-size:260px!important;right:-2%!important;top:-35px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy{margin:34px 0 25px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy p{font-size:11px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{font-size:7px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{gap:7px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{padding:12px 10px!important;border-radius:15px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{font-size:19px!important;margin-top:9px!important}
+}
+@media(max-width:390px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-kicker{font-size:7px!important;letter-spacing:.11em!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{font-size:7px!important;padding:7px 8px!important}
 }
 </style>
 
@@ -1647,7 +1696,21 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
       </div>
     </section>
 
-    <section id="viewSiswa" class="hidden beesmart-role-modern"> 
+    <section id="viewSiswa" class="hidden beesmart-role-modern admin-console role-admin-parity">
+      <section class="admin-hero role-page-hero" data-role-hero="viewSiswa" aria-label="Perjalanan Kebiasaan Baik">
+        <div class="admin-hero-glow" aria-hidden="true"></div>
+        <div class="admin-hero-top">
+          <span class="admin-kicker">SISWA / PERSONAL JOURNEY</span>
+          <span class="admin-live"><i class="admin-live-dot"></i> SISWA</span>
+        </div>
+        <div class="admin-hero-copy">
+          <div class="admin-eyebrow">BEESMART • HABIT TRACKER</div>
+          <h1>Perjalanan Kebiasaan Baik</h1>
+          <p>Bangun konsistensi setiap hari, pantau capaian, dan tumbuh menjadi lebih baik.</p>
+        </div>
+        <div class="admin-hero-foot"><span>KONSISTEN • BERTUMBUH • BERPRESTASI</span><span>✦ <b>BeeSmart</b></span></div>
+      </section>
+ 
 <!-- BEGIN Siswa -->
 <style>
 
@@ -3747,7 +3810,21 @@ function simpanTargetSiswa(btn) {
 
 <!-- END Siswa -->
  </section>
-    <section id="viewWaliKelas" class="hidden beesmart-role-modern"> 
+    <section id="viewWaliKelas" class="hidden beesmart-role-modern admin-console role-admin-parity">
+      <section class="admin-hero role-page-hero" data-role-hero="viewWaliKelas" aria-label="Ruang Pantau Kelas">
+        <div class="admin-hero-glow" aria-hidden="true"></div>
+        <div class="admin-hero-top">
+          <span class="admin-kicker">WALI KELAS / CLASS MONITORING</span>
+          <span class="admin-live"><i class="admin-live-dot"></i> WALI KELAS</span>
+        </div>
+        <div class="admin-hero-copy">
+          <div class="admin-eyebrow">BEESMART • HABIT TRACKER</div>
+          <h1>Ruang Pantau Kelas</h1>
+          <p>Pantau perkembangan habit, kehadiran, dan capaian siswa dalam satu ruang kerja.</p>
+        </div>
+        <div class="admin-hero-foot"><span>PEMANTAUAN KELAS • BEESMART</span><span>✦ <b>BeeSmart</b></span></div>
+      </section>
+ 
 <!-- BEGIN WaliKelas -->
 <div id="adminClassContextBar" class="hidden glass-panel p-4 mb-5 border-l-4 border-emerald-400">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -5290,7 +5367,21 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 
 <!-- END WaliKelas -->
  </section>
-    <section id="viewOrangTua" class="hidden beesmart-role-modern"> 
+    <section id="viewOrangTua" class="hidden beesmart-role-modern admin-console role-admin-parity">
+      <section class="admin-hero role-page-hero" data-role-hero="viewOrangTua" aria-label="Pendampingan Ananda">
+        <div class="admin-hero-glow" aria-hidden="true"></div>
+        <div class="admin-hero-top">
+          <span class="admin-kicker">ORANG TUA / FAMILY PORTAL</span>
+          <span class="admin-live"><i class="admin-live-dot"></i> KELUARGA</span>
+        </div>
+        <div class="admin-hero-copy">
+          <div class="admin-eyebrow">BEESMART • HABIT TRACKER</div>
+          <h1>Pendampingan Ananda</h1>
+          <p>Ikuti perkembangan kebiasaan baik dan laporan ananda secara berkala.</p>
+        </div>
+        <div class="admin-hero-foot"><span>KOLABORASI RUMAH DAN SEKOLAH • BEESMART</span><span>✦ <b>BeeSmart</b></span></div>
+      </section>
+ 
 <!-- BEGIN OrangTua -->
 <div class="space-y-6">
   <div class="glass-panel p-6 border-cyan-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-t-2 border-t-cyan-500">
