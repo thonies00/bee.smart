@@ -1284,10 +1284,17 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
     <div class="bs-public-subnote">Tiga streak tertinggi seluruh siswa; daftar lengkap menampilkan hingga 10 siswa.</div>
    </article>
   </section>
-  <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Pantau perubahan rata-rata skor sekolah dan perkembangan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
+  <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
+  <div class="bs-public-chart-mobile-mode">
+   <label for="pubChartMode">Jenis grafik</label>
+   <select id="pubChartMode" class="bs-public-select" aria-label="Pilih jenis grafik" onchange="setPublicChartMode(this.value)">
+    <option value="overall" selected>Tren keseluruhan habit</option>
+    <option value="specific">Tren spesifik habit</option>
+   </select>
+  </div>
   <section class="bs-public-chart-grid bs-public-chart-grid-v12" aria-label="Grafik capaian habit">
-   <article class="bs-public-panel bs-public-chart-card">
-    <div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah</div></div><div id="pubOverallDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
+   <article class="bs-public-panel bs-public-chart-card is-mobile-active" data-public-chart="overall">
+    <div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah (Pt)</div></div><div id="pubOverallDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
     <div class="bs-public-chart-toolbar"><span>Rentang waktu</span><div class="bs-public-controls" aria-label="Rentang waktu tren keseluruhan">
      <button type="button" onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
      <button type="button" onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
@@ -1295,8 +1302,8 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
     </div></div>
     <div id="pubOverallChartWrap" class="bs-public-chart-box bs-public-chart-box-v12"><canvas id="chartPubOverall"></canvas></div>
    </article>
-   <article class="bs-public-panel bs-public-chart-card">
-    <div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Pilih habit untuk melihat perkembangannya</div></div><div id="pubSpecificDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
+   <article class="bs-public-panel bs-public-chart-card" data-public-chart="specific">
+    <div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div><div id="pubSpecificDelta" class="bs-public-chart-delta" aria-live="polite"></div></div>
     <select id="selectHabitForChartPub" class="bs-public-select bs-public-habit-select" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
     <div class="bs-public-chart-toolbar"><span>Rentang waktu</span><div class="bs-public-controls" aria-label="Rentang waktu tren spesifik">
      <button type="button" onclick="changeChartTimeframePub('specific','HARIAN','btnPubSH')" id="btnPubSH" class="pub-btn-chart active">1D</button>
@@ -1314,15 +1321,15 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
   </article>
   <section class="bs-public-data-grid">
    <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Rata-Rata Sekolah</h3><div class="bs-public-subnote">Skor rata-rata seluruh siswa aktif; siswa tanpa capaian tetap masuk penyebut sesuai perhitungan sumber.</div></div><select id="pubSelectTimeframe" onchange="renderPublicTables()" class="bs-public-select"><option value="harian">Harian</option><option value="mingguan" selected>Mingguan</option><option value="bulanan">Bulanan</option></select></div><div class="bs-public-table-wrap"><table class="bs-public-table"><thead><tr><th>Periode</th><th>Partisipasi</th><th>Rata-rata</th></tr></thead><tbody id="pubTblClassAvg"><tr><td colspan="3" class="bs-public-empty">Memuat data...</td></tr></tbody></table></div></article>
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Capaian per Habit</h3><div class="bs-public-subnote">Proporsi pilihan berdasarkan jumlah respons yang tercatat untuk masing-masing habit.</div></div></div><div id="pubHabitDistribution"><div class="bs-public-empty">Memuat data...</div></div></article>
+   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Capaian per Habit</h3><div class="bs-public-subnote">Proporsi jawaban dari respons valid; jumlah respons dan siswa unik ditampilkan terpisah.</div></div></div><div id="pubHabitDistribution"><div class="bs-public-empty">Memuat data...</div></div></article>
   </section>
   <div class="bs-public-subnote" id="pubGenderNote" aria-live="polite"></div>
  </div>
 </div>
 <div id="modalRankingFull" class="bs-public-modal hidden" onclick="if(event.target===this)tutupModalPeringkat()"><div class="bs-public-modal-card"><div class="bs-public-modal-head"><h2 id="modalRankTitle">Daftar Peringkat</h2><button onclick="tutupModalPeringkat()" class="bs-public-modal-close" aria-label="Tutup">×</button></div><div id="modalRankBody" class="bs-public-modal-body"></div></div></div>
 
-<style id="beesmart-public-v12-layout">
-/* Ranking: two balanced columns on desktop, stacked cards on phones. */
+<style id="beesmart-public-v13-layout">
+/* Desktop: dua kartu grafik mandiri. Mobile: satu grafik dengan pemilih mode. */
 #viewPublic .bs-public-rank-grid-v12,
 #viewPublic .bs-public-chart-grid-v12{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;align-items:stretch!important}
 #viewPublic .bs-public-rank-grid-v12>.bs-public-panel,
@@ -1331,27 +1338,38 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 #viewPublic .bs-public-rank-grid-v12 .bs-public-rank-row{gap:10px;min-width:0}
 #viewPublic .bs-public-rank-grid-v12 .bs-public-rank-name{overflow-wrap:anywhere}
 #viewPublic .bs-public-more-link{display:flex!important;width:100%;align-items:center;justify-content:space-between;margin-top:12px}
-#viewPublic .bs-public-chart-card{display:flex!important;flex-direction:column!important;gap:12px!important}
-#viewPublic .bs-public-chart-card .bs-public-panel-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
-#viewPublic .bs-public-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#viewPublic .bs-public-chart-card{display:flex!important;flex-direction:column!important;gap:13px!important;min-width:0!important}
+#viewPublic .bs-public-chart-card .bs-public-panel-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important;margin:0!important}
+#viewPublic .bs-public-chart-card .bs-public-panel-head h3{margin:0!important;line-height:1.35!important}
+#viewPublic .bs-public-chart-card .bs-public-subnote{margin-top:4px!important;font-size:11px!important;line-height:1.4!important;color:#587365!important}
+#viewPublic .bs-public-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
 #viewPublic .bs-public-chart-toolbar>span{font-size:11px;font-weight:800;color:#547565}
 #viewPublic .bs-public-habit-select{width:100%;min-width:0;min-height:40px}
-#viewPublic .bs-public-chart-delta{font-size:12px;font-weight:900;white-space:nowrap}
-#viewPublic .bs-public-chart-delta .up{color:#078b5d}
-#viewPublic .bs-public-chart-delta .down{color:#d97706}
-#viewPublic .bs-public-chart-box-v12{position:relative;width:100%;height:285px;min-height:240px;margin:0!important;padding:8px 4px 0!important;background:transparent!important;border:0!important}
+#viewPublic .bs-public-chart-delta{font-size:12px;font-weight:900;white-space:nowrap;flex:0 0 auto}
+#viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border-radius:9px;background:#e8f6ee;color:#087c56;font-size:11px;font-weight:900;white-space:nowrap}
+#viewPublic .bs-public-chart-delta .down{background:#fff3df;color:#b7791f}
+#viewPublic .bs-public-chart-delta .flat{background:#eef3f0;color:#587365}
+#viewPublic .bs-public-chart-box-v12{position:relative;width:100%;height:290px;min-height:245px;margin:0!important;padding:10px 5px 2px!important;background:transparent!important;border:0!important}
 #viewPublic .bs-public-chart-box-v12 canvas{width:100%!important;height:100%!important}
-#viewPublic .bs-public-controls{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:12px;background:#edf7f1}
+#viewPublic .bs-public-controls{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:12px;background:#edf7f1;flex:0 0 auto}
 #viewPublic .pub-btn-chart{border:0;border-radius:9px;padding:7px 12px;min-width:38px;font-size:11px;font-weight:900;color:#547565;background:transparent;cursor:pointer}
 #viewPublic .pub-btn-chart.active{color:#fff;background:#087c56;box-shadow:0 2px 7px #087c562b}
+#viewPublic .bs-public-chart-mobile-mode{display:none}
 @media(max-width:767px){
- #viewPublic .bs-public-rank-grid-v12,
- #viewPublic .bs-public-chart-grid-v12{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ #viewPublic .bs-public-rank-grid-v12{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
  #viewPublic .bs-public-rank-grid-v12 .bs-public-rank-list{min-height:0}
+ #viewPublic .bs-public-chart-mobile-mode{display:flex!important;flex-direction:column;gap:7px;margin:0 0 10px}
+ #viewPublic .bs-public-chart-mobile-mode label{font-size:11px;font-weight:800;color:#547565}
+ #viewPublic .bs-public-chart-grid-v12{display:block!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{display:none!important;width:100%!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card.is-mobile-active{display:flex!important}
+ #viewPublic .bs-public-chart-card{gap:11px!important}
+ #viewPublic .bs-public-chart-card .bs-public-panel-head{align-items:flex-start!important}
  #viewPublic .bs-public-chart-box-v12{height:245px;min-height:220px}
  #viewPublic .bs-public-chart-toolbar{gap:7px}
  #viewPublic .bs-public-chart-toolbar>span{font-size:10px}
  #viewPublic .pub-btn-chart{min-width:34px;padding:7px 9px;font-size:10px}
+ #viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{font-size:10px;padding:5px 7px}
 }
 @media(min-width:768px){
  #viewPublic .bs-public-rank-grid-v12>.bs-public-panel,
@@ -6067,9 +6085,10 @@ function switchView(viewId) {
   if (viewId === 'viewPublic') { ensurePublicDashboardLoaded_(); setTimeout(() => document.querySelectorAll('#viewPublic canvas').forEach(c => c.chartInstance && c.chartInstance.resize()), 100); }
 }
 
-function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
+function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions) {
+  const autoScale = !!(chartOptions && chartOptions.autoScale);
   if (typeof Chart === 'undefined') {
-    ensureS7Chart_().then(() => renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor))
+    ensureS7Chart_().then(() => renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions))
       .catch(err => console.warn(err));
     return;
   }
@@ -6079,8 +6098,10 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
   labels = Array.isArray(labels) ? labels : [];
   dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
     const n = Number(v);
-    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+    return Number.isFinite(n) ? (autoScale ? Math.max(0, n) : Math.max(0, Math.min(100, n))) : null;
   }) : [];
+  const observedMax = dataPoints.reduce((m,v)=>v===null?m:Math.max(m,v),0);
+  const autoYMax = observedMax <= 0 ? 5 : observedMax <= 1 ? Math.ceil(observedMax*1.2*10)/10 : observedMax <= 5 ? Math.ceil(observedMax*1.2*2)/2 : Math.ceil(observedMax*1.2);
   const gridColor = 'rgba(23,61,44,0.10)';
   const tickColor = '#526b5e';
 
@@ -6113,7 +6134,10 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
       maintainAspectRatio: false,
       animation: false,
       normalized: true,
-      plugins: { legend: { display: false } },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: context => autoScale ? `Skor: ${Number(context.parsed.y).toLocaleString('id-ID',{maximumFractionDigits:2})} Pt` : `${Number(context.parsed.y).toLocaleString('id-ID')} Pt` } }
+      },
       scales: {
         y: {
           grid: { color: gridColor },
@@ -6121,11 +6145,13 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
             color: tickColor,
             font: { size: 10, family: "'Plus Jakarta Sans', sans-serif" }
           },
-          max: 100,
-          min: 0
+          max: autoScale ? autoYMax : 100,
+          min: 0,
+          title: { display: autoScale, text: 'Skor (Pt)', color: tickColor, font: { size: 10, weight: '600' } }
         },
         x: {
           grid: { display: false },
+          title: { display: autoScale, text: 'Periode', color: tickColor, font: { size: 10, weight: '600' } },
           ticks: {
             color: tickColor,
             autoSkip: true,
@@ -6210,9 +6236,14 @@ function initPublicDashboard() {
     window.globalPubChartData = (res.chartData && res.chartData.status === 'success')
       ? res.chartData
       : { status:'success', classAverages:(res.tables && res.tables.classAverages) || {harian:[],mingguan:[],bulanan:[]}, habitTrends:[] };
-    globalPubTables = res.tables || {
-      classAverages:window.globalPubChartData.classAverages || {harian:[],mingguan:[],bulanan:[]},
-      habitAverages:window.globalPubChartData.habitAverages || []
+    const primaryTables = res.tables || {};
+    const primaryHabitAverages = Array.isArray(primaryTables.habitAverages) ? primaryTables.habitAverages : [];
+    const chartHabitAverages = Array.isArray(window.globalPubChartData.habitAverages) ? window.globalPubChartData.habitAverages : [];
+    globalPubTables = {
+      ...primaryTables,
+      classAverages: primaryTables.classAverages || window.globalPubChartData.classAverages || {harian:[],mingguan:[],bulanan:[]},
+      // RPC utama dapat mengirim array kosong; utamakan data distribusi dari RPC grafik.
+      habitAverages: primaryHabitAverages.length ? primaryHabitAverages : chartHabitAverages
     };
     glScoreList = Array.isArray(res.fullScoreList) ? res.fullScoreList : [];
     glStreakList = Array.isArray(res.fullStreakList) ? res.fullStreakList : [];
@@ -6299,14 +6330,21 @@ function bukaModalRingkasan(tipe){
 }
 
 
-function renderPublicTables(){if(!globalPubTables)return;const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;const rows=globalPubTables.classAverages&&Array.isArray(globalPubTables.classAverages[tf])?globalPubTables.classAverages[tf]:[];const avg=document.getElementById('pubTblClassAvg');if(avg)avg.innerHTML=rows.length?rows.map(r=>{const n=Math.max(0,Number(r.jumlahSiswa)||0);return `<tr><td>${escapePublicHtml(r.label)}</td><td><span class="bs-public-participation">${n} dari ${total} siswa</span></td><td style="font-weight:900;color:#087c56;white-space:nowrap">${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`;}).join(''):'<tr><td colspan="3" class="bs-public-empty">Data rata-rata belum tersedia.</td></tr>';const dist=document.getElementById('pubHabitDistribution');const habits=Array.isArray(globalPubTables.habitAverages)?globalPubTables.habitAverages:[];if(dist)dist.innerHTML=habits.length?habits.map(h=>{const opts=Array.isArray(h.breakdown)?h.breakdown:[];const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.count)||0),0);const denom=sum||opts.reduce((a,b)=>a+Math.max(0,Number(b.pct)||0),0);return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb"><div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:900;line-height:1.5">${escapePublicHtml(h.label)}</div>${opts.length?opts.map(o=>{const pct=denom?(sum?((Number(o.count)||0)/denom*100):(Number(o.pct)||0)):0;const count=o.count==null?'':`${Number(o.count).toLocaleString('id-ID')} respons`;return `<div class="bs-public-bar-row"><div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div><div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div><div class="bs-public-bar-caption">${count||'Proporsi dari respons yang tercatat'}</div></div>`;}).join(''):'<div class="bs-public-empty">Belum ada respons tercatat.</div>'}</section>`;}).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';}
+function renderPublicTables(){if(!globalPubTables)return;const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;const rows=globalPubTables.classAverages&&Array.isArray(globalPubTables.classAverages[tf])?globalPubTables.classAverages[tf]:[];const avg=document.getElementById('pubTblClassAvg');if(avg)avg.innerHTML=rows.length?rows.map(r=>{const n=Math.max(0,Number(r.jumlahSiswa)||0);return `<tr><td>${escapePublicHtml(r.label)}</td><td><span class="bs-public-participation">${n} dari ${total} siswa</span></td><td style="font-weight:900;color:#087c56;white-space:nowrap">${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`;}).join(''):'<tr><td colspan="3" class="bs-public-empty">Data rata-rata belum tersedia.</td></tr>';const dist=document.getElementById('pubHabitDistribution');const habits=Array.isArray(globalPubTables.habitAverages)?globalPubTables.habitAverages:[];if(dist)dist.innerHTML=habits.length?habits.map(h=>{const opts=Array.isArray(h.breakdown)?h.breakdown:[];const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.count)||0),0);const denom=sum||opts.reduce((a,b)=>a+Math.max(0,Number(b.pct)||0),0);return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb"><div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:900;line-height:1.5">${escapePublicHtml(h.label)}</div>${opts.length?opts.map(o=>{const pct=denom?(sum?((Number(o.count)||0)/denom*100):(Number(o.pct)||0)):0;const count=o.count==null?'':`${Number(o.count).toLocaleString('id-ID')} respons`;const respondents=o.respondents==null?'':` · ${Number(o.respondents).toLocaleString('id-ID')} siswa unik`;return `<div class="bs-public-bar-row"><div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div><div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div><div class="bs-public-bar-caption">${count||'Proporsi dari respons yang tercatat'}${respondents}</div></div>`;}).join(''):'<div class="bs-public-empty">Belum ada respons tercatat.</div>'}</section>`;}).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';}
 
 
 function setPublicChartMode(mode){
- // V12 menampilkan kedua grafik bersamaan; fungsi dipertahankan untuk kompatibilitas.
  pubChartMode=mode==='specific'?'specific':'overall';
- loadOverallChartPub();
- loadSpecificChartPub();
+ const selector=document.getElementById('pubChartMode');
+ if(selector && selector.value!==pubChartMode) selector.value=pubChartMode;
+ document.querySelectorAll('#viewPublic .bs-public-chart-card[data-public-chart]').forEach(card=>{
+   card.classList.toggle('is-mobile-active',card.dataset.publicChart===pubChartMode);
+ });
+ if(pubChartMode==='overall') loadOverallChartPub(); else loadSpecificChartPub();
+ // Pada desktop kedua kartu tetap terlihat; resize setelah kartu aktif selesai dirender.
+ setTimeout(()=>document.querySelectorAll('#viewPublic .bs-public-chart-card canvas').forEach(c=>{
+   if(c.chartInstance){c.chartInstance.resize();c.chartInstance.update('none');}
+ }),80);
 }
 function changeChartTimeframePub(type,tf,btnId){
  const isOverall=type==='overall';
@@ -6337,14 +6375,14 @@ function getPublicRpcChartSeries_(kind, timeframe, habitId) {
 
 function pubUpdateDelta_(target,res,emptyText){
  const el=document.getElementById(target);if(!el)return;
- if(!res||!res.labels.length){el.textContent=emptyText||'Data belum tersedia';return;}
+ if(!res||!res.labels.length){el.innerHTML=`<span class="flat">${emptyText||'Data belum tersedia'}</span>`;return;}
  const last=Number(res.data[res.data.length-1])||0;
  const prev=res.data.length>1?(Number(res.data[res.data.length-2])||0):null;
  let pct=prev===null?'—':prev===0?(last>0?'Baru':'0,0'):(Math.abs((last-prev)/Math.abs(prev))*100).toFixed(1).replace('.',',');
  const direction=prev===null?'flat':last>prev?'up':last<prev?'down':'flat';
  const arrow=direction==='up'?'▲':direction==='down'?'▼':'•';
- const label=prev===null?'Belum ada pembanding':prev===0&&last>0?`${arrow} ${pct} (dari 0)`: `${arrow} ${pct}% dibanding periode sebelumnya`;
- el.innerHTML=`<span class="${direction}">${label}</span>`;
+ const label=prev===null?'—':prev===0&&last>0?`${arrow} Baru`: `${arrow} ${pct}%`;
+ el.innerHTML=`<span class="${direction}" title="Perubahan dibanding titik data sebelumnya">${label}</span>`;
 }
 function loadOverallChartPub() {
  const res=getPublicRpcChartSeries_('overall',pubTfOverall,'all');
