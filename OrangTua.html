@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6 beesmart-role-modern beesmart-role-ortu">
   <div class="glass-panel p-6 border-cyan-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-t-2 border-t-cyan-500">
     <div>
       <h2 class="text-2xl font-black text-white tracking-tight">Portal Orang Tua</h2>
@@ -487,3 +487,180 @@ function loadSpecificChartOrtu() {
   }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(ortuTfSpecific, hId, getOrtuNisn()));
 }
 </script>
+
+
+<style id="beesmart-role-unified-modern-ui-v1">
+/* Role pages: visual system aligned with the modern BeeSmart admin/public surfaces.
+   Presentation-only overrides; no selectors target IDs used by application logic. */
+.beesmart-role-modern{
+  --role-ink:#173d2d;--role-muted:#587164;--role-line:#d2e8da;
+  --role-surface:rgba(250,255,251,.96);--role-soft:#eaf7ef;--role-accent:#087b53;
+  box-sizing:border-box;width:100%;min-width:0;
+  color:var(--role-ink)!important;
+  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif!important;
+  font-size:14px;line-height:1.45;
+}
+.beesmart-role-modern *{box-sizing:border-box}
+.beesmart-role-modern .glass-panel{
+  color:var(--role-ink)!important;
+  background:var(--role-surface)!important;
+  border:1px solid var(--role-line)!important;
+  border-radius:20px!important;
+  box-shadow:0 10px 28px rgba(10,65,42,.075)!important;
+  backdrop-filter:blur(14px) saturate(120%);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);
+}
+.beesmart-role-modern h1,.beesmart-role-modern h2,.beesmart-role-modern h3,
+.beesmart-role-modern h4,.beesmart-role-modern h5{
+  color:#173d2d!important;font-family:inherit!important;
+  letter-spacing:-.025em;line-height:1.25;
+}
+.beesmart-role-modern h1{font-size:clamp(20px,2.4vw,26px)!important;font-weight:750!important}
+.beesmart-role-modern h2{font-size:clamp(18px,2vw,22px)!important;font-weight:750!important}
+.beesmart-role-modern h3{font-size:clamp(16px,1.7vw,19px)!important;font-weight:700!important}
+.beesmart-role-modern p{color:var(--role-muted)}
+.beesmart-role-modern .text-white,
+.beesmart-role-modern .text-slate-100,.beesmart-role-modern .text-slate-200,
+.beesmart-role-modern .text-slate-300,.beesmart-role-modern .text-slate-400,
+.beesmart-role-modern .text-gray-100,.beesmart-role-modern .text-gray-200{
+  color:var(--role-ink)!important;
+}
+.beesmart-role-modern .text-cyan-300,.beesmart-role-modern .text-cyan-400,
+.beesmart-role-modern .text-purple-200,.beesmart-role-modern .text-purple-300,
+.beesmart-role-modern .text-indigo-100,.beesmart-role-modern .text-pink-400,
+.beesmart-role-modern .text-yellow-400{
+  color:var(--role-accent)!important;
+}
+.beesmart-role-modern .text-slate-500,.beesmart-role-modern .text-gray-500,
+.beesmart-role-modern .text-gray-400{color:#64786d!important}
+.beesmart-role-modern .bg-slate-800,.beesmart-role-modern .bg-slate-900,
+.beesmart-role-modern .bg-slate-700,.beesmart-role-modern .bg-black\/30,
+.beesmart-role-modern .bg-black\/40{
+  background:#edf7f0!important;
+}
+.beesmart-role-modern .border-slate-600,.beesmart-role-modern .border-slate-700,
+.beesmart-role-modern .border-white\/5,.beesmart-role-modern .border-white\/10{
+  border-color:#d5e9dc!important;
+}
+.beesmart-role-modern label{
+  color:#49685a!important;font-size:12px!important;font-weight:650!important;
+  letter-spacing:0!important;text-transform:none!important;
+}
+.beesmart-role-modern input:not([type=checkbox]):not([type=radio]),
+.beesmart-role-modern select,.beesmart-role-modern textarea{
+  min-height:40px;border:1px solid #c9e2d2!important;border-radius:12px!important;
+  background:#fff!important;color:#173d2d!important;
+  font:500 14px/1.35 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;
+  box-shadow:0 1px 2px rgba(10,65,42,.035)!important;
+}
+.beesmart-role-modern input::placeholder,.beesmart-role-modern textarea::placeholder{color:#81958a!important}
+.beesmart-role-modern input:focus,.beesmart-role-modern select:focus,
+.beesmart-role-modern textarea:focus{
+  outline:3px solid rgba(8,123,83,.14)!important;border-color:#15966b!important;
+}
+.beesmart-role-modern button,.beesmart-role-modern [role=button]{
+  font-family:inherit;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.beesmart-role-modern button:not(.unstyled){
+  border-radius:12px;
+}
+.beesmart-role-modern table{width:100%;border-collapse:separate;border-spacing:0}
+.beesmart-role-modern th{
+  color:#355b48!important;background:#edf7f0!important;font-size:12px!important;
+  font-weight:750!important;letter-spacing:.015em;
+}
+.beesmart-role-modern td{
+  color:#294b3a!important;font-size:13px!important;
+  border-color:#e0eee5!important;
+}
+.beesmart-role-modern .text-\[9px\],.beesmart-role-modern .text-\[10px\],
+.beesmart-role-modern .text-\[11px\]{font-size:11px!important;line-height:1.3!important}
+.beesmart-role-modern .text-xs{font-size:12px!important;line-height:1.4!important}
+.beesmart-role-modern .text-sm{font-size:13px!important;line-height:1.45!important}
+.beesmart-role-modern .text-base{font-size:14px!important;line-height:1.45!important}
+.beesmart-role-modern .s7-stats-grid>.glass-panel{min-width:0}
+.beesmart-role-modern canvas{max-width:100%}
+@media(max-width:640px){
+ .beesmart-role-modern{font-size:13px}
+ .beesmart-role-modern .glass-panel{border-radius:17px!important}
+ .beesmart-role-modern .text-xs{font-size:12px!important}
+ .beesmart-role-modern .text-sm{font-size:13px!important}
+ .beesmart-role-modern button{min-height:38px}
+ .beesmart-role-modern table{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .beesmart-role-modern *{scroll-behavior:auto!important;transition:none!important}
+}
+
+
+
+</style>
+
+<style>
+/* BeeSmart shared role design system — matched to Admin Console and Public Dashboard.
+   CSS-only; scoped to existing role roots and does not alter application behavior. */
+.beesmart-role-modern{
+  --role-ink:#173d2d;--role-muted:#5d7568;--role-line:rgba(190,225,204,.82);
+  --role-surface:rgba(248,253,249,.97);--role-soft:#e9f7ef;--role-accent:#078b5d;
+  --role-accent-strong:#056b49;--role-shadow:0 16px 42px rgba(0,28,17,.16);
+  position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-width:0;
+  padding:clamp(14px,2.2vw,28px)!important;border-radius:26px;
+  color:var(--role-ink)!important;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif!important;
+  font-size:14px;line-height:1.48;
+  background:radial-gradient(ellipse at 10% 0%,rgba(10,190,125,.19),transparent 38%),
+    radial-gradient(ellipse at 92% 32%,rgba(44,170,115,.12),transparent 34%),
+    linear-gradient(145deg,#06251b 0%,#083626 48%,#06271d 100%)!important;
+}
+.beesmart-role-modern *{box-sizing:border-box}
+.beesmart-role-modern :is(.glass-panel,.bg-slate-800,.bg-slate-900,.bg-gray-800,.bg-gray-900){
+  color:var(--role-ink)!important;background:var(--role-surface)!important;
+  border-color:var(--role-line)!important;border-radius:20px!important;
+  box-shadow:var(--role-shadow)!important;backdrop-filter:blur(14px) saturate(120%);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);
+}
+.beesmart-role-modern :is(h1,h2,h3,h4,h5){color:#173d2d!important;font-family:inherit!important;letter-spacing:-.025em;line-height:1.24}
+.beesmart-role-modern h1{font-size:clamp(21px,2.4vw,27px)!important;font-weight:800!important}
+.beesmart-role-modern h2{font-size:clamp(19px,2.05vw,23px)!important;font-weight:780!important}
+.beesmart-role-modern h3{font-size:clamp(16px,1.7vw,19px)!important;font-weight:730!important}
+.beesmart-role-modern :is(p,.text-slate-500,.text-gray-500,.text-gray-400){color:var(--role-muted)!important}
+.beesmart-role-modern :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-gray-100,.text-gray-200){color:var(--role-ink)!important}
+.beesmart-role-modern :is(.text-cyan-300,.text-cyan-400,.text-purple-200,.text-purple-300,.text-indigo-100,.text-pink-400,.text-yellow-400){color:var(--role-accent-strong)!important}
+.beesmart-role-modern :is(.bg-slate-800,.bg-slate-900,.bg-slate-700,.bg-black\/30,.bg-black\/40){background:#edf7f0!important}
+.beesmart-role-modern :is(.border-slate-600,.border-slate-700,.border-white\/5,.border-white\/10){border-color:#d5e9dc!important}
+.beesmart-role-modern label{color:#49685a!important;font-size:12px!important;font-weight:650!important;letter-spacing:0!important;text-transform:none!important}
+.beesmart-role-modern :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  min-height:42px;border:1px solid #c9e2d2!important;border-radius:12px!important;
+  background:#fff!important;color:#173d2d!important;
+  font:500 14px/1.4 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;
+  box-shadow:0 1px 2px rgba(10,65,42,.035)!important;
+}
+.beesmart-role-modern :is(input,textarea)::placeholder{color:#81958a!important;opacity:1}
+.beesmart-role-modern :is(input,select,textarea):focus{outline:3px solid rgba(8,123,83,.14)!important;border-color:#15966b!important}
+.beesmart-role-modern button,.beesmart-role-modern [role=button]{font-family:inherit;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.beesmart-role-modern button:not(.unstyled){border-radius:12px}
+.beesmart-role-modern :is(button.text-white,[role=button].text-white){color:#fff!important}
+.beesmart-role-modern :is(table){width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+.beesmart-role-modern th{color:#355b48!important;background:#edf7f0!important;font-size:12px!important;font-weight:750!important;letter-spacing:.015em}
+.beesmart-role-modern td{color:#294b3a!important;font-size:13px!important;border-color:#e0eee5!important}
+.beesmart-role-modern :is(.text-\[9px\],.text-\[10px\],.text-\[11px]){font-size:11px!important;line-height:1.32!important}
+.beesmart-role-modern .text-xs{font-size:12px!important;line-height:1.4!important}
+.beesmart-role-modern .text-sm{font-size:13px!important;line-height:1.45!important}
+.beesmart-role-modern .text-base{font-size:14px!important;line-height:1.48!important}
+.beesmart-role-modern .s7-stats-grid>.glass-panel{min-width:0}
+.beesmart-role-modern canvas{max-width:100%}
+@media(max-width:640px){
+ .beesmart-role-modern{padding:12px!important;border-radius:20px;font-size:14px}
+ .beesmart-role-modern :is(.glass-panel,.bg-slate-800,.bg-slate-900,.bg-gray-800,.bg-gray-900){border-radius:17px!important}
+ .beesmart-role-modern button{min-height:38px}
+ .beesmart-role-modern table{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.beesmart-role-modern *{scroll-behavior:auto!important;transition:none!important}}
+/* Dark mode keeps the same forest shell and legible light content surfaces. */
+body:not(.theme-light) .beesmart-role-modern{color:#effff5!important}
+body:not(.theme-light) .beesmart-role-modern :is(.glass-panel,.bg-slate-800,.bg-slate-900,.bg-gray-800,.bg-gray-900){
+  background:rgba(13,48,35,.96)!important;color:#effff5!important;border-color:rgba(118,174,142,.34)!important;
+}
+body:not(.theme-light) .beesmart-role-modern :is(h1,h2,h3,h4,h5,p,label,td,th){color:#e9fff1!important}
+body:not(.theme-light) .beesmart-role-modern :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#102b20!important;color:#f1fff6!important;border-color:#527b65!important}
+body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
+</style>
