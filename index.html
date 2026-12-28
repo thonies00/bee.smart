@@ -5217,14 +5217,38 @@ function changeChartTimeframeGuru(type, tf, btnId) {
     document.getElementById(btnId).className = 'guru-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition';
   }
 }
+function renderGuruOverallChartWhenReady_(res, attempt = 0) {
+  const panel = document.getElementById('panel_guru_grafik');
+  const canvas = document.getElementById('chartGuruOverall');
+  if (!panel || !canvas || panel.classList.contains('hidden')) return;
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.floor(rect.width || canvas.clientWidth || 0);
+  const height = Math.floor(rect.height || canvas.clientHeight || 0);
+  // Chart.js must not initialize while the moved submenu is still settling.
+  if (width < 80 || height < 80) {
+    if (attempt < 45) {
+      requestAnimationFrame(() => renderGuruOverallChartWhenReady_(res, attempt + 1));
+    } else {
+      guruChartsDirty = true;
+      guruChartLoadedKey = '';
+      console.warn('[BeeSmart] Kanvas tren keseluruhan belum siap; grafik akan dicoba lagi saat submenu dibuka.');
+    }
+    return;
+  }
+  const trend = document.getElementById('chartGuruOverall_trend');
+  if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-emerald-600':'text-amber-600'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
+  renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706');
+  requestAnimationFrame(() => {
+    const current = document.getElementById('chartGuruOverall');
+    if (current && current.chartInstance) current.chartInstance.resize();
+  });
+}
 function loadOverallChartGuru() {
   const f = document.getElementById('guruSelectSiswa').value;
   const badge = document.getElementById('lblGChartScope'); if (badge) badge.innerText = f ? 'Siswa' : 'Kelas';
   const key = ['guru', s7CurrentSessionKey_(), 'overall', guruTfOverall, f || 'all', getAdminSelectedPeriodId_()||'active'].join('|');
   s7LoadChartStaleWhileRefresh_(key, res => {
-    const trend = document.getElementById('chartGuruOverall_trend');
-    if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-emerald-600':'text-amber-600'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-    renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706');
+    renderGuruOverallChartWhenReady_(res);
   }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfOverall, 'all', f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin') && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_()));
 }
 function loadSpecificChartGuru() {
