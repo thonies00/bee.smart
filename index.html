@@ -6669,6 +6669,22 @@ function renderPublicTables(){
  }).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';
 }
 
+
+function syncPublicChartModeTitleWidths_(){
+  const selectors=document.querySelectorAll('#viewPublic .bs-public-chart-mode-inline .bs-public-select');
+  selectors.forEach(sel=>{
+    const opt=sel.options && sel.options[sel.selectedIndex];
+    if(!opt)return;
+    const cs=window.getComputedStyle(sel);
+    const canvas=syncPublicChartModeTitleWidths_._canvas||(syncPublicChartModeTitleWidths_._canvas=document.createElement('canvas'));
+    const ctx=canvas.getContext('2d');
+    ctx.font=[cs.fontWeight,cs.fontSize,cs.fontFamily].join(' ');
+    const measured=Math.ceil(ctx.measureText(opt.textContent.trim()).width)+3;
+    const maxWidth=Math.max(110,Math.floor(window.innerWidth-150));
+    sel.style.setProperty('--bs-chart-title-width',Math.min(measured,maxWidth)+'px');
+    sel.style.width=Math.min(measured,maxWidth)+'px';
+  });
+}
 function setPublicChartMode(mode){
  pubChartMode=mode==='specific'?'specific':'overall';
  ['pubChartMode','pubChartModeSpecific'].forEach(id=>{
@@ -6678,12 +6694,16 @@ function setPublicChartMode(mode){
  document.querySelectorAll('#viewPublic .bs-public-chart-card[data-public-chart]').forEach(card=>{
    card.classList.toggle('is-mobile-active',card.dataset.publicChart===pubChartMode);
  });
+ syncPublicChartModeTitleWidths_();
  if(pubChartMode==='overall') loadOverallChartPub(); else loadSpecificChartPub();
  // Pada desktop kedua kartu tetap terlihat; resize setelah kartu aktif selesai dirender.
  setTimeout(()=>document.querySelectorAll('#viewPublic .bs-public-chart-card canvas').forEach(c=>{
    if(c.chartInstance){c.chartInstance.resize();c.chartInstance.update('none');}
  }),80);
 }
+document.addEventListener('DOMContentLoaded',()=>syncPublicChartModeTitleWidths_());
+window.addEventListener('resize',()=>syncPublicChartModeTitleWidths_());
+
 function changeChartTimeframePub(type,tf,btnId){
  const isOverall=type==='overall';
  if(isOverall)pubTfOverall=tf;else pubTfSpecific=tf;
@@ -9519,18 +9539,76 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 
 
 
-
-
-
-
-<style id="beesmart-public-chart-selector-final-v6">
-/* Judul grafik tetap berupa pilihan; indikator hanya segitiga kecil tanpa kotak. */
+<style id="beesmart-public-chart-selector-final-v7">
+/* Kartu submenu ringkasan: susunan rapi, rata kiri, dan jarak konsisten. */
+#viewPublic .bs-public-summary-menu-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:14px!important;
+  width:100%!important;
+}
+#viewPublic .bs-public-summary-module{
+  display:grid!important;
+  grid-template-columns:58px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  gap:10px 14px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:18px!important;
+  text-align:left!important;
+  border-radius:22px!important;
+}
+#viewPublic .bs-public-summary-module > .admin-module-icon{
+  grid-column:1!important;
+  grid-row:1!important;
+  align-self:start!important;
+  margin:0!important;
+}
+#viewPublic .bs-public-summary-module > div{
+  grid-column:2!important;
+  grid-row:1!important;
+  min-width:0!important;
+  text-align:left!important;
+}
+#viewPublic .bs-public-summary-module > div h3,
+#viewPublic .bs-public-summary-module > div p{
+  text-align:left!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+#viewPublic .bs-public-summary-module > .admin-module-state{
+  grid-column:2!important;
+  grid-row:2!important;
+  justify-self:start!important;
+  align-self:start!important;
+  margin:0!important;
+}
+/* Header grafik pada kedua kartu menggunakan satu kontrol yang sama perilakunya. */
+#viewPublic .bs-public-chart-card > .bs-public-panel-head{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 0 12px!important;
+  padding:0!important;
+}
+#viewPublic .bs-public-chart-heading-choice{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+}
 #viewPublic .bs-public-chart-mode-inline{
   display:inline-flex!important;
+  position:relative!important;
   align-items:center!important;
-  justify-content:flex-start!important;
   align-self:flex-start!important;
-  gap:8px!important;
+  gap:7px!important;
   width:max-content!important;
   max-width:100%!important;
   min-width:0!important;
@@ -9538,20 +9616,18 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   padding:0!important;
 }
 #viewPublic .bs-public-chart-mode-inline .bs-public-select{
-  display:inline-block!important;
+  display:block!important;
   appearance:none!important;
   -webkit-appearance:none!important;
-  width:auto!important;
-  max-width:calc(100vw - 125px)!important;
+  width:var(--bs-chart-title-width,auto)!important;
+  max-width:calc(100vw - 150px)!important;
   min-width:0!important;
-  min-height:0!important;
-  height:auto!important;
+  min-height:36px!important;
   margin:0!important;
   padding:0!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
-  background-image:none!important;
   box-shadow:none!important;
   outline:0!important;
   color:#173d2c!important;
@@ -9564,26 +9640,45 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 }
 #viewPublic .bs-public-chart-mode-chevron{
   display:inline-block!important;
+  position:static!important;
   flex:0 0 auto!important;
   width:0!important;
   height:0!important;
-  margin:0 1px 0 0!important;
+  margin:0 0 0 8px!important;
   padding:0!important;
-  border-left:5px solid transparent!important;
-  border-right:5px solid transparent!important;
-  border-top:6px solid #173d2c!important;
+  border-left:6px solid transparent!important;
+  border-right:6px solid transparent!important;
+  border-top:7px solid #173d2c!important;
   border-bottom:0!important;
   border-radius:0!important;
   background:transparent!important;
   transform:translateY(1px)!important;
   pointer-events:none!important;
 }
+#viewPublic .bs-public-chart-heading-choice > h3{display:none!important}
 #viewPublic .bs-public-chart-heading-choice > .bs-public-subnote{
-  margin:3px 0 0!important;
+  display:block!important;
+  margin:2px 0 0!important;
+  color:#64796f!important;
+  font-size:11px!important;
+  line-height:1.45!important;
 }
 #viewPublic .bs-public-chart-card .bs-public-habit-select{
-  margin-top:0!important;
-  margin-bottom:6px!important;
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:42px!important;
+  height:42px!important;
+  margin:2px 0 7px!important;
+  padding:8px 14px!important;
+  border:1px solid #cfe3d8!important;
+  border-radius:14px!important;
+  background:#f7fffa!important;
+  color:#173d2c!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1.3!important;
 }
 #viewPublic .bs-public-chart-card .bs-public-chart-toolbar{
   margin-top:0!important;
@@ -9591,21 +9686,28 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   gap:8px!important;
 }
 @media(max-width:767px){
+  #viewPublic .bs-public-summary-module{padding:16px!important;gap:9px 12px!important}
   #viewPublic .bs-public-chart-mode-inline .bs-public-select{
-    max-width:calc(100vw - 125px)!important;
+    max-width:calc(100vw - 150px)!important;
     font-size:17px!important;
-    line-height:1.25!important;
+    min-height:36px!important;
   }
   #viewPublic .bs-public-chart-mode-chevron{
-    border-left-width:4px!important;
-    border-right-width:4px!important;
-    border-top-width:5px!important;
-    transform:translateY(1px)!important;
-  }
-  #viewPublic .bs-public-chart-card .bs-public-habit-select{
-    margin-top:0!important;
-    margin-bottom:5px!important;
-  }
+  display:inline-block!important;
+  position:static!important;
+  flex:0 0 auto!important;
+  width:0!important;
+  height:0!important;
+  margin:0 0 0 8px!important;
+  padding:0!important;
+  border-left:6px solid transparent!important;
+  border-right:6px solid transparent!important;
+  border-top:7px solid #173d2c!important;
+  border-bottom:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  transform:translateY(1px)!important;
+  pointer-events:none!important;
 }
 </style>
 
