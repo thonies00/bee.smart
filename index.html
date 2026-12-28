@@ -5406,10 +5406,9 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
           <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">KELUARGA</span></span>
         </div>
         <div class="admin-hero-copy">
-          <div class="admin-eyebrow">BEESMART • PENDAMPINGAN KELUARGA</div>
+          <div id="roleHeroPersonOrtu" class="admin-eyebrow role-hero-person-parent" aria-live="polite"></div>
           <h1>Pendampingan Ananda</h1>
           <p>Ikuti perkembangan kebiasaan baik dan laporan ananda secara berkala.</p>
-          <p id="roleHeroPersonOrtu" class="role-hero-person" aria-live="polite"></p>
         </div>
         <div class="admin-hero-foot"><span>KOLABORASI RUMAH DAN SEKOLAH • BEESMART</span><span>✦ <b>BeeSmart</b></span></div>
       </section>
@@ -5417,16 +5416,13 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 
 <!-- BEGIN OrangTua -->
 <div class="space-y-6">
-  <div class="glass-panel p-6 border-cyan-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-t-2 border-t-cyan-500">
-    <div>
-      
-      <p id="ortuChildName" class="text-xs text-cyan-400 font-bold mt-1 uppercase tracking-widest"></p>
-    </div>
+  <div id="ortuChildPickerPanel" class="hidden glass-panel p-4 md:p-5 border-cyan-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div id="ortuChildPickerWrap" class="hidden w-full md:w-auto min-w-0 md:min-w-[260px]">
-      <label for="ortuChildSelector" class="block text-[10px] font-extrabold uppercase tracking-widest text-cyan-300 mb-2">Anak yang dipantau</label>
+      <label for="ortuChildSelector" class="block text-[10px] font-extrabold uppercase tracking-widest text-emerald-700 mb-2">Ananda yang dipantau</label>
       <select id="ortuChildSelector" onchange="selectOrtuChild(this.value)" class="w-full rounded-xl border border-cyan-400/25 bg-slate-950/70 px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20"></select>
     </div>
   </div>
+  <p id="ortuChildName" class="hidden" aria-hidden="true"></p>
   
   <!-- KARTU RINGKASAN PREMIUM ORTU -->
   <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
@@ -5579,12 +5575,12 @@ function selectOrtuChild(nisn){
 function renderOrtuChildPicker_(){
   const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
   const children=Array.isArray(u.children)?u.children:[];
-  const wrap=document.getElementById('ortuChildPickerWrap'),select=document.getElementById('ortuChildSelector');
-  if(!wrap||!select)return;
-  if(children.length<2){wrap.classList.add('hidden');return;}
+  const wrap=document.getElementById('ortuChildPickerWrap'),panel=document.getElementById('ortuChildPickerPanel'),select=document.getElementById('ortuChildSelector');
+  if(!wrap||!select||!panel)return;
+  if(children.length<2){wrap.classList.add('hidden');panel.classList.add('hidden');return;}
   const active=String(u.activeChildNisn||u.nisn||children[0].nisn||'');
   select.innerHTML=children.map(c=>{const n=String(c.nisn||'');const label=[c.nama||'Siswa',c.kelas||''].filter(Boolean).join(' · ');return `<option value="${escapeOrtuHtml(n)}">${escapeOrtuHtml(label)}</option>`;}).join('');
-  select.value=active;wrap.classList.remove('hidden');
+  select.value=active;wrap.classList.remove('hidden');panel.classList.remove('hidden');
 }
 
 function switchOrtuTab(tabId) {
@@ -5612,7 +5608,12 @@ function loadOrangTuaView() {
   s7OrtuChartsLoaded = false;
   const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
   renderOrtuChildPicker_();
-  document.getElementById('ortuChildName').innerText = `Laporan: ${u.namaSiswa || u.nama}`;
+  const children=Array.isArray(u.children)?u.children:[];
+  const activeNisn=String(u.activeChildNisn||u.nisn||'');
+  const activeChild=children.find(c=>String(c.nisn||'')===activeNisn)||children[0]||{};
+  const selectedChildName=activeChild.nama||u.namaSiswa||u.nama||'';
+  document.getElementById('ortuChildName').innerText = selectedChildName; 
+  if(typeof window.s7UpdateRoleHeroContext==='function')window.s7UpdateRoleHeroContext();
   
   google.script.run.withSuccessHandler(res => {
     globalOrtuData = res;
@@ -8486,13 +8487,19 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
       const selected=(activeClass&&(activeClass.name||activeClass.code))||
         (document.getElementById('adminSelectedClassLabel')?.textContent||'').replace(/^Kelas terpilih$/i,'').trim();
       let className=firstText([
-        selected,u.className,u.class_name,u.namaKelas,u.nama_kelas,u.kelas,u.class,u.assignedClass,u.assigned_class,
+        selected,u.className,u.class_name,u.namaKelas,u.nama_kelas,u.kelas,u.class,u.assignedClass,u.assigned_class,u.kelasWali,u.kelas_wali,u.kelasDiampu,u.kelas_diampu,u.homeroomClass,u.homeroom_class,
         extra&&extra.className,extra&&extra.class_name,extra&&extra.namaKelas,extra&&extra.nama_kelas,extra&&extra.kelas,
-        extra&&extra.class,extra&&extra.assignedClass,extra&&extra.assigned_class,
+        extra&&extra.class,extra&&extra.assignedClass,extra&&extra.assigned_class,extra&&extra.kelasWali,extra&&extra.kelas_wali,extra&&extra.kelasDiampu,extra&&extra.kelas_diampu,extra&&extra.homeroomClass,extra&&extra.homeroom_class,
         extra&&extra.classInfo&&extra.classInfo.name,extra&&extra.classInfo&&extra.classInfo.nama,
-        extra&&extra.waliKelas&&extra.waliKelas.kelas,extra&&extra.guru&&extra.guru.kelas,
+        extra&&extra.waliKelas&&extra.waliKelas.kelas,extra&&extra.waliKelas&&extra.waliKelas.namaKelas,
+        extra&&extra.guru&&extra.guru.kelas,extra&&extra.guru&&extra.guru.namaKelas,
+        extra&&extra.assignment&&extra.assignment.className,extra&&extra.assignment&&extra.assignment.kelas,
         document.getElementById('txtUserRole')?.textContent
       ]);
+      if(!className && extra && Array.isArray(extra.siswaList)){
+        const rosterClasses=[...new Set(extra.siswaList.map(x=>firstText([x&&x.kelas,x&&x.namaKelas,x&&x.className,x&&x.class_name])).filter(Boolean))];
+        if(rosterClasses.length===1)className=rosterClasses[0];
+      }
       className=className.replace(/^wali\s*kelas\s*/i,'').replace(/^kelas\s+/i,'').trim();
       teacherBadge.textContent=className ? ('WALI KELAS '+className.toUpperCase()) : 'WALI KELAS';
     }
@@ -8501,12 +8508,12 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
       let name='';
       try{if(typeof getSiswaNama==='function')name=getSiswaNama()||'';}catch(e){}
       name=firstText([name,document.getElementById('txtUserNama')?.textContent,u.nama,u.name,u.full_name]);
-      studentLine.textContent=name ? ('Selamat datang, '+name+'. Mari lanjutkan kebiasaan baik hari ini.') : '';
+      studentLine.textContent=name ? ('Selamat datang, '+name) : '';
     }
     const parentLine=document.getElementById('roleHeroPersonOrtu');
     if(parentLine){
       const child=firstText([document.getElementById('ortuChildName')?.textContent]);
-      parentLine.textContent=child ? ('Ananda yang dipantau: '+child) : '';
+      parentLine.textContent=child ? ('LAPORAN: '+child.replace(/^Laporan:\s*/i,'').replace(/^Ananda yang dipantau:\s*/i,'').trim()) : '';
     }
   }
   window.s7UpdateRoleHeroContext=updateRoleHeroContext;
@@ -8517,6 +8524,9 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
     const child=document.getElementById('ortuChildName');
     if(child&&window.MutationObserver)new MutationObserver(()=>updateRoleHeroContext()).observe(child,{childList:true,subtree:true,characterData:true});
   });
+  document.addEventListener('change',function(e){
+    if(e.target&&e.target.id==='ortuChildSelector')setTimeout(()=>updateRoleHeroContext(),80);
+  },true);
   document.addEventListener('click',function(e){
     if(e.target.closest('#btnLoginLogout'))setTimeout(()=>updateRoleHeroContext(),120);
   },true);
@@ -8524,6 +8534,34 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
   setTimeout(()=>updateRoleHeroContext(),1200);
 })();
 </script>
+
+
+<style id="beesmart-role-detail-fixes-v2">
+/* Keep role summary cards in the same balanced two-column layout as the Admin mobile reference. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+ min-width:0!important;min-height:150px!important;box-sizing:border-box!important;padding:17px 18px!important;
+ border:1px solid rgba(15,90,61,.10)!important;border-radius:19px!important;
+ background:rgba(255,255,255,.90)!important;box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{
+ flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:72%!important;
+ white-space:nowrap!important;padding:10px 18px!important;
+}
+#viewWaliKelas .admin-live .role-hero-context{white-space:nowrap!important;font-size:9px!important;letter-spacing:.045em!important}
+#viewSiswa .role-hero-person-title{font-size:clamp(11px,2.7vw,14px)!important;line-height:1.35!important;font-weight:650!important;letter-spacing:.015em!important;margin:0 0 7px!important;color:#c7f9df!important}
+#viewOrangTua .role-hero-person-parent{display:block!important;min-height:1em!important;margin:0 0 8px!important;color:#a7f3d0!important;font-size:10px!important;font-weight:900!important;letter-spacing:.16em!important;text-transform:uppercase!important;line-height:1.4!important}
+#viewOrangTua #ortuChildPickerPanel{margin-top:0!important}
+@media(max-width:640px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{min-height:145px!important;padding:14px 13px!important;border-radius:16px!important}
+ #viewWaliKelas .admin-live{max-width:68vw!important;padding:9px 12px!important}
+ #viewWaliKelas .admin-live .role-hero-context{font-size:8px!important}
+ #viewSiswa .role-hero-person-title{font-size:11px!important;margin-bottom:6px!important}
+}
+</style>
 
 </body>
 </html>
