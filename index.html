@@ -5406,7 +5406,7 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
           <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">KELUARGA</span></span>
         </div>
         <div class="admin-hero-copy">
-          <div id="roleHeroPersonOrtu" class="admin-eyebrow role-hero-person-parent" aria-live="polite"></div>
+          <div id="roleHeroPersonOrtu" class="role-hero-person-parent" aria-live="polite"></div>
           <h1>Pendampingan Ananda</h1>
           <p>Ikuti perkembangan kebiasaan baik dan laporan ananda secara berkala.</p>
         </div>
@@ -8513,7 +8513,8 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
     const parentLine=document.getElementById('roleHeroPersonOrtu');
     if(parentLine){
       const child=firstText([document.getElementById('ortuChildName')?.textContent]);
-      parentLine.textContent=child ? ('LAPORAN: '+child.replace(/^Laporan:\s*/i,'').replace(/^Ananda yang dipantau:\s*/i,'').trim()) : '';
+      const childName=child.replace(/^Laporan:\s*/i,'').replace(/^Ananda yang dipantau:\s*/i,'').replace(/^Ananda\s+/i,'').trim();
+      parentLine.textContent=childName ? ('Ananda '+childName) : '';
     }
   }
   window.s7UpdateRoleHeroContext=updateRoleHeroContext;
@@ -8536,30 +8537,75 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 </script>
 
 
-<style id="beesmart-role-detail-fixes-v2">
-/* Keep role summary cards in the same balanced two-column layout as the Admin mobile reference. */
+<style id="beesmart-role-detail-fixes-v3">
+/* Ringkasan role pages follows the Public dashboard responsive card system exactly. */
 :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:12px!important;
 }
 :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
- min-width:0!important;min-height:150px!important;box-sizing:border-box!important;padding:17px 18px!important;
+ min-width:0!important;box-sizing:border-box!important;
+ min-height:0!important;padding:17px 18px!important;
  border:1px solid rgba(15,90,61,.10)!important;border-radius:19px!important;
- background:rgba(255,255,255,.90)!important;box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
+ background:rgba(255,255,255,.88)!important;
+ box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel:nth-child(2){
+ background:#e5f8ef!important;border-color:#bcebd4!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;color:#648276!important;font-size:8px!important;
+ font-weight:900!important;letter-spacing:.12em!important;text-transform:uppercase!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ display:block!important;margin-top:10px!important;font-size:clamp(20px,2.5vw,27px)!important;
+ letter-spacing:-.04em!important;color:#123e2d!important;overflow-wrap:anywhere!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p,.text-white,.text-slate-400,.text-cyan-400,.text-pink-400,.text-yellow-400,.text-purple-300){
+ color:#70877d!important;font-size:9px!important;line-height:1.5!important;
 }
 :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{
- flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:72%!important;
+ flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:76%!important;
  white-space:nowrap!important;padding:10px 18px!important;
 }
-#viewWaliKelas .admin-live .role-hero-context{white-space:nowrap!important;font-size:9px!important;letter-spacing:.045em!important}
-#viewSiswa .role-hero-person-title{font-size:clamp(11px,2.7vw,14px)!important;line-height:1.35!important;font-weight:650!important;letter-spacing:.015em!important;margin:0 0 7px!important;color:#c7f9df!important}
-#viewOrangTua .role-hero-person-parent{display:block!important;min-height:1em!important;margin:0 0 8px!important;color:#a7f3d0!important;font-size:10px!important;font-weight:900!important;letter-spacing:.16em!important;text-transform:uppercase!important;line-height:1.4!important}
+#viewWaliKelas .admin-live .role-hero-context{
+ white-space:nowrap!important;font-size:9px!important;letter-spacing:.045em!important;
+}
+#viewSiswa .role-hero-person-title{
+ display:block!important;max-width:100%!important;width:max-content!important;
+ font-size:12px!important;line-height:1.25!important;font-weight:650!important;
+ letter-spacing:0!important;margin:0 0 7px!important;color:#c7f9df!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#viewOrangTua .role-hero-person-parent{
+ display:block!important;width:max-content!important;max-width:100%!important;
+ min-height:0!important;margin:0 0 5px!important;padding:0!important;
+ color:#a7f3d0!important;font-size:12px!important;font-weight:650!important;
+ letter-spacing:0!important;text-transform:none!important;line-height:1.3!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
 #viewOrangTua #ortuChildPickerPanel{margin-top:0!important}
-@media(max-width:640px){
- :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
- :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{min-height:145px!important;padding:14px 13px!important;border-radius:16px!important}
- #viewWaliKelas .admin-live{max-width:68vw!important;padding:9px 12px!important}
+@media(max-width:820px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;
+ }
+}
+@media(max-width:600px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+  padding:13px 12px!important;border-radius:15px!important;
+ }
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+  font-size:7px!important;letter-spacing:.07em!important;
+ }
+ #viewWaliKelas .admin-live{max-width:72vw!important;padding:9px 12px!important}
  #viewWaliKelas .admin-live .role-hero-context{font-size:8px!important}
- #viewSiswa .role-hero-person-title{font-size:11px!important;margin-bottom:6px!important}
+ #viewSiswa .role-hero-person-title{font-size:11px!important;margin-bottom:5px!important}
+ #viewOrangTua .role-hero-person-parent{font-size:11px!important;margin-bottom:4px!important}
+}
+@media(max-width:360px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{gap:7px!important}
 }
 </style>
 
