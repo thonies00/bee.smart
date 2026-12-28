@@ -9017,6 +9017,34 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 
 
 
+
+<style id="beesmart-public-final-spacing-adjustment-v1">
+/* Mobile: add breathing room around the ranking-card headings without changing card structure. */
+@media(max-width:767px){
+  #viewPublic .bs-public-rank-grid-v12>.bs-public-panel{
+    padding:20px!important;
+  }
+  #viewPublic .bs-public-rank-grid-v12>.bs-public-panel>.bs-public-panel-head{
+    margin-top:1px!important;
+    margin-bottom:16px!important;
+  }
+}
+/* Specific-habit chart: close the gap below the helper text and lift all following controls together. */
+#viewPublic .bs-public-chart-card[data-public-chart="specific"]{
+  gap:8px!important;
+}
+#viewPublic .bs-public-chart-card[data-public-chart="specific"]>.bs-public-panel-head{
+  margin:0!important;
+}
+#viewPublic .bs-public-chart-card[data-public-chart="specific"]>.bs-public-habit-select{
+  margin:0 0 4px!important;
+}
+#viewPublic .bs-public-chart-card[data-public-chart="specific"]>.bs-public-chart-toolbar{
+  margin:0!important;
+  padding:0!important;
+}
+</style>
+
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
