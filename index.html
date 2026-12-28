@@ -3875,6 +3875,7 @@ function simpanTargetSiswa(btn) {
 </div>
 <div class="admin-hero-foot"><span>PEMANTAUAN KELAS • BEESMART</span><span>✦ <b>BeeSmart</b></span></div>
 </section>
+<div class="bs-wali-overview-block">
 <section class="admin-section-head role-page-section-title"><div><div class="admin-section-kicker">01 / CLASS OVERVIEW</div><h2>Ringkasan kelas</h2><p>Pantauan harian dan perkembangan siswa.</p></div><span class="admin-section-index">01</span></section>
 <!-- BEGIN WaliKelas -->
 <div class="hidden glass-panel p-4 mb-5 border-l-4 border-emerald-400" id="adminClassContextBar">
@@ -3894,7 +3895,8 @@ function simpanTargetSiswa(btn) {
 
 
 <article class="bs-public-stat"><div class="bs-public-stat-label">Total Siswa</div><strong id="txtGuruTotalSiswa">0</strong><small></small></article><article class="bs-public-stat primary"><div class="bs-public-stat-label">Isi Hari Ini</div><strong id="txtGuruSudahMengisi">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label">Belum Isi</div><strong id="txtGuruBelumMengisi">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label" id="lblBulanSedekah">Sedekah Bln Ini</div><strong id="txtGuruTotalSedekah">Rp 0</strong><small></small></article></div>
-<div class="glass-panel p-4 md:p-5 flex flex-col md:flex-row justify-between gap-4 border-t border-white/10">
+</div>
+<div class="bs-wali-overview-filters glass-panel p-4 md:p-5 flex flex-col md:flex-row justify-between gap-4 border-t border-white/10" aria-label="Filter Ringkasan Kelas">
 <div class="flex-1">
 <select class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl outline-none cursor-pointer w-full md:w-64 font-bold shadow-md" id="guruSelectSiswa" onchange="onGuruSiswaSelected()">
 <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
@@ -3903,6 +3905,8 @@ function simpanTargetSiswa(btn) {
 <div class="w-full md:w-auto text-left md:text-right">
 <label class="block text-[10px] text-purple-300 font-bold mb-1.5 uppercase tracking-widest">Filter Tanggal Aktif</label>
 <input class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full md:w-auto border focus:border-cyan-500 font-bold text-cyan-400" id="guruFilterDate" onchange="fetchGuruDashboardData()" type="date"/>
+</div>
+</div>
 </div>
 </div>
 <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3">
@@ -9046,103 +9050,149 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 </style>
 
 
-<style id="beesmart-wali-kelas-modern-scope-v1">
-/* WALI KELAS ONLY. No selectors in this block target other pages. */
-#viewWaliKelas{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;color:#173d2d}
-#viewWaliKelas>.role-page-section-title{margin:14px 2px 22px!important;align-items:flex-end!important}
-#viewWaliKelas>.role-page-section-title .admin-section-index{color:rgba(80,185,149,.58)!important;opacity:1!important}
-#viewWaliKelas>.space-y-6{display:flex!important;flex-direction:column!important;gap:24px!important}
-/* The four summary cards are deliberately excluded from all styling below. */
-#viewWaliKelas>.space-y-6>.glass-panel:not(.bs-public-stats){
- box-sizing:border-box;border:1px solid #dcebe2!important;border-radius:22px!important;
- background:linear-gradient(145deg,#ffffff 0%,#f2faf5 100%)!important;
- color:#173d2d!important;box-shadow:0 12px 30px rgba(9,61,39,.07)!important;
+<style id="beesmart-walikelas-uiux-isolated-v1">
+/* Scope: Wali Kelas only. The four summary cards (.bs-public-stats/.bs-public-stat) are deliberately excluded. */
+#viewWaliKelas{font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif}
+#viewWaliKelas .admin-section-head{margin-bottom:22px!important}
+#viewWaliKelas .admin-section-index{color:#087c56!important;opacity:1!important;font-weight:900!important}
+#viewWaliKelas .bs-public-stats + .glass-panel{
+  margin-top:22px!important;
+  background:#f7fcf8!important;
+  border:1px solid #d9eee1!important;
+  border-radius:18px!important;
+  box-shadow:0 8px 24px rgba(18,75,47,.06)!important;
+  color:#173d2c!important;
+  padding:16px!important;
 }
-#viewWaliKelas .glass-panel:not(.bs-public-stats){color:#173d2d}
-#viewWaliKelas .glass-panel:not(.bs-public-stats) :is(h1,h2,h3,h4,h5,strong,b){color:#173d2d}
-#viewWaliKelas .glass-panel:not(.bs-public-stats) :is(p,small,.text-slate-300,.text-slate-400,.text-slate-500){color:#61796d}
-/* Filter panel: keep the existing controls and handlers; improve only presentation. */
-#viewWaliKelas #guruSelectSiswa,#viewWaliKelas #guruFilterDate,
-#viewWaliKelas #guruSelectTimeframe,#viewWaliKelas #selectHabitForChartGuru,
-#viewWaliKelas #sedekahMonthSelect,#viewWaliKelas #puasaTgl,
-#viewWaliKelas #bsPeriodStatusFilter,#viewWaliKelas #adminClassPeriodSelect{
- box-sizing:border-box!important;min-height:44px!important;border:1px solid #c9dfd2!important;
- border-radius:13px!important;background:#fff!important;color:#173d2d!important;
- font-family:inherit!important;font-weight:700!important;box-shadow:0 3px 10px rgba(15,70,45,.045)!important;
+#viewWaliKelas .bs-public-stats + .glass-panel label{
+  color:#476657!important;font-size:10px!important;font-weight:800!important;
+  letter-spacing:.08em!important
 }
-#viewWaliKelas #guruSelectSiswa{width:100%!important;max-width:100%!important}
-#viewWaliKelas #guruFilterDate{color:#173d2d!important;accent-color:#087f5b}
-#viewWaliKelas label{color:#38634e}
-#viewWaliKelas :is(input,select,textarea)::placeholder{color:#81958a!important;opacity:1!important}
-#viewWaliKelas :is(input,select,textarea):focus{outline:none!important;border-color:#15966a!important;box-shadow:0 0 0 3px rgba(21,150,106,.13)!important}
-/* All Wali Kelas tables: readable green header, quiet zebra rows, horizontal safety on phones. */
-#viewWaliKelas table{width:100%;border-collapse:separate!important;border-spacing:0!important;color:#294b3b!important;font-family:inherit!important}
-#viewWaliKelas table thead{background:#e4f3e9!important;color:#145b3d!important}
-#viewWaliKelas table thead th{background:#e4f3e9!important;color:#145b3d!important;font-size:10px!important;font-weight:850!important;letter-spacing:.035em!important;padding:12px!important;border-bottom:1px solid #cfe4d6!important;white-space:normal}
-#viewWaliKelas table tbody{color:#294b3b!important}
-#viewWaliKelas table tbody tr{background:#fff!important;border-color:#e6efe9!important;transition:background .18s ease}
-#viewWaliKelas table tbody tr:nth-child(even){background:#f6faf7!important}
-#viewWaliKelas table tbody tr:hover{background:#edf7f0!important}
-#viewWaliKelas table tbody td{color:#294b3b!important;border-bottom:1px solid #e7f0ea!important;padding:12px!important;vertical-align:middle}
-#viewWaliKelas table tbody td :is(span,strong,b){color:inherit}
-#viewWaliKelas table .text-cyan-400,#viewWaliKelas table .text-purple-400,#viewWaliKelas table .text-purple-300,
-#viewWaliKelas table .text-pink-400,#viewWaliKelas table .text-yellow-400{color:#176b4b!important}
-#viewWaliKelas table .bg-black\/40{background:#edf7f0!important;border-color:#d6e9dc!important;color:#315d47!important}
-#viewWaliKelas table .bg-black\/40 .text-purple-400{color:#087f5b!important}
-#viewWaliKelas .overflow-x-auto{max-width:100%;overscroll-behavior-x:contain}
-/* Navigation tabs and secondary actions. */
-#viewWaliKelas [id^="tab_btn_"]{flex:0 0 auto;border:1px solid #d5e8dc!important;border-radius:13px!important;
- background:#f1f8f3!important;color:#426653!important;box-shadow:none!important;transition:all .18s ease}
-#viewWaliKelas [id^="tab_btn_"].active,#viewWaliKelas [id^="tab_btn_"].is-active,
-#viewWaliKelas [id^="tab_btn_"].btn-modern{background:#087f5b!important;color:#fff!important;border-color:#087f5b!important}
-#viewWaliKelas [id^="btnSedekah_"],#viewWaliKelas [id^="btnPuasa_"]{border-radius:12px!important}
-#viewWaliKelas button{font-family:inherit}
-#viewWaliKelas button:focus-visible{outline:3px solid rgba(21,150,106,.28)!important;outline-offset:2px}
-/* Primary save actions use the same accessible BeeSmart green. */
-#viewWaliKelas #btnSavePresensi,#viewWaliKelas #btnSavePuasa{
- background:#087f5b!important;color:#fff!important;border:1px solid #087f5b!important;
- box-shadow:0 7px 16px rgba(8,127,91,.16)!important
+#viewWaliKelas select:not(.bs-public-stat select),
+#viewWaliKelas input:not([type="checkbox"]):not([type="radio"]):not(.bs-public-stat input),
+#viewWaliKelas textarea{
+  color:#173d2c!important;background:#fff!important;
+  border:1px solid #cfe3d8!important;border-radius:12px!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+  font-weight:700!important;box-shadow:0 2px 8px rgba(13,75,48,.04)!important;
 }
-#viewWaliKelas #btnSavePresensi:hover,#viewWaliKelas #btnSavePuasa:hover{background:#066b4d!important}
-#viewWaliKelas #btnSaveSedekah{color:#173d2d!important}
-/* HISA: four equal tap targets, aligned and legible in selected/unselected states. */
-#viewWaliKelas #tblGuruPresensi td:nth-child(2) .flex{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;flex-wrap:nowrap!important}
-#viewWaliKelas #tblGuruPresensi button[class*="btn-p-"]{
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;
- padding:0!important;border:1px solid #d5e7dc!important;border-radius:11px!important;
- background:#edf6f0!important;color:#426653!important;font-size:13px!important;font-weight:850!important;
- box-shadow:none!important
+#viewWaliKelas select:focus,#viewWaliKelas input:focus,#viewWaliKelas textarea:focus{
+  outline:2px solid rgba(11,180,105,.18)!important;border-color:#16a36a!important
 }
-#viewWaliKelas #tblGuruPresensi button[class*="btn-p-"].bg-blue-500,
-#viewWaliKelas #tblGuruPresensi button[class*="btn-p-"].text-white{
- background:#087f5b!important;color:#fff!important;border-color:#087f5b!important;
- box-shadow:0 4px 10px rgba(8,127,91,.18)!important
+#viewWaliKelas .glass-panel:not(.bs-public-stat){
+  border-color:#dceee3!important;
 }
-#viewWaliKelas #tblGuruPresensi button[class*="btn-p-"]:hover{filter:brightness(.96)}
-#viewWaliKelas .in-presensi-ket,#viewWaliKelas .in-sedekah{min-height:40px!important;background:#fff!important;color:#173d2d!important;border:1px solid #cfe1d5!important;border-radius:11px!important}
-/* Generated cards/lists keep a modern light surface after asynchronous rendering. */
-#viewWaliKelas #listValidasiGuru>div,#viewWaliKelas #listJurnalGuru>div{
- background:#f5faf6!important;border:1px solid #dcebe2!important;border-radius:16px!important;
- box-shadow:0 4px 14px rgba(9,61,39,.045)!important;color:#294b3b!important
+#viewWaliKelas table{
+  border-collapse:separate!important;border-spacing:0!important;
+  color:#254a38!important;background:#fff!important;
+  border:1px solid #dceee3!important;border-radius:14px!important;overflow:hidden!important
 }
-#viewWaliKelas #listValidasiGuru :is(span,p,div),#viewWaliKelas #listJurnalGuru :is(span,p,div){color:#315744}
-#viewWaliKelas #listValidasiGuru .text-cyan-400,#viewWaliKelas #listJurnalGuru .text-cyan-400{color:#087f5b!important}
-#viewWaliKelas #listJurnalGuru .text-yellow-400{color:#98701a!important}
-#viewWaliKelas #listJurnalGuru .text-pink-400{color:#a34861!important}
-/* Mobile: keep tables scrollable and form controls full-width without changing summary cards. */
+#viewWaliKelas table thead,
+#viewWaliKelas table thead.bg-slate-900\/80{
+  background:#e6f5eb!important;color:#145c3b!important
+}
+#viewWaliKelas table thead th{
+  background:#e6f5eb!important;color:#145c3b!important;
+  font-size:10px!important;font-weight:900!important;letter-spacing:.055em!important;
+  padding:12px!important;border-bottom:1px solid #cfe6d7!important
+}
+#viewWaliKelas table tbody{background:#fff!important}
+#viewWaliKelas table tbody tr:nth-child(even){background:#f6fbf7!important}
+#viewWaliKelas table tbody tr{border-color:#e4f0e8!important}
+#viewWaliKelas table tbody td{
+  color:#315744!important;padding:11px 12px!important;
+  border-bottom:1px solid #e7f1ea!important
+}
+#viewWaliKelas table tbody tr:last-child td{border-bottom:0!important}
+#viewWaliKelas table .text-purple-300,
+#viewWaliKelas table .text-cyan-400,
+#viewWaliKelas table .text-slate-300,
+#viewWaliKelas table .text-slate-400{color:#315744!important}
+#viewWaliKelas button:not(.bs-public-stat button){
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease!important
+}
+#viewWaliKelas button.bg-blue-500{
+  background:#087c56!important;color:#fff!important;border:1px solid #087c56!important;
+  border-radius:12px!important;box-shadow:0 5px 14px rgba(8,124,86,.16)!important
+}
+#viewWaliKelas button.bg-blue-500:hover{background:#066b49!important}
+#viewWaliKelas button.bg-black\/30{
+  background:#f0f7f2!important;color:#476657!important;
+  border:1px solid #d8e9de!important;border-radius:12px!important
+}
+#viewWaliKelas button.bg-black\/30:hover{background:#e2f3e8!important;color:#145c3b!important}
+#viewWaliKelas button.btn-modern{border-radius:12px!important}
+#viewWaliKelas .bs-public-stats + .glass-panel .text-purple-300,#viewWaliKelas .bs-public-stats + .glass-panel .text-cyan-400{color:#087c56!important}
+#viewWaliKelas .divide-white\/5>*+*{border-color:#e4f0e8!important}
+#viewWaliKelas .bs-public-stats + .glass-panel .border-white\/10,#viewWaliKelas .bs-public-stats + .glass-panel .border-white\/5{border-color:#dceee3!important}
+#viewWaliKelas .bs-public-stats + .glass-panel .text-white{color:#173d2c!important}
+#viewWaliKelas .bs-public-stats + .glass-panel .bg-slate-800{background:#fff!important}
+#viewWaliKelas table thead.bg-slate-900\/80{background:#e6f5eb!important}
+#viewWaliKelas .bs-public-stats + .glass-panel .text-slate-300,#viewWaliKelas .bs-public-stats + .glass-panel .text-slate-400{color:#476657!important}
+/* Presensi HISA controls: consistent geometry and readable selected/unselected states. */
+#viewWaliKelas #panel_guru_presensi button,
+#viewWaliKelas #panel_guru_presensi .presensi-option,
+#viewWaliKelas #panel_guru_presensi [data-status]{
+  border-radius:10px!important;font-weight:800!important;min-height:36px
+}
+#viewWaliKelas #panel_guru_presensi button:focus-visible{
+  outline:3px solid rgba(8,124,86,.22)!important;outline-offset:2px!important
+}
 @media(max-width:767px){
- #viewWaliKelas>.role-page-section-title{margin:12px 2px 20px!important}
- #viewWaliKelas>.space-y-6{gap:20px!important}
- #viewWaliKelas>.space-y-6>.glass-panel:not(.bs-public-stats){padding:14px!important;border-radius:18px!important}
- #viewWaliKelas #guruSelectSiswa,#viewWaliKelas #guruFilterDate{width:100%!important;max-width:none!important}
- #viewWaliKelas table{min-width:520px}
- #viewWaliKelas #tblGuruPresensi{min-width:560px}
- #viewWaliKelas #tblGuruPresensi td:nth-child(2) .flex{gap:6px!important}
- #viewWaliKelas #tblGuruPresensi button[class*="btn-p-"]{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:38px!important}
+ #viewWaliKelas .admin-section-head{margin-bottom:20px!important}
+ #viewWaliKelas .bs-public-stats + .glass-panel{margin-top:20px!important;padding:13px!important}
+ #viewWaliKelas table{min-width:560px}
 }
 </style>
 
+
+<style id="beesmart-walikelas-overview-spacing-v3">
+/* Hanya mengatur pengelompokan Ringkasan Kelas, tanpa menyentuh empat kartu statistik. */
+#viewWaliKelas .bs-wali-overview-block{display:block!important;width:100%;min-width:0}
+#viewWaliKelas .bs-wali-overview-block > .role-page-section-title{margin:8px 2px 30px!important;align-items:flex-end!important}
+#viewWaliKelas .bs-wali-overview-block > .role-page-section-title p{margin-top:7px!important;margin-bottom:0!important;line-height:1.65!important}
+#viewWaliKelas.role-admin-parity .bs-wali-overview-block > .role-page-section-title .admin-section-index{color:#57ddb0!important;opacity:1!important}
+#viewWaliKelas .bs-wali-overview-block > .space-y-6{display:flex!important;flex-direction:column!important;gap:24px!important}
+#viewWaliKelas .bs-wali-overview-block > .space-y-6 > .bs-public-stats{margin-top:0!important}
+#viewWaliKelas .bs-wali-overview-block > .space-y-6 > .glass-panel{margin-top:0!important}
+@media(max-width:640px){#viewWaliKelas .bs-wali-overview-block > .role-page-section-title{margin-bottom:28px!important}#viewWaliKelas .bs-wali-overview-block > .space-y-6{gap:22px!important}}
+</style>
+
+<style id="beesmart-walikelas-ringkasan-filter-structure-v4">
+/* Ringkasan Wali Kelas: kartu dan filter menjadi dua baris sibling yang jelas. */
+#viewWaliKelas .bs-wali-overview-block{display:block!important;width:100%!important;}
+#viewWaliKelas .bs-wali-overview-block > .role-page-section-title{margin:8px 2px 0!important;}
+#viewWaliKelas .bs-wali-overview-block > .space-y-6{display:block!important;margin:0!important;padding:0!important;}
+#viewWaliKelas .bs-wali-overview-block .bs-public-stats{margin-top:26px!important;}
+#viewWaliKelas .bs-wali-overview-filters{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;width:100%!important;box-sizing:border-box!important;
+  margin:24px 0 0!important;padding:16px!important;gap:16px!important;
+  background:#f7fcf8!important;border:1px solid #d9eee1!important;
+  border-radius:18px!important;color:#173d2c!important;
+}
+#viewWaliKelas .bs-wali-overview-filters > div{min-width:0!important;}
+#viewWaliKelas .bs-wali-overview-filters label{color:#476657!important;}
+#viewWaliKelas .bs-wali-overview-filters select,
+#viewWaliKelas .bs-wali-overview-filters input{
+  display:block!important;width:100%!important;min-height:44px!important;
+  color:#173d2c!important;background:#fff!important;
+  border:1px solid #cfe3d8!important;border-radius:12px!important;
+}
+#viewWaliKelas .bs-wali-overview-block > .role-page-section-title .admin-section-index,
+#viewWaliKelas.role-admin-parity .bs-wali-overview-block > .role-page-section-title .admin-section-index{
+  color:#63cda8!important;opacity:1!important;
+}
+@media(min-width:768px){
+ #viewWaliKelas .bs-wali-overview-filters{align-items:end!important;}
+ #viewWaliKelas .bs-wali-overview-filters > div{flex:1 1 0!important;}
+ #viewWaliKelas .bs-wali-overview-filters select{max-width:100%!important;}
+}
+@media(max-width:767px){
+ #viewWaliKelas .bs-wali-overview-block .bs-public-stats{margin-top:24px!important;}
+ #viewWaliKelas .bs-wali-overview-filters{flex-direction:column!important;margin-top:20px!important;}
+}
+</style>
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
