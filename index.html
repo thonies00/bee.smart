@@ -9001,58 +9001,52 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 }
 </style>
 
-<style id="beesmart-student-hero-level-mascot-v12">
-/* Hero Siswa: kapsul diganti maskot level yang sama dengan kartu streak. */
-#viewSiswa .admin-hero-top{align-items:flex-start!important;gap:12px!important}
-#viewSiswa .role-hero-identity{
- flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 112px)!important;
+
+
+
+
+<style id="beesmart-hero-mascot-layout-preserved-v14">
+/* Kembalikan alur Hero seperti semula: maskot absolut, tidak menambah tinggi baris identitas. */
+#viewSiswa .admin-hero-top{
+ position:relative!important;display:flex!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:0!important;
 }
+#viewSiswa .role-hero-identity{
+ display:flex!important;position:relative!important;flex:0 1 auto!important;
+ flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+ width:calc(100% - 112px)!important;max-width:calc(100% - 112px)!important;
+ min-width:0!important;gap:5px!important;
+}
+#viewSiswa .role-hero-identity>.admin-kicker{
+ display:block!important;margin:0!important;padding:0!important;
+ white-space:normal!important;line-height:1.6!important;
+}
+#viewSiswa .role-hero-identity>#roleHeroPersonSiswa{
+ display:block!important;position:static!important;float:none!important;
+ flex:none!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;color:#b9f5d8!important;
+ font-family:inherit!important;font-size:10px!important;font-weight:600!important;
+ line-height:1.3!important;letter-spacing:0!important;text-transform:none!important;
+ text-align:left!important;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+/* Maskot menggantikan kapsul pada ruang kanan, tetapi keluar dari alur layout sehingga
+   jarak kicker, sapaan, dan judul tetap identik dengan Hero semula. */
 #viewSiswa #roleHeroMascotSiswa{
- display:flex!important;flex:0 0 104px!important;width:104px!important;height:104px!important;
- min-width:104px!important;max-width:104px!important;
+ display:flex!important;position:absolute!important;z-index:3!important;
+ top:-5px!important;right:0!important;left:auto!important;bottom:auto!important;
+ width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;
+ margin:0!important;padding:0!important;transform:none!important;
  align-items:center!important;justify-content:center!important;
- position:relative!important;margin:-8px -5px 0 0!important;padding:0!important;
  overflow:visible!important;background:transparent!important;border:0!important;
- box-shadow:none!important;border-radius:0!important;
+ border-radius:0!important;box-shadow:none!important;
 }
 #viewSiswa #roleHeroMascotSiswaImg{
  display:block!important;width:100%!important;height:100%!important;
  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
- object-position:center!important;opacity:0;filter:drop-shadow(0 5px 9px rgba(0,0,0,.18));
- background:transparent!important;border:0!important;border-radius:0!important;
-}
-#viewSiswa #roleHeroMascotSiswaImg.s7-streak-dim{
- filter:grayscale(.35) brightness(.9) drop-shadow(0 4px 7px rgba(0,0,0,.18))!important;
-}
-@media(max-width:600px){
- #viewSiswa .role-hero-identity{max-width:calc(100% - 92px)!important}
- #viewSiswa #roleHeroMascotSiswa{
-  flex-basis:88px!important;width:88px!important;height:88px!important;
-  min-width:88px!important;max-width:88px!important;margin:-5px -4px 0 0!important;
- }
-}
-@media(max-width:380px){
- #viewSiswa .role-hero-identity{max-width:calc(100% - 82px)!important}
- #viewSiswa #roleHeroMascotSiswa{
-  flex-basis:78px!important;width:78px!important;height:78px!important;
-  min-width:78px!important;max-width:78px!important;
- }
-}
-</style>
-
-<style id="beesmart-hero-mascot-flame-motion-v13">
-/* Maskot Hero sedikit lebih besar; pertumbuhan diarahkan ke kanan agar tidak mendesak sapaan. */
-#viewSiswa #roleHeroMascotSiswa{
- flex-basis:116px!important;width:116px!important;min-width:116px!important;
- max-width:116px!important;height:116px!important;
- margin:-8px -16px 0 0!important;
- transform:translateX(0)!important;
- transform-origin:left center!important;
-}
-#viewSiswa #roleHeroMascotSiswaImg{
- transform-origin:50% 82%!important;
+ object-position:center!important;opacity:0;transform-origin:50% 82%!important;
+ filter:drop-shadow(0 5px 9px rgba(0,0,0,.18));
  animation:s7HeroFlameDance 2.15s ease-in-out infinite!important;
- will-change:transform,filter;
 }
 #viewSiswa #roleHeroMascotSiswaImg.s7-streak-dim{
  animation:s7HeroFlameSoft 2.8s ease-in-out infinite!important;
@@ -9068,16 +9062,12 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
  50%{transform:translateY(-2px) rotate(1deg) scale(1.02,.99)}
 }
 @media(max-width:600px){
- #viewSiswa #roleHeroMascotSiswa{
-  flex-basis:104px!important;width:104px!important;min-width:104px!important;
-  max-width:104px!important;height:104px!important;margin:-5px -13px 0 0!important;
- }
+ #viewSiswa .role-hero-identity{width:calc(100% - 100px)!important;max-width:calc(100% - 100px)!important}
+ #viewSiswa #roleHeroMascotSiswa{width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important;top:-3px!important}
 }
 @media(max-width:380px){
- #viewSiswa #roleHeroMascotSiswa{
-  flex-basis:94px!important;width:94px!important;min-width:94px!important;
-  max-width:94px!important;height:94px!important;margin:-4px -12px 0 0!important;
- }
+ #viewSiswa .role-hero-identity{width:calc(100% - 88px)!important;max-width:calc(100% - 88px)!important}
+ #viewSiswa #roleHeroMascotSiswa{width:76px!important;height:76px!important;min-width:76px!important;max-width:76px!important}
 }
 @media(prefers-reduced-motion:reduce){
  #viewSiswa #roleHeroMascotSiswaImg,
