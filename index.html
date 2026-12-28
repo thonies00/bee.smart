@@ -8784,6 +8784,86 @@ body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9ff
 }
 </style>
 
+
+<style id="beesmart-all-card-type-icon-unified-v22">
+/* Sistem teks kartu yang sama di seluruh halaman: label, nilai, keterangan. */
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-stat-card,.admin-module-card,.admin-class-directory-card,.glass-panel,.bs-public-stat,.bs-public-panel,.bs-public-chart-card){
+ box-sizing:border-box!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-stat-card,.admin-module-card,.admin-class-directory-card,.glass-panel,.bs-public-stat,.bs-public-panel,.bs-public-chart-card)
+ :is(h3,h4,.admin-stat-top,.bs-public-stat-label,.bs-public-panel-head){
+ line-height:1.25!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-stat-card,.admin-module-card,.admin-class-directory-card,.glass-panel,.bs-public-stat,.bs-public-panel,.bs-public-chart-card)
+ :is(p,small,.bs-public-subnote,.bs-public-empty){
+ line-height:1.35!important;
+}
+
+/* Label + ikon: satu baris dengan pusat vertikal yang sama. */
+#viewPublic .bs-public-stat-label,
+#viewPublic .bs-public-panel-head,
+#viewAdmin .admin-stat-top{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;min-height:18px!important;margin:0!important;padding:0!important;
+}
+#viewPublic .bs-public-stat-icon,
+#viewAdmin .admin-stat-symbol{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 18px!important;width:18px!important;height:18px!important;
+ margin:0!important;padding:0!important;line-height:1!important;
+ vertical-align:middle!important;transform:none!important;
+}
+#viewPublic .bs-public-stat-label{font-size:8px!important;font-weight:900!important;letter-spacing:.12em!important}
+#viewPublic .bs-public-stat-icon{font-size:17px!important}
+#viewAdmin .admin-stat-top{font-size:8px!important;font-weight:900!important;letter-spacing:.12em!important}
+#viewAdmin .admin-stat-symbol{font-size:17px!important}
+
+/* Nilai dan keterangan: jarak konsisten, tanpa mengubah ukuran kartu. */
+#viewPublic .bs-public-stat strong,
+#viewAdmin .admin-stat-card>strong,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ display:block!important;margin:0!important;padding:0!important;
+ font-size:clamp(20px,2.5vw,27px)!important;line-height:1.15!important;
+ font-weight:850!important;letter-spacing:-.04em!important;
+}
+#viewPublic .bs-public-stat small,
+#viewAdmin .admin-stat-card>small,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p){
+ display:block!important;margin:0!important;padding:0!important;
+ font-size:9px!important;line-height:1.35!important;font-weight:500!important;
+}
+#viewPublic .bs-public-stat,
+#viewAdmin .admin-stat-card,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+ row-gap:4px!important;
+}
+
+/* Kartu modul dan panel konten: hierarki judul/keterangan seragam, jarak rapat. */
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-module-card,.admin-class-directory-card,.bs-public-panel,.bs-public-chart-card)
+ :is(h3,h4){
+ margin:0 0 4px!important;font-size:clamp(14px,1.8vw,17px)!important;
+ line-height:1.25!important;font-weight:800!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-module-card,.admin-class-directory-card,.bs-public-panel,.bs-public-chart-card)
+ :is(p,small,.bs-public-subnote,.bs-public-empty){
+ margin-top:0!important;margin-bottom:0!important;
+ font-size:9px!important;line-height:1.35!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-module-card,.admin-class-directory-card,.bs-public-panel,.bs-public-chart-card)
+ :is(.admin-module-state,.bs-public-tag){
+ font-size:8px!important;line-height:1.25!important;font-weight:800!important;
+}
+
+/* Jangan mengubah dimensi kartu, grid, padding, atau ukuran font pada kartu khusus streak. */
+#viewSiswa .s7-stats-grid>.s7-streak-card{row-gap:initial!important}
+</style>
+
 </body>
 </html>
 
