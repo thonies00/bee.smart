@@ -8737,6 +8737,78 @@ body:not(.theme-light) :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-p
 body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9fff1!important}
 </style>
 
+
+<style id="beesmart-public-stat-card-row-alignment-v21">
+/* Kartu ringkasan Publik: semua label mulai pada garis yang sama,
+   angka dan keterangan berikutnya mengikuti ritme vertikal seragam. */
+#viewPublic .bs-public-stats{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:stretch!important;
+ gap:12px!important;
+}
+#viewPublic .bs-public-stat{
+ box-sizing:border-box!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:flex-start!important;
+ align-items:stretch!important;
+ min-width:0!important;
+ height:100%!important;
+ min-height:176px!important;
+ padding:20px 18px 18px!important;
+}
+#viewPublic .bs-public-stat-label{
+ position:relative!important;
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-height:27px!important;
+ padding:0 27px 0 0!important;
+ margin:0!important;
+ line-height:1.4!important;
+ text-align:left!important;
+}
+#viewPublic .bs-public-stat-icon{
+ position:absolute!important;
+ top:0!important;
+ right:0!important;
+ line-height:1.1!important;
+}
+#viewPublic .bs-public-stat>strong{
+ display:block!important;
+ min-height:34px!important;
+ margin:9px 0 0!important;
+ line-height:1.2!important;
+}
+#viewPublic .bs-public-stat>small{
+ display:block!important;
+ min-height:30px!important;
+ margin:4px 0 0!important;
+ line-height:1.5!important;
+}
+@media(max-width:640px){
+ #viewPublic .bs-public-stats{gap:9px!important}
+ #viewPublic .bs-public-stat{
+  min-height:164px!important;
+  padding:16px 13px 15px!important;
+ }
+ #viewPublic .bs-public-stat-label{
+  min-height:29px!important;
+  padding-right:22px!important;
+ }
+ #viewPublic .bs-public-stat>strong{
+  min-height:30px!important;
+  margin-top:8px!important;
+ }
+ #viewPublic .bs-public-stat>small{min-height:32px!important}
+}
+@media(max-width:360px){
+ #viewPublic .bs-public-stats{gap:7px!important}
+ #viewPublic .bs-public-stat{padding-left:11px!important;padding-right:11px!important}
+}
+</style>
+
 </body>
 </html>
 
