@@ -5314,12 +5314,7 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 <section class="admin-section-head role-page-section-title"><div><div class="admin-section-kicker">01 / FAMILY OVERVIEW</div><h2>Ringkasan ananda</h2><p>Informasi perkembangan dan pendampingan.</p></div><span class="admin-section-index">01</span></section>
 <!-- BEGIN OrangTua -->
 <div class="space-y-6">
-<div class="hidden glass-panel p-4 md:p-5 border-cyan-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4" id="ortuChildPickerPanel">
-<div class="hidden w-full md:w-auto min-w-0 md:min-w-[260px]" id="ortuChildPickerWrap">
-<label class="block text-[10px] font-extrabold uppercase tracking-widest text-emerald-700 mb-2" for="ortuChildSelector">Ananda yang dipantau</label>
-<select class="w-full rounded-xl border border-cyan-400/25 bg-slate-950/70 px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20" id="ortuChildSelector" onchange="selectOrtuChild(this.value)"></select>
-</div>
-</div>
+
 <p aria-hidden="true" class="hidden" id="ortuChildName"></p>
 <!-- KARTU RINGKASAN PREMIUM ORTU -->
 <div class="bs-public-stats">
@@ -5329,7 +5324,6 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 
 <article class="bs-public-stat"><div class="bs-public-stat-label">Kehadiran Bln Ini</div><strong id="ortuStatusHariIniInfo">Hadir</strong><small id="ortuTotalPresensiInfo"></small></article><article class="bs-public-stat primary"><div class="bs-public-stat-label">Skor Hari Ini</div><strong id="ortuSkorHariIni">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label">Rata-Rata Bulan Ini</div><strong id="ortuRataSkorInfo">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label" id="ortuSedekahBulanInfoTitle">Sedekah Bln Ini</div><strong id="ortuTotalSedekahInfo">Rp 0</strong><small></small></article></div>
 <!-- KARTU PERINGATAN DILETAKKAN SETELAH EMPAT KARTU STATISTIK -->
-<div id="txtMissedAlertOrtu"></div>
 <div id="txtPuasaAlertOrtu"></div>
 <!-- NAVIGASI TAB ORTU -->
 <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3 mt-4">
@@ -5341,10 +5335,16 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 <!-- TAB 1: VALIDASI & LAPORAN -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in" id="panelOrtu_validasi">
 <div class="glass-panel p-5 md:p-6 border-cyan-500/20 shadow-lg flex flex-col h-full">
-<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3 border-b border-white/10 pb-4">
+<div class="flex flex-col items-stretch mb-4 gap-3 border-b border-white/10 pb-4">
 <h3 class="text-sm font-bold text-white uppercase tracking-widest">Laporan Habit Anak</h3>
-<select class="bg-black/40 border border-white/10 text-[10px] font-bold text-cyan-400 p-2.5 rounded-lg outline-none cursor-pointer w-full sm:w-56 shadow-inner" id="ortuFilterDate" onchange="gantiTanggalValidasiOrtu()"></select>
+<div class="hidden w-full" id="ortuChildPickerPanel">
+<div class="hidden w-full" id="ortuChildPickerWrap">
+<select aria-label="Pilih ananda yang dipantau" class="bs-public-select w-full sm:w-56" id="ortuChildSelector" onchange="selectOrtuChild(this.value)"></select>
 </div>
+</div>
+<select aria-label="Pilih tanggal validasi" class="bs-public-select w-full sm:w-56" id="ortuFilterDate" onchange="gantiTanggalValidasiOrtu()"></select>
+</div>
+<div id="txtMissedAlertOrtu" class="ortu-validation-missed-alert"></div>
 <div id="ortuHariIniStatusAlert"></div>
 <div class="mb-2" id="ortuValidationStatusInfo"></div>
 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[10px] text-white mb-auto mt-2" id="ortuTodayHabits"></div>
@@ -8760,7 +8760,7 @@ body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9ff
 .role-workspace-title{margin:0;color:#173d2c;font-size:clamp(18px,2vw,23px);font-weight:900;line-height:1.25}
 .role-workspace-subtitle{margin:4px 0 0;color:#71877b;font-size:10px;line-height:1.55}
 .role-old-tab-nav{display:none!important}
-.role-module-open .role-page-hero,.role-module-open .role-page-section-title,.role-module-open .bs-public-stats,.role-module-open .role-menu-home,.role-module-open .role-dashboard-only,.role-module-open #txtMissedAlertOrtu,.role-module-open #txtPuasaAlertOrtu{display:none!important}
+.role-module-open .role-page-hero,.role-module-open .role-page-section-title,.role-module-open .bs-public-stats,.role-module-open .role-menu-home,.role-module-open .role-dashboard-only,.role-module-open #txtPuasaAlertOrtu{display:none!important}
 .role-module-open .role-workspace-page{display:block!important}
 .role-module-open .role-workspace-page .role-workspace-top{display:flex}
 .role-module-open .space-y-6:has(>.role-workspace-page){gap:0}
@@ -8794,7 +8794,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 .role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card p{grid-column:2;grid-row:2;margin:0!important;font-size:11px!important;line-height:1.55!important}
 .role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card .admin-module-state{grid-column:1/-1;grid-row:3;justify-self:center;align-self:start;margin-top:5px!important;padding:9px 18px!important;font-size:8px!important}
 .role-workspace-page{margin-top:0!important}
-.role-module-open .role-page-hero,.role-module-open .role-page-section-title,.role-module-open .bs-public-stats,.role-module-open .role-menu-home,.role-module-open .role-dashboard-only,.role-module-open #txtMissedAlertOrtu,.role-module-open #txtPuasaAlertOrtu{display:none!important}
+.role-module-open .role-page-hero,.role-module-open .role-page-section-title,.role-module-open .bs-public-stats,.role-module-open .role-menu-home,.role-module-open .role-dashboard-only,.role-module-open #txtPuasaAlertOrtu{display:none!important}
 #viewSiswa.role-module-open .role-page-hero,#viewSiswa.role-module-open .role-page-section-title,#viewSiswa.role-module-open .bs-public-stats,#viewSiswa.role-module-open .role-dashboard-only,
 #viewOrangTua.role-module-open .role-page-hero,#viewOrangTua.role-module-open .role-page-section-title,#viewOrangTua.role-module-open .bs-public-stats,#viewOrangTua.role-module-open .role-dashboard-only,
 #viewWaliKelas.role-module-open .role-page-hero,#viewWaliKelas.role-module-open .role-page-section-title,#viewWaliKelas.role-module-open .bs-public-stats,#viewWaliKelas.role-module-open .role-dashboard-only{display:none!important}
@@ -8853,7 +8853,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   // Place workspace before original panels; panels are moved into this single workspace on demand.
   const mount=make('div','role-workspace-mount');workspace.append(mount);home.insertAdjacentElement('afterend',workspace);
   root._bsRoleNav={def,home,workspace,mount,title:titleBox.querySelector('h2'),subtitle:titleBox.querySelector('p'),panels:{},dashboardHidden:[]};
-  root.querySelectorAll('.role-page-hero,.role-page-section-title,.bs-public-stats,.role-dashboard-only,#txtMissedAlertOrtu,#txtPuasaAlertOrtu').forEach(el=>{root._bsRoleNav.dashboardHidden.push({el,display:el.style.display});});
+  root.querySelectorAll('.role-page-hero,.role-page-section-title,.bs-public-stats,.role-dashboard-only,#txtPuasaAlertOrtu').forEach(el=>{root._bsRoleNav.dashboardHidden.push({el,display:el.style.display});});
   Object.entries(def.panels).forEach(([key,pid])=>{const p=document.getElementById(pid);if(p){root._bsRoleNav.panels[key]={panel:p,parent:p.parentNode,next:p.nextSibling};p.classList.add('hidden');}});
   // Remove only Wali Kelas controls already owned by Admin; their panels remain untouched.
   if(id==='viewWaliKelas'){['tab_btn_tema','tab_btn_periode'].forEach(x=>document.getElementById(x)?.classList.add('hidden'));}
@@ -9348,5 +9348,53 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 }
 @media(max-width:380px){
  #viewSiswa .role-hero-identity{padding-top:7px!important}
+}
+</style>
+
+<style id="beesmart-navigation-spacing-and-parent-validation-v3">
+/* Beri ruang yang cukup antara heading kelompok dan kartu submenu. */
+.role-menu-section .admin-section-head{margin-bottom:24px!important}
+.role-menu-section .admin-section-index{color:#63cda8!important;opacity:1!important;text-shadow:0 1px 0 rgba(8,91,62,.14)!important}
+@media(max-width:640px){
+  .role-menu-section .admin-section-head{margin-bottom:23px!important}
+  .role-menu-section .admin-section-index{font-size:30px!important;color:#63cda8!important;opacity:1!important}
+}
+/* Beri jarak lebih lega antara judul panel peringkat dan daftar siswa. */
+#viewPublic .bs-public-rank-grid .bs-public-panel-head{margin-bottom:20px!important}
+#viewPublic .bs-public-rank-grid .bs-public-rank-list{gap:9px!important}
+#viewPublic .bs-public-rank-grid .bs-public-more-link{margin-top:14px!important}
+@media(max-width:640px){
+  #viewPublic .bs-public-rank-grid .bs-public-panel-head{margin-bottom:20px!important}
+  #viewPublic .bs-public-rank-grid .bs-public-rank-list{gap:9px!important}
+}
+/* Pemilih anak dan tanggal memakai ukuran ringkas yang sama di dalam validasi. */
+#viewOrangTua #panelOrtu_validasi #ortuChildPickerPanel{display:block;width:100%;margin:0}
+#viewOrangTua #panelOrtu_validasi #ortuChildPickerWrap{display:block;width:100%}
+#viewOrangTua #panelOrtu_validasi #ortuChildSelector,
+#viewOrangTua #panelOrtu_validasi #ortuFilterDate{
+  display:block;width:100%;max-width:220px;min-height:38px;padding:9px 11px;
+  border:1px solid #c5dfd0;border-radius:11px;background:#fff;color:#173e2e;
+  font:700 10px 'Plus Jakarta Sans',sans-serif;outline:none;box-shadow:none;
+}
+#viewOrangTua #panelOrtu_validasi #ortuChildSelector:focus,
+#viewOrangTua #panelOrtu_validasi #ortuFilterDate:focus{border-color:#159568;box-shadow:0 0 0 2px rgba(21,149,104,.12)}
+#viewOrangTua #panelOrtu_validasi #txtMissedAlertOrtu{display:block;margin:0 0 16px}
+#viewOrangTua #panelOrtu_validasi .ortu-validation-missed-alert>div{
+  display:flex;align-items:flex-start;gap:11px;margin:0 0 14px;padding:13px 15px;
+  border:1px solid #c7ead8;border-radius:14px;background:#eaf8f0;color:#24513d;
+  box-shadow:0 5px 16px rgba(15,65,45,.045);font-size:11px;line-height:1.6;
+}
+#viewOrangTua #panelOrtu_validasi .ortu-validation-missed-alert>div span{color:#24513d!important}
+#viewOrangTua #panelOrtu_validasi .ortu-validation-missed-alert>div span.text-3xl{font-size:20px!important;line-height:1.2}
+#viewOrangTua #panelOrtu_validasi .ortu-validation-missed-alert b{color:#087c56!important}
+#viewOrangTua #panelOrtu_validasi #ortuHariIniStatusAlert>div{
+  margin:0 0 14px!important;padding:12px 14px!important;border:1px solid #c7ead8!important;
+  border-radius:13px!important;background:#eaf8f0!important;color:#24513d!important;
+  font-size:10px!important;line-height:1.55!important;text-align:left!important;
+}
+#viewOrangTua #panelOrtu_validasi #ortuHariIniStatusAlert>div *{color:#24513d!important}
+@media(max-width:640px){
+  #viewOrangTua #panelOrtu_validasi #ortuChildSelector,
+  #viewOrangTua #panelOrtu_validasi #ortuFilterDate{max-width:100%;min-height:38px}
 }
 </style>
