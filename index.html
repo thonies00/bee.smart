@@ -1728,7 +1728,8 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
       <section class="admin-hero role-page-hero" data-role-hero="viewSiswa" aria-label="Perjalanan Kebiasaan Baik">
         <div class="admin-hero-glow" aria-hidden="true"></div>
         <div class="admin-hero-top">
-          <div class="role-hero-kicker-group"><span class="admin-kicker">SISWA / PERSONAL JOURNEY</span><span id="roleHeroPersonSiswa" class="role-hero-person-title" aria-live="polite"></span></div>
+          <span class="admin-kicker">SISWA / PERSONAL JOURNEY</span>
+          <span id="roleHeroPersonSiswa" class="role-hero-person-title" aria-live="polite"></span>
           <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">SISWA</span></span>
         </div>
         <div class="admin-hero-copy">
@@ -5401,7 +5402,8 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
       <section class="admin-hero role-page-hero" data-role-hero="viewOrangTua" aria-label="Pendampingan Ananda">
         <div class="admin-hero-glow" aria-hidden="true"></div>
         <div class="admin-hero-top">
-          <div class="role-hero-kicker-group"><span class="admin-kicker">ORANG TUA / FAMILY</span><span id="roleHeroPersonOrtu" class="role-hero-person-parent" aria-live="polite"></span></div>
+          <span class="admin-kicker">ORANG TUA / FAMILY</span>
+          <span id="roleHeroPersonOrtu" class="role-hero-person-parent" aria-live="polite"></span>
           <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">KELUARGA</span></span>
         </div>
         <div class="admin-hero-copy">
@@ -8625,88 +8627,78 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 }
 </style>
 
-
-<style id="beesmart-hero-inline-identity-and-public-cards-v5">
-/* Nama pengguna berada tepat di samping label peran, bukan di area judul. */
-:is(#viewOrangTua,#viewSiswa) .admin-hero-top{
- display:flex!important;align-items:center!important;justify-content:space-between!important;
- gap:12px!important;flex-wrap:nowrap!important;
-}
-:is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group{
- display:flex!important;align-items:center!important;justify-content:flex-start!important;
- gap:9px!important;min-width:0!important;flex:1 1 auto!important;
-}
-:is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group .admin-kicker{
- flex:0 0 auto!important;white-space:nowrap!important;
-}
+<style id="beesmart-hero-and-level-card-final-v4">
+/* Identity labels sit directly beneath the role kicker, before the live capsule. */
+#viewOrangTua .admin-hero-top,
+#viewSiswa .admin-hero-top{align-items:flex-start!important;}
 #viewOrangTua .role-hero-person-parent,
 #viewSiswa .role-hero-person-title{
- display:block!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;
- min-width:0!important;margin:0!important;padding:0!important;
- color:#c7f9df!important;font-size:clamp(9px,1.5vw,12px)!important;
- font-weight:600!important;line-height:1.2!important;letter-spacing:0!important;
- text-transform:none!important;white-space:nowrap!important;
- overflow:hidden!important;text-overflow:ellipsis!important;
+ display:block!important;flex:0 1 auto!important;min-width:0!important;
+ max-width:min(48%,340px)!important;width:auto!important;
+ margin:0!important;padding:0!important;
+ color:#b9f5d8!important;font-size:10px!important;font-weight:650!important;
+ line-height:1.25!important;letter-spacing:0!important;text-transform:none!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
 }
-:is(#viewOrangTua,#viewSiswa) .admin-live{
- flex:0 0 auto!important;white-space:nowrap!important;
+#viewOrangTua .admin-live,#viewSiswa .admin-live{flex:0 0 auto!important;margin-left:auto!important;}
+#viewOrangTua .admin-hero-copy>h1,#viewSiswa .admin-hero-copy>h1{margin-top:0!important;}
+/* Student level card must share the exact outer geometry of its sibling summary cards. */
+#viewSiswa .s7-stats-grid>.s7-streak-card{
+ display:flex!important;position:relative!important;box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;
+ height:124px!important;min-height:124px!important;max-height:124px!important;
+ padding:14px 15px!important;margin:0!important;
+ border-radius:19px!important;overflow:hidden!important;
+ align-items:center!important;justify-content:space-between!important;
 }
-/* Semua kartu siswa memakai permukaan, radius, dan elevasi yang sama seperti kartu publik.
-   Kartu LEVEL tidak lagi memiliki aksen/bayangan khusus yang membuatnya tampak berbeda. */
-#viewSiswa .s7-stats-grid>.glass-panel,
-#viewSiswa .s7-stats-grid>.glass-panel.s7-streak-card{
- box-sizing:border-box!important;min-width:0!important;min-height:124px!important;
- height:124px!important;max-height:124px!important;padding:14px 15px!important;
- border:1px solid rgba(15,90,61,.10)!important;border-top:1px solid rgba(15,90,61,.10)!important;
- border-radius:19px!important;background:rgba(255,255,255,.88)!important;
- box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
- color:#123e2d!important;overflow:hidden!important;
-}
-#viewSiswa .s7-stats-grid>.glass-panel>span:first-child,
-#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
- color:#648276!important;font-size:8px!important;font-weight:900!important;
- letter-spacing:.12em!important;text-transform:uppercase!important;line-height:1.35!important;
-}
-#viewSiswa .s7-stats-grid>.glass-panel h3,
-#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
- color:#123e2d!important;font-size:clamp(22px,2.5vw,29px)!important;
- font-weight:850!important;line-height:1.12!important;letter-spacing:-.04em!important;
- margin:8px 0 0!important;
-}
-#viewSiswa .s7-stats-grid>.glass-panel h3 span{font-size:11px!important;color:#70877d!important;font-weight:650!important}
 #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-copy{
- position:relative!important;inset:auto!important;display:flex!important;
- flex-direction:column!important;justify-content:center!important;gap:5px!important;
- width:100%!important;min-width:0!important;z-index:2!important;
+ position:relative!important;z-index:2!important;display:flex!important;
+ flex:1 1 auto!important;flex-direction:column!important;justify-content:center!important;
+ align-items:flex-start!important;gap:5px!important;min-width:0!important;
+ width:auto!important;height:auto!important;padding:0!important;margin:0!important;
+ overflow:visible!important;text-align:left!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
+ font-size:8px!important;line-height:1.2!important;letter-spacing:.1em!important;
+ white-space:nowrap!important;margin:0!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
+ width:auto!important;max-width:100%!important;font-size:clamp(21px,2.5vw,27px)!important;
+ line-height:1.08!important;font-weight:900!important;white-space:nowrap!important;
+ margin:0!important;overflow:visible!important;
 }
 #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-name{
- color:#70877d!important;font-size:9px!important;font-weight:750!important;
- letter-spacing:.04em!important;line-height:1.2!important;
+ font-size:8px!important;line-height:1.2!important;letter-spacing:.05em!important;
+ white-space:nowrap!important;margin:0!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;
 }
 #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
- width:66px!important;height:66px!important;min-width:66px!important;
- max-width:66px!important;flex:0 0 66px!important;right:8px!important;
+ position:relative!important;z-index:1!important;display:flex!important;
+ flex:0 0 82px!important;width:82px!important;height:82px!important;
+ min-width:82px!important;max-width:82px!important;max-height:82px!important;
+ margin:0!important;overflow:visible!important;align-items:center!important;justify-content:center!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-art{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+@media(min-width:641px){
+ #viewSiswa .s7-stats-grid>.s7-streak-card{
+  height:132px!important;min-height:132px!important;max-height:132px!important;
+ }
+ #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
+  flex-basis:88px!important;width:88px!important;height:88px!important;
+  min-width:88px!important;max-width:88px!important;
+ }
 }
 @media(max-width:600px){
- :is(#viewOrangTua,#viewSiswa) .admin-hero-top{gap:7px!important}
- :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group{gap:6px!important}
- :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group .admin-kicker{font-size:8px!important;letter-spacing:.10em!important}
- #viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{font-size:9px!important}
- :is(#viewOrangTua,#viewSiswa) .admin-live{padding:8px 10px!important;font-size:8px!important}
- #viewSiswa .s7-stats-grid>.glass-panel,
- #viewSiswa .s7-stats-grid>.glass-panel.s7-streak-card{
-  min-height:124px!important;height:124px!important;max-height:124px!important;
-  padding:13px 12px!important;border-radius:15px!important;
+ #viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{
+  font-size:9px!important;max-width:min(48%,190px)!important;
  }
- #viewSiswa .s7-stats-grid>.glass-panel h3,
- #viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(20px,6vw,25px)!important}
+ #viewSiswa .s7-stats-grid>.s7-streak-card{padding:13px 12px!important;border-radius:15px!important;}
  #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
-  width:54px!important;height:54px!important;min-width:54px!important;max-width:54px!important;flex-basis:54px!important;
+  flex-basis:76px!important;width:76px!important;height:76px!important;
+  min-width:76px!important;max-width:76px!important;
  }
-}
-@media(max-width:370px){
- :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group{gap:4px!important}
- :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group .admin-kicker{font-size:7px!important}
- #viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{font-size:8px!important}
 }
 </style>
