@@ -1732,7 +1732,9 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
             <span class="admin-kicker">SISWA / PERSONAL JOURNEY</span>
             <span id="roleHeroPersonSiswa" class="role-hero-person-parent role-hero-person-title" aria-live="polite"></span>
           </div>
-          <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">SISWA</span></span>
+          <div id="roleHeroMascotSiswa" class="role-hero-mascot" aria-label="Maskot streak siswa">
+            <img id="roleHeroMascotSiswaImg" alt="Maskot level streak saat ini" />
+          </div>
         </div>
         <div class="admin-hero-copy">
           <h1>Perjalanan Kebiasaan Baik</h1>
@@ -3003,6 +3005,17 @@ function renderSiswaStreakMascot_(streak, isDimmed) {
   const level = getS7MascotLevel(streak);
   const assets = window.S7_STREAK_MASCOTS || S7_STREAK_MASCOTS || [];
   const src = assets[level] || assets[0];
+  const heroMascot = document.getElementById('roleHeroMascotSiswaImg');
+  if (heroMascot) {
+    if (src) {
+      if (heroMascot.getAttribute('src') !== src) heroMascot.setAttribute('src', src);
+      heroMascot.classList.toggle('s7-streak-dim', !!isDimmed);
+      heroMascot.style.opacity = '1';
+    } else {
+      heroMascot.removeAttribute('src');
+      heroMascot.style.opacity = '0';
+    }
+  }
   if (!src) {
     flameIcon.innerHTML = '';
     flameIcon.setAttribute('aria-label', 'Maskot sedang dimuat');
@@ -8984,6 +8997,45 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
  #viewSiswa .s7-stats-grid>.s7-streak-card>#boxFlameIcon{
   right:6px!important;width:96px!important;height:96px!important;
   min-width:96px!important;max-width:96px!important;min-height:96px!important;max-height:96px!important;
+ }
+}
+</style>
+
+<style id="beesmart-student-hero-level-mascot-v12">
+/* Hero Siswa: kapsul diganti maskot level yang sama dengan kartu streak. */
+#viewSiswa .admin-hero-top{align-items:flex-start!important;gap:12px!important}
+#viewSiswa .role-hero-identity{
+ flex:1 1 auto!important;min-width:0!important;max-width:calc(100% - 112px)!important;
+}
+#viewSiswa #roleHeroMascotSiswa{
+ display:flex!important;flex:0 0 104px!important;width:104px!important;height:104px!important;
+ min-width:104px!important;max-width:104px!important;
+ align-items:center!important;justify-content:center!important;
+ position:relative!important;margin:-8px -5px 0 0!important;padding:0!important;
+ overflow:visible!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;border-radius:0!important;
+}
+#viewSiswa #roleHeroMascotSiswaImg{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+ object-position:center!important;opacity:0;filter:drop-shadow(0 5px 9px rgba(0,0,0,.18));
+ background:transparent!important;border:0!important;border-radius:0!important;
+}
+#viewSiswa #roleHeroMascotSiswaImg.s7-streak-dim{
+ filter:grayscale(.35) brightness(.9) drop-shadow(0 4px 7px rgba(0,0,0,.18))!important;
+}
+@media(max-width:600px){
+ #viewSiswa .role-hero-identity{max-width:calc(100% - 92px)!important}
+ #viewSiswa #roleHeroMascotSiswa{
+  flex-basis:88px!important;width:88px!important;height:88px!important;
+  min-width:88px!important;max-width:88px!important;margin:-5px -4px 0 0!important;
+ }
+}
+@media(max-width:380px){
+ #viewSiswa .role-hero-identity{max-width:calc(100% - 82px)!important}
+ #viewSiswa #roleHeroMascotSiswa{
+  flex-basis:78px!important;width:78px!important;height:78px!important;
+  min-width:78px!important;max-width:78px!important;
  }
 }
 </style>
