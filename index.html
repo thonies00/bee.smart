@@ -5425,7 +5425,7 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
         </div>
         <div class="admin-hero-copy">
           <h1>Pendampingan Ananda</h1>
-          <p>Ikuti perkembangan kebiasaan baik dan laporan ananda secara berkala.</p>
+          <p>Ikuti perkembangan kebiasaan baik dan laporan ananda secara berkala. Mari membangun kolaborasi antara rumah dan sekolah.</p>
         </div>
         <div class="admin-hero-foot"><span>KOLABORASI RUMAH DAN SEKOLAH • BEESMART</span><span>✦ <b>BeeSmart</b></span></div>
       </section>
@@ -8624,6 +8624,117 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 @media(max-width:360px){
  :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{gap:7px!important}
 }
+</style>
+
+
+<style id="beesmart-role-unified-refinement-v20">
+/* 1) Ringkas Hero: hilangkan footer slogan pada semua halaman peran. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .role-page-hero>.admin-hero-foot{
+ display:none!important;
+}
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .role-page-hero{
+ min-height:0!important;
+ padding-bottom:24px!important;
+}
+@media(max-width:640px){
+ :is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .role-page-hero{padding-bottom:19px!important}
+}
+
+/* 2) Nama lengkap: izinkan baris bertambah, jangan dipotong atau bertumpuk dengan maskot/lencana. */
+#viewSiswa.role-admin-parity .admin-hero-top{align-items:flex-start!important}
+#viewSiswa.role-admin-parity .role-hero-identity{
+ flex:1 1 auto!important;width:auto!important;max-width:calc(100% - 112px)!important;
+ min-width:0!important;gap:5px!important;
+}
+#viewSiswa.role-admin-parity #roleHeroPersonSiswa{
+ display:block!important;width:100%!important;max-width:100%!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+ overflow-wrap:anywhere!important;word-break:normal!important;
+ font-size:clamp(10px,2.8vw,12px)!important;line-height:1.45!important;
+}
+#viewOrangTua.role-admin-parity .admin-hero-top{align-items:flex-start!important}
+#viewOrangTua.role-admin-parity .role-hero-identity{
+ flex:1 1 auto!important;width:auto!important;max-width:calc(100% - 160px)!important;
+ min-width:0!important;
+}
+#viewOrangTua.role-admin-parity #roleHeroPersonOrtu{
+ display:block!important;white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.45!important;
+}
+#viewSiswa.role-admin-parity .role-hero-identity>.admin-kicker,
+#viewOrangTua.role-admin-parity .role-hero-identity>.admin-kicker{
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+
+/* 3) Hilangkan maskot hanya pada kartu Level; maskot Hero tetap aktif. */
+#viewSiswa .s7-streak-card .s7-streak-mascot-box,
+#viewSiswa .s7-streak-card .s7-streak-art{display:none!important}
+#viewSiswa .s7-streak-card .s7-streak-mainline{justify-content:flex-start!important}
+#viewSiswa .s7-streak-card .s7-streak-copy{width:100%!important}
+
+/* 4) Satu standar ukuran kartu dan tipografi: mengikuti kartu statistik Publik/Orang Tua. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid,
+#viewPublic .bs-public-stats{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;align-items:stretch!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel,
+#viewPublic .bs-public-stat{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;min-width:0!important;min-height:112px!important;
+ height:100%!important;padding:17px 18px!important;border-radius:19px!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child,
+#viewPublic .bs-public-stat-label{
+ font-size:8px!important;line-height:1.35!important;letter-spacing:.12em!important;
+ font-weight:900!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3,
+#viewPublic .bs-public-stat strong{
+ margin-top:10px!important;font-size:clamp(20px,2.5vw,27px)!important;
+ line-height:1.2!important;font-weight:850!important;letter-spacing:-.04em!important;
+ overflow-wrap:anywhere!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p,.text-white,.text-slate-400,.text-cyan-400,.text-pink-400,.text-yellow-400,.text-purple-300),
+#viewPublic .bs-public-stat small{
+ font-size:9px!important;line-height:1.5!important;
+}
+@media(max-width:640px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid,
+ #viewPublic .bs-public-stats{gap:8px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel,
+ #viewPublic .bs-public-stat{
+  min-height:112px!important;padding:13px 12px!important;border-radius:15px!important;
+ }
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child,
+ #viewPublic .bs-public-stat-label{font-size:7px!important;letter-spacing:.07em!important}
+}
+@media(max-width:360px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid,
+ #viewPublic .bs-public-stats{gap:7px!important}
+}
+
+/* 5) Kontras isi panel dan menu konsisten pada tema terang maupun gelap. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel,
+#viewPublic .bs-public-stat,#viewPublic .bs-public-panel{
+ color:#173d2d!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(h1,h2,h3,h4,h5,strong,b,label,th,td),
+#viewPublic .bs-public-stat :is(strong,.bs-public-stat-label){
+ color:#173d2d!important;opacity:1!important;text-shadow:none!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(p,small,.text-slate-400,.text-slate-500,.text-gray-400,.text-gray-500),
+#viewPublic .bs-public-stat small{color:#587365!important;opacity:1!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(.admin-section-kicker,.admin-kicker){opacity:1!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(input,select,textarea){
+ background:#fff!important;color:#173d2d!important;border-color:#c7dfd0!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(input,select,textarea)::placeholder{color:#71877b!important;opacity:1!important}
+#viewPublic .bs-public :is(button,.bs-public-controls){color:#244d39}
+body:not(.theme-light) :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-section-title :is(h2,p){
+ color:#e9fff1!important;
+}
+body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9fff1!important}
 </style>
 
 </body>
