@@ -8925,6 +8925,67 @@ body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9ff
 }
 </style>
 
+
+<style id="beesmart-role-cards-exact-public-typography-v24">
+/* Label: same size, weight, tracking, line-height and baseline as Public cards. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel:not(.s7-streak-card) > span:first-child,
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+ font-family:inherit!important;
+ font-size:8px!important;
+ font-weight:900!important;
+ letter-spacing:.12em!important;
+ line-height:1.25!important;
+ text-transform:uppercase!important;
+}
+
+/* Main value: same effective Public-card typography. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel h3{
+ font-family:inherit!important;
+ font-size:clamp(20px,2.5vw,27px)!important;
+ font-weight:850!important;
+ letter-spacing:-.04em!important;
+ line-height:1.15!important;
+}
+
+/* Small supporting text: same Public-card typography and line spacing. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel :is(small,p,[id="ortuTotalPresensiInfo"]),
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel > div:not(.s7-streak-copy){
+ font-family:inherit!important;
+ font-size:9px!important;
+ font-weight:500!important;
+ letter-spacing:normal!important;
+ line-height:1.35!important;
+}
+
+/* The Streak card uses three text levels; align their typography to Public label/value/note. */
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+ margin:0!important;
+}
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card #siswaStreakCount{
+ font-family:inherit!important;
+ font-size:clamp(20px,2.5vw,27px)!important;
+ font-weight:850!important;
+ letter-spacing:-.04em!important;
+ line-height:1.15!important;
+}
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-name{
+ font-family:inherit!important;
+ font-size:9px!important;
+ font-weight:500!important;
+ letter-spacing:normal!important;
+ line-height:1.35!important;
+}
+
+/* Mobile label sizing matches the responsive Public-card rule exactly. */
+@media(max-width:640px){
+ :is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel:not(.s7-streak-card) > span:first-child,
+ #viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+  font-size:7px!important;
+  letter-spacing:.07em!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
