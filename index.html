@@ -1728,11 +1728,10 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
       <section class="admin-hero role-page-hero" data-role-hero="viewSiswa" aria-label="Perjalanan Kebiasaan Baik">
         <div class="admin-hero-glow" aria-hidden="true"></div>
         <div class="admin-hero-top">
-          <span class="admin-kicker">SISWA / PERSONAL JOURNEY</span>
+          <div class="role-hero-kicker-group"><span class="admin-kicker">SISWA / PERSONAL JOURNEY</span><span id="roleHeroPersonSiswa" class="role-hero-person-title" aria-live="polite"></span></div>
           <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">SISWA</span></span>
         </div>
         <div class="admin-hero-copy">
-          <p id="roleHeroPersonSiswa" class="role-hero-person role-hero-person-title" aria-live="polite"></p>
           <h1>Perjalanan Kebiasaan Baik</h1>
           <p>Bangun konsistensi setiap hari, pantau capaian, dan tumbuh menjadi lebih baik.</p>
         </div>
@@ -5402,11 +5401,10 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
       <section class="admin-hero role-page-hero" data-role-hero="viewOrangTua" aria-label="Pendampingan Ananda">
         <div class="admin-hero-glow" aria-hidden="true"></div>
         <div class="admin-hero-top">
-          <span class="admin-kicker">ORANG TUA / FAMILY</span>
+          <div class="role-hero-kicker-group"><span class="admin-kicker">ORANG TUA / FAMILY</span><span id="roleHeroPersonOrtu" class="role-hero-person-parent" aria-live="polite"></span></div>
           <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">KELUARGA</span></span>
         </div>
         <div class="admin-hero-copy">
-          <div id="roleHeroPersonOrtu" class="role-hero-person-parent" aria-live="polite"></div>
           <h1>Pendampingan Ananda</h1>
           <p>Ikuti perkembangan kebiasaan baik dan laporan ananda secara berkala.</p>
         </div>
@@ -8624,5 +8622,91 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 }
 @media(max-width:600px){
   #viewPublic .bs-public-rank-name{font-size:12.5px!important;font-weight:600!important}
+}
+</style>
+
+
+<style id="beesmart-hero-inline-identity-and-public-cards-v5">
+/* Nama pengguna berada tepat di samping label peran, bukan di area judul. */
+:is(#viewOrangTua,#viewSiswa) .admin-hero-top{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;flex-wrap:nowrap!important;
+}
+:is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:9px!important;min-width:0!important;flex:1 1 auto!important;
+}
+:is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group .admin-kicker{
+ flex:0 0 auto!important;white-space:nowrap!important;
+}
+#viewOrangTua .role-hero-person-parent,
+#viewSiswa .role-hero-person-title{
+ display:block!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;
+ min-width:0!important;margin:0!important;padding:0!important;
+ color:#c7f9df!important;font-size:clamp(9px,1.5vw,12px)!important;
+ font-weight:600!important;line-height:1.2!important;letter-spacing:0!important;
+ text-transform:none!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;
+}
+:is(#viewOrangTua,#viewSiswa) .admin-live{
+ flex:0 0 auto!important;white-space:nowrap!important;
+}
+/* Semua kartu siswa memakai permukaan, radius, dan elevasi yang sama seperti kartu publik.
+   Kartu LEVEL tidak lagi memiliki aksen/bayangan khusus yang membuatnya tampak berbeda. */
+#viewSiswa .s7-stats-grid>.glass-panel,
+#viewSiswa .s7-stats-grid>.glass-panel.s7-streak-card{
+ box-sizing:border-box!important;min-width:0!important;min-height:124px!important;
+ height:124px!important;max-height:124px!important;padding:14px 15px!important;
+ border:1px solid rgba(15,90,61,.10)!important;border-top:1px solid rgba(15,90,61,.10)!important;
+ border-radius:19px!important;background:rgba(255,255,255,.88)!important;
+ box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
+ color:#123e2d!important;overflow:hidden!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel>span:first-child,
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
+ color:#648276!important;font-size:8px!important;font-weight:900!important;
+ letter-spacing:.12em!important;text-transform:uppercase!important;line-height:1.35!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel h3,
+#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
+ color:#123e2d!important;font-size:clamp(22px,2.5vw,29px)!important;
+ font-weight:850!important;line-height:1.12!important;letter-spacing:-.04em!important;
+ margin:8px 0 0!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel h3 span{font-size:11px!important;color:#70877d!important;font-weight:650!important}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-copy{
+ position:relative!important;inset:auto!important;display:flex!important;
+ flex-direction:column!important;justify-content:center!important;gap:5px!important;
+ width:100%!important;min-width:0!important;z-index:2!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-name{
+ color:#70877d!important;font-size:9px!important;font-weight:750!important;
+ letter-spacing:.04em!important;line-height:1.2!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
+ width:66px!important;height:66px!important;min-width:66px!important;
+ max-width:66px!important;flex:0 0 66px!important;right:8px!important;
+}
+@media(max-width:600px){
+ :is(#viewOrangTua,#viewSiswa) .admin-hero-top{gap:7px!important}
+ :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group{gap:6px!important}
+ :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group .admin-kicker{font-size:8px!important;letter-spacing:.10em!important}
+ #viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{font-size:9px!important}
+ :is(#viewOrangTua,#viewSiswa) .admin-live{padding:8px 10px!important;font-size:8px!important}
+ #viewSiswa .s7-stats-grid>.glass-panel,
+ #viewSiswa .s7-stats-grid>.glass-panel.s7-streak-card{
+  min-height:124px!important;height:124px!important;max-height:124px!important;
+  padding:13px 12px!important;border-radius:15px!important;
+ }
+ #viewSiswa .s7-stats-grid>.glass-panel h3,
+ #viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{font-size:clamp(20px,6vw,25px)!important}
+ #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
+  width:54px!important;height:54px!important;min-width:54px!important;max-width:54px!important;flex-basis:54px!important;
+ }
+}
+@media(max-width:370px){
+ :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group{gap:4px!important}
+ :is(#viewOrangTua,#viewSiswa) .role-hero-kicker-group .admin-kicker{font-size:7px!important}
+ #viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{font-size:8px!important}
 }
 </style>
