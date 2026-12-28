@@ -2373,7 +2373,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 </select>
 </div>
 <div class="overflow-x-auto max-h-64 pr-2">
-<table class="w-full text-left text-xs text-slate-300 relative">
+<table class="bs-guru-status-table w-full text-left relative">
 <thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10"><tr><th class="p-3">Waktu</th><th class="p-3 text-center">Rata Skor Kamu</th></tr></thead>
 <tbody class="divide-y divide-white/5" id="siswaTblClassAvg"></tbody>
 </table>
@@ -3926,8 +3926,8 @@ function simpanTargetSiswa(btn) {
 <div class="glass-panel p-5 md:p-6 space-y-4 animate-fade-in shadow-lg" id="panel_guru_rekap">
 <div class="overflow-x-auto max-h-[600px] pr-2">
 <table class="w-full text-left text-xs text-slate-300 relative">
-<thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm">
-<tr><th class="p-3">Nama</th><th class="p-3 text-center">Status Habit pada Tanggal Dipilih</th><th class="p-3 text-center">Riwayat Kelengkapan Habit</th></tr>
+<thead class="sticky top-0 z-10">
+<tr><th class="p-3">Nama</th><th class="p-3 text-center">Status Pengisian</th><th class="p-3 text-center">Kekurangan Pengisian</th></tr>
 </thead>
 <tbody class="divide-y divide-white/5" id="tblGuruRekapBody"></tbody>
 </table>
@@ -5018,15 +5018,16 @@ function switchGuruTab(tabId) {
   if(['grafik','rata','rincian'].includes(tabId)) renderGuruAnalitik();
   if(tabId === 'grafik') {
     guruChartsDirty = true;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      setTimeout(() => {
-        loadGuruChartsIfNeeded(true);
-        ['chartGuruOverall','chartGuruSpecific'].forEach(id => {
-          const canvas = document.getElementById(id);
-          if (canvas && canvas.chartInstance) canvas.chartInstance.resize();
-        });
-      }, 140);
-    }));
+    const paintCharts=()=>{
+      const panel=document.getElementById('panel_guru_grafik');
+      if(!panel||panel.classList.contains('hidden')||panel.getBoundingClientRect().width===0)return;
+      loadGuruChartsIfNeeded(true);
+      ['chartGuruOverall','chartGuruSpecific'].forEach(id=>{
+        const canvas=document.getElementById(id);
+        if(canvas&&canvas.chartInstance)canvas.chartInstance.resize();
+      });
+    };
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(paintCharts,180)));
   }
   if(tabId === 'periode') bsLoadPeriods();
 }
@@ -5100,9 +5101,9 @@ function fetchGuruDashboardData() {
       const groupedDetails = reasonHabits.map(h => { const rows = studentNarratives.filter(n => String(n.habit) === String(h.label)); return rows.length ? `<div class="rounded-lg border border-emerald-500/15 bg-black/20 p-3"><div class="text-[10px] font-bold text-emerald-300 mb-2">${escapeHtmlGuru(h.label)}</div><div class="space-y-2">${rows.map(n => `<article class="border-t border-white/5 pt-2"><div class="text-[9px] text-slate-400 mb-1">${escapeHtmlGuru(n.tanggal)} · ${escapeHtmlGuru(n.jawaban)}</div><p class="text-[10px] leading-relaxed text-slate-200 whitespace-pre-wrap break-words">${escapeHtmlGuru(n.uraian)}</p></article>`).join('')}</div></div>` : ''; }).join('');
       const detailButton = (reasonHabits.length && studentNarratives.length > 0 && groupedDetails.trim()) ? `<button type="button" onclick="toggleGuruHabitReason('${detailId}')" class="mt-1 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-[10px] font-bold text-emerald-100">Detail Jawaban (${studentNarratives.length})</button>` : '';
       rekapHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${escapeHtmlGuru(s.nisn)}">
-        <td class="p-3 font-bold text-white">${escapeHtmlGuru(s.nama)}<div>${detailButton}</div></td>
-        <td class="p-3 text-center"><span class="${statusClass} px-3 py-1 rounded-md text-[9px] uppercase border font-bold">${escapeHtmlGuru(s.status)}</span></td>
-        <td class="p-3 text-center text-[10px] ${s.missedDaysOverall>0?'text-pink-400 font-bold':'text-emerald-400'}">${escapeHtmlGuru(s.statusLain || '0 hari belum mengisi • 0 hari sudah terisi lengkap')}</td>
+        <td class="bs-guru-student-name p-3">${escapeHtmlGuru(s.nama)}<div>${detailButton}</div></td>
+        <td class="p-3 text-center"><span class="bs-guru-status-pill ${s.status === 'Sudah Mengisi' ? 'is-done' : (s.status === 'Menunggu Pengisian' ? 'is-waiting' : 'is-incomplete')}">${escapeHtmlGuru(s.status)}</span></td>
+        <td class="p-3 text-center"><span class="bs-guru-missed-days ${Number(s.missedDaysOverall)>0?'is-missing':'is-complete'}">${Math.max(0,Number(s.missedDaysOverall)||0)} hari</span></td>
       </tr>${reasonHabits.length ? `<tr class="hidden" id="${detailId}"><td colspan="3" class="p-3 bg-slate-900/50"><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${groupedDetails || '<div class="text-[10px] text-slate-500">Belum ada jawaban uraian pada filter tanggal/bulan ini.</div>'}</div></td></tr>` : ''}`;
     });
     document.getElementById('tblGuruRekapBody').innerHTML = rekapHtml;
@@ -8983,7 +8984,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    {n:'04',k:'ACTIVITY RECORDS',title:'Rekapitulasi',desc:'Lihat kembali catatan aktivitas ananda.',items:[['rekap','📚','Tabel Rekap 30 Hari','Buka rekap aktivitas selama 30 hari.']]}
   ],panels:{validasi:'panelOrtu_validasi',jurnal:'panelOrtu_jurnal',grafik:'panelOrtu_grafik',rekap:'panelOrtu_rekap'},buttons:{validasi:'btnOrtuTab_validasi',jurnal:'btnOrtuTab_jurnal',grafik:'btnOrtuTab_grafik',rekap:'btnOrtuTab_rekap'},switcher:'switchOrtuTab'},
   viewWaliKelas:{title:'Ruang Wali Kelas',groups:[
-   {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Daftar Status','Lihat kelengkapan habit setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Rincian Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
+   {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Daftar Status','Lihat kelengkapan habit setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Capaian per Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
    {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
    {n:'04',k:'FAMILY COMMUNICATION',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti jurnal dan keterlibatan keluarga.',items:[['interaksi','💌','Jurnal & Validasi','Tinjau jurnal dan validasi orang tua.'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua','Pantau aktivitas pendampingan keluarga.']]},
    {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','🖨️','Cetak Laporan','Cetak rapor dan unduh rekap kelas.']]}
@@ -9014,7 +9015,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
        oldTable.replaceWith(distribution);
       }
       const detailHeading=detailCard.querySelector('h3');
-      if(detailHeading)detailHeading.textContent='Rincian Habit';
+      if(detailHeading)detailHeading.textContent='Capaian per Habit';
      }
      legacy.insertAdjacentElement('afterend',graph);
      graph.insertAdjacentElement('afterend',avg);
@@ -9058,12 +9059,13 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  }
  function open(id,def,key,fromPop=false){
   const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n||!n.panels[key])return;
-  const fn=window[def.switcher];if(typeof fn==='function')fn(key);
   Object.entries(n.panels).forEach(([k,obj])=>{if(k!==key&&obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
   const obj=n.panels[key];obj.panel.classList.remove('hidden');n.mount.appendChild(obj.panel);
+  const fn=window[def.switcher];if(typeof fn==='function')fn(key);
   const item=def.groups.flatMap(g=>g.items).find(x=>x[0]===key);
   n.title.textContent=item?item[2]:key;n.subtitle.textContent=item?item[3]:'';
   root.classList.add('role-module-open');n.home.style.display='none';n.workspace.style.display='block';n.dashboardHidden.forEach(x=>{x.el.style.setProperty('display','none','important');});
+  requestAnimationFrame(()=>{const top=n.workspace.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});});
   if(id==='viewWaliKelas'&&key!=='presensi'&&typeof flushPresensiAutoSave==='function')flushPresensiAutoSave();
   if(!fromPop){try{history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);}catch(e){}}
  }
@@ -9292,6 +9294,41 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  display:block!important;height:100%!important;border-radius:999px!important;
  background:linear-gradient(90deg,#48c99f,#16865d)!important
 }
+</style>
+
+
+<style id="beesmart-walikelas-theme-polish-v8">
+#viewWaliKelas select,#viewWaliKelas input[type="date"]{
+ appearance:none!important;-webkit-appearance:none!important;min-height:38px!important;
+ padding:8px 34px 8px 12px!important;border:1px solid #cfe4d7!important;border-radius:12px!important;
+ background-color:#f7fcf8!important;color:#214b37!important;font-family:inherit!important;
+ font-size:12px!important;font-weight:650!important;line-height:1.35!important;letter-spacing:0!important;
+ box-shadow:0 1px 3px rgba(20,75,48,.045)!important
+}
+#viewWaliKelas select{
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233e765a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 11px center!important;background-size:14px!important
+}
+#viewWaliKelas select:focus,#viewWaliKelas input[type="date"]:focus{outline:none!important;border-color:#69b995!important;box-shadow:0 0 0 3px rgba(72,178,133,.13)!important}
+#viewWaliKelas select option{background:#f7fcf8!important;color:#214b37!important;font-size:12px!important}
+#viewWaliKelas .bs-wali-overview-filter-home{padding:14px 16px!important;gap:12px!important;border-radius:17px!important}
+#viewWaliKelas .bs-wali-overview-filter-home label{display:block!important;margin-bottom:6px!important;text-transform:none!important;font-size:11px!important;font-weight:750!important;letter-spacing:.015em!important;color:#456b56!important}
+#viewWaliKelas .bs-wali-overview-filter-home select,#viewWaliKelas .bs-wali-overview-filter-home input[type="date"]{width:100%!important;max-width:100%!important;min-height:36px!important;font-size:12px!important;padding:7px 32px 7px 11px!important}
+#viewWaliKelas .bs-guru-status-table{width:100%!important;border-collapse:separate!important;border-spacing:0!important;color:#294b3a!important;font-size:12px!important}
+#viewWaliKelas .bs-guru-status-table thead{background:#e7f4eb!important;color:#315d45!important}
+#viewWaliKelas .bs-guru-status-table th{padding:12px 10px!important;font-size:11px!important;font-weight:800!important;line-height:1.4!important;letter-spacing:.01em!important;text-transform:none!important;border-bottom:1px solid #d6e9dc!important;white-space:normal!important}
+#viewWaliKelas .bs-guru-status-table td{padding:13px 10px!important;color:#486454!important;font-size:12px!important;font-weight:550!important;line-height:1.5!important;vertical-align:middle!important;border-bottom:1px solid #e7f0e9!important;background:#fff!important}
+#viewWaliKelas .bs-guru-status-table tbody tr:nth-child(even) td{background:#f7fbf8!important}
+#viewWaliKelas .bs-guru-status-table tbody tr:hover td{background:#eff8f2!important}
+#viewWaliKelas .bs-guru-status-table .bs-guru-student-name{color:#1c4932!important;font-size:12px!important;font-weight:750!important;overflow-wrap:anywhere}
+#viewWaliKelas .bs-guru-status-pill{display:inline-flex!important;align-items:center!important;justify-content:center!important;max-width:100%!important;padding:5px 9px!important;border-radius:999px!important;font-size:10px!important;line-height:1.25!important;font-weight:800!important;letter-spacing:.01em!important;text-transform:none!important;border:1px solid transparent!important;white-space:normal!important;text-align:center!important}
+#viewWaliKelas .bs-guru-status-pill.is-done{background:#e4f5eb!important;color:#18734b!important;border-color:#c7e8d4!important}
+#viewWaliKelas .bs-guru-status-pill.is-waiting{background:#fff5df!important;color:#94651b!important;border-color:#f1dfb7!important}
+#viewWaliKelas .bs-guru-status-pill.is-incomplete{background:#fff0ef!important;color:#a34a43!important;border-color:#f0d2cf!important}
+#viewWaliKelas .bs-guru-missed-days{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:58px!important;padding:5px 9px!important;border-radius:9px!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+#viewWaliKelas .bs-guru-missed-days.is-missing{background:#fff0ef!important;color:#a34a43!important}
+#viewWaliKelas .bs-guru-missed-days.is-complete{background:#e8f6ed!important;color:#24734d!important}
+@media(max-width:640px){#viewWaliKelas .bs-guru-status-table{min-width:560px!important}#viewWaliKelas .bs-guru-status-table th{font-size:10px!important;padding:10px 8px!important}#viewWaliKelas .bs-guru-status-table td{font-size:11px!important;padding:11px 8px!important}}
 </style>
 
 </body>
