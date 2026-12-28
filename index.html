@@ -9007,8 +9007,8 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 
 
 
-<style id="beesmart-hero-mascot-position-soft-motion-v16">
-/* Penyetelan halus: api sedikit naik/ke kanan; animasi lebih lambat dan lembut. */
+<style id="beesmart-hero-mascot-top-flame-motion-v17">
+/* Maskot lebih rapat ke tepi atas dan animasi jilatan api yang lebih terlihat, tetap santai. */
 #viewSiswa .admin-hero-top{
  position:relative!important;display:flex!important;align-items:flex-start!important;
  justify-content:flex-start!important;gap:0!important;
@@ -9034,7 +9034,7 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 }
 #viewSiswa #roleHeroMascotSiswa{
  display:flex!important;position:absolute!important;z-index:3!important;
- top:-8px!important;right:-8px!important;left:auto!important;bottom:auto!important;
+ top:-15px!important;right:-14px!important;left:auto!important;bottom:auto!important;
  width:112px!important;height:112px!important;min-width:112px!important;max-width:112px!important;
  margin:0!important;padding:0!important;transform:none!important;
  align-items:center!important;justify-content:center!important;
@@ -9044,33 +9044,45 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 #viewSiswa #roleHeroMascotSiswaImg{
  display:block!important;width:100%!important;height:100%!important;
  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
- object-position:center!important;opacity:0;transform-origin:50% 82%!important;
- animation:s7HeroFlameGentleV16 2.6s ease-in-out infinite!important;
+ object-position:center!important;opacity:0;transform-origin:50% 86%!important;
+ animation:s7HeroFlameLickV17 2.35s ease-in-out infinite!important;
  will-change:transform,filter;
 }
 #viewSiswa #roleHeroMascotSiswaImg.s7-streak-dim{
- animation:s7HeroFlameDimGentleV16 3.2s ease-in-out infinite!important;
+ animation:s7HeroFlameDimLickV17 3.0s ease-in-out infinite!important;
 }
-@keyframes s7HeroFlameGentleV16{
- 0%,100%{transform:translateY(0) rotate(-1.5deg) scale(1,1.01);filter:drop-shadow(0 4px 7px rgba(0,0,0,.14)) drop-shadow(0 0 3px rgba(255,170,30,.18))}
- 50%{transform:translateY(-2px) rotate(1.5deg) scale(1.015,.995);filter:drop-shadow(0 5px 8px rgba(0,0,0,.13)) drop-shadow(0 0 6px rgba(255,178,35,.30))}
+@keyframes s7HeroFlameLickV17{
+ 0%,100%{
+  transform:translate3d(0,0,0) rotate(-2deg) skewX(-1deg) scaleX(1) scaleY(1);
+  filter:drop-shadow(0 4px 7px rgba(0,0,0,.14)) drop-shadow(0 0 4px rgba(255,145,20,.22))
+ }
+ 16%{transform:translate3d(-1px,-2px,0) rotate(2.5deg) skewX(2deg) scaleX(.97) scaleY(1.045)}
+ 34%{transform:translate3d(1px,-1px,0) rotate(-3deg) skewX(-2.5deg) scaleX(1.035) scaleY(.98)}
+ 52%{
+  transform:translate3d(2px,-4px,0) rotate(3.5deg) skewX(2deg) scaleX(.98) scaleY(1.075);
+  filter:drop-shadow(0 5px 9px rgba(0,0,0,.12)) drop-shadow(0 0 9px rgba(255,174,35,.42))
+ }
+ 72%{transform:translate3d(-1px,-2px,0) rotate(-2.5deg) skewX(-1.5deg) scaleX(1.025) scaleY(1.015)}
+ 88%{transform:translate3d(1px,-1px,0) rotate(1.5deg) skewX(1deg) scaleX(.99) scaleY(1.035)}
 }
-@keyframes s7HeroFlameDimGentleV16{
- 0%,100%{transform:translateY(0) rotate(-1deg) scale(1)}
- 50%{transform:translateY(-1.5px) rotate(1deg) scale(1.01)}
+@keyframes s7HeroFlameDimLickV17{
+ 0%,100%{transform:translate3d(0,0,0) rotate(-1.5deg) skewX(-.5deg) scale(1)}
+ 30%{transform:translate3d(-1px,-2px,0) rotate(2deg) skewX(1.5deg) scaleX(.985) scaleY(1.035)}
+ 58%{transform:translate3d(1px,-3px,0) rotate(-2.5deg) skewX(-1.5deg) scaleX(1.02) scaleY(.99)}
+ 82%{transform:translate3d(0,-1px,0) rotate(1.5deg) skewX(1deg) scaleX(.99) scaleY(1.02)}
 }
 @media(max-width:600px){
  #viewSiswa .role-hero-identity{width:calc(100% - 112px)!important;max-width:calc(100% - 112px)!important}
  #viewSiswa #roleHeroMascotSiswa{
   width:98px!important;height:98px!important;min-width:98px!important;max-width:98px!important;
-  top:-7px!important;right:-8px!important;
+  top:-14px!important;right:-14px!important;
  }
 }
 @media(max-width:380px){
  #viewSiswa .role-hero-identity{width:calc(100% - 100px)!important;max-width:calc(100% - 100px)!important}
  #viewSiswa #roleHeroMascotSiswa{
   width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;
-  top:-7px!important;right:-8px!important;
+  top:-13px!important;right:-12px!important;
  }
 }
 @media(prefers-reduced-motion:reduce){
