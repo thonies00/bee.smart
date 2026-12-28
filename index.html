@@ -3945,6 +3945,15 @@ function simpanTargetSiswa(btn) {
 </div>
 </div>
 <div class="h-64 w-full relative"><canvas id="chartGuruOverall"></canvas></div>
+<details class="mt-3 rounded-lg border border-amber-500/30 bg-black/20 p-3 text-xs">
+  <summary class="cursor-pointer font-bold text-amber-300">Diagnostik Grafik Keseluruhan (sementara)</summary>
+  <p class="my-2 text-slate-400">Buka bagian ini setelah submenu Grafik dibuka. Catatan akan tampil otomatis; tidak perlu membuka konsol browser.</p>
+  <div class="flex gap-2 mb-2">
+    <button type="button" onclick="s7CopyGuruOverallDiag_()" class="rounded-md bg-amber-500 px-3 py-1.5 font-bold text-slate-950">Salin catatan</button>
+    <button type="button" onclick="window.S7_GURU_OVERALL_DIAG_LOG=[];document.getElementById('bsGuruOverallDiagOutput').textContent='Catatan dikosongkan.'" class="rounded-md border border-white/20 px-3 py-1.5 font-bold text-slate-200">Kosongkan</button>
+  </div>
+  <pre id="bsGuruOverallDiagOutput" class="max-h-56 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-relaxed text-slate-200">Menunggu proses grafik...</pre>
+</details>
 </div>
 <div class="glass-panel p-5 md:p-6 shadow-lg">
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
@@ -4303,14 +4312,17 @@ function installPresensiAutoSaveHooks() {
   window.addEventListener('online', flushPresensiAutoSave);
 }
 
+
 function s7GuruOverallDiag_(stage, detail) {
   try {
+    window.S7_GURU_OVERALL_DIAG_LOG = window.S7_GURU_OVERALL_DIAG_LOG || [];
     const panel = document.getElementById('panel_guru_grafik');
     const canvas = document.getElementById('chartGuruOverall');
     const rect = canvas ? canvas.getBoundingClientRect() : null;
-    console.info('[BS-GURU-OVERALL-DIAG]', {
+    const item = {
+      n: window.S7_GURU_OVERALL_DIAG_LOG.length + 1,
       stage,
-      at: new Date().toISOString(),
+      at: new Date().toLocaleTimeString('id-ID'),
       detail: detail || null,
       panelExists: !!panel,
       panelHidden: panel ? panel.classList.contains('hidden') : null,
@@ -4318,13 +4330,29 @@ function s7GuruOverallDiag_(stage, detail) {
       canvasExists: !!canvas,
       canvasWidth: rect ? Math.round(rect.width) : null,
       canvasHeight: rect ? Math.round(rect.height) : null,
-      timeframe: typeof guruTfOverall !== 'undefined' ? guruTfOverall : null,
-      loadedKey: typeof guruChartLoadedKey !== 'undefined' ? guruChartLoadedKey : null
-    });
+      timeframe: typeof guruTfOverall !== 'undefined' ? guruTfOverall : null
+    };
+    window.S7_GURU_OVERALL_DIAG_LOG.push(item);
+    if (window.S7_GURU_OVERALL_DIAG_LOG.length > 80) window.S7_GURU_OVERALL_DIAG_LOG.shift();
+    console.info('[BS-GURU-OVERALL-DIAG]', item);
+    const out = document.getElementById('bsGuruOverallDiagOutput');
+    if (out) out.textContent = window.S7_GURU_OVERALL_DIAG_LOG.map(x =>
+      `${x.n}. ${x.at} | ${x.stage} | ${JSON.stringify(x.detail || {})} | panel=${x.panelExists}/${x.panelHidden}/${x.panelWidth}px | canvas=${x.canvasExists}/${x.canvasWidth}x${x.canvasHeight} | tf=${x.timeframe}`
+    ).join('\n');
   } catch (e) {
     console.warn('[BS-GURU-OVERALL-DIAG] diagnostic error', e);
   }
 }
+function s7CopyGuruOverallDiag_() {
+  const log = window.S7_GURU_OVERALL_DIAG_LOG || [];
+  const text = log.map(x => JSON.stringify(x)).join('\n') || 'Tidak ada catatan diagnostik.';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert('Catatan diagnostik berhasil disalin.')).catch(() => prompt('Salin catatan berikut:', text));
+  } else {
+    prompt('Salin catatan berikut:', text);
+  }
+}
+
 
 function loadGuruChartsIfNeeded(force) {
   if (document.getElementById('panel_guru_grafik')?.classList.contains('hidden')) return;
@@ -5345,7 +5373,15 @@ function renderGuruOverallChartWhenReady_(res, attempt = 0) {
   renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706');
   requestAnimationFrame(() => {
     const current = document.getElementById('chartGuruOverall');
-    if (current && current.chartInstance) current.chartInstance.resize();
+    if (current && current.chartInstance) {
+      current.chartInstance.resize();
+      s7GuruOverallDiag_('CHART_INSTANCE_CONFIRMED', {
+        chartType: current.chartInstance.config?.type || null,
+        datasetCount: current.chartInstance.data?.datasets?.length || 0
+      });
+    } else {
+      s7GuruOverallDiag_('CHART_INSTANCE_NOT_FOUND_AFTER_RENDER');
+    }
   });
 }
 function loadOverallChartGuru() {
@@ -6156,10 +6192,15 @@ function s7LoadChartStaleWhileRefresh_(key, renderFn, requestFn) {
   S7_VIEW_CHART_LATEST.set(slot, key);
   const cached = S7_VIEW_CHART_CACHE.get(key);
   if (cached && Date.now() - cached.at < 45000 && S7_VIEW_CHART_LATEST.get(slot) === key) {
+    if (parts[0] === 'guru' && parts[2] === 'overall') s7GuruOverallDiag_('CACHE_HIT', { key, ageMs: Date.now() - cached.at });
     try { renderFn(cached.data); } catch (e) { console.warn('Cache grafik tidak dapat dirender:', e); }
   }
-  if (S7_VIEW_CHART_INFLIGHT.has(key)) return;
+  if (S7_VIEW_CHART_INFLIGHT.has(key)) {
+    if (parts[0] === 'guru' && parts[2] === 'overall') s7GuruOverallDiag_('REQUEST_SKIPPED_ALREADY_INFLIGHT', { key });
+    return;
+  }
   S7_VIEW_CHART_INFLIGHT.add(key);
+  if (parts[0] === 'guru' && parts[2] === 'overall') s7GuruOverallDiag_('REQUEST_DISPATCHED', { key });
   requestFn(data => {
     S7_VIEW_CHART_INFLIGHT.delete(key);
     if (!data || !Array.isArray(data.labels) || !Array.isArray(data.data)) {
