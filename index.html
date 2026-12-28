@@ -5021,6 +5021,7 @@ function switchGuruTab(tabId) {
     const paintCharts=()=>{
       const panel=document.getElementById('panel_guru_grafik');
       if(!panel||panel.classList.contains('hidden')||panel.getBoundingClientRect().width===0)return;
+      const restored = flushGuruOverallPendingRender_();
       loadGuruChartsIfNeeded(true);
       ['chartGuruOverall','chartGuruSpecific'].forEach(id=>{
         const canvas=document.getElementById(id);
@@ -5217,22 +5218,29 @@ function changeChartTimeframeGuru(type, tf, btnId) {
     document.getElementById(btnId).className = 'guru-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition';
   }
 }
+let guruOverallPendingRender_ = null;
+function flushGuruOverallPendingRender_() {
+  if (!guruOverallPendingRender_) return false;
+  const panel = document.getElementById('panel_guru_grafik');
+  const canvas = document.getElementById('chartGuruOverall');
+  if (!panel || !canvas || panel.classList.contains('hidden')) return false;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 80 || rect.height < 80) return false;
+  const pending = guruOverallPendingRender_;
+  guruOverallPendingRender_ = null;
+  renderGuruOverallChartWhenReady_(pending);
+  return true;
+}
 function renderGuruOverallChartWhenReady_(res, attempt = 0) {
   const panel = document.getElementById('panel_guru_grafik');
   const canvas = document.getElementById('chartGuruOverall');
-  if (!panel || !canvas || panel.classList.contains('hidden')) return;
+  if (!panel || !canvas) return;
   const rect = canvas.getBoundingClientRect();
   const width = Math.floor(rect.width || canvas.clientWidth || 0);
   const height = Math.floor(rect.height || canvas.clientHeight || 0);
-  // Chart.js must not initialize while the moved submenu is still settling.
-  if (width < 80 || height < 80) {
-    if (attempt < 45) {
-      requestAnimationFrame(() => renderGuruOverallChartWhenReady_(res, attempt + 1));
-    } else {
-      guruChartsDirty = true;
-      guruChartLoadedKey = '';
-      console.warn('[BeeSmart] Kanvas tren keseluruhan belum siap; grafik akan dicoba lagi saat submenu dibuka.');
-    }
+  // Jangan buang respons pertama. Simpan sampai submenu benar-benar terlihat.
+  if (panel.classList.contains('hidden') || width < 80 || height < 80) {
+    guruOverallPendingRender_ = res;
     return;
   }
   // Tunggu Chart.js selesai dimuat sebelum menginisialisasi grafik.
