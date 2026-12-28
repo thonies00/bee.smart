@@ -8864,6 +8864,67 @@ body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9ff
 #viewSiswa .s7-stats-grid>.s7-streak-card{row-gap:initial!important}
 </style>
 
+
+<style id="beesmart-public-card-system-applied-to-roles-v23">
+/* Halaman Publik menjadi satu-satunya acuan tipografi kartu statistik. */
+#viewPublic .bs-public-stat,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel{
+ display:grid!important;
+ grid-template-rows:minmax(18px,auto) auto 1fr!important;
+ align-content:start!important;justify-items:stretch!important;
+ row-gap:4px!important;
+}
+#viewPublic .bs-public-stat-label,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;min-height:18px!important;height:auto!important;
+ margin:0!important;padding:0!important;
+ font-size:8px!important;line-height:1.25!important;
+ font-weight:900!important;letter-spacing:.12em!important;
+}
+#viewPublic .bs-public-stat strong,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ display:block!important;align-self:start!important;
+ margin:0!important;padding:0!important;
+ font-size:clamp(20px,2.5vw,27px)!important;line-height:1.15!important;
+ font-weight:850!important;letter-spacing:-.04em!important;
+ overflow-wrap:anywhere!important;
+}
+#viewPublic .bs-public-stat small,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p){
+ display:block!important;align-self:start!important;
+ margin:0!important;padding:0!important;
+ font-size:9px!important;line-height:1.35!important;font-weight:500!important;
+}
+@media(max-width:640px){
+ #viewPublic .bs-public-stat-label,
+ :is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+  font-size:7px!important;letter-spacing:.07em!important;
+ }
+}
+
+/* Ikon kartu berada di tengah sumbu vertikal baris label pada seluruh halaman. */
+#viewPublic .bs-public-stat-label :is(.bs-public-stat-icon,svg,i),
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child :is(svg,i,[class*="icon"],[class*="Icon"]){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ align-self:center!important;vertical-align:middle!important;
+ margin:0!important;line-height:1!important;transform:none!important;
+}
+
+/* Kartu streak tetap ada, tetapi seluruh aset maskot/api di dalam kartu dihilangkan. */
+#viewSiswa .s7-stats-grid>.s7-streak-card #boxFlameIcon,
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box,
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-art,
+#viewSiswa .s7-stats-grid>.s7-streak-card img,
+#viewSiswa .s7-stats-grid>.s7-streak-card [class*="mascot"],
+#viewSiswa .s7-stats-grid>.s7-streak-card [class*="Mascot"]{
+ display:none!important;visibility:hidden!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-copy{
+ left:16px!important;right:16px!important;width:auto!important;max-width:none!important;
+}
+</style>
+
 </body>
 </html>
 
