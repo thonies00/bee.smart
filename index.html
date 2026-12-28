@@ -5219,6 +5219,10 @@ function changeChartTimeframeGuru(type, tf, btnId) {
   }
 }
 let guruOverallPendingRender_ = null;
+let guruOverallReadyObserver_ = null;
+let guruOverallReadyMutation_ = null;
+let guruOverallReadyFallback_ = false;
+
 function flushGuruOverallPendingRender_() {
   if (!guruOverallPendingRender_) return false;
   const panel = document.getElementById('panel_guru_grafik');
@@ -5226,10 +5230,50 @@ function flushGuruOverallPendingRender_() {
   if (!panel || !canvas || panel.classList.contains('hidden')) return false;
   const rect = canvas.getBoundingClientRect();
   if (rect.width < 80 || rect.height < 80) return false;
+
   const pending = guruOverallPendingRender_;
   guruOverallPendingRender_ = null;
+  if (guruOverallReadyObserver_) { guruOverallReadyObserver_.disconnect(); guruOverallReadyObserver_ = null; }
+  if (guruOverallReadyMutation_) { guruOverallReadyMutation_.disconnect(); guruOverallReadyMutation_ = null; }
+  guruOverallReadyFallback_ = false;
   renderGuruOverallChartWhenReady_(pending);
   return true;
+}
+
+// Respons server bisa tiba sebelum panel/kanvas siap. Pantau perubahan ukuran
+// dan class panel; jangan menunggu klik D/W/M untuk mencoba render kembali.
+function watchGuruOverallCanvasReady_() {
+  const panel = document.getElementById('panel_guru_grafik');
+  const canvas = document.getElementById('chartGuruOverall');
+  if (!panel || !canvas) return;
+
+  if (typeof ResizeObserver !== 'undefined' && !guruOverallReadyObserver_) {
+    guruOverallReadyObserver_ = new ResizeObserver(() => {
+      if (flushGuruOverallPendingRender_()) return;
+    });
+    guruOverallReadyObserver_.observe(panel);
+    guruOverallReadyObserver_.observe(canvas.parentElement || canvas);
+    guruOverallReadyObserver_.observe(canvas);
+  }
+  if (typeof MutationObserver !== 'undefined' && !guruOverallReadyMutation_) {
+    guruOverallReadyMutation_ = new MutationObserver(() => {
+      if (flushGuruOverallPendingRender_()) return;
+    });
+    guruOverallReadyMutation_.observe(panel, { attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  // Fallback untuk browser tanpa observer atau perubahan layout yang tidak
+  // memicu observer. Retry terbatas; tidak meminta data ulang dari server.
+  if (!guruOverallReadyFallback_) {
+    guruOverallReadyFallback_ = true;
+    let tries = 0;
+    const retry = () => {
+      if (!guruOverallPendingRender_) { guruOverallReadyFallback_ = false; return; }
+      if (flushGuruOverallPendingRender_()) return;
+      if (++tries < 40) setTimeout(retry, 100);
+      else guruOverallReadyFallback_ = false;
+    };
+    setTimeout(retry, 100);
+  }
 }
 function renderGuruOverallChartWhenReady_(res, attempt = 0) {
   const panel = document.getElementById('panel_guru_grafik');
@@ -5241,6 +5285,7 @@ function renderGuruOverallChartWhenReady_(res, attempt = 0) {
   // Jangan buang respons pertama. Simpan sampai submenu benar-benar terlihat.
   if (panel.classList.contains('hidden') || width < 80 || height < 80) {
     guruOverallPendingRender_ = res;
+    watchGuruOverallCanvasReady_();
     return;
   }
   // Tunggu Chart.js selesai dimuat sebelum menginisialisasi grafik.
