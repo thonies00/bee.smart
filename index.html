@@ -8633,162 +8633,74 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 
 
 
-<style id="beesmart-public-parity-final-v5">
-/* Hero identity: kicker and its small supporting line are a vertical group on the left. */
-#viewOrangTua .admin-hero-top,#viewSiswa .admin-hero-top{
- display:flex!important;align-items:flex-start!important;justify-content:space-between!important;
+
+
+
+
+<style id="beesmart-student-cards-parent-dimensions-v7">
+/* Samakan keempat kartu siswa dengan ukuran kartu ringkasan halaman Orang Tua. */
+#viewSiswa .s7-stats-grid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:stretch!important;
  gap:12px!important;
 }
-#viewOrangTua .role-hero-identity,#viewSiswa .role-hero-identity{
- display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
- align-items:flex-start!important;justify-content:flex-start!important;
- min-width:0!important;max-width:calc(100% - 125px)!important;gap:5px!important;
-}
-#viewOrangTua .role-hero-identity .admin-kicker,#viewSiswa .role-hero-identity .admin-kicker{
- display:block!important;max-width:100%!important;white-space:normal!important;
-}
-#viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{
- display:block!important;position:static!important;float:none!important;
- flex:none!important;width:auto!important;max-width:100%!important;min-width:0!important;
- margin:0!important;padding:0!important;
- color:#b9f5d8!important;font-size:10px!important;font-weight:650!important;
- line-height:1.25!important;letter-spacing:0!important;text-transform:none!important;
- text-align:left!important;white-space:nowrap!important;overflow:hidden!important;
- text-overflow:ellipsis!important;
-}
-#viewOrangTua .admin-live,#viewSiswa .admin-live{
- flex:0 0 auto!important;margin:0!important;align-self:flex-start!important;
- white-space:nowrap!important;
-}
-#viewOrangTua .admin-hero-copy>h1,#viewSiswa .admin-hero-copy>h1{margin-top:0!important}
-
-/* Student cards copy Public card dimensions, typography, contrast and equal height. */
-#viewSiswa .s7-stats-grid{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- align-items:stretch!important;gap:12px!important;
-}
 #viewSiswa .s7-stats-grid>.glass-panel{
- display:flex!important;position:relative!important;box-sizing:border-box!important;
- flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;
- width:100%!important;min-width:0!important;height:124px!important;
- min-height:124px!important;max-height:124px!important;
+ box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;
+ height:110px!important;min-height:110px!important;max-height:110px!important;
  margin:0!important;padding:13px 12px!important;
- border:1px solid rgba(15,90,61,.10)!important;border-radius:15px!important;
- background:rgba(255,255,255,.90)!important;
+ border-radius:15px!important;
+ border:1px solid rgba(15,90,61,.10)!important;
+ background:rgba(255,255,255,.88)!important;
  box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
  overflow:hidden!important;
 }
-#viewSiswa .s7-stats-grid>.glass-panel:nth-child(2){background:#e5f8ef!important;border-color:#bcebd4!important}
-#viewSiswa .s7-stats-grid>.glass-panel>span:first-child{
- display:flex!important;align-items:center!important;justify-content:space-between!important;
- gap:8px!important;color:#648276!important;font-size:7px!important;
- line-height:1.25!important;font-weight:900!important;letter-spacing:.07em!important;
- text-transform:uppercase!important;
+#viewSiswa .s7-stats-grid>.glass-panel:nth-child(2){
+ background:#e5f8ef!important;border-color:#bcebd4!important;
 }
-#viewSiswa .s7-stats-grid>.glass-panel>h3{
- display:block!important;width:auto!important;max-width:100%!important;
- margin:10px 0 0!important;padding:0!important;
- color:#123e2d!important;font-size:clamp(20px,2.5vw,27px)!important;
- line-height:1.08!important;font-weight:900!important;letter-spacing:-.04em!important;
- overflow-wrap:anywhere!important;
+/* Label dan angka mengikuti ritme tipografi kartu Orang Tua. */
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card){
+ display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:flex-start!important;gap:5px!important;
 }
-#viewSiswa .s7-stats-grid>.glass-panel>h3 span{font-size:inherit!important;color:#123e2d!important}
-#viewSiswa .s7-stats-grid>.s7-streak-card{
- display:flex!important;flex-direction:row!important;align-items:center!important;
- justify-content:space-between!important;padding:13px 12px!important;
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>span:first-child{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+ margin:0!important;padding:0!important;color:#648276!important;
+ font-size:7px!important;line-height:1.25!important;font-weight:900!important;
+ letter-spacing:.07em!important;white-space:normal!important;overflow:hidden!important;
 }
-#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-copy{
- display:flex!important;position:relative!important;z-index:2!important;
- flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;
- justify-content:center!important;gap:4px!important;width:auto!important;min-width:0!important;
- height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;
-}
-#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
- display:block!important;color:#648276!important;font-size:7px!important;
- line-height:1.25!important;font-weight:900!important;letter-spacing:.07em!important;
- white-space:nowrap!important;margin:0!important;
-}
-#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
- display:block!important;width:auto!important;max-width:100%!important;
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;
  margin:0!important;padding:0!important;color:#123e2d!important;
  font-size:clamp(20px,2.5vw,27px)!important;line-height:1.08!important;
- font-weight:900!important;letter-spacing:-.04em!important;white-space:nowrap!important;
-}
-#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-name{
- display:block!important;color:#648276!important;font-size:8px!important;
- line-height:1.2!important;font-weight:800!important;letter-spacing:.04em!important;
- white-space:nowrap!important;margin:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
-}
-#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
- display:flex!important;position:relative!important;inset:auto!important;z-index:1!important;
- flex:0 0 78px!important;width:78px!important;height:78px!important;
- min-width:78px!important;max-width:78px!important;max-height:78px!important;
- margin:0!important;padding:0!important;overflow:visible!important;
- align-items:center!important;justify-content:center!important;
-}
-#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-art{
- display:block!important;width:100%!important;height:100%!important;
- max-width:100%!important;max-height:100%!important;object-fit:contain!important;
-}
-#viewSiswa .role-page-section-title h2{color:#f0fdf4!important}
-#viewSiswa .role-page-section-title p{color:#c5e7d7!important}
-@media(min-width:641px){
- #viewSiswa .s7-stats-grid>.glass-panel{height:132px!important;min-height:132px!important;max-height:132px!important;padding:17px 18px!important;border-radius:19px!important}
- #viewSiswa .s7-stats-grid>.glass-panel>span:first-child{font-size:8px!important;letter-spacing:.12em!important}
- #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:88px!important;width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important}
-}
-@media(max-width:600px){
- #viewOrangTua .role-hero-identity,#viewSiswa .role-hero-identity{max-width:calc(100% - 112px)!important}
- #viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{font-size:9px!important}
- #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:78px!important;width:78px!important;height:78px!important;min-width:78px!important;max-width:78px!important}
- #viewSiswa .s7-stats-grid>.glass-panel>h3{font-size:clamp(20px,2.5vw,27px)!important}
-}
-</style>
-
-<style id="beesmart-student-match-parent-final-v6">
-/* Student identity uses the same hierarchy and restrained typography as the Parent identity. */
-#viewSiswa .role-hero-identity{
- display:flex!important;flex-direction:column!important;align-items:flex-start!important;
- justify-content:flex-start!important;gap:5px!important;min-width:0!important;
- max-width:calc(100% - 125px)!important;flex:1 1 auto!important;
-}
-#viewSiswa .role-hero-identity>#roleHeroPersonSiswa{
- display:block!important;position:static!important;float:none!important;
- width:auto!important;max-width:100%!important;min-width:0!important;
- margin:0!important;padding:0!important;
- color:#b9f5d8!important;font-family:inherit!important;
- font-size:10px!important;font-weight:650!important;line-height:1.25!important;
- letter-spacing:0!important;text-transform:none!important;text-align:left!important;
+ font-weight:900!important;letter-spacing:-.04em!important;
  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
 }
-#viewSiswa .role-hero-copy{margin-top:0!important}
-#viewSiswa .admin-hero-top{align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
-#viewSiswa .admin-hero-top>.admin-live{flex:0 0 auto!important;margin:0!important;align-self:flex-start!important}
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3 span{
+ color:#123e2d!important;font-size:inherit!important;
+}
 
-/* The level card follows the exact outer box geometry of the three Public-style cards. */
+/* Kartu streak: outer box sama persis; isi dirapikan tanpa mengubah ukuran kotak. */
 #viewSiswa .s7-stats-grid>.s7-streak-card{
- display:flex!important;flex-direction:row!important;position:relative!important;
- box-sizing:border-box!important;align-items:center!important;justify-content:space-between!important;
- width:100%!important;min-width:0!important;
- height:124px!important;min-height:124px!important;max-height:124px!important;
- padding:13px 12px!important;margin:0!important;overflow:hidden!important;
- border:1px solid rgba(15,90,61,.10)!important;border-radius:15px!important;
- background:rgba(255,255,255,.90)!important;
- box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
+ display:flex!important;position:relative!important;flex-direction:row!important;
+ align-items:center!important;justify-content:space-between!important;
+ height:110px!important;min-height:110px!important;max-height:110px!important;
+ padding:13px 12px!important;border-radius:15px!important;
+ box-sizing:border-box!important;overflow:hidden!important;
 }
 #viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-copy{
- display:flex!important;position:static!important;inset:auto!important;float:none!important;
- transform:none!important;flex:1 1 auto!important;flex-direction:column!important;
- align-items:flex-start!important;justify-content:center!important;gap:5px!important;
- width:auto!important;max-width:none!important;min-width:0!important;
- height:auto!important;max-height:none!important;margin:0!important;padding:0!important;
- overflow:visible!important;text-align:left!important;
+ position:static!important;inset:auto!important;transform:none!important;float:none!important;
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;gap:4px!important;
+ width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;text-align:left!important;
 }
-#viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-copy>.s7-streak-level-label{
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
  display:block!important;position:static!important;width:auto!important;height:auto!important;
  margin:0!important;padding:0!important;color:#648276!important;
  font-size:8px!important;line-height:1.2!important;font-weight:900!important;
- letter-spacing:.09em!important;text-transform:uppercase!important;white-space:nowrap!important;
+ letter-spacing:.07em!important;white-space:nowrap!important;
 }
 #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mainline{
  display:block!important;position:static!important;width:auto!important;height:auto!important;
@@ -8810,9 +8722,9 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
  text-overflow:ellipsis!important;
 }
 #viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-mascot-box{
- display:flex!important;position:static!important;inset:auto!important;float:none!important;
- transform:none!important;flex:0 0 82px!important;width:82px!important;height:82px!important;
- min-width:82px!important;max-width:82px!important;min-height:82px!important;max-height:82px!important;
+ display:flex!important;position:static!important;inset:auto!important;transform:none!important;
+ flex:0 0 76px!important;width:76px!important;height:76px!important;
+ min-width:76px!important;max-width:76px!important;min-height:76px!important;max-height:76px!important;
  margin:0!important;padding:0!important;overflow:visible!important;
  align-items:center!important;justify-content:center!important;
 }
@@ -8822,17 +8734,18 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
  margin:0!important;object-fit:contain!important;object-position:center!important;
 }
 @media(min-width:641px){
+ #viewSiswa .s7-stats-grid{gap:12px!important}
+ #viewSiswa .s7-stats-grid>.glass-panel{
+  height:116px!important;min-height:116px!important;max-height:116px!important;
+  padding:15px 16px!important;border-radius:18px!important;
+ }
  #viewSiswa .s7-stats-grid>.s7-streak-card{
-  height:132px!important;min-height:132px!important;max-height:132px!important;
-  padding:17px 18px!important;border-radius:19px!important;
+  height:116px!important;min-height:116px!important;max-height:116px!important;
+  padding:15px 16px!important;border-radius:18px!important;
  }
  #viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-mascot-box{
   flex-basis:88px!important;width:88px!important;height:88px!important;
   min-width:88px!important;max-width:88px!important;
  }
-}
-@media(max-width:600px){
- #viewSiswa .role-hero-identity{max-width:calc(100% - 112px)!important}
- #viewSiswa .role-hero-identity>#roleHeroPersonSiswa{font-size:10px!important}
 }
 </style>
