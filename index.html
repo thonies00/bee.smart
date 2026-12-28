@@ -2342,8 +2342,8 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2 border-b border-white/10 pb-3">
 <h2 class="text-sm font-bold text-white">Tren Keseluruhan Habit<span class="text-[10px] ml-2" id="overallTrendBadge"></span></h2>
 <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg w-fit border border-white/5">
-<button class="chart-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btn_o_H" onclick="changeChartTimeframe('overall', 'HARIAN', 'btn_o_H')">1D</button>
-<button class="chart-btn-o px-4 py-1.5 rounded-md bg-purple-500 text-white font-bold text-[10px] shadow-md transition" id="btn_o_M" onclick="changeChartTimeframe('overall', 'MINGGUAN', 'btn_o_M')">1W</button>
+<button class="chart-btn-o px-4 py-1.5 rounded-md text-[10px] font-bold transition bg-purple-500 text-white shadow-md" id="btn_o_H" onclick="changeChartTimeframe('overall', 'HARIAN', 'btn_o_H')">1D</button>
+<button class="chart-btn-o px-4 py-1.5 rounded-md font-bold text-[10px] transition text-slate-400 hover:bg-white/10" id="btn_o_M" onclick="changeChartTimeframe('overall', 'MINGGUAN', 'btn_o_M')">1W</button>
 <button class="chart-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btn_o_B" onclick="changeChartTimeframe('overall', 'BULANAN', 'btn_o_B')">1M</button>
 </div>
 </div>
@@ -2356,8 +2356,8 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <select class="bg-slate-800 border border-slate-600 text-[10px] font-bold text-white p-2.5 rounded-lg w-full sm:w-56 outline-none cursor-pointer" id="selectHabitForChart" onchange="loadSpecificHabitChart()"></select>
 </div>
 <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg w-fit border border-white/5 self-start sm:self-auto">
-<button class="chart-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btn_s_H" onclick="changeChartTimeframe('specific', 'HARIAN', 'btn_s_H')">1D</button>
-<button class="chart-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition" id="btn_s_M" onclick="changeChartTimeframe('specific', 'MINGGUAN', 'btn_s_M')">1W</button>
+<button class="chart-btn-s px-4 py-1.5 rounded-md text-[10px] font-bold transition bg-cyan-500 text-slate-900 shadow-md" id="btn_s_H" onclick="changeChartTimeframe('specific', 'HARIAN', 'btn_s_H')">1D</button>
+<button class="chart-btn-s px-4 py-1.5 rounded-md font-bold text-[10px] transition text-slate-400 hover:bg-white/10" id="btn_s_M" onclick="changeChartTimeframe('specific', 'MINGGUAN', 'btn_s_M')">1W</button>
 <button class="chart-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btn_s_B" onclick="changeChartTimeframe('specific', 'BULANAN', 'btn_s_B')">1M</button>
 </div>
 </div>
@@ -3022,7 +3022,7 @@ body.theme-light:has(#viewAdmin:not(.hidden)) footer.glass-footer *{color:#355a4
 @media(max-width:390px){#viewAdmin.admin-console.admin-module-open #adminModulePage>.admin-module-heading{flex-direction:column!important;align-items:stretch!important}#viewAdmin.admin-console.admin-module-open .admin-workspace-back{align-self:flex-start!important}}
 </style>
 <script>
-let globalSiswaHistory = [], globalHabitConfig = [], tfOverall = 'MINGGUAN', tfSpecific = 'MINGGUAN', globalSiswaTables = null;
+let globalSiswaHistory = [], globalHabitConfig = [], tfOverall = 'HARIAN', tfSpecific = 'HARIAN', globalSiswaTables = null;
 let S7_SISWA_TABLES_LOADING = false, S7_SISWA_TABLES_READY = false;
 let s7SiswaChartsLoaded = false;
 const S7_STREAK_THRESHOLDS = [0,1,3,6,10,15,21,28,36,45,55,67,81,98,120,180];
@@ -3904,7 +3904,7 @@ function simpanTargetSiswa(btn) {
 </select>
 </div>
 <div class="w-full md:w-auto text-left md:text-right">
-<label for="guruFilterDate" class="block text-[10px] font-extrabold mb-2 uppercase tracking-[.14em]">Filter Tanggal Aktif</label>
+<label for="guruFilterDate" class="block text-[10px] font-extrabold mb-2 uppercase tracking-[.14em]">Filter tanggal aktif</label>
 <input class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full md:w-auto border focus:border-cyan-500 font-bold text-cyan-400" id="guruFilterDate" onchange="fetchGuruDashboardData()" type="date"/>
 </div>
 </div>
@@ -3939,8 +3939,8 @@ function simpanTargetSiswa(btn) {
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
 <div><h2 class="text-sm font-bold text-white">Tren Keseluruhan Habit <span id="lblGChartScope">Kelas</span></h2><div class="mt-1" id="chartGuruOverall_trend"></div></div>
 <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg border border-white/5">
-<button class="guru-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnGuruH_o" onclick="changeChartTimeframeGuru('overall', 'HARIAN', 'btnGuruH_o')">1D</button>
-<button class="guru-btn-o px-4 py-1.5 rounded-md bg-purple-500 text-white font-bold text-[10px] shadow-md transition" id="btnGuruM_o" onclick="changeChartTimeframeGuru('overall', 'MINGGUAN', 'btnGuruM_o')">1W</button>
+<button class="guru-btn-o px-4 py-1.5 rounded-md text-[10px] font-bold transition bg-purple-500 text-white shadow-md" id="btnGuruH_o" onclick="changeChartTimeframeGuru('overall', 'HARIAN', 'btnGuruH_o')">1D</button>
+<button class="guru-btn-o px-4 py-1.5 rounded-md font-bold text-[10px] transition text-slate-400 hover:bg-white/10" id="btnGuruM_o" onclick="changeChartTimeframeGuru('overall', 'MINGGUAN', 'btnGuruM_o')">1W</button>
 <button class="guru-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnGuruB_o" onclick="changeChartTimeframeGuru('overall', 'BULANAN', 'btnGuruB_o')">1M</button>
 </div>
 </div>
@@ -3954,8 +3954,8 @@ function simpanTargetSiswa(btn) {
 <div class="mt-1" id="chartGuruSpecific_trend"></div>
 </div>
 <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg border border-white/5 self-start sm:self-auto">
-<button class="guru-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnGuruH_s" onclick="changeChartTimeframeGuru('specific', 'HARIAN', 'btnGuruH_s')">1D</button>
-<button class="guru-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition" id="btnGuruM_s" onclick="changeChartTimeframeGuru('specific', 'MINGGUAN', 'btnGuruM_s')">1W</button>
+<button class="guru-btn-s px-4 py-1.5 rounded-md text-[10px] font-bold transition bg-cyan-500 text-slate-900 shadow-md" id="btnGuruH_s" onclick="changeChartTimeframeGuru('specific', 'HARIAN', 'btnGuruH_s')">1D</button>
+<button class="guru-btn-s px-4 py-1.5 rounded-md font-bold text-[10px] transition text-slate-400 hover:bg-white/10" id="btnGuruM_s" onclick="changeChartTimeframeGuru('specific', 'MINGGUAN', 'btnGuruM_s')">1W</button>
 <button class="guru-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnGuruB_s" onclick="changeChartTimeframeGuru('specific', 'BULANAN', 'btnGuruB_s')">1M</button>
 </div>
 </div>
@@ -3966,7 +3966,7 @@ function simpanTargetSiswa(btn) {
 <div class="glass-panel p-5 md:p-6 shadow-lg">
 <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
 <h3 class="text-sm font-bold text-white">Tabel Rata-Rata</h3>
-<select class="bg-slate-800 border border-slate-600 text-[10px] text-slate-300 p-2 rounded-lg outline-none cursor-pointer" id="guruSelectTimeframe" onchange="renderGuruAnalitik()"><option value="harian">Harian</option><option value="mingguan">Mingguan</option><option value="bulanan">Bulanan</option></select>
+<select class="bg-slate-800 border border-slate-600 text-[10px] text-slate-300 p-2 rounded-lg outline-none cursor-pointer" id="guruSelectTimeframe" onchange="renderGuruAnalitik()"><option selected value="harian">Harian</option><option value="mingguan">Mingguan</option><option value="bulanan">Bulanan</option></select>
 </div>
 <div class="overflow-x-auto max-h-72 pr-2"><table class="w-full text-left text-xs relative"><thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10"><tr><th class="p-3">Waktu</th><th class="p-3 text-center">Rata Skor</th></tr></thead><tbody class="divide-y divide-white/5" id="tblGuruClassAvg"></tbody></table></div>
 </div>
@@ -4198,7 +4198,7 @@ function simpanTargetSiswa(btn) {
 </div>
 <script onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);})()" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
-let globalGuruSiswaData = [], globalGuruTables = null, guruTfOverall = 'MINGGUAN', guruTfSpecific = 'MINGGUAN';
+let globalGuruSiswaData = [], globalGuruTables = null, guruTfOverall = 'HARIAN', guruTfSpecific = 'HARIAN';
 function getLocalYYYYMMDD(date) {
   let y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   return y + '-' + (m<10?'0'+m:m) + '-' + (d<10?'0'+d:d);
@@ -4303,7 +4303,7 @@ function installPresensiAutoSaveHooks() {
   window.addEventListener('online', flushPresensiAutoSave);
 }
 function loadGuruChartsIfNeeded(force) {
-  if (document.getElementById('panel_guru_analitik').classList.contains('hidden')) return;
+  if (document.getElementById('panel_guru_grafik')?.classList.contains('hidden')) return;
   const key = [guruTfOverall, guruTfSpecific,
     document.getElementById('guruSelectSiswa').value || 'all',
     document.getElementById('selectHabitForChartGuru').value || 'all'].join('|');
@@ -4332,7 +4332,7 @@ function bsLoadAdminClassPeriods(){
     fetchGuruDashboardData();
   }).withFailureHandler(e=>{select.innerHTML='<option value="">Gagal memuat periode</option>';console.warn('[BeeSmart Admin] Periode kelas:',e);}).getMonitoringPeriods();
 }
-function onAdminClassPeriodChanged(){const select=document.getElementById('adminClassPeriodSelect');if(select)select.dataset.selected=select.value;guruChartsDirty=true;fetchGuruDashboardData();if(!document.getElementById('panel_guru_analitik')?.classList.contains('hidden'))setTimeout(()=>loadGuruChartsIfNeeded(true),180);}
+function onAdminClassPeriodChanged(){const select=document.getElementById('adminClassPeriodSelect');if(select)select.dataset.selected=select.value;guruChartsDirty=true;fetchGuruDashboardData();if(!document.getElementById('panel_guru_grafik')?.classList.contains('hidden'))setTimeout(()=>loadGuruChartsIfNeeded(true),180);}
 
 let S7_ADMIN_CLASS_LIST_LOADING = false;
 const S7_ADMIN_MODULE_ORIGINS = {};
@@ -5003,18 +5003,21 @@ function loadWaliKelasView() {
 }
 function switchGuruTab(tabId) {
   if (tabId !== 'presensi') flushPresensiAutoSave();
-  ['rekap', 'analitik', 'presensi', 'sedekah', 'puasa', 'interaksi', 'tema', 'orangtua', 'cetak', 'periode'].forEach(t => {
-    document.getElementById('panel_guru_' + t).classList.toggle('hidden', t !== tabId);
-    let btn = document.getElementById('tab_btn_' + t);
-    if(t === tabId) { btn.className = "btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md"; } 
-    else { btn.className = "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition"; }
+  const panels = ['rekap','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
+  panels.forEach(t => {
+    const panel=document.getElementById('panel_guru_' + t);
+    if(panel)panel.classList.toggle('hidden',t!==tabId);
+    const btn=document.getElementById('tab_btn_' + t);
+    if(btn){
+      if(t===tabId)btn.className="btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md";
+      else btn.className="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition";
+    }
   });
   const activePanel = document.getElementById('panel_guru_' + tabId);
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
-  if(tabId === 'analitik') {
-    renderGuruAnalitik();
+  if(['grafik','rata','rincian'].includes(tabId)) renderGuruAnalitik();
+  if(tabId === 'grafik') {
     guruChartsDirty = true;
-    // Panel perlu selesai ditampilkan sebelum Chart.js membaca ukuran canvas.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       setTimeout(() => {
         loadGuruChartsIfNeeded(true);
@@ -5061,6 +5064,11 @@ function setPuasaStatus(nisn, val) {
 }
 function toggleGuruHabitReason(id) { const el = document.getElementById(id); if (el) el.classList.toggle('hidden'); }
 
+function isGuruAnalyticsVisible_(){
+  return ['panel_guru_grafik','panel_guru_rata','panel_guru_rincian'].some(id=>{
+    const el=document.getElementById(id);return el&&!el.classList.contains('hidden');
+  });
+}
 function fetchGuruDashboardData() {
   const requestSeq = ++guruDashboardRequestSeq;
   const dateVal = document.getElementById('guruFilterDate').value;
@@ -5153,7 +5161,7 @@ function fetchGuruDashboardData() {
       document.getElementById('theadGuruPuasaRekap').innerHTML = '<tr><th class="p-3">Nama Siswa</th></tr>';
       document.getElementById('tblGuruPuasaRekap').innerHTML = '<tr><td class="p-5 text-center text-slate-500">Belum ada jenis puasa yang ditambahkan.</td></tr>';
     }
-    if(!document.getElementById('panel_guru_analitik').classList.contains('hidden')) renderGuruAnalitik();
+    if(isGuruAnalyticsVisible_()) renderGuruAnalitik();
     
     document.getElementById('listValidasiGuru').innerHTML = (res.validasiList||[]).map(v=>`<div class="p-4 bg-black/20 border border-white/5 rounded-xl hover:border-cyan-500/30 transition shadow-inner"><div class="flex justify-between text-cyan-400 mb-2 font-bold"><span>${v.nama}</span><span class="text-[10px] text-slate-400">${v.tgl}</span></div><div class="text-[9px] bg-slate-800 border border-slate-700 inline-block px-2.5 py-1 rounded-md text-white shadow-sm">${v.status}</div><p class="text-white mt-2 italic font-semibold">"${v.pesan}"</p></div>`).join('') || '<div class="text-slate-500 text-center font-bold mt-4">Belum ada validasi dari Orang Tua</div>';
     
@@ -5178,12 +5186,23 @@ function renderGuruAnalitik() {
   (globalGuruTables.classAverages[tf] || []).forEach(row => { htmlClassAvg += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${row.label}</td><td class="p-3 text-center text-cyan-400 font-bold">${row.rataSkor} Pt</td></tr>`; });
   document.getElementById('tblGuruClassAvg').innerHTML = htmlClassAvg || '<tr><td colspan="2" class="p-4 text-center text-slate-500">Data kosong</td></tr>';
   
-  let htmlHabitAvg = '';
-  (globalGuruTables.habitAverages || []).forEach(row => { 
-    let d = row.breakdown.map(b => `<span class="bg-black/40 border border-white/10 px-2 py-1 rounded-md mr-1.5 inline-block mb-1.5 text-[10px] shadow-sm">${b.name}: <b class="text-purple-400">${b.pct}%</b></span>`).join('');
-    htmlHabitAvg += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-200 align-top">${row.label}</td><td class="p-3">${d}</td></tr>`; 
-  });
-  document.getElementById('tblGuruHabitAvg').innerHTML = htmlHabitAvg || '<tr><td colspan="2" class="p-4 text-center text-slate-500">Data kosong</td></tr>';
+  const habitDistribution=document.getElementById('guruHabitDistribution');
+  const habits=Array.isArray(globalGuruTables.habitAverages)?globalGuruTables.habitAverages:[];
+  if(habitDistribution)habitDistribution.innerHTML=habits.length?habits.map(h=>{
+    const opts=Array.isArray(h.breakdown)?h.breakdown:[];
+    const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.respondents??b.count)||0),0);
+    return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb">
+      <div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:800;line-height:1.45">${escapeHtmlGuru(h.label)}</div>
+      ${opts.length?opts.map(o=>{
+        const respondents=Math.max(0,Number(o.respondents??o.count)||0);
+        const pct=sum?respondents/sum*100:Math.max(0,Number(o.pct)||0);
+        return `<div class="bs-public-bar-row">
+          <div class="bs-public-bar-meta"><span>${escapeHtmlGuru(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div>
+          <div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>
+        </div>`;
+      }).join(''):'<div class="text-sm" style="color:#70877d">Belum ada siswa yang mengisi habit ini.</div>'}
+    </section>`;
+  }).join(''):'<div class="text-sm" style="color:#70877d">Data capaian habit belum tersedia.</div>';
 }
 function changeChartTimeframeGuru(type, tf, btnId) {
   guruChartsDirty = true;
@@ -5217,7 +5236,7 @@ function loadSpecificChartGuru() {
     renderStockbitLineChart('chartGuruSpecific', res.labels, res.data, res.isUp ? '#168b68' : '#d97706');
   }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfSpecific, hId, f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin') && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_()));
 }
-function onGuruSiswaSelected() { guruChartsDirty = true; fetchGuruDashboardData(); if (!document.getElementById('panel_guru_analitik').classList.contains('hidden')) setTimeout(() => loadGuruChartsIfNeeded(true), 180); }
+function onGuruSiswaSelected() { guruChartsDirty = true; fetchGuruDashboardData(); if (!document.getElementById('panel_guru_grafik').classList.contains('hidden')) setTimeout(() => loadGuruChartsIfNeeded(true), 180); }
 function submitBatchPresensi() {
   const dt = document.getElementById('guruFilterDate').value;
   document.querySelectorAll('.in-presensi-val').forEach(i => {
@@ -5476,8 +5495,8 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-3">
 <div><h2 class="text-sm font-bold text-white">Tren Keseluruhan Habit</h2><div class="mt-1" id="chartOrtuOverall_trend"></div></div>
 <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg w-fit border border-white/5">
-<button class="ortu-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnOrtuH_o" onclick="changeChartTimeframeOrtu('overall', 'HARIAN', 'btnOrtuH_o')">1D</button>
-<button class="ortu-btn-o px-4 py-1.5 rounded-md bg-purple-500 text-white font-bold text-[10px] shadow-md transition" id="btnOrtuM_o" onclick="changeChartTimeframeOrtu('overall', 'MINGGUAN', 'btnOrtuM_o')">1W</button>
+<button class="ortu-btn-o px-4 py-1.5 rounded-md text-[10px] font-bold transition bg-purple-500 text-white shadow-md" id="btnOrtuH_o" onclick="changeChartTimeframeOrtu('overall', 'HARIAN', 'btnOrtuH_o')">1D</button>
+<button class="ortu-btn-o px-4 py-1.5 rounded-md font-bold text-[10px] transition text-slate-400 hover:bg-white/10" id="btnOrtuM_o" onclick="changeChartTimeframeOrtu('overall', 'MINGGUAN', 'btnOrtuM_o')">1W</button>
 <button class="ortu-btn-o px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnOrtuB_o" onclick="changeChartTimeframeOrtu('overall', 'BULANAN', 'btnOrtuB_o')">1M</button>
 </div>
 </div>
@@ -5491,8 +5510,8 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 <div class="mt-1" id="chartOrtuSpecific_trend"></div>
 </div>
 <div class="flex gap-1 bg-black/20 p-1.5 rounded-lg w-fit border border-white/5 self-start sm:self-auto">
-<button class="ortu-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnOrtuH_s" onclick="changeChartTimeframeOrtu('specific', 'HARIAN', 'btnOrtuH_s')">1D</button>
-<button class="ortu-btn-s px-4 py-1.5 rounded-md bg-cyan-500 text-slate-900 font-bold text-[10px] shadow-md transition" id="btnOrtuM_s" onclick="changeChartTimeframeOrtu('specific', 'MINGGUAN', 'btnOrtuM_s')">1W</button>
+<button class="ortu-btn-s px-4 py-1.5 rounded-md text-[10px] font-bold transition bg-cyan-500 text-slate-900 shadow-md" id="btnOrtuH_s" onclick="changeChartTimeframeOrtu('specific', 'HARIAN', 'btnOrtuH_s')">1D</button>
+<button class="ortu-btn-s px-4 py-1.5 rounded-md font-bold text-[10px] transition text-slate-400 hover:bg-white/10" id="btnOrtuM_s" onclick="changeChartTimeframeOrtu('specific', 'MINGGUAN', 'btnOrtuM_s')">1W</button>
 <button class="ortu-btn-s px-4 py-1.5 rounded-md text-slate-400 text-[10px] font-bold hover:bg-white/10 transition" id="btnOrtuB_s" onclick="changeChartTimeframeOrtu('specific', 'BULANAN', 'btnOrtuB_s')">1M</button>
 </div>
 </div>
@@ -5528,7 +5547,7 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 </div>
 </div>
 <script>
-let ortuTfOverall = 'MINGGUAN', ortuTfSpecific = 'MINGGUAN', globalOrtuData = null;
+let ortuTfOverall = 'HARIAN', ortuTfSpecific = 'HARIAN', globalOrtuData = null;
 let s7OrtuChartsLoaded = false;
 
 function getOrtuNisn() { 
@@ -6010,7 +6029,7 @@ function s7LoadChartStaleWhileRefresh_(key, renderFn, requestFn) {
         window.S7_GURU_CHART_RETRY = true;
         setTimeout(() => {
           window.S7_GURU_CHART_RETRY = false;
-          const panel = document.getElementById('panel_guru_analitik');
+          const panel = document.getElementById('panel_guru_grafik');
           if (panel && !panel.classList.contains('hidden')) loadGuruChartsIfNeeded(true);
         }, 1200);
       }
@@ -8964,16 +8983,46 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    {n:'04',k:'ACTIVITY RECORDS',title:'Rekapitulasi',desc:'Lihat kembali catatan aktivitas ananda.',items:[['rekap','📚','Tabel Rekap 30 Hari','Buka rekap aktivitas selama 30 hari.']]}
   ],panels:{validasi:'panelOrtu_validasi',jurnal:'panelOrtu_jurnal',grafik:'panelOrtu_grafik',rekap:'panelOrtu_rekap'},buttons:{validasi:'btnOrtuTab_validasi',jurnal:'btnOrtuTab_jurnal',grafik:'btnOrtuTab_grafik',rekap:'btnOrtuTab_rekap'},switcher:'switchOrtuTab'},
   viewWaliKelas:{title:'Ruang Wali Kelas',groups:[
-   {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Daftar Status','Lihat kelengkapan habit setiap siswa.'],['analitik','📈','Grafik & Tabel','Analisis tren dan rata-rata capaian kelas.']]},
+   {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Daftar Status','Lihat kelengkapan habit setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Rincian Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
    {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
    {n:'04',k:'FAMILY COMMUNICATION',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti jurnal dan keterlibatan keluarga.',items:[['interaksi','💌','Jurnal & Validasi','Tinjau jurnal dan validasi orang tua.'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua','Pantau aktivitas pendampingan keluarga.']]},
    {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','🖨️','Cetak Laporan','Cetak rapor dan unduh rekap kelas.']]}
-  ],panels:{rekap:'panel_guru_rekap',analitik:'panel_guru_analitik',presensi:'panel_guru_presensi',sedekah:'panel_guru_sedekah',puasa:'panel_guru_puasa',interaksi:'panel_guru_interaksi',orangtua:'panel_guru_orangtua',cetak:'panel_guru_cetak'},buttons:{rekap:'tab_btn_rekap',analitik:'tab_btn_analitik',presensi:'tab_btn_presensi',sedekah:'tab_btn_sedekah',puasa:'tab_btn_puasa',interaksi:'tab_btn_interaksi',orangtua:'tab_btn_orangtua',cetak:'tab_btn_cetak'},switcher:'switchGuruTab'}
+  ],panels:{rekap:'panel_guru_rekap',grafik:'panel_guru_grafik',rata:'panel_guru_rata',rincian:'panel_guru_rincian',presensi:'panel_guru_presensi',sedekah:'panel_guru_sedekah',puasa:'panel_guru_puasa',interaksi:'panel_guru_interaksi',orangtua:'panel_guru_orangtua',cetak:'panel_guru_cetak'},buttons:{rekap:'tab_btn_rekap',grafik:'tab_btn_analitik',rata:'tab_btn_analitik',rincian:'tab_btn_analitik',presensi:'tab_btn_presensi',sedekah:'tab_btn_sedekah',puasa:'tab_btn_puasa',interaksi:'tab_btn_interaksi',orangtua:'tab_btn_orangtua',cetak:'tab_btn_cetak'},switcher:'switchGuruTab'}
  };
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
  function init(id,def){
   const root=document.getElementById(id);if(!root||root.dataset.adminStyleNav==='1')return;
   const stats=root.querySelector('.bs-public-stats');if(!stats)return;root.dataset.adminStyleNav='1';
+  if(id==='viewWaliKelas'){
+   const legacy=document.getElementById('panel_guru_analitik');
+   if(legacy&&!document.getElementById('panel_guru_grafik')){
+    const groups=Array.from(legacy.children);
+    if(groups.length>=2){
+     const graph=document.createElement('div');graph.id='panel_guru_grafik';graph.className='hidden space-y-6 animate-fade-in';
+     graph.appendChild(groups[0]);
+     const avg=document.createElement('div');avg.id='panel_guru_rata';avg.className='hidden space-y-6 animate-fade-in';
+     const detail=document.createElement('div');detail.id='panel_guru_rincian';detail.className='hidden space-y-6 animate-fade-in';
+     const averageCard=groups[1].children[0],detailCard=groups[1].children[1];
+     if(averageCard)avg.appendChild(averageCard);
+     if(detailCard){
+      detail.appendChild(detailCard);
+      const oldTable=detailCard.querySelector('.overflow-x-auto');
+      if(oldTable){
+       const distribution=document.createElement('div');
+       distribution.id='guruHabitDistribution';
+       distribution.className='bs-public-habit-distribution';
+       oldTable.replaceWith(distribution);
+      }
+      const detailHeading=detailCard.querySelector('h3');
+      if(detailHeading)detailHeading.textContent='Rincian Habit';
+     }
+     legacy.insertAdjacentElement('afterend',graph);
+     graph.insertAdjacentElement('afterend',avg);
+     avg.insertAdjacentElement('afterend',detail);
+     legacy.classList.add('hidden');
+    }
+   }
+  }
   Object.values(def.buttons).forEach(x=>{const b=document.getElementById(x);if(b){const nav=b.parentElement;if(nav)nav.classList.add('role-old-tab-nav');}});
   const home=make('div','role-menu-home');home.setAttribute('aria-label','Menu '+def.title);
   def.groups.forEach(g=>{
@@ -8991,7 +9040,9 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    const firstSection=home.querySelector('.role-menu-section');
    if(filter&&firstSection){
     filter.classList.add('bs-wali-overview-filter-home');
-    firstSection.appendChild(filter);
+    const heading=firstSection.querySelector('.admin-section-head');
+    if(heading)heading.insertAdjacentElement('afterend',filter);
+    else firstSection.insertBefore(filter,firstSection.firstChild);
    }
   }
   const host=stats.parentElement;const workspace=make('section','admin-workspace-page role-workspace-page');workspace.style.display='none';
@@ -9174,6 +9225,72 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  #viewWaliKelas .bs-wali-overview-filter-home{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;margin-top:20px!important;padding:15px!important}
  #viewWaliKelas table{font-size:11px!important}
  #viewWaliKelas table thead th,#viewWaliKelas table tbody td{padding:10px 9px!important}
+}
+</style>
+
+
+<style id="beesmart-walikelas-navigation-analytics-v7">
+/* Keep the proven v6 table system intact. Wali Kelas filter now sits between heading and module cards. */
+#viewWaliKelas .role-menu-section:first-child>.bs-wali-overview-filter-home{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:16px!important;margin:20px 0 22px!important;padding:18px!important;
+ background:linear-gradient(145deg,#f5fcf7 0%,#eaf7ef 100%)!important;
+ border:1px solid #d5eadc!important;border-radius:20px!important;
+ box-shadow:0 8px 24px rgba(18,75,47,.055)!important;color:#173d2c!important
+}
+#viewWaliKelas .bs-wali-overview-filter-home label{
+ text-transform:none!important;letter-spacing:.025em!important;font-size:12px!important;
+ line-height:1.45!important;color:#365f4b!important;font-weight:800!important
+}
+#viewWaliKelas .bs-wali-overview-filter-home label:first-letter{text-transform:uppercase}
+#viewWaliKelas .bs-wali-overview-filter-home select,
+#viewWaliKelas .bs-wali-overview-filter-home input{font-size:14px!important}
+#viewWaliKelas .role-menu-section:first-child .role-menu-cards{margin-top:0!important}
+#viewWaliKelas #panel_guru_grafik,
+#viewWaliKelas #panel_guru_rata,
+#viewWaliKelas #panel_guru_rincian{min-width:0!important}
+#viewWaliKelas #panel_guru_rincian .bs-public-bar-row{margin:7px 0 10px!important}
+#viewWaliKelas #panel_guru_rincian .bs-public-bar-meta{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;
+ gap:12px!important;color:#456957!important;font-size:12px!important
+}
+#viewWaliKelas #panel_guru_rincian .bs-public-bar-meta strong{color:#16734d!important}
+#viewWaliKelas #panel_guru_rincian .bs-public-bar-track{
+ height:9px!important;overflow:hidden!important;border-radius:999px!important;
+ background:#e4f1e8!important
+}
+#viewWaliKelas #panel_guru_rincian .bs-public-bar-fill{
+ display:block!important;height:100%!important;border-radius:999px!important;
+ background:linear-gradient(90deg,#48c99f,#16865d)!important
+}
+@media(max-width:767px){
+ #viewWaliKelas .role-menu-section:first-child>.bs-wali-overview-filter-home{
+  grid-template-columns:minmax(0,1fr)!important;gap:13px!important;margin:17px 0 19px!important;padding:15px!important
+ }
+}
+</style>
+
+
+<style id="beesmart-walikelas-public-habit-distribution-v7">
+#viewWaliKelas #guruHabitDistribution{display:block!important;width:100%!important}
+#viewWaliKelas #guruHabitDistribution>section{padding:0 0 14px!important;margin:0 0 14px!important;border-bottom:1px solid #e8f1eb!important}
+#viewWaliKelas #guruHabitDistribution>section:last-child{border-bottom:0!important;margin-bottom:0!important}
+#viewWaliKelas #guruHabitDistribution>section>div:first-child{
+ margin-bottom:9px!important;color:#183e2e!important;font-size:13px!important;font-weight:800!important;line-height:1.45!important
+}
+#viewWaliKelas #guruHabitDistribution .bs-public-bar-row{display:block!important;margin:7px 0 10px!important}
+#viewWaliKelas #guruHabitDistribution .bs-public-bar-meta{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;
+ gap:12px!important;color:#456957!important;font-size:12px!important;line-height:1.4!important
+}
+#viewWaliKelas #guruHabitDistribution .bs-public-bar-meta strong{color:#16734d!important}
+#viewWaliKelas #guruHabitDistribution .bs-public-bar-track{
+ display:block!important;height:9px!important;margin-top:5px!important;overflow:hidden!important;
+ border-radius:999px!important;background:#e4f1e8!important
+}
+#viewWaliKelas #guruHabitDistribution .bs-public-bar-fill{
+ display:block!important;height:100%!important;border-radius:999px!important;
+ background:linear-gradient(90deg,#48c99f,#16865d)!important
 }
 </style>
 
