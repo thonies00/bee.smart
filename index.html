@@ -1582,7 +1582,14 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <div class="bs-public-chart-box bs-public-chart-box-v12" id="pubOverallChartWrap"><canvas id="chartPubOverall"></canvas></div>
 </article>
 <article class="bs-public-panel bs-public-chart-card" data-public-chart="specific">
-<div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div></div>
+<div class="bs-public-panel-head"><div class="bs-public-chart-heading-choice">
+<div class="bs-public-chart-mode-inline bs-public-chart-mode-inline-specific">
+<select aria-label="Pilih tampilan grafik" class="bs-public-select" id="pubChartModeSpecific" onchange="setPublicChartMode(this.value)">
+<option value="overall">Tren Keseluruhan Habit</option>
+<option selected="" value="specific">Tren Spesifik Habit</option>
+</select><span aria-hidden="true" class="bs-public-chart-mode-chevron">⌄</span>
+</div>
+<div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div></div>
 <select aria-label="Pilih habit" class="bs-public-select bs-public-habit-select" id="selectHabitForChartPub" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
 <div class="bs-public-chart-toolbar"><div aria-live="polite" class="bs-public-chart-delta" id="pubSpecificDelta"></div><div aria-label="Rentang grafik spesifik" class="bs-public-controls">
 <button class="pub-btn-chart active" id="btnPubSH" onclick="changeChartTimeframePub('specific','HARIAN','btnPubSH')" type="button">1D</button>
@@ -6665,8 +6672,10 @@ function renderPublicTables(){
 
 function setPublicChartMode(mode){
  pubChartMode=mode==='specific'?'specific':'overall';
- const selector=document.getElementById('pubChartMode');
- if(selector && selector.value!==pubChartMode) selector.value=pubChartMode;
+ ['pubChartMode','pubChartModeSpecific'].forEach(id=>{
+   const selector=document.getElementById(id);
+   if(selector && selector.value!==pubChartMode) selector.value=pubChartMode;
+ });
  document.querySelectorAll('#viewPublic .bs-public-chart-card[data-public-chart]').forEach(card=>{
    card.classList.toggle('is-mobile-active',card.dataset.publicChart===pubChartMode);
  });
@@ -9535,5 +9544,79 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 @media(max-width:640px){
   #viewOrangTua #panelOrtu_validasi #ortuChildSelector,
   #viewOrangTua #panelOrtu_validasi #ortuFilterDate{max-width:100%;min-height:38px}
+}
+</style>
+
+
+<style id="beesmart-public-chart-mode-sync-v4">
+/* Pemilih mode tersedia pada kedua kartu agar tetap bisa berpindah saat mode spesifik aktif. */
+#viewPublic .bs-public-chart-mode-inline{
+  display:inline-flex!important;
+  position:relative!important;
+  align-items:center!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  margin:0 0 8px!important;
+  padding:2px 30px 2px 10px!important;
+  border:1px solid #cfe6d9!important;
+  border-radius:11px!important;
+  background:#f0faf4!important;
+  box-shadow:0 2px 7px rgba(15,75,50,.06)!important;
+  vertical-align:middle!important;
+}
+#viewPublic .bs-public-chart-mode-inline .bs-public-select{
+  display:block!important;
+  width:auto!important;
+  max-width:min(255px,68vw)!important;
+  min-width:0!important;
+  min-height:34px!important;
+  padding:3px 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#174331!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  letter-spacing:-.02em!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  overflow:hidden!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  outline:none!important;
+}
+#viewPublic .bs-public-chart-mode-inline .bs-public-chart-mode-chevron{
+  right:9px!important;
+  top:50%!important;
+  transform:translateY(-52%)!important;
+  color:#087c56!important;
+  font-size:17px!important;
+  line-height:1!important;
+}
+#viewPublic .bs-public-chart-heading-choice h3{display:none!important}
+#viewPublic #selectHabitForChartPub{
+  display:block!important;
+  width:min(260px,100%)!important;
+  max-width:100%!important;
+  min-height:40px!important;
+  margin:8px 0 10px!important;
+  padding:8px 34px 8px 12px!important;
+  border:1px solid #cfe6d9!important;
+  border-radius:12px!important;
+  background:#f7fcf9!important;
+  color:#214b39!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  line-height:1.3!important;
+  box-shadow:0 2px 7px rgba(15,75,50,.05)!important;
+}
+@media(max-width:767px){
+ #viewPublic .bs-public-chart-mode-inline{width:fit-content!important;margin-bottom:7px!important}
+ #viewPublic .bs-public-chart-mode-inline .bs-public-select{max-width:min(245px,66vw)!important;font-size:13px!important;min-height:31px!important}
+ #viewPublic #selectHabitForChartPub{width:min(245px,100%)!important;min-height:38px!important;font-size:12px!important}
 }
 </style>
