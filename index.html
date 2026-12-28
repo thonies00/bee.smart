@@ -8740,116 +8740,114 @@ body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9ff
 </style>
 <!-- BEESMART_ROLE_GROUPED_NAV_V1 -->
 <style id="beesmart-role-grouped-nav-css">
-.role-menu-home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0 24px}
-.role-menu-group{min-width:0;padding:16px;border:1px solid rgba(15,90,61,.12);border-radius:19px;background:rgba(255,255,255,.78);box-shadow:0 8px 24px rgba(15,65,45,.035)}
-.role-menu-group-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.role-menu-group-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:#d4f5e2;color:#08764f;font-size:20px}
-.role-menu-group h3{margin:0;color:#123d2d;font-size:14px;line-height:1.3;font-weight:850}
-.role-menu-group p{margin:3px 0 0;color:#648071;font-size:10px;line-height:1.5}
-.role-menu-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.role-menu-item{display:flex;align-items:center;gap:9px;min-width:0;min-height:48px;padding:10px;border:1px solid #e0eee5;border-radius:13px;background:#fff;color:#214a36;text-align:left;font-size:11px;font-weight:800;line-height:1.35;transition:transform .18s,box-shadow .18s,border-color .18s}
-.role-menu-item:hover{transform:translateY(-2px);border-color:#91d3ae;box-shadow:0 7px 16px rgba(15,90,61,.09)}
-.role-menu-item-icon{font-size:17px;flex:0 0 auto}
-.role-workspace-head{display:flex;align-items:center;gap:12px;margin:16px 0;padding:12px 14px;border:1px solid rgba(15,90,61,.12);border-radius:16px;background:rgba(255,255,255,.88)}
-.role-workspace-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;border:1px solid #cce8d7;border-radius:12px;background:#eaf8f0;color:#08764f;font-size:12px;font-weight:850;white-space:nowrap}
-.role-workspace-title{margin:0;color:#123d2d;font-size:clamp(16px,2vw,21px);font-weight:900;line-height:1.25}
-.role-workspace-subtitle{margin:3px 0 0;color:#668273;font-size:10px;line-height:1.45}
+/* Role navigation now reuses the exact Admin visual language. */
+.role-menu-home{display:block;margin:18px 0 26px}
+.role-menu-section{margin:0 0 25px}
+.role-menu-section .admin-section-head{margin:0 0 12px}
+.role-menu-section .admin-section-head h2{margin:0;color:#173d2c;font-size:clamp(17px,2vw,22px);font-weight:900;line-height:1.2}
+.role-menu-section .admin-section-head p{margin:5px 0 0;color:#6b8276;font-size:11px;line-height:1.55}
+.role-menu-section .admin-section-kicker{color:#159568;font-size:9px;font-weight:900;letter-spacing:.17em}
+.role-menu-section .admin-section-index{color:#63cda8;font-size:30px;font-weight:900}
+.role-menu-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.role-menu-card{appearance:none;width:100%;min-width:0;text-align:left;cursor:pointer;border:1px solid rgba(15,90,61,.10);font:inherit}
+.role-menu-card .admin-module-icon{flex:0 0 36px}
+.role-menu-card .admin-module-state{margin-top:auto}
+.role-menu-card:focus-visible{outline:3px solid #159568;outline-offset:3px}
+.role-workspace-page{width:100%;min-height:calc(100vh - 190px);margin:16px 0 26px;padding:clamp(16px,3vw,30px);border:1px solid #d9eee2;border-radius:26px;background:#fff;box-shadow:0 16px 42px rgba(15,65,45,.07);color:#183b2c}
+.role-workspace-top{display:flex;align-items:flex-start;gap:14px;margin:0 0 20px;padding:0 0 16px;border-bottom:1px solid #e5f0e9}
+.role-workspace-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:9px 13px;border:1px solid #cce8d7;border-radius:12px;background:#eaf8f0;color:#08764f;font-size:11px;font-weight:850;white-space:nowrap;cursor:pointer}
+.role-workspace-kicker{margin:0 0 5px;color:#159568;font-size:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.role-workspace-title{margin:0;color:#173d2c;font-size:clamp(18px,2vw,23px);font-weight:900;line-height:1.25}
+.role-workspace-subtitle{margin:4px 0 0;color:#71877b;font-size:10px;line-height:1.55}
 .role-old-tab-nav{display:none!important}
 .role-module-open .role-page-hero,.role-module-open .role-page-section-title,.role-module-open .bs-public-stats,.role-module-open .role-menu-home,.role-module-open .role-dashboard-only,.role-module-open #txtMissedAlertOrtu,.role-module-open #txtPuasaAlertOrtu{display:none!important}
-.role-module-open .role-workspace-head{display:flex}
-.role-module-open #panelSiswa_habit,.role-module-open #panelSiswa_grafik,.role-module-open #panelSiswa_rekap,.role-module-open #panelSiswa_pencapaian,
-.role-module-open #panelOrtu_validasi,.role-module-open #panelOrtu_jurnal,.role-module-open #panelOrtu_grafik,.role-module-open #panelOrtu_rekap,
-.role-module-open #panel_guru_rekap,.role-module-open #panel_guru_analitik,.role-module-open #panel_guru_presensi,.role-module-open #panel_guru_sedekah,.role-module-open #panel_guru_puasa,.role-module-open #panel_guru_interaksi,.role-module-open #panel_guru_orangtua,.role-module-open #panel_guru_cetak{display:block}
-.role-module-open #panelSiswa_habit.hidden,.role-module-open #panelSiswa_grafik.hidden,.role-module-open #panelSiswa_rekap.hidden,.role-module-open #panelSiswa_pencapaian.hidden,
-.role-module-open #panelOrtu_validasi.hidden,.role-module-open #panelOrtu_jurnal.hidden,.role-module-open #panelOrtu_grafik.hidden,.role-module-open #panelOrtu_rekap.hidden,
-.role-module-open #panel_guru_rekap.hidden,.role-module-open #panel_guru_analitik.hidden,.role-module-open #panel_guru_presensi.hidden,.role-module-open #panel_guru_sedekah.hidden,.role-module-open #panel_guru_puasa.hidden,.role-module-open #panel_guru_interaksi.hidden,.role-module-open #panel_guru_orangtua.hidden,.role-module-open #panel_guru_cetak.hidden{display:none!important}
-.role-module-open .role-workspace-head{display:flex!important}
-.role-module-open .space-y-6:has(>.role-workspace-head){gap:0}
-@media(max-width:640px){.role-menu-home{grid-template-columns:1fr;gap:10px;margin:14px 0 20px}.role-menu-group{padding:13px;border-radius:16px}.role-menu-items{grid-template-columns:1fr 1fr}.role-menu-item{min-height:46px;padding:9px;font-size:10px}.role-workspace-head{gap:9px;padding:10px}.role-workspace-back{min-height:38px;padding:8px 10px;font-size:11px}.role-workspace-title{font-size:16px}}
-@media(max-width:360px){.role-menu-items{grid-template-columns:1fr}}
-body:not(.theme-light) .role-menu-group,body:not(.theme-light) .role-workspace-head{background:rgba(9,35,26,.92);border-color:rgba(110,231,183,.2)}
-body:not(.theme-light) .role-menu-group h3,body:not(.theme-light) .role-workspace-title{color:#e2f5e9}
-body:not(.theme-light) .role-menu-group p,body:not(.theme-light) .role-workspace-subtitle{color:#a8c9b7}
-body:not(.theme-light) .role-menu-item{background:#123b2b;border-color:rgba(110,231,183,.2);color:#e2f5e9}
-body:not(.theme-light) .role-workspace-back{background:#164b35;border-color:#27734f;color:#d9fbe7}
+.role-module-open .role-workspace-page{display:block!important}
+.role-module-open .role-workspace-page .role-workspace-top{display:flex}
+.role-module-open .space-y-6:has(>.role-workspace-page){gap:0}
+@media(max-width:640px){
+ .role-menu-home{margin:14px 0 20px}
+ .role-menu-section{margin-bottom:20px}
+ .role-menu-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .role-menu-card.admin-module-card{min-height:150px;padding:12px;border-radius:15px;gap:10px}
+ .role-menu-card .admin-module-icon{width:34px;height:34px;font-size:18px}
+ .role-menu-card h3{font-size:11px}
+ .role-menu-card p{font-size:8px;line-height:1.5}
+ .role-menu-card .admin-module-state{font-size:6px}
+ .role-workspace-page{min-height:calc(100vh - 170px);padding:15px;border-radius:19px}
+ .role-workspace-top{gap:9px;flex-direction:column;margin-bottom:15px;padding-bottom:13px}
+ .role-workspace-back{min-height:36px;padding:8px 11px;font-size:10px}
+ .role-workspace-title{font-size:17px}
+}
+@media(max-width:360px){.role-menu-cards{grid-template-columns:1fr}.role-menu-card.admin-module-card{min-height:unset}}
+body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 </style>
 
 <script id="beesmart-role-grouped-nav-script">
 (function(){
- const roleDefs={
-  viewSiswa:{title:'Menu Siswa',groups:[
-   {icon:'📝',title:'Aktivitas Harian',desc:'Isi dan kelola kebiasaan baik.',items:[['habit','📝','Isi Habit & Jurnal']]},
-   {icon:'📊',title:'Perkembangan',desc:'Pantau kemajuan dan konsistensi.',items:[['grafik','📈','Grafik Kinerja']]},
-   {icon:'📚',title:'Rekap Aktivitas',desc:'Lihat kembali catatan pribadi.',items:[['rekap','📂','Lihat Rekapku']]},
-   {icon:'🏅',title:'Apresiasi',desc:'Lihat penghargaan yang diperoleh.',items:[['pencapaian','🏅','Pencapaian']]}
+ const defs={
+  viewSiswa:{title:'Ruang Siswa',groups:[
+   {n:'02',k:'DAILY ACTIVITIES',title:'Aktivitas Harian',desc:'Isi dan kelola kebiasaan baik serta refleksi harian.',items:[['habit','📝','Isi Habit & Jurnal','Catat kebiasaan baik dan refleksi harianmu.']]},
+   {n:'03',k:'PROGRESS & INSIGHT',title:'Perkembangan',desc:'Pantau kemajuan dan konsistensi pembiasaan.',items:[['grafik','📈','Grafik Kinerja','Lihat tren dan perkembangan capaian habit.']]},
+   {n:'04',k:'PERSONAL RECORDS',title:'Rekap Aktivitas',desc:'Tinjau kembali catatan dan hasil aktivitas.',items:[['rekap','📚','Lihat Rekapku','Buka rekap aktivitas dan catatan pribadi.']]},
+   {n:'05',k:'ACHIEVEMENTS',title:'Apresiasi',desc:'Lihat penghargaan dan pencapaian yang diperoleh.',items:[['pencapaian','🏅','Pencapaian','Lihat perjalanan dan koleksi lencana.']]}
   ],panels:{habit:'panelSiswa_habit',grafik:'panelSiswa_grafik',rekap:'panelSiswa_rekap',pencapaian:'panelSiswa_pencapaian'},buttons:{habit:'btnSiswaTab_habit',grafik:'btnSiswaTab_grafik',rekap:'btnSiswaTab_rekap',pencapaian:'btnSiswaTab_pencapaian'},switcher:'switchSiswaTab'},
-  viewOrangTua:{title:'Menu Orang Tua',groups:[
-   {icon:'🤝',title:'Pendampingan',desc:'Tinjau dan validasi laporan ananda.',items:[['validasi','✍️','Validasi Laporan'],['jurnal','📖','Jurnal & Bantuan']]},
-   {icon:'📊',title:'Perkembangan Ananda',desc:'Pantau capaian dan konsistensi.',items:[['grafik','📈','Grafik Kinerja']]},
-   {icon:'📚',title:'Rekapitulasi',desc:'Lihat catatan aktivitas ananda.',items:[['rekap','📂','Tabel Rekap 30 Hari']]}
+  viewOrangTua:{title:'Ruang Orang Tua',groups:[
+   {n:'02',k:'FAMILY SUPPORT',title:'Pendampingan Ananda',desc:'Tinjau laporan dan dampingi pembiasaan ananda.',items:[['validasi','✍️','Validasi Laporan','Tinjau dan kirim validasi pendampingan.'],['jurnal','📖','Jurnal & Bantuan','Lihat jurnal serta catatan bantuan yang dibutuhkan.']]},
+   {n:'03',k:'CHILD DEVELOPMENT',title:'Perkembangan Ananda',desc:'Pantau capaian dan konsistensi ananda.',items:[['grafik','📈','Grafik Kinerja','Lihat tren perkembangan habit ananda.']]},
+   {n:'04',k:'ACTIVITY RECORDS',title:'Rekapitulasi',desc:'Lihat kembali catatan aktivitas ananda.',items:[['rekap','📚','Tabel Rekap 30 Hari','Buka rekap aktivitas selama 30 hari.']]}
   ],panels:{validasi:'panelOrtu_validasi',jurnal:'panelOrtu_jurnal',grafik:'panelOrtu_grafik',rekap:'panelOrtu_rekap'},buttons:{validasi:'btnOrtuTab_validasi',jurnal:'btnOrtuTab_jurnal',grafik:'btnOrtuTab_grafik',rekap:'btnOrtuTab_rekap'},switcher:'switchOrtuTab'},
-  viewWaliKelas:{title:'Menu Wali Kelas',groups:[
-   {icon:'🔎',title:'Pemantauan Kelas',desc:'Pantau status dan analisis perkembangan.',items:[['rekap','📋','Daftar Status'],['analitik','📈','Grafik & Tabel']]},
-   {icon:'🌱',title:'Pembinaan Siswa',desc:'Kelola pendampingan kebiasaan baik.',items:[['presensi','📝','Input Presensi'],['sedekah','🤲','Sedekah'],['puasa','🌙','Puasa']]},
-   {icon:'💬',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti laporan keluarga.',items:[['interaksi','💌','Jurnal & Validasi'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua']]},
-   {icon:'📄',title:'Pelaporan',desc:'Siapkan dan unduh laporan kelas.',items:[['cetak','🖨️','Cetak Laporan']]}
+  viewWaliKelas:{title:'Ruang Wali Kelas',groups:[
+   {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Daftar Status','Lihat kelengkapan habit setiap siswa.'],['analitik','📈','Grafik & Tabel','Analisis tren dan rata-rata capaian kelas.']]},
+   {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
+   {n:'04',k:'FAMILY COMMUNICATION',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti jurnal dan keterlibatan keluarga.',items:[['interaksi','💌','Jurnal & Validasi','Tinjau jurnal dan validasi orang tua.'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua','Pantau aktivitas pendampingan keluarga.']]},
+   {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','🖨️','Cetak Laporan','Cetak rapor dan unduh rekap kelas.']]}
   ],panels:{rekap:'panel_guru_rekap',analitik:'panel_guru_analitik',presensi:'panel_guru_presensi',sedekah:'panel_guru_sedekah',puasa:'panel_guru_puasa',interaksi:'panel_guru_interaksi',orangtua:'panel_guru_orangtua',cetak:'panel_guru_cetak'},buttons:{rekap:'tab_btn_rekap',analitik:'tab_btn_analitik',presensi:'tab_btn_presensi',sedekah:'tab_btn_sedekah',puasa:'tab_btn_puasa',interaksi:'tab_btn_interaksi',orangtua:'tab_btn_orangtua',cetak:'tab_btn_cetak'},switcher:'switchGuruTab'}
  };
- function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
- function initRole(id,def){
-  const root=document.getElementById(id);if(!root||root.dataset.groupedNavReady==='1')return;
-  const stats=root.querySelector('.bs-public-stats');if(!stats)return;
-  root.dataset.groupedNavReady='1';
-  const host=stats.parentElement;
-  const oldButtons=Object.values(def.buttons).map(x=>document.getElementById(x)).filter(Boolean);
-  oldButtons.forEach(b=>{const nav=b.parentElement;if(nav&&!nav.classList.contains('role-old-tab-nav'))nav.classList.add('role-old-tab-nav');});
-  const home=make('section','role-menu-home');home.setAttribute('aria-label','Kelompok menu '+def.title);
-  def.groups.forEach(group=>{
-   const card=make('article','role-menu-group');const head=make('div','role-menu-group-head');head.append(make('div','role-menu-group-icon',group.icon));
-   const copy=make('div');copy.append(make('h3','',group.title),make('p','',group.desc));head.append(copy);card.append(head);
-   const items=make('div','role-menu-items');group.items.forEach(([key,icon,label])=>{
-    const b=make('button','role-menu-item');b.type='button';b.append(make('span','role-menu-item-icon',icon),make('span','',label));b.addEventListener('click',()=>openModule(id,def,key));items.append(b);
-   });card.append(items);home.append(card);
+ const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+ function init(id,def){
+  const root=document.getElementById(id);if(!root||root.dataset.adminStyleNav==='1')return;
+  const stats=root.querySelector('.bs-public-stats');if(!stats)return;root.dataset.adminStyleNav='1';
+  Object.values(def.buttons).forEach(x=>{const b=document.getElementById(x);if(b){const nav=b.parentElement;if(nav)nav.classList.add('role-old-tab-nav');}});
+  const home=make('div','role-menu-home');home.setAttribute('aria-label','Menu '+def.title);
+  def.groups.forEach(g=>{
+   const section=make('section','role-menu-section');
+   const heading=make('div','admin-section-head');const copy=make('div');copy.append(make('div','admin-section-kicker',g.n+' / '+g.k),make('h2','',g.title),make('p','',g.desc));heading.append(copy,make('span','admin-section-index',g.n));section.append(heading);
+   const grid=make('div','admin-management-grid role-menu-cards');
+   g.items.forEach(([key,icon,label,desc])=>{const b=make('button','admin-module-card role-menu-card');b.type='button';b.append(make('span','admin-module-icon',icon),make('h3','',label),make('p','',desc),make('span','admin-module-state','BUKA MODUL  →'));b.addEventListener('click',()=>open(id,def,key));grid.append(b);});
+   section.append(grid);home.append(section);
   });
   stats.insertAdjacentElement('afterend',home);
-  const workspace=make('div','role-workspace-head');workspace.style.display='none';
-  const back=make('button','role-workspace-back','← Menu Utama');back.type='button';back.addEventListener('click',()=>closeModule(id,def));
-  const titleWrap=make('div');titleWrap.append(make('h2','role-workspace-title',''),make('p','role-workspace-subtitle','Halaman kerja'));workspace.append(back,titleWrap);
-  home.insertAdjacentElement('afterend',workspace);
-  // Simpan referensi untuk pengendali navigasi.
-  root._bsRoleNavigation={def,home,workspace,title:titleWrap.querySelector('h2'),subtitle:titleWrap.querySelector('p'),host};
-  // Tab lama tidak lagi menjadi navigasi horizontal; modul tetap memakai tombol dan panel aslinya.
-  if(id==='viewWaliKelas'){
-   ['tema','periode'].forEach(k=>{const b=document.getElementById('tab_btn_'+k);if(b){b.classList.add('hidden');}});
-   ['panel_guru_tema','panel_guru_periode'].forEach(pid=>{const panel=document.getElementById(pid);if(panel)panel.classList.add('hidden');});
-  }
-  Object.values(def.panels).forEach(pid=>document.getElementById(pid)?.classList.add('hidden'));
+  const host=stats.parentElement;const workspace=make('section','admin-workspace-page role-workspace-page');workspace.style.display='none';
+  const top=make('div','role-workspace-top');const back=make('button','role-workspace-back','← Menu Utama');back.type='button';back.addEventListener('click',()=>close(id,def));
+  const titleBox=make('div');titleBox.append(make('div','role-workspace-kicker',def.title.toUpperCase()),make('h2','role-workspace-title',''),make('p','role-workspace-subtitle',''));top.append(back,titleBox);workspace.append(top);
+  // Place workspace before original panels; panels are moved into this single workspace on demand.
+  const mount=make('div','role-workspace-mount');workspace.append(mount);home.insertAdjacentElement('afterend',workspace);
+  root._bsRoleNav={def,home,workspace,mount,title:titleBox.querySelector('h2'),subtitle:titleBox.querySelector('p'),panels:{}};
+  Object.entries(def.panels).forEach(([key,pid])=>{const p=document.getElementById(pid);if(p){root._bsRoleNav.panels[key]={panel:p,parent:p.parentNode,next:p.nextSibling};p.classList.add('hidden');}});
+  // Remove only Wali Kelas controls already owned by Admin; their panels remain untouched.
+  if(id==='viewWaliKelas'){['tab_btn_tema','tab_btn_periode'].forEach(x=>document.getElementById(x)?.classList.add('hidden'));}
  }
- function openModule(id,def,key,fromPop){
-  const root=document.getElementById(id),nav=root&&root._bsRoleNavigation;if(!nav||!def.panels[key])return;
-  // Jalankan handler asli agar proses pemuatan grafik dan penyimpanan otomatis tetap berjalan.
-  if(id==='viewWaliKelas'&&(key==='tema'||key==='periode'))return;
+ function open(id,def,key,fromPop=false){
+  const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n||!n.panels[key])return;
   const fn=window[def.switcher];if(typeof fn==='function')fn(key);
-  root.classList.add('role-module-open');nav.home.style.display='none';nav.workspace.style.display='flex';
-  nav.title.textContent=(Object.values(def.groups).flatMap(g=>g.items).find(x=>x[0]===key)||[key,'',key])[2];
-  nav.subtitle.textContent='Halaman '+nav.title.textContent;
-  Object.entries(def.panels).forEach(([k,pid])=>{const panel=document.getElementById(pid);if(panel)panel.classList.toggle('hidden',k!==key);});
+  Object.entries(n.panels).forEach(([k,obj])=>{if(k!==key&&obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
+  const obj=n.panels[key];obj.panel.classList.remove('hidden');n.mount.appendChild(obj.panel);
+  const item=def.groups.flatMap(g=>g.items).find(x=>x[0]===key);
+  n.title.textContent=item?item[2]:key;n.subtitle.textContent=item?item[3]:'';
+  root.classList.add('role-module-open');n.home.style.display='none';n.workspace.style.display='block';
   if(id==='viewWaliKelas'&&key!=='presensi'&&typeof flushPresensiAutoSave==='function')flushPresensiAutoSave();
-  if(!fromPop){try{history.pushState({bsRoleModule:id,key},'',location.pathname+location.search+'#'+id+'-'+key);}catch(e){}}
+  if(!fromPop){try{history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);}catch(e){}}
  }
- function closeModule(id,def,fromPop){
-  const root=document.getElementById(id),nav=root&&root._bsRoleNavigation;if(!nav)return;
+ function close(id,def,fromPop=false){
+  const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n)return;
   if(!fromPop&&location.hash.startsWith('#'+id+'-')){history.back();return;}
-  root.classList.remove('role-module-open');nav.home.style.display='grid';nav.workspace.style.display='none';
-  Object.values(def.panels).forEach(pid=>document.getElementById(pid)?.classList.add('hidden'));
+  Object.entries(n.panels).forEach(([k,obj])=>{if(obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
+  root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';
   if(location.hash.startsWith('#'+id+'-'))history.replaceState(history.state,'',location.pathname+location.search);
  }
- function boot(){Object.entries(roleDefs).forEach(([id,def])=>initRole(id,def));}
+ function boot(){Object.entries(defs).forEach(([id,d])=>init(id,d));}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.addEventListener('popstate',e=>{
-  const st=e.state;if(st&&st.bsRoleModule){const def=roleDefs[st.bsRoleModule];if(def)openModule(st.bsRoleModule,def,st.key,true);return;}
-  Object.entries(roleDefs).forEach(([id,def])=>{const root=document.getElementById(id);if(root&&root.classList.contains('role-module-open'))closeModule(id,def,true);});
- });
+ window.addEventListener('popstate',e=>{const st=e.state;if(st&&st.bsRolePage&&defs[st.bsRolePage]){open(st.bsRolePage,defs[st.bsRolePage],st.key,true);return;}Object.entries(defs).forEach(([id,d])=>{const r=document.getElementById(id);if(r&&r.classList.contains('role-module-open'))close(id,d,true);});});
 })();
 </script>
 
