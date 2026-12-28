@@ -8780,6 +8780,37 @@ body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9ff
 }
 @media(max-width:360px){.role-menu-cards{grid-template-columns:1fr}.role-menu-card.admin-module-card{min-height:unset}}
 body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
+
+/* BEESMART_ROLE_NAV_REFINEMENT_V2 */
+.role-menu-home{margin-top:24px!important}
+.role-menu-section{margin:0 0 30px!important}
+.role-menu-section .admin-section-head{margin:0 0 20px!important;align-items:flex-end}
+.role-menu-section .admin-section-kicker{color:#159568!important;opacity:1!important}
+.role-menu-section .admin-section-index{color:#48c99f!important;opacity:1!important;text-shadow:0 1px 0 rgba(8,91,62,.10)}
+.role-menu-cards:has(>.role-menu-card:only-child){grid-template-columns:minmax(0,1fr)!important}
+.role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card{display:grid!important;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto;align-items:start;column-gap:16px;row-gap:8px;min-height:172px!important;padding:22px!important;border-radius:24px!important}
+.role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card .admin-module-icon{grid-column:1;grid-row:1/3;width:56px;height:56px;border-radius:18px;font-size:25px}
+.role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card h3{grid-column:2;grid-row:1;margin:2px 0 0!important;font-size:clamp(15px,1.6vw,18px)!important}
+.role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card p{grid-column:2;grid-row:2;margin:0!important;font-size:11px!important;line-height:1.55!important}
+.role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card .admin-module-state{grid-column:1/-1;grid-row:3;justify-self:center;align-self:start;margin-top:5px!important;padding:9px 18px!important;font-size:8px!important}
+.role-workspace-page{margin-top:0!important}
+.role-module-open .role-page-hero,.role-module-open .role-page-section-title,.role-module-open .bs-public-stats,.role-module-open .role-menu-home,.role-module-open .role-dashboard-only,.role-module-open #txtMissedAlertOrtu,.role-module-open #txtPuasaAlertOrtu{display:none!important}
+#viewSiswa.role-module-open .role-page-hero,#viewSiswa.role-module-open .role-page-section-title,#viewSiswa.role-module-open .bs-public-stats,#viewSiswa.role-module-open .role-dashboard-only,
+#viewOrangTua.role-module-open .role-page-hero,#viewOrangTua.role-module-open .role-page-section-title,#viewOrangTua.role-module-open .bs-public-stats,#viewOrangTua.role-module-open .role-dashboard-only,
+#viewWaliKelas.role-module-open .role-page-hero,#viewWaliKelas.role-module-open .role-page-section-title,#viewWaliKelas.role-module-open .bs-public-stats,#viewWaliKelas.role-module-open .role-dashboard-only{display:none!important}
+.role-module-open .role-workspace-page{display:block!important}
+@media(max-width:640px){
+ .role-menu-home{margin-top:18px!important}
+ .role-menu-section{margin-bottom:25px!important}
+ .role-menu-section .admin-section-head{margin-bottom:17px!important}
+ .role-menu-section .admin-section-index{font-size:30px!important;color:#48c99f!important;opacity:1!important}
+ .role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card{grid-template-columns:58px minmax(0,1fr);column-gap:12px;min-height:160px!important;padding:17px!important;border-radius:20px!important}
+ .role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card .admin-module-icon{width:48px;height:48px;font-size:22px}
+ .role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card h3{font-size:14px!important}
+ .role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card p{font-size:10px!important}
+ .role-menu-cards:has(>.role-menu-card:only-child)>.role-menu-card .admin-module-state{margin-top:3px!important;padding:8px 16px!important}
+}
+
 </style>
 
 <script id="beesmart-role-grouped-nav-script">
@@ -8787,9 +8818,8 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  const defs={
   viewSiswa:{title:'Ruang Siswa',groups:[
    {n:'02',k:'DAILY ACTIVITIES',title:'Aktivitas Harian',desc:'Isi dan kelola kebiasaan baik serta refleksi harian.',items:[['habit','📝','Isi Habit & Jurnal','Catat kebiasaan baik dan refleksi harianmu.']]},
-   {n:'03',k:'PROGRESS & INSIGHT',title:'Perkembangan',desc:'Pantau kemajuan dan konsistensi pembiasaan.',items:[['grafik','📈','Grafik Kinerja','Lihat tren dan perkembangan capaian habit.']]},
-   {n:'04',k:'PERSONAL RECORDS',title:'Rekap Aktivitas',desc:'Tinjau kembali catatan dan hasil aktivitas.',items:[['rekap','📚','Lihat Rekapku','Buka rekap aktivitas dan catatan pribadi.']]},
-   {n:'05',k:'ACHIEVEMENTS',title:'Apresiasi',desc:'Lihat penghargaan dan pencapaian yang diperoleh.',items:[['pencapaian','🏅','Pencapaian','Lihat perjalanan dan koleksi lencana.']]}
+   {n:'03',k:'PROGRESS & INSIGHT',title:'Perkembangan',desc:'Pantau kemajuan, konsistensi, dan catatan aktivitas.',items:[['grafik','📈','Grafik Kinerja','Lihat tren dan perkembangan capaian habit.'],['rekap','📚','Lihat Rekapku','Tinjau kembali catatan dan hasil aktivitas.']]},
+   {n:'04',k:'ACHIEVEMENTS',title:'Apresiasi',desc:'Lihat penghargaan dan pencapaian yang diperoleh.',items:[['pencapaian','🏅','Pencapaian','Lihat perjalanan dan koleksi lencana.']]}
   ],panels:{habit:'panelSiswa_habit',grafik:'panelSiswa_grafik',rekap:'panelSiswa_rekap',pencapaian:'panelSiswa_pencapaian'},buttons:{habit:'btnSiswaTab_habit',grafik:'btnSiswaTab_grafik',rekap:'btnSiswaTab_rekap',pencapaian:'btnSiswaTab_pencapaian'},switcher:'switchSiswaTab'},
   viewOrangTua:{title:'Ruang Orang Tua',groups:[
    {n:'02',k:'FAMILY SUPPORT',title:'Pendampingan Ananda',desc:'Tinjau laporan dan dampingi pembiasaan ananda.',items:[['validasi','✍️','Validasi Laporan','Tinjau dan kirim validasi pendampingan.'],['jurnal','📖','Jurnal & Bantuan','Lihat jurnal serta catatan bantuan yang dibutuhkan.']]},
@@ -8822,7 +8852,8 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   const titleBox=make('div');titleBox.append(make('div','role-workspace-kicker',def.title.toUpperCase()),make('h2','role-workspace-title',''),make('p','role-workspace-subtitle',''));top.append(back,titleBox);workspace.append(top);
   // Place workspace before original panels; panels are moved into this single workspace on demand.
   const mount=make('div','role-workspace-mount');workspace.append(mount);home.insertAdjacentElement('afterend',workspace);
-  root._bsRoleNav={def,home,workspace,mount,title:titleBox.querySelector('h2'),subtitle:titleBox.querySelector('p'),panels:{}};
+  root._bsRoleNav={def,home,workspace,mount,title:titleBox.querySelector('h2'),subtitle:titleBox.querySelector('p'),panels:{},dashboardHidden:[]};
+  root.querySelectorAll('.role-page-hero,.role-page-section-title,.bs-public-stats,.role-dashboard-only,#txtMissedAlertOrtu,#txtPuasaAlertOrtu').forEach(el=>{root._bsRoleNav.dashboardHidden.push({el,display:el.style.display});});
   Object.entries(def.panels).forEach(([key,pid])=>{const p=document.getElementById(pid);if(p){root._bsRoleNav.panels[key]={panel:p,parent:p.parentNode,next:p.nextSibling};p.classList.add('hidden');}});
   // Remove only Wali Kelas controls already owned by Admin; their panels remain untouched.
   if(id==='viewWaliKelas'){['tab_btn_tema','tab_btn_periode'].forEach(x=>document.getElementById(x)?.classList.add('hidden'));}
@@ -8834,7 +8865,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   const obj=n.panels[key];obj.panel.classList.remove('hidden');n.mount.appendChild(obj.panel);
   const item=def.groups.flatMap(g=>g.items).find(x=>x[0]===key);
   n.title.textContent=item?item[2]:key;n.subtitle.textContent=item?item[3]:'';
-  root.classList.add('role-module-open');n.home.style.display='none';n.workspace.style.display='block';
+  root.classList.add('role-module-open');n.home.style.display='none';n.workspace.style.display='block';n.dashboardHidden.forEach(x=>{x.el.style.setProperty('display','none','important');});
   if(id==='viewWaliKelas'&&key!=='presensi'&&typeof flushPresensiAutoSave==='function')flushPresensiAutoSave();
   if(!fromPop){try{history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);}catch(e){}}
  }
@@ -8842,7 +8873,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n)return;
   if(!fromPop&&location.hash.startsWith('#'+id+'-')){history.back();return;}
   Object.entries(n.panels).forEach(([k,obj])=>{if(obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
-  root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';
+  root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';n.dashboardHidden.forEach(x=>{if(x.display)x.el.style.display=x.display;else x.el.style.removeProperty('display');});
   if(location.hash.startsWith('#'+id+'-'))history.replaceState(history.state,'',location.pathname+location.search);
  }
  function boot(){Object.entries(defs).forEach(([id,d])=>init(id,d));}
