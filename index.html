@@ -1468,24 +1468,23 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <div class="bs-public-panel-head"><h3>🏆 Peringkat Skor Bulan Ini</h3><span class="bs-public-tag">2 PUTRA · 2 PUTRI</span></div>
 <div class="bs-public-rank-list" id="pubTopScoreMobile"><div class="bs-public-empty">Memuat peringkat...</div></div>
 <button class="bs-public-more-link" onclick="bukaModalPeringkat('score')" type="button">Lihat selengkapnya · 5 putra dan 5 putri <span aria-hidden="true">→</span></button>
-<div class="bs-public-subnote">Ditampilkan peringkat pertama dan kedua dari masing-masing kelompok putra dan putri.</div>
+
 </article>
 <article class="bs-public-panel">
 <div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div>
 <div class="bs-public-rank-list" id="pubTopStreakMobile"><div class="bs-public-empty">Memuat peringkat...</div></div>
 <button class="bs-public-more-link" onclick="bukaModalPeringkat('streak')" type="button">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button>
-<div class="bs-public-subnote">Tiga streak tertinggi seluruh siswa; daftar lengkap menampilkan hingga 10 siswa.</div>
+
 </article>
 </section>
 <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
-<div class="bs-public-chart-mobile-mode">
-<label for="pubChartMode">Jenis grafik</label>
-<select aria-label="Pilih jenis grafik" class="bs-public-select" id="pubChartMode" onchange="setPublicChartMode(this.value)">
-<option selected="" value="overall">Tren keseluruhan habit</option>
-<option value="specific">Tren spesifik habit</option>
-</select>
-</div>
 <section aria-label="Grafik capaian habit" class="bs-public-chart-grid bs-public-chart-grid-v12">
+<div class="bs-public-chart-mode-inline">
+<select aria-label="Pilih tampilan grafik" class="bs-public-select" id="pubChartMode" onchange="setPublicChartMode(this.value)">
+<option selected="" value="overall">Tren Keseluruhan Habit</option>
+<option value="specific">Tren Spesifik Habit</option>
+</select><span aria-hidden="true" class="bs-public-chart-mode-chevron">⌄</span>
+</div>
 <article class="bs-public-panel bs-public-chart-card is-mobile-active" data-public-chart="overall">
 <div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah (Pt)</div></div></div>
 <div class="bs-public-chart-toolbar"><div aria-live="polite" class="bs-public-chart-delta" id="pubOverallDelta"></div><div aria-label="Rentang grafik keseluruhan" class="bs-public-controls">
@@ -1507,11 +1506,16 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 </article>
 </section>
 <div class="bs-public-section-head"><div><div class="bs-public-kicker">RINGKASAN DATA</div><h2>Rata-Rata &amp; Capaian Habit</h2><p>Rekap tingkat sekolah dengan dasar perhitungan yang tetap mengikuti data agregat.</p></div><span class="bs-public-section-index">03</span></div>
-<article class="bs-public-panel bs-public-mobile-summary">
-<div class="bs-public-panel-head"><h3>Ringkasan Data Sekolah</h3><span class="bs-public-tag">DETAIL</span></div>
-<p class="bs-public-mobile-summary-note">Rata-rata sekolah dan distribusi capaian habit tersedia dalam rincian.</p>
-<div class="bs-public-mobile-summary-actions"><button onclick="bukaModalRingkasan('avg')" type="button">Lihat rata-rata sekolah</button><button onclick="bukaModalRingkasan('habit')" type="button">Lihat capaian per habit</button></div>
-</article>
+<section class="bs-public-mobile-summary" aria-label="Rincian ringkasan data sekolah">
+<div class="bs-public-summary-menu-grid">
+<button class="admin-module-card bs-public-summary-module" onclick="bukaModalRingkasan('avg')" type="button">
+<span class="admin-module-icon" aria-hidden="true">▤</span><div><h3>Rata-Rata Sekolah</h3><p>Lihat rekap skor rata-rata seluruh siswa berdasarkan periode harian, mingguan, dan bulanan.</p></div><span class="admin-module-state">BUKA RATA-RATA SEKOLAH →</span>
+</button>
+<button class="admin-module-card bs-public-summary-module" onclick="bukaModalRingkasan('habit')" type="button">
+<span class="admin-module-icon" aria-hidden="true">▥</span><div><h3>Capaian per Habit</h3><p>Lihat distribusi pilihan jawaban dan capaian setiap habit seluruh siswa.</p></div><span class="admin-module-state">BUKA CAPAIAN HABIT →</span>
+</button>
+</div>
+</section>
 <section class="bs-public-data-grid">
 <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Rata-Rata Sekolah</h3><div class="bs-public-subnote">Skor rata-rata seluruh siswa aktif; siswa tanpa capaian tetap masuk penyebut sesuai perhitungan sumber.</div></div><select class="bs-public-select" id="pubSelectTimeframe" onchange="renderPublicTables()"><option value="harian">Harian</option><option selected="" value="mingguan">Mingguan</option><option value="bulanan">Bulanan</option></select></div><div class="bs-public-table-wrap"><table class="bs-public-table"><thead><tr><th>Periode</th><th>Partisipasi</th><th>Rata-rata</th></tr></thead><tbody id="pubTblClassAvg"><tr><td class="bs-public-empty" colspan="3">Memuat data...</td></tr></tbody></table></div></article>
 <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Capaian per Habit</h3><div class="bs-public-subnote">Proporsi siswa yang memilih setiap pilihan jawaban.</div></div></div><div id="pubHabitDistribution"><div class="bs-public-empty">Memuat data...</div></div></article>
@@ -8881,6 +8885,42 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  window.addEventListener('popstate',e=>{const st=e.state;if(st&&st.bsRolePage&&defs[st.bsRolePage]){open(st.bsRolePage,defs[st.bsRolePage],st.key,true);return;}Object.entries(defs).forEach(([id,d])=>{const r=document.getElementById(id);if(r&&r.classList.contains('role-module-open'))close(id,d,true);});});
 })();
 </script>
+
+
+<style id="beesmart-public-requested-polish-20261228">
+/* Public ranking: remove notes below the more buttons; keep comfortable heading-to-list spacing. */
+#viewPublic .bs-public-rank-grid-v12 .bs-public-panel-head{margin-bottom:18px!important}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-list{margin-top:0!important}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-more-link{margin-top:16px!important}
+/* Summary shortcuts are two independent cards using the same card language as Admin. */
+#viewPublic .bs-public-mobile-summary{display:block!important;margin-top:16px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#viewPublic .bs-public-summary-menu-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#viewPublic .bs-public-summary-module{width:100%!important;min-width:0!important;min-height:174px!important;text-align:left!important;cursor:pointer!important;color:inherit!important}
+#viewPublic .bs-public-summary-module .admin-module-icon{flex:0 0 auto!important}
+#viewPublic .bs-public-summary-module h3{margin:0 0 4px!important}
+#viewPublic .bs-public-summary-module p{margin:0!important}
+#viewPublic .bs-public-summary-module .admin-module-state{margin-top:auto!important}
+@media(max-width:640px){
+ #viewPublic .bs-public-summary-menu-grid{grid-template-columns:1fr!important;gap:10px!important}
+ #viewPublic .bs-public-summary-module{min-height:unset!important;padding:15px!important;border-radius:18px!important;gap:10px!important}
+ #viewPublic .bs-public-summary-module .admin-module-icon{width:42px!important;height:42px!important}
+ #viewPublic .bs-public-summary-module h3{font-size:14px!important}
+ #viewPublic .bs-public-summary-module p{font-size:11px!important;line-height:1.55!important}
+ #viewPublic .bs-public-summary-module .admin-module-state{font-size:9px!important;padding:8px 10px!important}
+}
+/* Chart selector now sits inside the chart area and visually acts as its title/dropdown. */
+#viewPublic .bs-public-chart-mode-inline{display:none!important}
+@media(max-width:767px){
+ #viewPublic .bs-public-chart-mode-inline{display:flex!important;grid-column:1/-1!important;position:relative!important;align-items:center!important;width:100%!important;margin:0 0 2px!important}
+ #viewPublic .bs-public-chart-mode-inline select{appearance:none!important;-webkit-appearance:none!important;width:100%!important;min-height:44px!important;padding:8px 42px 8px 0!important;border:0!important;border-bottom:1px solid #d7e9df!important;border-radius:0!important;background:transparent!important;color:#173d2c!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-size:17px!important;font-weight:850!important;line-height:1.3!important;box-shadow:none!important;outline:none!important}
+ #viewPublic .bs-public-chart-mode-chevron{position:absolute!important;right:5px!important;top:50%!important;transform:translateY(-55%)!important;color:#087c56!important;font-size:25px!important;font-weight:800!important;pointer-events:none!important}
+ #viewPublic .bs-public-chart-grid-v12{display:block!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{display:none!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card.is-mobile-active{display:flex!important}
+ #viewPublic .bs-public-chart-card .bs-public-panel-head{display:none!important}
+ #viewPublic .bs-public-chart-card{margin-top:0!important}
+}
+</style>
 
 </body>
 </html>
