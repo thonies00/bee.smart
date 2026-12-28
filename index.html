@@ -5235,6 +5235,19 @@ function renderGuruOverallChartWhenReady_(res, attempt = 0) {
     }
     return;
   }
+  // Tunggu Chart.js selesai dimuat sebelum menginisialisasi grafik.
+  // renderStockbitLineChart memiliki jalur lazy-load sendiri yang tidak
+  // mengembalikan Promise; memanggil resize langsung setelahnya menimbulkan race.
+  if (typeof Chart === 'undefined') {
+    ensureS7Chart_().then(() => {
+      renderGuruOverallChartWhenReady_(res, attempt);
+    }).catch(err => {
+      guruChartsDirty = true;
+      guruChartLoadedKey = '';
+      console.warn('[BeeSmart] Pustaka grafik keseluruhan gagal dimuat:', err);
+    });
+    return;
+  }
   const trend = document.getElementById('chartGuruOverall_trend');
   if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-emerald-600':'text-amber-600'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
   renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706');
