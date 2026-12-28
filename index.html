@@ -5401,12 +5401,23 @@ function loadOverallChartGuru() {
     });
     renderGuruOverallChartWhenReady_(res);
   }, (ok, fail) => google.script.run.withSuccessHandler(data => {
+    s7GuruOverallDiag_('OVERALL_RPC_SUCCESS_HANDLER_ENTER');
     s7GuruOverallDiag_('OVERALL_RPC_SUCCESS', {
       labelsLength: Array.isArray(data?.labels) ? data.labels.length : null,
       dataLength: Array.isArray(data?.data) ? data.data.length : null,
       validArrays: Array.isArray(data?.labels) && Array.isArray(data?.data)
     });
-    ok(data);
+    s7GuruOverallDiag_('FORWARD_CALLBACK_BEGIN');
+    try {
+      ok(data);
+      s7GuruOverallDiag_('FORWARD_CALLBACK_RETURNED');
+    } catch (forwardError) {
+      s7GuruOverallDiag_('FORWARD_CALLBACK_THROW', {
+        message: forwardError?.message || String(forwardError),
+        stack: forwardError?.stack || null
+      });
+      console.error('[BS-GURU-OVERALL-DIAG] forward callback failed', forwardError);
+    }
   }).withFailureHandler(err => {
     s7GuruOverallDiag_('OVERALL_RPC_FAILURE', { message: err?.message || String(err) });
     fail(err);
@@ -6188,6 +6199,7 @@ const S7_VIEW_CHART_INFLIGHT = new Set();
 const S7_VIEW_CHART_LATEST = new Map();
 function s7LoadChartStaleWhileRefresh_(key, renderFn, requestFn) {
   const parts = String(key).split('|');
+  if (parts[0] === 'guru' && parts[2] === 'overall') s7GuruOverallDiag_('PIPELINE_ENTER', { key });
   const slot = parts.slice(0, 3).join('|');
   S7_VIEW_CHART_LATEST.set(slot, key);
   const cached = S7_VIEW_CHART_CACHE.get(key);
