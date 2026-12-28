@@ -995,6 +995,219 @@ body:not(.theme-light) .admin-workspace-page #adminModuleMount :is(.bg-white,.bg
   @media(max-width:640px){#viewAdmin.admin-console.admin-module-open .admin-module-heading{align-items:flex-start!important;flex-direction:column!important;gap:10px!important}}
 </style>
 
+<style id="beesmart-role-unified-modern-ui-integrated">
+/* BeeSmart shared role design system — matched to Admin Console and Public Dashboard.
+   CSS-only; scoped to existing role roots and does not alter application behavior. */
+.beesmart-role-modern{
+  --role-ink:#173d2d;--role-muted:#5d7568;--role-line:rgba(190,225,204,.82);
+  --role-surface:rgba(248,253,249,.97);--role-soft:#e9f7ef;--role-accent:#078b5d;
+  --role-accent-strong:#056b49;--role-shadow:0 16px 42px rgba(0,28,17,.16);
+  position:relative;isolation:isolate;box-sizing:border-box;width:100%;min-width:0;
+  padding:clamp(14px,2.2vw,28px)!important;border-radius:26px;
+  color:var(--role-ink)!important;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif!important;
+  font-size:14px;line-height:1.48;
+  background:radial-gradient(ellipse at 10% 0%,rgba(10,190,125,.19),transparent 38%),
+    radial-gradient(ellipse at 92% 32%,rgba(44,170,115,.12),transparent 34%),
+    linear-gradient(145deg,#06251b 0%,#083626 48%,#06271d 100%)!important;
+}
+.beesmart-role-modern *{box-sizing:border-box}
+.beesmart-role-modern :is(.glass-panel,.bg-slate-800,.bg-slate-900,.bg-gray-800,.bg-gray-900){
+  color:var(--role-ink)!important;background:var(--role-surface)!important;
+  border-color:var(--role-line)!important;border-radius:20px!important;
+  box-shadow:var(--role-shadow)!important;backdrop-filter:blur(14px) saturate(120%);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);
+}
+.beesmart-role-modern :is(h1,h2,h3,h4,h5){color:#173d2d!important;font-family:inherit!important;letter-spacing:-.025em;line-height:1.24}
+.beesmart-role-modern h1{font-size:clamp(21px,2.4vw,27px)!important;font-weight:800!important}
+.beesmart-role-modern h2{font-size:clamp(19px,2.05vw,23px)!important;font-weight:780!important}
+.beesmart-role-modern h3{font-size:clamp(16px,1.7vw,19px)!important;font-weight:730!important}
+.beesmart-role-modern :is(p,.text-slate-500,.text-gray-500,.text-gray-400){color:var(--role-muted)!important}
+.beesmart-role-modern :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-gray-100,.text-gray-200){color:var(--role-ink)!important}
+.beesmart-role-modern :is(.text-cyan-300,.text-cyan-400,.text-purple-200,.text-purple-300,.text-indigo-100,.text-pink-400,.text-yellow-400){color:var(--role-accent-strong)!important}
+.beesmart-role-modern :is(.bg-slate-800,.bg-slate-900,.bg-slate-700,.bg-black\/30,.bg-black\/40){background:#edf7f0!important}
+.beesmart-role-modern :is(.border-slate-600,.border-slate-700,.border-white\/5,.border-white\/10){border-color:#d5e9dc!important}
+.beesmart-role-modern label{color:#49685a!important;font-size:12px!important;font-weight:650!important;letter-spacing:0!important;text-transform:none!important}
+.beesmart-role-modern :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  min-height:42px;border:1px solid #c9e2d2!important;border-radius:12px!important;
+  background:#fff!important;color:#173d2d!important;
+  font:500 14px/1.4 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;
+  box-shadow:0 1px 2px rgba(10,65,42,.035)!important;
+}
+.beesmart-role-modern :is(input,textarea)::placeholder{color:#81958a!important;opacity:1}
+.beesmart-role-modern :is(input,select,textarea):focus{outline:3px solid rgba(8,123,83,.14)!important;border-color:#15966b!important}
+.beesmart-role-modern button,.beesmart-role-modern [role=button]{font-family:inherit;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.beesmart-role-modern button:not(.unstyled){border-radius:12px}
+.beesmart-role-modern :is(button.text-white,[role=button].text-white){color:#fff!important}
+.beesmart-role-modern :is(table){width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+.beesmart-role-modern th{color:#355b48!important;background:#edf7f0!important;font-size:12px!important;font-weight:750!important;letter-spacing:.015em}
+.beesmart-role-modern td{color:#294b3a!important;font-size:13px!important;border-color:#e0eee5!important}
+.beesmart-role-modern :is(.text-\[9px\],.text-\[10px\],.text-\[11px]){font-size:11px!important;line-height:1.32!important}
+.beesmart-role-modern .text-xs{font-size:12px!important;line-height:1.4!important}
+.beesmart-role-modern .text-sm{font-size:13px!important;line-height:1.45!important}
+.beesmart-role-modern .text-base{font-size:14px!important;line-height:1.48!important}
+.beesmart-role-modern .s7-stats-grid>.glass-panel{min-width:0}
+.beesmart-role-modern canvas{max-width:100%}
+@media(max-width:640px){
+ .beesmart-role-modern{padding:12px!important;border-radius:20px;font-size:14px}
+ .beesmart-role-modern :is(.glass-panel,.bg-slate-800,.bg-slate-900,.bg-gray-800,.bg-gray-900){border-radius:17px!important}
+ .beesmart-role-modern button{min-height:38px}
+ .beesmart-role-modern table{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.beesmart-role-modern *{scroll-behavior:auto!important;transition:none!important}}
+/* Dark mode keeps the same forest shell and legible light content surfaces. */
+body:not(.theme-light) .beesmart-role-modern{color:#effff5!important}
+body:not(.theme-light) .beesmart-role-modern :is(.glass-panel,.bg-slate-800,.bg-slate-900,.bg-gray-800,.bg-gray-900){
+  background:rgba(13,48,35,.96)!important;color:#effff5!important;border-color:rgba(118,174,142,.34)!important;
+}
+body:not(.theme-light) .beesmart-role-modern :is(h1,h2,h3,h4,h5,p,label,td,th){color:#e9fff1!important}
+body:not(.theme-light) .beesmart-role-modern :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#102b20!important;color:#f1fff6!important;border-color:#527b65!important}
+body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
+</style>
+
+
+
+<style id="beesmart-role-admin-parity-exact">
+/* Same outer canvas, typography and Hero design system as Admin; no extra frame/layer. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity{
+ padding:22px 14px 48px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:radial-gradient(ellipse at 8% 0%,rgba(16,185,129,.10),transparent 36%),radial-gradient(ellipse at 95% 45%,rgba(132,204,22,.08),transparent 32%)!important;
+ color:#172b25!important;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity>.space-y-6{
+ width:min(1240px,100%)!important;margin:0 auto!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero{
+ display:block!important;position:relative!important;isolation:isolate!important;width:min(1240px,100%)!important;
+ margin:0 auto 22px!important;min-height:330px!important;padding:26px 30px 20px!important;border:0!important;
+ border-radius:30px!important;overflow:hidden!important;background:linear-gradient(122deg,#073b2b 0%,#075b3c 52%,#0b7650 100%)!important;
+ color:#f3fff8!important;box-shadow:0 22px 60px rgba(5,70,43,.17)!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero:after{
+ content:'B'!important;position:absolute!important;z-index:-1!important;right:5%!important;top:-82px!important;
+ font-size:390px!important;line-height:1!important;font-weight:900!important;color:rgba(255,255,255,.035)!important;pointer-events:none!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-glow{
+ position:absolute!important;width:340px!important;height:340px!important;border-radius:50%!important;right:12%!important;bottom:-250px!important;
+ background:#36d399!important;filter:blur(90px)!important;opacity:.25!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-top,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{
+ position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-kicker,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{
+ font-size:9px!important;font-weight:800!important;letter-spacing:.17em!important;color:#a7f3d0!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{
+ display:inline-flex!important;align-items:center!important;gap:8px!important;padding:8px 12px!important;border:1px solid rgba(167,243,208,.25)!important;
+ border-radius:14px!important;background:rgba(255,255,255,.08)!important;font-size:9px!important;font-weight:800!important;letter-spacing:.08em!important;color:#eafff2!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live-dot{
+ display:inline-block!important;width:7px!important;height:7px!important;border-radius:50%!important;background:#6ee7b7!important;box-shadow:0 0 0 4px rgba(110,231,183,.12)!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy{position:relative!important;z-index:1!important;max-width:620px!important;margin:34px 0 28px!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-eyebrow,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-section-kicker{font-size:9px!important;font-weight:900!important;letter-spacing:.2em!important;color:#34d399!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy h1{
+ font-family:'Plus Jakarta Sans',sans-serif!important;font-size:clamp(34px,6vw,58px)!important;line-height:1.02!important;
+ letter-spacing:-.055em!important;font-weight:850!important;color:#f3fff8!important;margin:12px 0!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy p{max-width:520px!important;color:#d1fae5!important;font-size:12px!important;line-height:1.8!important;margin:0!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{padding-top:15px!important;border-top:1px solid rgba(255,255,255,.13)!important;font-size:8px!important;color:#a7f3d0!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot b{color:#fff!important}
+
+/* Role stat cards follow the Admin/Public dashboard's balanced two-column card rhythm. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;min-width:0!important;
+ padding:17px 18px!important;border:1px solid rgba(15,90,61,.10)!important;
+ border-radius:19px!important;background:rgba(255,255,255,.88)!important;box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
+ color:#173d2c!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(span,h3,strong,small,p){
+ opacity:1!important;text-shadow:none!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+ color:#648276!important;font-size:8px!important;font-weight:900!important;letter-spacing:.12em!important;text-transform:uppercase!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ display:block!important;margin:10px 0 0!important;color:#123e2d!important;font-family:'Plus Jakarta Sans',sans-serif!important;
+ font-size:clamp(20px,2.5vw,27px)!important;line-height:1.2!important;font-weight:850!important;letter-spacing:-.04em!important;overflow-wrap:anywhere!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p,.text-white,.text-slate-400,.text-cyan-400,.text-pink-400,.text-yellow-400,.text-purple-300){
+ color:#70877d!important;font-size:9px!important;line-height:1.5!important;opacity:1!important
+}
+/* Other panels keep the Public white-surface treatment; all text remains readable. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel:not(.s7-stats-grid>.glass-panel){
+ background:rgba(255,255,255,.90)!important;border:1px solid rgba(15,90,61,.10)!important;border-radius:19px!important;
+ box-shadow:0 8px 25px rgba(15,65,45,.045)!important;color:#173d2c!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(h1,h2,h3,h4,h5,strong,b,label,th,td){color:#173d2d!important;opacity:1!important;text-shadow:none!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(p,small,.text-slate-400,.text-slate-500,.text-gray-400,.text-gray-500){color:#587365!important;opacity:1!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(button,input,select,textarea,table){font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ background:#fff!important;color:#173d2d!important;border:1px solid #c7dfd0!important;border-radius:13px!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-section-title{width:min(1240px,100%)!important;margin:4px auto 0!important}
+/* Full Wali Kelas capsule: keep the class suffix visible on one line. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{
+ flex:0 0 auto!important;width:max-content!important;min-width:max-content!important;max-width:calc(100vw - 76px)!important;
+ white-space:nowrap!important;padding:10px 17px!important;letter-spacing:.07em!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live .role-hero-context{white-space:nowrap!important}
+#userDetail{display:none!important}
+@media(min-width:821px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:640px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity{padding:13px 10px 34px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero{min-height:300px!important;padding:20px 19px 16px!important;border-radius:23px!important;margin-bottom:15px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-hero:after{font-size:260px!important;right:-2%!important;top:-35px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy{margin:34px 0 25px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy h1{font-size:clamp(34px,6vw,58px)!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-copy p{font-size:11px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-hero-foot{font-size:7px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{gap:7px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{min-height:100px!important;padding:13px 12px!important;border-radius:15px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{font-size:clamp(20px,2.5vw,27px)!important;margin-top:10px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{font-size:7px!important;letter-spacing:.07em!important}
+}
+@media(max-width:390px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-kicker{font-size:7px!important;letter-spacing:.11em!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{font-size:7px!important;padding:7px 8px!important}
+}
+
+/* Public card dimensions are the shared component standard across all role pages. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel:not(.s7-stats-grid>.glass-panel){
+ padding:clamp(15px,2vw,20px)!important;border-radius:22px!important;
+ background:rgba(255,255,255,.90)!important;border:1px solid rgba(15,90,61,.11)!important;
+ box-shadow:0 12px 35px rgba(15,65,45,.055)!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(.bg-black\/20,.bg-black\/30,.bg-black\/40,.bg-slate-800,.bg-slate-900){
+ background:#eff9f3!important;color:#234b38!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,.text-gray-100,.text-gray-200,.text-cyan-300,.text-cyan-400,.text-emerald-300,.text-emerald-400,.text-green-300,.text-green-400,.text-purple-300,.text-pink-400,.text-yellow-400){
+ color:#234b38!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(.border-white\/5,.border-white\/10,.border-slate-600,.border-slate-700){border-color:#d7ebdf!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-hero-person{
+ margin-top:8px!important;color:#d1fae5!important;font-size:12px!important;font-weight:700!important;line-height:1.55!important
+}
+#viewSiswa.role-admin-parity .role-hero-person-title{
+ margin:0 0 8px!important;color:#a7f3d0!important;font-size:10px!important;font-weight:900!important;
+ letter-spacing:.16em!important;text-transform:uppercase!important;line-height:1.5!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-section-title h2{
+ color:#153c2c!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-size:clamp(19px,3vw,25px)!important;font-weight:850!important;letter-spacing:-.04em!important
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-section-title p{color:#6b8176!important;font-size:11px!important;line-height:1.65!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-section-title .admin-section-index{color:rgba(16,120,75,.13)!important}
+</style>
+
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
   <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -1270,42 +1483,47 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
    <article class="bs-public-stat"><div class="bs-public-stat-label" id="lblPubBulanSedekah">Sedekah Bulan Ini <span class="bs-public-stat-icon">♡</span></div><strong id="pubTotalSedekah">Rp 0</strong><small>Akumulasi sedekah pada bulan acuan</small></article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">PENCAPAIAN SISWA</div><h2>Peringkat & Konsistensi</h2><p>Apresiasi untuk capaian skor bulanan dan kebiasaan yang terjaga.</p></div><span class="bs-public-section-index">01</span></div>
-  <article class="bs-public-panel bs-public-mobile-score">
-   <div class="bs-public-panel-head"><h3>🏆 Peringkat Skor Bulan Ini</h3><span class="bs-public-tag">TOP 5 PUTRA & PUTRI</span></div>
-   <div id="pubTopScoreMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div>
-   <button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('score')">Lihat selengkapnya · 5 putra dan 5 putri <span aria-hidden="true">→</span></button>
-  </article>
-  <article class="bs-public-panel bs-public-mobile-streak">
-   <div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div>
-   <div id="pubTopStreakMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button>
-  </article>
-  <section class="bs-public-rank-grid">
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><h3>🏆 Top 5 Skor · Putra</h3><span class="bs-public-tag">BULAN INI</span></div><div id="pubTopScorePutra" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div></article>
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><h3>🏆 Top 5 Skor · Putri</h3><span class="bs-public-tag">BULAN INI</span></div><div id="pubTopScorePutri" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div></article>
-   <article class="bs-public-panel" style="grid-column:1/-1"><div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div><div id="pubTopStreakList" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div><button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button><div class="bs-public-subnote">Menampilkan tiga capaian tertinggi dari seluruh siswa.</div></article>
-  </section>
-  <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan tren habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
-  <section class="bs-public-chart-grid bs-public-chart-single">
+  <section class="bs-public-rank-grid bs-public-rank-grid-v12" aria-label="Peringkat dan konsistensi">
    <article class="bs-public-panel">
-    <div class="bs-public-panel-head bs-public-chart-head">
-     <div class="bs-public-chart-title"><h3 id="pubChartHeading">Tren Keseluruhan Habit</h3><div id="pubChartTrend" class="bs-public-subnote">Rata-rata skor sekolah</div></div>
-     <div class="bs-public-chart-tools">
-      <select id="pubChartMode" class="bs-public-select" aria-label="Pilih jenis grafik" onchange="setPublicChartMode(this.value)">
-       <option value="overall" selected>Tren keseluruhan habit</option><option value="specific">Tren spesifik habit</option>
-      </select>
-      <select id="selectHabitForChartPub" class="bs-public-select hidden" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
-     </div>
-     <div class="bs-public-chart-filter-row">
-      <div id="pubChartDelta" class="bs-public-chart-delta" aria-live="polite"></div>
-      <div class="bs-public-controls" aria-label="Rentang waktu grafik">
-       <button onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
-       <button onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
-       <button onclick="changeChartTimeframePub('overall','BULANAN','btnPubB')" id="btnPubB" class="pub-btn-chart">1M</button>
-      </div>
-     </div>
-    </div>
-    <div id="pubOverallChartWrap" class="bs-public-chart-box"><canvas id="chartPubOverall"></canvas></div>
-    <div id="pubSpecificChartWrap" class="bs-public-chart-box hidden"><canvas id="chartPubSpecific"></canvas></div>
+    <div class="bs-public-panel-head"><h3>🏆 Peringkat Skor Bulan Ini</h3><span class="bs-public-tag">2 PUTRA · 2 PUTRI</span></div>
+    <div id="pubTopScoreMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div>
+    <button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('score')">Lihat selengkapnya · 5 putra dan 5 putri <span aria-hidden="true">→</span></button>
+    <div class="bs-public-subnote">Ditampilkan peringkat pertama dan kedua dari masing-masing kelompok putra dan putri.</div>
+   </article>
+   <article class="bs-public-panel">
+    <div class="bs-public-panel-head"><h3>🔥 Top 3 Streak · Gabungan</h3><span class="bs-public-tag">KONSISTENSI</span></div>
+    <div id="pubTopStreakMobile" class="bs-public-rank-list"><div class="bs-public-empty">Memuat peringkat...</div></div>
+    <button type="button" class="bs-public-more-link" onclick="bukaModalPeringkat('streak')">Lihat selengkapnya · 10 siswa terbaik <span aria-hidden="true">→</span></button>
+    <div class="bs-public-subnote">Tiga streak tertinggi seluruh siswa; daftar lengkap menampilkan hingga 10 siswa.</div>
+   </article>
+  </section>
+  <div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
+  <div class="bs-public-chart-mobile-mode">
+   <label for="pubChartMode">Jenis grafik</label>
+   <select id="pubChartMode" class="bs-public-select" aria-label="Pilih jenis grafik" onchange="setPublicChartMode(this.value)">
+    <option value="overall" selected>Tren keseluruhan habit</option>
+    <option value="specific">Tren spesifik habit</option>
+   </select>
+  </div>
+  <section class="bs-public-chart-grid bs-public-chart-grid-v12" aria-label="Grafik capaian habit">
+   <article class="bs-public-panel bs-public-chart-card is-mobile-active" data-public-chart="overall">
+    <div class="bs-public-panel-head"><div><h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah (Pt)</div></div></div>
+    <div class="bs-public-chart-toolbar"><div id="pubOverallDelta" class="bs-public-chart-delta" aria-live="polite"></div><div class="bs-public-controls" aria-label="Rentang grafik keseluruhan">
+     <button type="button" onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" id="btnPubH" class="pub-btn-chart active">1D</button>
+     <button type="button" onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" id="btnPubM" class="pub-btn-chart">1W</button>
+     <button type="button" onclick="changeChartTimeframePub('overall','BULANAN','btnPubB')" id="btnPubB" class="pub-btn-chart">1M</button>
+    </div></div>
+    <div id="pubOverallChartWrap" class="bs-public-chart-box bs-public-chart-box-v12"><canvas id="chartPubOverall"></canvas></div>
+   </article>
+   <article class="bs-public-panel bs-public-chart-card" data-public-chart="specific">
+    <div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div></div>
+    <select id="selectHabitForChartPub" class="bs-public-select bs-public-habit-select" aria-label="Pilih habit" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
+    <div class="bs-public-chart-toolbar"><div id="pubSpecificDelta" class="bs-public-chart-delta" aria-live="polite"></div><div class="bs-public-controls" aria-label="Rentang grafik spesifik">
+     <button type="button" onclick="changeChartTimeframePub('specific','HARIAN','btnPubSH')" id="btnPubSH" class="pub-btn-chart active">1D</button>
+     <button type="button" onclick="changeChartTimeframePub('specific','MINGGUAN','btnPubSW')" id="btnPubSW" class="pub-btn-chart">1W</button>
+     <button type="button" onclick="changeChartTimeframePub('specific','BULANAN','btnPubSB')" id="btnPubSB" class="pub-btn-chart">1M</button>
+    </div></div>
+    <div id="pubSpecificChartWrap" class="bs-public-chart-box bs-public-chart-box-v12"><canvas id="chartPubSpecific"></canvas></div>
    </article>
   </section>
   <div class="bs-public-section-head"><div><div class="bs-public-kicker">RINGKASAN DATA</div><h2>Rata-Rata & Capaian Habit</h2><p>Rekap tingkat sekolah dengan dasar perhitungan yang tetap mengikuti data agregat.</p></div><span class="bs-public-section-index">03</span></div>
@@ -1316,39 +1534,142 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
   </article>
   <section class="bs-public-data-grid">
    <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Rata-Rata Sekolah</h3><div class="bs-public-subnote">Skor rata-rata seluruh siswa aktif; siswa tanpa capaian tetap masuk penyebut sesuai perhitungan sumber.</div></div><select id="pubSelectTimeframe" onchange="renderPublicTables()" class="bs-public-select"><option value="harian">Harian</option><option value="mingguan" selected>Mingguan</option><option value="bulanan">Bulanan</option></select></div><div class="bs-public-table-wrap"><table class="bs-public-table"><thead><tr><th>Periode</th><th>Partisipasi</th><th>Rata-rata</th></tr></thead><tbody id="pubTblClassAvg"><tr><td colspan="3" class="bs-public-empty">Memuat data...</td></tr></tbody></table></div></article>
-   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Capaian per Habit</h3><div class="bs-public-subnote">Proporsi pilihan berdasarkan jumlah respons yang tercatat untuk masing-masing habit.</div></div></div><div id="pubHabitDistribution"><div class="bs-public-empty">Memuat data...</div></div></article>
+   <article class="bs-public-panel"><div class="bs-public-panel-head"><div><h3>Capaian per Habit</h3><div class="bs-public-subnote">Proporsi siswa yang memilih setiap pilihan jawaban.</div></div></div><div id="pubHabitDistribution"><div class="bs-public-empty">Memuat data...</div></div></article>
   </section>
   <div class="bs-public-subnote" id="pubGenderNote" aria-live="polite"></div>
  </div>
 </div>
 <div id="modalRankingFull" class="bs-public-modal hidden" onclick="if(event.target===this)tutupModalPeringkat()"><div class="bs-public-modal-card"><div class="bs-public-modal-head"><h2 id="modalRankTitle">Daftar Peringkat</h2><button onclick="tutupModalPeringkat()" class="bs-public-modal-close" aria-label="Tutup">×</button></div><div id="modalRankBody" class="bs-public-modal-body"></div></div></div>
 
-<style id="beesmart-public-v11-layout">
-/* Mobile: close the oversized title-to-dropdown gap and normalize controls. */
+<style id="beesmart-public-v13-layout">
+/* Desktop: dua kartu grafik mandiri. Mobile: satu grafik dengan pemilih mode. */
+#viewPublic .bs-public-rank-grid-v12,
+#viewPublic .bs-public-chart-grid-v12{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;align-items:stretch!important}
+#viewPublic .bs-public-rank-grid-v12>.bs-public-panel,
+#viewPublic .bs-public-chart-grid-v12>.bs-public-panel{min-width:0!important;height:100%!important}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-list{min-height:150px}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-row{gap:10px;min-width:0}
+#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-name{overflow-wrap:anywhere}
+#viewPublic .bs-public-more-link{display:flex!important;width:100%;align-items:center;justify-content:space-between;margin-top:12px}
+#viewPublic .bs-public-chart-card{display:flex!important;flex-direction:column!important;gap:13px!important;min-width:0!important}
+#viewPublic .bs-public-chart-card .bs-public-panel-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important;margin:0!important}
+#viewPublic .bs-public-chart-card .bs-public-panel-head h3{margin:0!important;line-height:1.35!important}
+#viewPublic .bs-public-chart-card .bs-public-subnote{margin-top:4px!important;font-size:11px!important;line-height:1.4!important;color:#587365!important}
+#viewPublic .bs-public-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+#viewPublic .bs-public-chart-toolbar>span{font-size:11px;font-weight:800;color:#547565}
+#viewPublic .bs-public-habit-select{width:100%;min-width:0;min-height:40px}
+#viewPublic .bs-public-chart-delta{font-size:12px;font-weight:900;white-space:nowrap;flex:0 0 auto}
+#viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border-radius:9px;background:#e8f6ee;color:#087c56;font-size:11px;font-weight:900;white-space:nowrap}
+#viewPublic .bs-public-chart-delta .down{background:#fff3df;color:#b7791f}
+#viewPublic .bs-public-chart-delta .flat{background:#eef3f0;color:#587365}
+#viewPublic .bs-public-chart-box-v12{position:relative;width:100%;height:290px;min-height:245px;margin:0!important;padding:10px 5px 2px!important;background:transparent!important;border:0!important}
+#viewPublic .bs-public-chart-box-v12 canvas{width:100%!important;height:100%!important}
+#viewPublic .bs-public-controls{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:12px;background:#edf7f1;flex:0 0 auto}
+#viewPublic .pub-btn-chart{border:0;border-radius:9px;padding:7px 12px;min-width:38px;font-size:11px;font-weight:900;color:#547565;background:transparent;cursor:pointer}
+#viewPublic .pub-btn-chart.active{color:#fff;background:#087c56;box-shadow:0 2px 7px #087c562b}
+#viewPublic .bs-public-chart-mobile-mode{display:none}
 @media(max-width:767px){
- #viewPublic .bs-public-chart-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin:0 0 10px!important;padding:0!important}
- #viewPublic .bs-public-chart-title{margin:0!important;padding:0!important;min-height:0!important}
- #viewPublic .bs-public-chart-title h3{margin:0!important}
- #viewPublic .bs-public-chart-title .bs-public-subnote{display:none!important}
- #viewPublic .bs-public-chart-tools{display:flex!important;flex-direction:column!important;gap:7px!important;margin:0!important;padding:0!important}
- #viewPublic .bs-public-chart-tools .bs-public-select{height:40px!important;min-height:40px!important;padding:0 12px!important;font-size:12px!important;border-radius:12px!important}
- #viewPublic .bs-public-chart-filter-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 8px!important;padding:0!important;min-height:30px!important}
- #viewPublic .bs-public-chart-delta{min-height:28px!important;font-size:10px!important}
- #viewPublic .bs-public-chart-filter-row .bs-public-controls{width:auto!important;flex:0 0 auto!important;justify-content:center!important;gap:2px!important;padding:3px!important}
- #viewPublic .bs-public-chart-filter-row .pub-btn-chart{width:auto!important;min-width:32px!important;height:28px!important;min-height:28px!important;padding:0 7px!important;font-size:9px!important}
- #viewPublic .bs-public-chart-box{margin-top:0!important;height:225px!important}
+ #viewPublic .bs-public-rank-grid-v12{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ #viewPublic .bs-public-rank-grid-v12 .bs-public-rank-list{min-height:0}
+ #viewPublic .bs-public-chart-mobile-mode{display:flex!important;flex-direction:column;gap:7px;margin:0 0 10px}
+ #viewPublic .bs-public-chart-mobile-mode label{font-size:11px;font-weight:800;color:#547565}
+ #viewPublic .bs-public-chart-grid-v12{display:block!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{display:none!important;width:100%!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card.is-mobile-active{display:flex!important}
+ #viewPublic .bs-public-chart-card{gap:11px!important}
+ #viewPublic .bs-public-chart-card .bs-public-panel-head{align-items:flex-start!important}
+ #viewPublic .bs-public-chart-box-v12{height:245px;min-height:220px}
+ #viewPublic .bs-public-chart-toolbar{gap:7px}
+ #viewPublic .bs-public-chart-toolbar>span{font-size:10px}
+ #viewPublic .pub-btn-chart{min-width:34px;padding:7px 9px;font-size:10px}
+ #viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{font-size:10px;padding:5px 7px}
 }
-/* Desktop: two graphs side by side; ranking and summary cards match mobile. */
 @media(min-width:768px){
- #viewPublic .bs-public-rank-grid,#viewPublic .bs-public-data-grid{display:none!important}
- #viewPublic .bs-public-mobile-score,#viewPublic .bs-public-mobile-streak,#viewPublic .bs-public-mobile-summary{display:block!important}
- #viewPublic .bs-public-chart-head{display:none!important}
- #viewPublic .bs-public-chart-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
- #viewPublic .bs-public-chart-single>article{display:contents!important}
- #viewPublic .bs-public-chart-box{display:block!important;visibility:visible!important;height:310px!important;margin:0!important;padding:15px!important;border:1px solid #dceee4!important;border-radius:16px!important;background:#fff!important}
- #viewPublic #pubOverallChartWrap:before{content:'Tren Keseluruhan Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
- #viewPublic #pubSpecificChartWrap:before{content:'Tren Spesifik Habit';display:block;margin:0 0 8px;color:#173d2c;font-size:14px;font-weight:900}
- #viewPublic .bs-public-chart-box canvas{height:calc(100% - 28px)!important}
+ #viewPublic .bs-public-rank-grid-v12>.bs-public-panel,
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-panel{padding:20px!important}
+}
+</style>
+
+
+
+<style id="beesmart-public-final-polish">
+/* Desktop chart cards: let the panel grow with its contents; reserve space for axis labels. */
+#viewPublic .bs-public-chart-grid-v12{
+  align-items:stretch!important;
+}
+#viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{
+  display:flex!important;
+  flex-direction:column!important;
+  height:auto!important;
+  min-height:460px!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+#viewPublic .bs-public-chart-card .bs-public-panel-head h3{
+  font-size:14px!important;
+  line-height:1.4!important;
+  font-weight:800!important;
+}
+#viewPublic .bs-public-chart-card .bs-public-subnote{
+  font-size:11px!important;
+  line-height:1.45!important;
+}
+#viewPublic .bs-public-chart-toolbar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  margin:2px 0 0!important;
+}
+#viewPublic .bs-public-chart-toolbar>span{
+  font-size:11px!important;
+  line-height:1.4!important;
+  font-weight:700!important;
+  color:#526b5e!important;
+}
+#viewPublic .bs-public-chart-box-v12{
+  flex:0 0 300px!important;
+  width:100%!important;
+  height:300px!important;
+  min-height:300px!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  padding:10px 6px 8px!important;
+}
+#viewPublic .bs-public-chart-box-v12 canvas{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+}
+#viewPublic .pub-btn-chart{
+  min-width:38px!important;
+  padding:7px 11px!important;
+  font-size:11px!important;
+  font-weight:800!important;
+}
+#viewPublic .bs-public-bar-meta,
+#viewPublic .bs-public-bar-meta span,
+#viewPublic .bs-public-bar-meta strong{
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+#viewPublic .bs-public-bar-caption{
+  margin-top:5px!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+  color:#60796b!important;
+}
+@media(max-width:767px){
+  #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{
+    min-height:0!important;
+  }
+  #viewPublic .bs-public-chart-box-v12{
+    flex-basis:245px!important;
+    height:245px!important;
+    min-height:245px!important;
+  }
+  #viewPublic .bs-public-chart-toolbar>span{font-size:10px!important}
+  #viewPublic .pub-btn-chart{min-width:34px!important;padding:7px 9px!important;font-size:10px!important}
 }
 </style>
 
@@ -1403,7 +1724,26 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
       </div>
     </section>
 
-    <section id="viewSiswa" class="hidden"> 
+    <section id="viewSiswa" class="hidden admin-console role-admin-parity">
+      <section class="admin-hero role-page-hero" data-role-hero="viewSiswa" aria-label="Perjalanan Kebiasaan Baik">
+        <div class="admin-hero-glow" aria-hidden="true"></div>
+        <div class="admin-hero-top">
+          <div class="role-hero-identity">
+            <span class="admin-kicker">SISWA / PERSONAL JOURNEY</span>
+            <span id="roleHeroPersonSiswa" class="role-hero-person-parent role-hero-person-title" aria-live="polite"></span>
+          </div>
+          <div id="roleHeroMascotSiswa" class="role-hero-mascot" aria-label="Maskot streak siswa">
+            <img id="roleHeroMascotSiswaImg" alt="Maskot level streak saat ini" />
+          </div>
+        </div>
+        <div class="admin-hero-copy">
+          <h1>Perjalanan Kebiasaan Baik</h1>
+          <p>Bangun konsistensi setiap hari, pantau capaian, dan tumbuh menjadi lebih baik.</p>
+        </div>
+        <div class="admin-hero-foot"><span>KONSISTEN • BERTUMBUH • BERPRESTASI</span><span>✦ <b>BeeSmart</b></span></div>
+      </section>
+      <section class="admin-section-head role-page-section-title"><div><div class="admin-section-kicker">01 / MY PROGRESS</div><h2>Ringkasan perkembangan</h2><p>Capaian kebiasaan baik dan konsistensi harian.</p></div><span class="admin-section-index">01</span></section>
+
 <!-- BEGIN Siswa -->
 <style>
 
@@ -2665,6 +3005,17 @@ function renderSiswaStreakMascot_(streak, isDimmed) {
   const level = getS7MascotLevel(streak);
   const assets = window.S7_STREAK_MASCOTS || S7_STREAK_MASCOTS || [];
   const src = assets[level] || assets[0];
+  const heroMascot = document.getElementById('roleHeroMascotSiswaImg');
+  if (heroMascot) {
+    if (src) {
+      if (heroMascot.getAttribute('src') !== src) heroMascot.setAttribute('src', src);
+      heroMascot.classList.toggle('s7-streak-dim', !!isDimmed);
+      heroMascot.style.opacity = '1';
+    } else {
+      heroMascot.removeAttribute('src');
+      heroMascot.style.opacity = '0';
+    }
+  }
   if (!src) {
     flameIcon.innerHTML = '';
     flameIcon.setAttribute('aria-label', 'Maskot sedang dimuat');
@@ -3503,7 +3854,22 @@ function simpanTargetSiswa(btn) {
 
 <!-- END Siswa -->
  </section>
-    <section id="viewWaliKelas" class="hidden"> 
+    <section id="viewWaliKelas" class="hidden admin-console role-admin-parity">
+      <section class="admin-hero role-page-hero" data-role-hero="viewWaliKelas" aria-label="Ruang Pantau Kelas">
+        <div class="admin-hero-glow" aria-hidden="true"></div>
+        <div class="admin-hero-top">
+          <span class="admin-kicker">WALI KELAS / CLASS MONITORING</span>
+          <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">WALI KELAS</span></span>
+        </div>
+        <div class="admin-hero-copy">
+          <div class="admin-eyebrow">BEESMART • PEMANTAUAN HABIT</div>
+          <h1>Ruang Pantau Kelas</h1>
+          <p>Pantau perkembangan habit, kehadiran, dan capaian siswa dalam satu ruang kerja.</p>
+        </div>
+        <div class="admin-hero-foot"><span>PEMANTAUAN KELAS • BEESMART</span><span>✦ <b>BeeSmart</b></span></div>
+      </section>
+      <section class="admin-section-head role-page-section-title"><div><div class="admin-section-kicker">01 / CLASS OVERVIEW</div><h2>Ringkasan kelas</h2><p>Pantauan harian dan perkembangan siswa.</p></div><span class="admin-section-index">01</span></section>
+
 <!-- BEGIN WaliKelas -->
 <div id="adminClassContextBar" class="hidden glass-panel p-4 mb-5 border-l-4 border-emerald-400">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -4715,6 +5081,7 @@ function fetchGuruDashboardData() {
   
   google.script.run.withSuccessHandler(res => {
     if (requestSeq !== guruDashboardRequestSeq) return;
+    if (typeof window.s7UpdateRoleHeroContext === 'function') window.s7UpdateRoleHeroContext(res);
     document.getElementById('txtGuruTotalSiswa').innerText = res.totalSiswa;
     document.getElementById('txtGuruSudahMengisi').innerText = res.sudahMengisi;
     document.getElementById('txtGuruBelumMengisi').innerText = res.belumMengisi;
@@ -5046,19 +5413,33 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 
 <!-- END WaliKelas -->
  </section>
-    <section id="viewOrangTua" class="hidden"> 
+    <section id="viewOrangTua" class="hidden admin-console role-admin-parity">
+      <section class="admin-hero role-page-hero" data-role-hero="viewOrangTua" aria-label="Pendampingan Ananda">
+        <div class="admin-hero-glow" aria-hidden="true"></div>
+        <div class="admin-hero-top">
+          <div class="role-hero-identity">
+            <span class="admin-kicker">ORANG TUA / FAMILY</span>
+            <span id="roleHeroPersonOrtu" class="role-hero-person-parent" aria-live="polite"></span>
+          </div>
+          <span class="admin-live"><i class="admin-live-dot"></i> <span class="role-hero-context">KELUARGA</span></span>
+        </div>
+        <div class="admin-hero-copy">
+          <h1>Pendampingan Ananda</h1>
+          <p>Ikuti perkembangan kebiasaan baik dan laporan ananda secara berkala. Mari membangun kolaborasi antara rumah dan sekolah.</p>
+        </div>
+        <div class="admin-hero-foot"><span>KOLABORASI RUMAH DAN SEKOLAH • BEESMART</span><span>✦ <b>BeeSmart</b></span></div>
+      </section>
+      <section class="admin-section-head role-page-section-title"><div><div class="admin-section-kicker">01 / FAMILY OVERVIEW</div><h2>Ringkasan ananda</h2><p>Informasi perkembangan dan pendampingan.</p></div><span class="admin-section-index">01</span></section>
+
 <!-- BEGIN OrangTua -->
 <div class="space-y-6">
-  <div class="glass-panel p-6 border-cyan-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-t-2 border-t-cyan-500">
-    <div>
-      <h2 class="text-2xl font-black text-white tracking-tight">Portal Orang Tua</h2>
-      <p id="ortuChildName" class="text-xs text-cyan-400 font-bold mt-1 uppercase tracking-widest"></p>
-    </div>
+  <div id="ortuChildPickerPanel" class="hidden glass-panel p-4 md:p-5 border-cyan-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div id="ortuChildPickerWrap" class="hidden w-full md:w-auto min-w-0 md:min-w-[260px]">
-      <label for="ortuChildSelector" class="block text-[10px] font-extrabold uppercase tracking-widest text-cyan-300 mb-2">Anak yang dipantau</label>
+      <label for="ortuChildSelector" class="block text-[10px] font-extrabold uppercase tracking-widest text-emerald-700 mb-2">Ananda yang dipantau</label>
       <select id="ortuChildSelector" onchange="selectOrtuChild(this.value)" class="w-full rounded-xl border border-cyan-400/25 bg-slate-950/70 px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20"></select>
     </div>
   </div>
+  <p id="ortuChildName" class="hidden" aria-hidden="true"></p>
   
   <!-- KARTU RINGKASAN PREMIUM ORTU -->
   <div class="s7-stats-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
@@ -5211,12 +5592,12 @@ function selectOrtuChild(nisn){
 function renderOrtuChildPicker_(){
   const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
   const children=Array.isArray(u.children)?u.children:[];
-  const wrap=document.getElementById('ortuChildPickerWrap'),select=document.getElementById('ortuChildSelector');
-  if(!wrap||!select)return;
-  if(children.length<2){wrap.classList.add('hidden');return;}
+  const wrap=document.getElementById('ortuChildPickerWrap'),panel=document.getElementById('ortuChildPickerPanel'),select=document.getElementById('ortuChildSelector');
+  if(!wrap||!select||!panel)return;
+  if(children.length<2){wrap.classList.add('hidden');panel.classList.add('hidden');return;}
   const active=String(u.activeChildNisn||u.nisn||children[0].nisn||'');
   select.innerHTML=children.map(c=>{const n=String(c.nisn||'');const label=[c.nama||'Siswa',c.kelas||''].filter(Boolean).join(' · ');return `<option value="${escapeOrtuHtml(n)}">${escapeOrtuHtml(label)}</option>`;}).join('');
-  select.value=active;wrap.classList.remove('hidden');
+  select.value=active;wrap.classList.remove('hidden');panel.classList.remove('hidden');
 }
 
 function switchOrtuTab(tabId) {
@@ -5244,7 +5625,12 @@ function loadOrangTuaView() {
   s7OrtuChartsLoaded = false;
   const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
   renderOrtuChildPicker_();
-  document.getElementById('ortuChildName').innerText = `Laporan: ${u.namaSiswa || u.nama}`;
+  const children=Array.isArray(u.children)?u.children:[];
+  const activeNisn=String(u.activeChildNisn||u.nisn||'');
+  const activeChild=children.find(c=>String(c.nisn||'')===activeNisn)||children[0]||{};
+  const selectedChildName=activeChild.nama||u.namaSiswa||u.nama||'';
+  document.getElementById('ortuChildName').innerText = selectedChildName; 
+  if(typeof window.s7UpdateRoleHeroContext==='function')window.s7UpdateRoleHeroContext();
   
   google.script.run.withSuccessHandler(res => {
     globalOrtuData = res;
@@ -6059,9 +6445,10 @@ function switchView(viewId) {
   if (viewId === 'viewPublic') { ensurePublicDashboardLoaded_(); setTimeout(() => document.querySelectorAll('#viewPublic canvas').forEach(c => c.chartInstance && c.chartInstance.resize()), 100); }
 }
 
-function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
+function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions) {
+  const autoScale = !!(chartOptions && chartOptions.autoScale);
   if (typeof Chart === 'undefined') {
-    ensureS7Chart_().then(() => renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor))
+    ensureS7Chart_().then(() => renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions))
       .catch(err => console.warn(err));
     return;
   }
@@ -6071,8 +6458,10 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
   labels = Array.isArray(labels) ? labels : [];
   dataPoints = Array.isArray(dataPoints) ? dataPoints.map(v => {
     const n = Number(v);
-    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+    return Number.isFinite(n) ? (autoScale ? Math.max(0, n) : Math.max(0, Math.min(100, n))) : null;
   }) : [];
+  const observedMax = dataPoints.reduce((m,v)=>v===null?m:Math.max(m,v),0);
+  const autoYMax = observedMax <= 0 ? 5 : observedMax <= 1 ? Math.ceil(observedMax*1.2*10)/10 : observedMax <= 5 ? Math.ceil(observedMax*1.2*2)/2 : Math.ceil(observedMax*1.2);
   const gridColor = 'rgba(23,61,44,0.10)';
   const tickColor = '#526b5e';
 
@@ -6105,7 +6494,11 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
       maintainAspectRatio: false,
       animation: false,
       normalized: true,
-      plugins: { legend: { display: false } },
+      layout: { padding: { top: 4, right: 8, bottom: 14, left: 4 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: context => autoScale ? `Skor: ${Number(context.parsed.y).toLocaleString('id-ID',{maximumFractionDigits:2})} Pt` : `${Number(context.parsed.y).toLocaleString('id-ID')} Pt` } }
+      },
       scales: {
         y: {
           grid: { color: gridColor },
@@ -6113,11 +6506,13 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor) {
             color: tickColor,
             font: { size: 10, family: "'Plus Jakarta Sans', sans-serif" }
           },
-          max: 100,
-          min: 0
+          max: autoScale ? autoYMax : 100,
+          min: 0,
+          title: { display: autoScale, text: 'Skor (Pt)', color: tickColor, font: { size: 10, weight: '600' } }
         },
         x: {
           grid: { display: false },
+          title: { display: autoScale, text: 'Periode', color: tickColor, font: { size: 10, weight: '600' } },
           ticks: {
             color: tickColor,
             autoSkip: true,
@@ -6180,16 +6575,36 @@ function pubRankBadge(i){return `<span class="bs-public-rank-no ${i===0?'gold':i
 function pubRankRow(s,i,kind){const name=escapePublicHtml(s.nama||'Tanpa nama');const score=Number(s.totalSkorBulanIni)||0;const streak=Math.max(0,Number(s.streak)||0);const delta=Number(kind==='streak'?s.rankDeltaStreak:s.rankDeltaScore)||0;const movement=delta>0?`<span class="bs-public-rank-movement up" aria-label="Naik ${delta} peringkat">▲ +${delta}</span>`:delta<0?`<span class="bs-public-rank-movement down" aria-label="Turun ${Math.abs(delta)} peringkat">▼ ${Math.abs(delta)}</span>`:'';const value=kind==='streak'?`${getStreakMascotHTML(streak,'s7-public-rank-mascot')} ${streak} hari`:`${score.toLocaleString('id-ID')} Pt`;return `<div class="bs-public-rank-row"><div class="bs-public-rank-left">${pubRankBadge(i)}<span class="bs-public-rank-name">${name}</span>${movement}</div><span class="bs-public-rank-value ${kind==='streak'?'streak':''}">${value}</span></div>`;}
 function pubRenderRankList(target,rows,kind,empty){const el=document.getElementById(target);if(!el)return;const limit=kind==='streak'?3:5;el.innerHTML=rows.length?rows.slice(0,limit).map((s,i)=>pubRankRow(s,i,kind)).join(''):`<div class="bs-public-empty">${empty}</div>`;}
 function pubScoreByGender(g){return glScoreList.filter(s=>String(s.gender||'').trim().toUpperCase()===g).slice(0,5);}
-function pubUpdateRankings(){const putra=pubScoreByGender('PUTRA'),putri=pubScoreByGender('PUTRI');pubRenderRankList('pubTopScorePutra',putra,'score','Belum ada data skor putra.');pubRenderRankList('pubTopScorePutri',putri,'score','Belum ada data skor putri.');pubRenderRankList('pubTopStreakList',glStreakList,'streak','Belum ada data streak.');pubRenderRankList('pubTopStreakMobile',glStreakList,'streak','Belum ada data streak.');const mobile=document.getElementById('pubTopScoreMobile');if(mobile){const mixed=[];for(let i=0;i<5;i++){if(putra[i])mixed.push({s:putra[i],rank:i,gender:'Putra'});if(putri[i])mixed.push({s:putri[i],rank:i,gender:'Putri'});}mobile.innerHTML=mixed.length?mixed.map(x=>`<div class="bs-public-rank-row"><div class="bs-public-rank-left">${pubRankBadge(x.rank)}<span class="bs-public-rank-name">${escapePublicHtml(x.s.nama||'Tanpa nama')} <span class="bs-public-rank-gender">${x.gender}</span></span></div><span class="bs-public-rank-value">${(Number(x.s.totalSkorBulanIni)||0).toLocaleString('id-ID')} Pt</span></div>`).join(''):'<div class="bs-public-empty">Belum ada data peringkat.</div>'; }const unknown=glScoreList.filter(s=>!['PUTRA','PUTRI'].includes(String(s.gender||'').trim().toUpperCase())).length;const note=document.getElementById('pubGenderNote');if(note)note.textContent=unknown?`${unknown} siswa belum memiliki data gender yang valid sehingga tidak dimasukkan ke peringkat skor putra/putri. Data gender tidak ditebak.`:'Peringkat skor ditampilkan terpisah berdasarkan gender yang tercatat pada profil siswa.';}
+function pubUpdateRankings(){
+ const putra=pubScoreByGender('PUTRA'),putri=pubScoreByGender('PUTRI');
+ const scoreEl=document.getElementById('pubTopScoreMobile');
+ if(scoreEl){
+  const items=[];
+  for(let rank=0;rank<2;rank++){
+   if(putra[rank])items.push({student:putra[rank],rank,gender:'Putra'});
+   if(putri[rank])items.push({student:putri[rank],rank,gender:'Putri'});
+  }
+  scoreEl.innerHTML=items.length?items.map(x=>`<div class="bs-public-rank-row"><div class="bs-public-rank-left">${pubRankBadge(x.rank)}<span class="bs-public-rank-name">${escapePublicHtml(x.student.nama||'Tanpa nama')} <span class="bs-public-rank-gender">${x.gender}</span></span></div><span class="bs-public-rank-value">${(Number(x.student.totalSkorBulanIni)||0).toLocaleString('id-ID')} Pt</span></div>`).join(''):'<div class="bs-public-empty">Belum ada data peringkat.</div>';
+ }
+ pubRenderRankList('pubTopStreakMobile',glStreakList,'streak','Belum ada data streak.');
+ const unknown=glScoreList.filter(s=>!['PUTRA','PUTRI'].includes(String(s.gender||'').trim().toUpperCase())).length;
+ const note=document.getElementById('pubGenderNote');
+ if(note)note.textContent=unknown?`${unknown} siswa belum memiliki data gender yang valid sehingga tidak dimasukkan ke peringkat skor putra/putri. Data gender tidak ditebak.`:'Peringkat skor ditampilkan terpisah berdasarkan gender yang tercatat pada profil siswa.';
+}
 function initPublicDashboard() {
   google.script.run.withSuccessHandler(res => {
     if (!res) return;
     window.globalPubChartData = (res.chartData && res.chartData.status === 'success')
       ? res.chartData
       : { status:'success', classAverages:(res.tables && res.tables.classAverages) || {harian:[],mingguan:[],bulanan:[]}, habitTrends:[] };
-    globalPubTables = res.tables || {
-      classAverages:window.globalPubChartData.classAverages || {harian:[],mingguan:[],bulanan:[]},
-      habitAverages:window.globalPubChartData.habitAverages || []
+    const primaryTables = res.tables || {};
+    const primaryHabitAverages = Array.isArray(primaryTables.habitAverages) ? primaryTables.habitAverages : [];
+    const chartHabitAverages = Array.isArray(window.globalPubChartData.habitAverages) ? window.globalPubChartData.habitAverages : [];
+    globalPubTables = {
+      ...primaryTables,
+      classAverages: primaryTables.classAverages || window.globalPubChartData.classAverages || {harian:[],mingguan:[],bulanan:[]},
+      // RPC utama dapat mengirim array kosong; utamakan data distribusi dari RPC grafik.
+      habitAverages: primaryHabitAverages.length ? primaryHabitAverages : chartHabitAverages
     };
     glScoreList = Array.isArray(res.fullScoreList) ? res.fullScoreList : [];
     glStreakList = Array.isArray(res.fullStreakList) ? res.fullStreakList : [];
@@ -6206,8 +6621,8 @@ function initPublicDashboard() {
     renderPublicTables();
     const select=document.getElementById('selectHabitForChartPub');
     if(select){const prior=select.value;select.innerHTML='<option value="all">Pilih habit...</option>'+(res.habitsConfig||[]).map(h=>`<option value="${escapePublicHtml(h.id)}">${escapePublicHtml(h.label)}</option>`).join('');if((res.habitsConfig||[]).some(h=>String(h.id)===String(prior)))select.value=prior;}
-    setPublicChartMode('overall');
-    if (window.matchMedia && window.matchMedia('(min-width: 768px)').matches) loadSpecificChartPub();
+    loadOverallChartPub();
+    loadSpecificChartPub();
   }).withFailureHandler(err=>console.warn('Pembaruan dasbor publik gagal:',err)).getPublicDashboardFull();
 }
 
@@ -6276,27 +6691,54 @@ function bukaModalRingkasan(tipe){
 }
 
 
-function renderPublicTables(){if(!globalPubTables)return;const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;const rows=globalPubTables.classAverages&&Array.isArray(globalPubTables.classAverages[tf])?globalPubTables.classAverages[tf]:[];const avg=document.getElementById('pubTblClassAvg');if(avg)avg.innerHTML=rows.length?rows.map(r=>{const n=Math.max(0,Number(r.jumlahSiswa)||0);return `<tr><td>${escapePublicHtml(r.label)}</td><td><span class="bs-public-participation">${n} dari ${total} siswa</span></td><td style="font-weight:900;color:#087c56;white-space:nowrap">${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`;}).join(''):'<tr><td colspan="3" class="bs-public-empty">Data rata-rata belum tersedia.</td></tr>';const dist=document.getElementById('pubHabitDistribution');const habits=Array.isArray(globalPubTables.habitAverages)?globalPubTables.habitAverages:[];if(dist)dist.innerHTML=habits.length?habits.map(h=>{const opts=Array.isArray(h.breakdown)?h.breakdown:[];const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.count)||0),0);const denom=sum||opts.reduce((a,b)=>a+Math.max(0,Number(b.pct)||0),0);return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb"><div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:900;line-height:1.5">${escapePublicHtml(h.label)}</div>${opts.length?opts.map(o=>{const pct=denom?(sum?((Number(o.count)||0)/denom*100):(Number(o.pct)||0)):0;const count=o.count==null?'':`${Number(o.count).toLocaleString('id-ID')} respons`;return `<div class="bs-public-bar-row"><div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div><div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div><div class="bs-public-bar-caption">${count||'Proporsi dari respons yang tercatat'}</div></div>`;}).join(''):'<div class="bs-public-empty">Belum ada respons tercatat.</div>'}</section>`;}).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';}
-
+function renderPublicTables(){
+ if(!globalPubTables)return;
+ const tf=document.getElementById('pubSelectTimeframe')?.value||'mingguan';
+ const total=Number(document.getElementById('pubTotalSiswa')?.textContent)||0;
+ const rows=globalPubTables.classAverages&&Array.isArray(globalPubTables.classAverages[tf])?globalPubTables.classAverages[tf]:[];
+ const avg=document.getElementById('pubTblClassAvg');
+ if(avg)avg.innerHTML=rows.length?rows.map(r=>{
+  const n=Math.max(0,Number(r.jumlahSiswa)||0);
+  return `<tr><td>${escapePublicHtml(r.label)}</td><td><span class="bs-public-participation">${n} dari ${total} siswa</span></td><td style="font-weight:900;color:#087c56;white-space:nowrap">${(Number(r.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`;
+ }).join(''):'<tr><td colspan="3" class="bs-public-empty">Data rata-rata belum tersedia.</td></tr>';
+ const dist=document.getElementById('pubHabitDistribution');
+ const habits=Array.isArray(globalPubTables.habitAverages)?globalPubTables.habitAverages:[];
+ if(dist)dist.innerHTML=habits.length?habits.map(h=>{
+  const opts=Array.isArray(h.breakdown)?h.breakdown:[];
+  const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.respondents??b.count)||0),0);
+  return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb">
+   <div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:800;line-height:1.45">${escapePublicHtml(h.label)}</div>
+   ${opts.length?opts.map(o=>{
+    const respondents=Math.max(0,Number(o.respondents??o.count)||0);
+    const pct=sum?respondents/sum*100:Math.max(0,Number(o.pct)||0);
+    return `<div class="bs-public-bar-row">
+     <div class="bs-public-bar-meta"><span>${escapePublicHtml(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div>
+     <div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>
+    </div>`;
+   }).join(''):'<div class="bs-public-empty">Belum ada siswa yang mengisi habit ini.</div>'}
+  </section>`;
+ }).join(''):'<div class="bs-public-empty">Data capaian habit belum tersedia.</div>';
+}
 
 function setPublicChartMode(mode){
  pubChartMode=mode==='specific'?'specific':'overall';
- const overall=document.getElementById('pubOverallChartWrap'),specific=document.getElementById('pubSpecificChartWrap');
- const habit=document.getElementById('selectHabitForChartPub'),heading=document.getElementById('pubChartHeading'),trend=document.getElementById('pubChartTrend');
- if(overall)overall.classList.toggle('hidden',pubChartMode!=='overall');
- if(specific)specific.classList.toggle('hidden',pubChartMode!=='specific');
- if(habit)habit.classList.toggle('hidden',pubChartMode!=='specific');
- if(heading)heading.textContent=pubChartMode==='overall'?'Tren Keseluruhan Habit':'Tren Spesifik Habit';
- const subtitle=document.getElementById('pubChartTrend');if(subtitle)subtitle.textContent=pubChartMode==='overall'?'Rata-rata skor sekolah':'Perkembangan habit yang dipilih.';if(trend)trend.innerHTML='';
- const tf=pubChartMode==='overall'?pubTfOverall:pubTfSpecific;
- const ids={HARIAN:'btnPubH',MINGGUAN:'btnPubM',BULANAN:'btnPubB'};
- document.querySelectorAll('.pub-btn-chart').forEach(b=>b.classList.toggle('active',b.id===ids[tf]));
- if(pubChartMode==='overall')loadOverallChartPub();else loadSpecificChartPub();
+ const selector=document.getElementById('pubChartMode');
+ if(selector && selector.value!==pubChartMode) selector.value=pubChartMode;
+ document.querySelectorAll('#viewPublic .bs-public-chart-card[data-public-chart]').forEach(card=>{
+   card.classList.toggle('is-mobile-active',card.dataset.publicChart===pubChartMode);
+ });
+ if(pubChartMode==='overall') loadOverallChartPub(); else loadSpecificChartPub();
+ // Pada desktop kedua kartu tetap terlihat; resize setelah kartu aktif selesai dirender.
+ setTimeout(()=>document.querySelectorAll('#viewPublic .bs-public-chart-card canvas').forEach(c=>{
+   if(c.chartInstance){c.chartInstance.resize();c.chartInstance.update('none');}
+ }),80);
 }
 function changeChartTimeframePub(type,tf,btnId){
- if(pubChartMode==='overall'){pubTfOverall=tf;loadOverallChartPub();}
- else{pubTfSpecific=tf;loadSpecificChartPub();}
- document.querySelectorAll('.pub-btn-chart').forEach(b=>b.classList.toggle('active',b.id===btnId));
+ const isOverall=type==='overall';
+ if(isOverall)pubTfOverall=tf;else pubTfSpecific=tf;
+ const group=isOverall?['btnPubH','btnPubM','btnPubB']:['btnPubSH','btnPubSW','btnPubSB'];
+ group.forEach(id=>{const b=document.getElementById(id);if(b)b.classList.toggle('active',id===btnId);});
+ if(isOverall)loadOverallChartPub();else loadSpecificChartPub();
 }
 
 // Adapter data grafik publik dari hasil RPC agregat yang telah dimuat.
@@ -6314,34 +6756,37 @@ function getPublicRpcChartSeries_(kind, timeframe, habitId) {
   const labels = rows.map(x => String(x.label || ''));
   const data = rows.map(x => Number(x.rataSkor) || 0);
   const last = data.length ? data[data.length - 1] : 0, prev = data.length > 1 ? data[data.length - 2] : 0;
-  const delta = prev > 0 ? ((Math.abs(last-prev)/prev)*100).toFixed(1) : (last>0?'100':'0');
-  return {labels,data,isUp:last>=prev,delta,currentScore:last,rows};
+  // Persentase perubahan tidak terdefinisi bila nilai pembanding sebelumnya nol.
+  // Jangan memaksakan angka 100%; tandai sebagai data baru agar indikator jujur.
+  const delta = prev > 0 ? ((Math.abs(last-prev)/Math.abs(prev))*100).toFixed(1) : null;
+  const deltaLabel = prev > 0 ? `${delta}%` : (last > 0 ? 'Baru' : '0,0%');
+  return {labels,data,isUp:last>=prev,delta,deltaLabel,currentScore:last,rows};
 }
 
+function pubUpdateDelta_(target,res,emptyText){
+ const el=document.getElementById(target);if(!el)return;
+ if(!res||!Array.isArray(res.labels)||!res.labels.length){el.innerHTML=`<span class="flat">${emptyText||'Data belum tersedia'}</span>`;return;}
+ const last=Number(res.data[res.data.length-1])||0;
+ const prev=res.data.length>1?(Number(res.data[res.data.length-2])||0):null;
+ const direction=prev===null?'flat':last>prev?'up':last<prev?'down':'flat';
+ const arrow=direction==='up'?'▲':direction==='down'?'▼':'•';
+ const canonicalLabel=typeof res.deltaLabel==='string'?res.deltaLabel:(prev===null?'—':prev===0?(last>0?'Baru':'0,0%'):(Math.abs((last-prev)/Math.abs(prev))*100).toFixed(1).replace('.',',')+'%');
+ const label=prev===null?'—':`${arrow} ${canonicalLabel}`;
+ el.innerHTML=`<span class="${direction}" title="Perubahan dibanding titik data sebelumnya">${label}</span>`;
+}
 function loadOverallChartPub() {
-  const res = getPublicRpcChartSeries_('overall', pubTfOverall, 'all');
-  const trend = document.getElementById('pubChartDelta');
-  if (!res || !res.labels.length) {
-    if (trend) trend.innerHTML = '';
-    renderStockbitLineChart('chartPubOverall', [], [], '#0b8c60');
-    return;
-  }
-  if (trend) trend.innerHTML = `<span class="${res.isUp?'up':'down'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-  renderStockbitLineChart('chartPubOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706');
+ const res=getPublicRpcChartSeries_('overall',pubTfOverall,'all');
+ pubUpdateDelta_('pubOverallDelta',res,'Data tren belum tersedia');
+ if(!res||!res.labels.length){renderStockbitLineChart('chartPubOverall',[],[],'#0b8c60');return;}
+ renderStockbitLineChart('chartPubOverall',res.labels,res.data,res.isUp?'#0b8c60':'#d97706');
 }
-
 function loadSpecificChartPub() {
-  const select = document.getElementById('selectHabitForChartPub');
-  let hId = select && select.value ? select.value : 'all';
-  const res = getPublicRpcChartSeries_('specific', pubTfSpecific, hId);
-  const trend = document.getElementById('pubChartDelta');
-  if (!res || !res.labels.length) {
-    if (trend) trend.textContent = 'Pilih habit untuk melihat tren.';
-    renderStockbitLineChart('chartPubSpecific', [], [], '#168b68');
-    return;
-  }
-  if (trend) trend.innerHTML = `<span class="${res.isUp?'up':'down'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-  renderStockbitLineChart('chartPubSpecific', res.labels, res.data, res.isUp ? '#168b68' : '#d97706');
+ const select=document.getElementById('selectHabitForChartPub');
+ const hId=select&&select.value?select.value:'all';
+ const res=getPublicRpcChartSeries_('specific',pubTfSpecific,hId);
+ pubUpdateDelta_('pubSpecificDelta',res,hId==='all'?'Pilih habit terlebih dahulu':'Data habit belum tersedia');
+ if(!res||!res.labels.length){renderStockbitLineChart('chartPubSpecific',[],[],'#168b68');return;}
+ renderStockbitLineChart('chartPubSpecific',res.labels,res.data,res.isUp?'#168b68':'#d97706');
 }
 
 // --- MODUL CETAK LAPORAN TERINTEGRASI ---
@@ -7959,5 +8404,1076 @@ footer.glass-footer p{font-size:9px!important;line-height:1.35!important;white-s
 @media(min-width:768px){.bs-installed-desktop .bs-desktop-refresh{display:flex!important}}
 </style>
 <button id="beeSmartDesktopRefresh" type="button" onclick="BeeSmartRefreshInstalledApp()" aria-label="Segarkan BeeSmart" title="Segarkan aplikasi" class="bs-desktop-refresh" hidden><span class="bs-refresh-orbit" aria-hidden="true">↻</span></button>
+
+<style id="beesmart-public-mobile-one-chart-readable">
+/* Ponsel: tampilkan tepat satu kartu grafik sesuai pilihan pengguna. */
+@media(max-width:767px){
+ #viewPublic .bs-public-chart-grid-v12{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{display:none!important;width:100%!important;min-height:0!important}
+ #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card.is-mobile-active{display:flex!important}
+ #viewPublic .bs-public-chart-mobile-mode{display:flex!important}
+ #viewPublic .bs-public-chart-card .bs-public-panel-head h3{font-size:16px!important;line-height:1.25!important}
+ #viewPublic .bs-public-chart-card .bs-public-subnote{font-size:13px!important;line-height:1.3!important}
+ #viewPublic .bs-public-chart-mobile-mode label{font-size:13px!important}
+ #viewPublic .bs-public-chart-mobile-mode select,#viewPublic .bs-public-habit-select{font-size:14px!important;min-height:42px!important}
+ #viewPublic .bs-public-chart-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:nowrap!important;min-height:36px!important}
+ #viewPublic .bs-public-chart-delta{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important}
+ #viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{font-size:13px!important;line-height:1!important;padding:7px 9px!important;white-space:nowrap!important}
+ #viewPublic .bs-public-controls{flex:0 0 auto!important}
+ #viewPublic .pub-btn-chart{font-size:12px!important;min-width:38px!important;min-height:32px!important;padding:6px 9px!important}
+ #viewPublic .bs-public-chart-box-v12{height:245px!important;min-height:245px!important;flex:0 0 245px!important}
+ #viewPublic .bs-public-bar-meta span,#viewPublic .bs-public-bar-meta strong{font-size:14px!important;line-height:1.25!important}
+ #viewPublic .bs-public-bar-caption{font-size:12px!important;line-height:1.25!important;white-space:nowrap!important}
+ #viewPublic #pubHabitDistribution section>div:first-child{font-size:14px!important;line-height:1.25!important}
+}
+/* Desktop: pertahankan dua grafik berdampingan; badge persentase tetap di kiri kontrol. */
+@media(min-width:768px){
+ #viewPublic .bs-public-chart-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+ #viewPublic .bs-public-chart-delta{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex:1 1 auto!important;min-width:0!important}
+ #viewPublic .bs-public-chart-delta .up,#viewPublic .bs-public-chart-delta .down,#viewPublic .bs-public-chart-delta .flat{font-size:12px!important}
+}
+</style>
+
+<style id="beesmart-public-ranking-readable-v2">
+/* Keterbacaan daftar peringkat: ukuran huruf dinaikkan tanpa menambah baris atau tinggi setiap item. */
+#viewPublic .bs-public-panel-head h3{font-size:17px!important;line-height:1.25!important}
+#viewPublic .bs-public-tag{font-size:10px!important;letter-spacing:.04em!important;padding:6px 9px!important}
+#viewPublic .bs-public-rank-row{min-height:42px!important;padding:8px 10px!important;gap:8px!important}
+#viewPublic .bs-public-rank-no{font-size:12px!important;width:26px!important;height:26px!important;flex-basis:26px!important}
+#viewPublic .bs-public-rank-name{font-size:14px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
+#viewPublic .bs-public-rank-gender{font-size:11px!important;line-height:1.2!important}
+#viewPublic .bs-public-rank-value{font-size:14px!important;line-height:1.2!important}
+#viewPublic .bs-public-subnote{font-size:11px!important;line-height:1.35!important}
+#viewPublic .bs-public-more-link{font-size:13px!important;line-height:1.2!important;min-height:42px!important}
+@media(max-width:767px){
+ #viewPublic .bs-public-panel-head h3{font-size:16px!important}
+ #viewPublic .bs-public-rank-row{min-height:42px!important;padding:8px 9px!important}
+ #viewPublic .bs-public-rank-name{font-size:13px!important}
+ #viewPublic .bs-public-rank-gender{font-size:10px!important}
+ #viewPublic .bs-public-rank-value{font-size:13px!important}
+ #viewPublic .bs-public-rank-no{font-size:12px!important}
+ #viewPublic .bs-public-subnote{font-size:11px!important}
+ #viewPublic .bs-public-more-link{font-size:12px!important}
+}
+</style>
+
+
+
+<style id="beesmart-balanced-public-type-v3">
+/* Tipografi seimbang: nama peringkat tidak tebal; judul panel tetap satu baris. */
+#viewPublic .bs-public-panel-head{min-width:0;gap:8px!important}
+#viewPublic .bs-public-panel-head>div{min-width:0;flex:1 1 auto}
+#viewPublic .bs-public-panel-head h3{font-size:14px!important;line-height:1.2!important;white-space:nowrap!important;letter-spacing:-.025em!important}
+#viewPublic .bs-public-tag{flex:0 0 auto;font-size:9px!important;padding:5px 7px!important;letter-spacing:.025em!important}
+#viewPublic .bs-public-rank-name{font-size:12px!important;font-weight:500!important;line-height:1.2!important}
+#viewPublic .bs-public-rank-gender{font-size:10px!important;font-weight:500!important}
+#viewPublic .bs-public-rank-value{font-size:13px!important;font-weight:700!important}
+#viewPublic .bs-public-rank-no{font-size:11px!important}
+#viewPublic .bs-public-more-link{font-size:12px!important;font-weight:700!important}
+#viewPublic .bs-public-subnote{font-size:10px!important;line-height:1.35!important}
+#viewPublic .bs-public-bar-meta{font-size:13px!important;line-height:1.3!important;font-weight:500!important}
+#viewPublic .bs-public-bar-meta span{font-size:13px!important;font-weight:500!important}
+#viewPublic .bs-public-bar-meta strong{font-size:13px!important;font-weight:700!important}
+#viewPublic #pubHabitDistribution section>div:first-child{font-size:13px!important;line-height:1.3!important;font-weight:700!important}
+@media(max-width:600px){
+ #viewPublic .bs-public-panel-head h3{font-size:13px!important;white-space:nowrap!important}
+ #viewPublic .bs-public-tag{font-size:8px!important;padding:5px 6px!important}
+ #viewPublic .bs-public-rank-name{font-size:12px!important;font-weight:500!important}
+ #viewPublic .bs-public-rank-gender{font-size:9px!important}
+ #viewPublic .bs-public-rank-value{font-size:12px!important}
+ #viewPublic .bs-public-bar-meta span,#viewPublic .bs-public-bar-meta strong{font-size:12px!important}
+ #viewPublic #pubHabitDistribution section>div:first-child{font-size:12px!important}
+}
+</style>
+
+
+<script id="beesmart-role-hero-context">
+(function(){
+  function readSession(){
+    try{return JSON.parse(localStorage.getItem('ehs_user_session')||'{}')||{};}catch(e){return {};}
+  }
+  function firstText(values){
+    for(const v of values){if(typeof v==='string'&&v.trim())return v.trim();}
+    return '';
+  }
+  function updateRoleHeroContext(extra){
+    const u=readSession(), role=String(u.role||'').toLowerCase();
+    const teacherBadge=document.querySelector('[data-role-hero="viewWaliKelas"] .role-hero-context');
+    if(teacherBadge){
+      let activeClass=null;try{if(typeof S7_ADMIN_SELECTED_CLASS!=='undefined')activeClass=S7_ADMIN_SELECTED_CLASS;}catch(e){}
+      const selected=(activeClass&&(activeClass.name||activeClass.code))||
+        (document.getElementById('adminSelectedClassLabel')?.textContent||'').replace(/^Kelas terpilih$/i,'').trim();
+      let className=firstText([
+        selected,u.className,u.class_name,u.namaKelas,u.nama_kelas,u.kelas,u.class,u.assignedClass,u.assigned_class,u.kelasWali,u.kelas_wali,u.kelasDiampu,u.kelas_diampu,u.homeroomClass,u.homeroom_class,
+        extra&&extra.className,extra&&extra.class_name,extra&&extra.namaKelas,extra&&extra.nama_kelas,extra&&extra.kelas,
+        extra&&extra.class,extra&&extra.assignedClass,extra&&extra.assigned_class,extra&&extra.kelasWali,extra&&extra.kelas_wali,extra&&extra.kelasDiampu,extra&&extra.kelas_diampu,extra&&extra.homeroomClass,extra&&extra.homeroom_class,
+        extra&&extra.classInfo&&extra.classInfo.name,extra&&extra.classInfo&&extra.classInfo.nama,
+        extra&&extra.waliKelas&&extra.waliKelas.kelas,extra&&extra.waliKelas&&extra.waliKelas.namaKelas,
+        extra&&extra.guru&&extra.guru.kelas,extra&&extra.guru&&extra.guru.namaKelas,
+        extra&&extra.assignment&&extra.assignment.className,extra&&extra.assignment&&extra.assignment.kelas,
+        document.getElementById('txtUserRole')?.textContent
+      ]);
+      if(!className && extra && Array.isArray(extra.siswaList)){
+        const rosterClasses=[...new Set(extra.siswaList.map(x=>firstText([x&&x.kelas,x&&x.namaKelas,x&&x.className,x&&x.class_name])).filter(Boolean))];
+        if(rosterClasses.length===1)className=rosterClasses[0];
+      }
+      className=className.replace(/^wali\s*kelas\s*/i,'').replace(/^kelas\s+/i,'').trim();
+      teacherBadge.textContent=className ? ('WALI KELAS '+className.toUpperCase()) : 'WALI KELAS';
+    }
+    const studentLine=document.getElementById('roleHeroPersonSiswa');
+    if(studentLine){
+      let name='';
+      try{if(typeof getSiswaNama==='function')name=getSiswaNama()||'';}catch(e){}
+      name=firstText([name,document.getElementById('txtUserNama')?.textContent,u.nama,u.name,u.full_name]);
+      studentLine.textContent=name ? ('Selamat datang, '+name) : '';
+    }
+    const parentLine=document.getElementById('roleHeroPersonOrtu');
+    if(parentLine){
+      const child=firstText([document.getElementById('ortuChildName')?.textContent]);
+      const childName=child.replace(/^Laporan:\s*/i,'').replace(/^Ananda yang dipantau:\s*/i,'').replace(/^Ananda\s+/i,'').trim();
+      parentLine.textContent=childName ? ('Ananda '+childName) : '';
+    }
+  }
+  window.s7UpdateRoleHeroContext=updateRoleHeroContext;
+  document.addEventListener('DOMContentLoaded',function(){
+    updateRoleHeroContext();
+    const name=document.getElementById('txtUserNama');
+    if(name&&window.MutationObserver)new MutationObserver(()=>updateRoleHeroContext()).observe(name,{childList:true,subtree:true,characterData:true});
+    const child=document.getElementById('ortuChildName');
+    if(child&&window.MutationObserver)new MutationObserver(()=>updateRoleHeroContext()).observe(child,{childList:true,subtree:true,characterData:true});
+  });
+  document.addEventListener('change',function(e){
+    if(e.target&&e.target.id==='ortuChildSelector')setTimeout(()=>updateRoleHeroContext(),80);
+  },true);
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#btnLoginLogout'))setTimeout(()=>updateRoleHeroContext(),120);
+  },true);
+  setTimeout(()=>updateRoleHeroContext(),300);
+  setTimeout(()=>updateRoleHeroContext(),1200);
+})();
+</script>
+
+
+<style id="beesmart-role-detail-fixes-v3">
+/* Ringkasan role pages follows the Public dashboard responsive card system exactly. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:12px!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+ min-width:0!important;box-sizing:border-box!important;
+ min-height:0!important;padding:17px 18px!important;
+ border:1px solid rgba(15,90,61,.10)!important;border-radius:19px!important;
+ background:rgba(255,255,255,.88)!important;
+ box-shadow:0 8px 25px rgba(15,65,45,.045)!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel:nth-child(2){
+ background:#e5f8ef!important;border-color:#bcebd4!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;color:#648276!important;font-size:8px!important;
+ font-weight:900!important;letter-spacing:.12em!important;text-transform:uppercase!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ display:block!important;margin-top:10px!important;font-size:clamp(20px,2.5vw,27px)!important;
+ letter-spacing:-.04em!important;color:#123e2d!important;overflow-wrap:anywhere!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p,.text-white,.text-slate-400,.text-cyan-400,.text-pink-400,.text-yellow-400,.text-purple-300){
+ color:#70877d!important;font-size:9px!important;line-height:1.5!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .admin-live{
+ flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:76%!important;
+ white-space:nowrap!important;padding:10px 18px!important;
+}
+#viewWaliKelas .admin-live .role-hero-context{
+ white-space:nowrap!important;font-size:9px!important;letter-spacing:.045em!important;
+}
+#viewSiswa .role-hero-person-title{
+ display:block!important;max-width:100%!important;width:max-content!important;
+ font-size:12px!important;line-height:1.25!important;font-weight:650!important;
+ letter-spacing:0!important;margin:0 0 7px!important;color:#c7f9df!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#viewOrangTua .role-hero-person-parent{
+ display:block!important;width:max-content!important;max-width:100%!important;
+ min-height:0!important;margin:0 0 5px!important;padding:0!important;
+ color:#a7f3d0!important;font-size:12px!important;font-weight:650!important;
+ letter-spacing:0!important;text-transform:none!important;line-height:1.3!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#viewOrangTua #ortuChildPickerPanel{margin-top:0!important}
+@media(max-width:820px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;
+ }
+}
+@media(max-width:600px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+  padding:13px 12px!important;border-radius:15px!important;
+ }
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+  font-size:7px!important;letter-spacing:.07em!important;
+ }
+ #viewWaliKelas .admin-live{max-width:72vw!important;padding:9px 12px!important}
+ #viewWaliKelas .admin-live .role-hero-context{font-size:8px!important}
+ #viewSiswa .role-hero-person-title{font-size:11px!important;margin-bottom:5px!important}
+ #viewOrangTua .role-hero-person-parent{font-size:11px!important;margin-bottom:4px!important}
+}
+@media(max-width:360px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid{gap:7px!important}
+}
+</style>
+
+
+<style id="beesmart-role-unified-refinement-v20">
+/* 1) Ringkas Hero: hilangkan footer slogan pada semua halaman peran. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .role-page-hero>.admin-hero-foot{
+ display:none!important;
+}
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .role-page-hero{
+ min-height:0!important;
+ padding-bottom:24px!important;
+}
+@media(max-width:640px){
+ :is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .role-page-hero{padding-bottom:19px!important}
+}
+
+/* 2) Nama lengkap: izinkan baris bertambah, jangan dipotong atau bertumpuk dengan maskot/lencana. */
+#viewSiswa.role-admin-parity .admin-hero-top{align-items:flex-start!important}
+#viewSiswa.role-admin-parity .role-hero-identity{
+ flex:1 1 auto!important;width:auto!important;max-width:calc(100% - 112px)!important;
+ min-width:0!important;gap:5px!important;
+}
+#viewSiswa.role-admin-parity #roleHeroPersonSiswa{
+ display:block!important;width:100%!important;max-width:100%!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+ overflow-wrap:anywhere!important;word-break:normal!important;
+ font-size:clamp(10px,2.8vw,12px)!important;line-height:1.45!important;
+}
+#viewOrangTua.role-admin-parity .admin-hero-top{align-items:flex-start!important}
+#viewOrangTua.role-admin-parity .role-hero-identity{
+ flex:1 1 auto!important;width:auto!important;max-width:calc(100% - 160px)!important;
+ min-width:0!important;
+}
+#viewOrangTua.role-admin-parity #roleHeroPersonOrtu{
+ display:block!important;white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.45!important;
+}
+#viewSiswa.role-admin-parity .role-hero-identity>.admin-kicker,
+#viewOrangTua.role-admin-parity .role-hero-identity>.admin-kicker{
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+
+/* 3) Hilangkan maskot hanya pada kartu Level; maskot Hero tetap aktif. */
+#viewSiswa .s7-streak-card .s7-streak-mascot-box,
+#viewSiswa .s7-streak-card .s7-streak-art{display:none!important}
+#viewSiswa .s7-streak-card .s7-streak-mainline{justify-content:flex-start!important}
+#viewSiswa .s7-streak-card .s7-streak-copy{width:100%!important}
+
+/* 4) Satu standar ukuran kartu dan tipografi: mengikuti kartu statistik Publik/Orang Tua. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid,
+#viewPublic .bs-public-stats{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;align-items:stretch!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel,
+#viewPublic .bs-public-stat{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;min-width:0!important;min-height:112px!important;
+ height:100%!important;padding:17px 18px!important;border-radius:19px!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child,
+#viewPublic .bs-public-stat-label{
+ font-size:8px!important;line-height:1.35!important;letter-spacing:.12em!important;
+ font-weight:900!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3,
+#viewPublic .bs-public-stat strong{
+ margin-top:10px!important;font-size:clamp(20px,2.5vw,27px)!important;
+ line-height:1.2!important;font-weight:850!important;letter-spacing:-.04em!important;
+ overflow-wrap:anywhere!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p,.text-white,.text-slate-400,.text-cyan-400,.text-pink-400,.text-yellow-400,.text-purple-300),
+#viewPublic .bs-public-stat small{
+ font-size:9px!important;line-height:1.5!important;
+}
+@media(max-width:640px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid,
+ #viewPublic .bs-public-stats{gap:8px!important}
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel,
+ #viewPublic .bs-public-stat{
+  min-height:112px!important;padding:13px 12px!important;border-radius:15px!important;
+ }
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child,
+ #viewPublic .bs-public-stat-label{font-size:7px!important;letter-spacing:.07em!important}
+}
+@media(max-width:360px){
+ :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid,
+ #viewPublic .bs-public-stats{gap:7px!important}
+}
+
+/* 5) Kontras isi panel dan menu konsisten pada tema terang maupun gelap. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel,
+#viewPublic .bs-public-stat,#viewPublic .bs-public-panel{
+ color:#173d2d!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(h1,h2,h3,h4,h5,strong,b,label,th,td),
+#viewPublic .bs-public-stat :is(strong,.bs-public-stat-label){
+ color:#173d2d!important;opacity:1!important;text-shadow:none!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .glass-panel :is(p,small,.text-slate-400,.text-slate-500,.text-gray-400,.text-gray-500),
+#viewPublic .bs-public-stat small{color:#587365!important;opacity:1!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(.admin-section-kicker,.admin-kicker){opacity:1!important}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(input,select,textarea){
+ background:#fff!important;color:#173d2d!important;border-color:#c7dfd0!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity :is(input,select,textarea)::placeholder{color:#71877b!important;opacity:1!important}
+#viewPublic .bs-public :is(button,.bs-public-controls){color:#244d39}
+body:not(.theme-light) :is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .role-page-section-title :is(h2,p){
+ color:#e9fff1!important;
+}
+body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9fff1!important}
+</style>
+
+
+<style id="beesmart-card-spacing-alignment-v21">
+/* Rapikan ritme vertikal kartu tanpa mengubah dimensi, padding, atau ukuran font. */
+#viewPublic .bs-public-stat{
+ display:grid!important;
+ grid-template-rows:minmax(18px,auto) auto 1fr!important;
+ align-content:start!important;
+ justify-items:stretch!important;
+ row-gap:4px!important;
+}
+#viewPublic .bs-public-stat-label{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:18px!important;height:auto!important;
+ margin:0!important;padding:0!important;
+ line-height:1.25!important;
+}
+#viewPublic .bs-public-stat strong{
+ display:block!important;align-self:start!important;
+ margin:0!important;padding:0!important;
+ line-height:1.15!important;
+}
+#viewPublic .bs-public-stat small{
+ display:block!important;align-self:start!important;
+ margin:0!important;padding:0!important;
+ line-height:1.35!important;
+}
+
+/* Kartu ringkasan pada halaman peran: label satu baris acuan, angka dan keterangan rapat. */
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+ display:grid!important;
+ grid-template-rows:minmax(18px,auto) auto 1fr!important;
+ align-content:start!important;justify-items:stretch!important;
+ row-gap:4px!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:18px!important;height:auto!important;
+ margin:0!important;padding:0!important;line-height:1.25!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ align-self:start!important;margin:0!important;padding:0!important;line-height:1.15!important;
+}
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p){
+ align-self:start!important;margin:0!important;padding:0!important;line-height:1.35!important;
+}
+</style>
+
+
+<style id="beesmart-all-card-type-icon-unified-v22">
+/* Sistem teks kartu yang sama di seluruh halaman: label, nilai, keterangan. */
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-stat-card,.admin-module-card,.admin-class-directory-card,.glass-panel,.bs-public-stat,.bs-public-panel,.bs-public-chart-card){
+ box-sizing:border-box!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-stat-card,.admin-module-card,.admin-class-directory-card,.glass-panel,.bs-public-stat,.bs-public-panel,.bs-public-chart-card)
+ :is(h3,h4,.admin-stat-top,.bs-public-stat-label,.bs-public-panel-head){
+ line-height:1.25!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-stat-card,.admin-module-card,.admin-class-directory-card,.glass-panel,.bs-public-stat,.bs-public-panel,.bs-public-chart-card)
+ :is(p,small,.bs-public-subnote,.bs-public-empty){
+ line-height:1.35!important;
+}
+
+/* Label + ikon: satu baris dengan pusat vertikal yang sama. */
+#viewPublic .bs-public-stat-label,
+#viewPublic .bs-public-panel-head,
+#viewAdmin .admin-stat-top{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;min-height:18px!important;margin:0!important;padding:0!important;
+}
+#viewPublic .bs-public-stat-icon,
+#viewAdmin .admin-stat-symbol{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 18px!important;width:18px!important;height:18px!important;
+ margin:0!important;padding:0!important;line-height:1!important;
+ vertical-align:middle!important;transform:none!important;
+}
+#viewPublic .bs-public-stat-label{font-size:8px!important;font-weight:900!important;letter-spacing:.12em!important}
+#viewPublic .bs-public-stat-icon{font-size:17px!important}
+#viewAdmin .admin-stat-top{font-size:8px!important;font-weight:900!important;letter-spacing:.12em!important}
+#viewAdmin .admin-stat-symbol{font-size:17px!important}
+
+/* Nilai dan keterangan: jarak konsisten, tanpa mengubah ukuran kartu. */
+#viewPublic .bs-public-stat strong,
+#viewAdmin .admin-stat-card>strong,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ display:block!important;margin:0!important;padding:0!important;
+ font-size:clamp(20px,2.5vw,27px)!important;line-height:1.15!important;
+ font-weight:850!important;letter-spacing:-.04em!important;
+}
+#viewPublic .bs-public-stat small,
+#viewAdmin .admin-stat-card>small,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p){
+ display:block!important;margin:0!important;padding:0!important;
+ font-size:9px!important;line-height:1.35!important;font-weight:500!important;
+}
+#viewPublic .bs-public-stat,
+#viewAdmin .admin-stat-card,
+:is(#viewWaliKelas,#viewOrangTua,#viewSiswa).role-admin-parity .s7-stats-grid>.glass-panel{
+ row-gap:4px!important;
+}
+
+/* Kartu modul dan panel konten: hierarki judul/keterangan seragam, jarak rapat. */
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-module-card,.admin-class-directory-card,.bs-public-panel,.bs-public-chart-card)
+ :is(h3,h4){
+ margin:0 0 4px!important;font-size:clamp(14px,1.8vw,17px)!important;
+ line-height:1.25!important;font-weight:800!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-module-card,.admin-class-directory-card,.bs-public-panel,.bs-public-chart-card)
+ :is(p,small,.bs-public-subnote,.bs-public-empty){
+ margin-top:0!important;margin-bottom:0!important;
+ font-size:9px!important;line-height:1.35!important;
+}
+:is(#viewAdmin,#viewWaliKelas,#viewOrangTua,#viewSiswa,#viewPublic)
+:is(.admin-module-card,.admin-class-directory-card,.bs-public-panel,.bs-public-chart-card)
+ :is(.admin-module-state,.bs-public-tag){
+ font-size:8px!important;line-height:1.25!important;font-weight:800!important;
+}
+
+/* Jangan mengubah dimensi kartu, grid, padding, atau ukuran font pada kartu khusus streak. */
+#viewSiswa .s7-stats-grid>.s7-streak-card{row-gap:initial!important}
+</style>
+
+
+<style id="beesmart-public-card-system-applied-to-roles-v23">
+/* Halaman Publik menjadi satu-satunya acuan tipografi kartu statistik. */
+#viewPublic .bs-public-stat,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel{
+ display:grid!important;
+ grid-template-rows:minmax(18px,auto) auto 1fr!important;
+ align-content:start!important;justify-items:stretch!important;
+ row-gap:4px!important;
+}
+#viewPublic .bs-public-stat-label,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;min-height:18px!important;height:auto!important;
+ margin:0!important;padding:0!important;
+ font-size:8px!important;line-height:1.25!important;
+ font-weight:900!important;letter-spacing:.12em!important;
+}
+#viewPublic .bs-public-stat strong,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel h3{
+ display:block!important;align-self:start!important;
+ margin:0!important;padding:0!important;
+ font-size:clamp(20px,2.5vw,27px)!important;line-height:1.15!important;
+ font-weight:850!important;letter-spacing:-.04em!important;
+ overflow-wrap:anywhere!important;
+}
+#viewPublic .bs-public-stat small,
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel :is(small,p){
+ display:block!important;align-self:start!important;
+ margin:0!important;padding:0!important;
+ font-size:9px!important;line-height:1.35!important;font-weight:500!important;
+}
+@media(max-width:640px){
+ #viewPublic .bs-public-stat-label,
+ :is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child{
+  font-size:7px!important;letter-spacing:.07em!important;
+ }
+}
+
+/* Ikon kartu berada di tengah sumbu vertikal baris label pada seluruh halaman. */
+#viewPublic .bs-public-stat-label :is(.bs-public-stat-icon,svg,i),
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid>.glass-panel>span:first-child :is(svg,i,[class*="icon"],[class*="Icon"]){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ align-self:center!important;vertical-align:middle!important;
+ margin:0!important;line-height:1!important;transform:none!important;
+}
+
+/* Kartu streak tetap ada, tetapi seluruh aset maskot/api di dalam kartu dihilangkan. */
+#viewSiswa .s7-stats-grid>.s7-streak-card #boxFlameIcon,
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box,
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-art,
+#viewSiswa .s7-stats-grid>.s7-streak-card img,
+#viewSiswa .s7-stats-grid>.s7-streak-card [class*="mascot"],
+#viewSiswa .s7-stats-grid>.s7-streak-card [class*="Mascot"]{
+ display:none!important;visibility:hidden!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-copy{
+ left:16px!important;right:16px!important;width:auto!important;max-width:none!important;
+}
+</style>
+
+
+<style id="beesmart-role-cards-exact-public-typography-v24">
+/* Label: same size, weight, tracking, line-height and baseline as Public cards. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel:not(.s7-streak-card) > span:first-child,
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+ font-family:inherit!important;
+ font-size:8px!important;
+ font-weight:900!important;
+ letter-spacing:.12em!important;
+ line-height:1.25!important;
+ text-transform:uppercase!important;
+}
+
+/* Main value: same effective Public-card typography. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel h3{
+ font-family:inherit!important;
+ font-size:clamp(20px,2.5vw,27px)!important;
+ font-weight:850!important;
+ letter-spacing:-.04em!important;
+ line-height:1.15!important;
+}
+
+/* Small supporting text: same Public-card typography and line spacing. */
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel :is(small,p,[id="ortuTotalPresensiInfo"]),
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel > div:not(.s7-streak-copy){
+ font-family:inherit!important;
+ font-size:9px!important;
+ font-weight:500!important;
+ letter-spacing:normal!important;
+ line-height:1.35!important;
+}
+
+/* The Streak card uses three text levels; align their typography to Public label/value/note. */
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+ margin:0!important;
+}
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card #siswaStreakCount{
+ font-family:inherit!important;
+ font-size:clamp(20px,2.5vw,27px)!important;
+ font-weight:850!important;
+ letter-spacing:-.04em!important;
+ line-height:1.15!important;
+}
+#viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-name{
+ font-family:inherit!important;
+ font-size:9px!important;
+ font-weight:500!important;
+ letter-spacing:normal!important;
+ line-height:1.35!important;
+}
+
+/* Mobile label sizing matches the responsive Public-card rule exactly. */
+@media(max-width:640px){
+ :is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-admin-parity .s7-stats-grid > .glass-panel:not(.s7-streak-card) > span:first-child,
+ #viewSiswa.role-admin-parity .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+  font-size:7px!important;
+  letter-spacing:.07em!important;
+ }
+}
+</style>
+
 </body>
 </html>
+
+<style id="beesmart-public-ranking-semi-bold-v4">
+/* Nama siswa: semi-bold, tetap satu baris dan tidak mengubah tinggi baris. */
+#viewPublic .bs-public-rank-name{
+  font-weight:600!important;
+  font-size:13px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+@media(max-width:600px){
+  #viewPublic .bs-public-rank-name{font-size:12.5px!important;font-weight:600!important}
+}
+</style>
+
+
+
+
+
+
+
+
+<style id="beesmart-student-hero-restore-v8">/* Hero identity: kicker and its small supporting line are a vertical group on the left. */
+#viewOrangTua .admin-hero-top,#viewSiswa .admin-hero-top{
+ display:flex!important;align-items:flex-start!important;justify-content:space-between!important;
+ gap:12px!important;
+}
+#viewOrangTua .role-hero-identity,#viewSiswa .role-hero-identity{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:flex-start!important;
+ min-width:0!important;max-width:calc(100% - 125px)!important;gap:5px!important;
+}
+#viewOrangTua .role-hero-identity .admin-kicker,#viewSiswa .role-hero-identity .admin-kicker{
+ display:block!important;max-width:100%!important;white-space:normal!important;
+}
+#viewOrangTua .role-hero-person-parent,#viewSiswa .role-hero-person-title{
+ display:block!important;position:static!important;float:none!important;
+ flex:none!important;width:auto!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+ color:#b9f5d8!important;font-size:10px!important;font-weight:650!important;
+ line-height:1.25!important;letter-spacing:0!important;text-transform:none!important;
+ text-align:left!important;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+#viewOrangTua .admin-live,#viewSiswa .admin-live{
+ flex:0 0 auto!important;margin:0!important;align-self:flex-start!important;
+ white-space:nowrap!important;
+}
+#viewOrangTua .admin-hero-copy>h1,#viewSiswa .admin-hero-copy>h1{margin-top:0!important}</style>
+<style id="beesmart-student-streak-repair-v8">
+/* Preserve the verified shared card dimensions; repair only the streak card internals. */
+#viewSiswa .s7-stats-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}
+#viewSiswa .s7-stats-grid>.glass-panel{
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;
+ height:110px!important;min-height:110px!important;max-height:110px!important;
+ margin:0!important;padding:13px 12px!important;border-radius:15px!important;
+ border:1px solid rgba(15,90,61,.10)!important;background:rgba(255,255,255,.88)!important;
+ box-shadow:0 8px 25px rgba(15,65,45,.045)!important;overflow:hidden!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel:nth-child(2){background:#e5f8ef!important;border-color:#bcebd4!important}
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card){
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ align-items:flex-start!important;gap:5px!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>span:first-child{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+ margin:0!important;padding:0!important;color:#648276!important;font-size:7px!important;
+ line-height:1.25!important;font-weight:900!important;letter-spacing:.07em!important;
+ white-space:normal!important;overflow:hidden!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+ margin:0!important;padding:0!important;color:#123e2d!important;
+ font-size:clamp(20px,2.5vw,27px)!important;line-height:1.08!important;
+ font-weight:900!important;letter-spacing:-.04em!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3 span{color:#123e2d!important;font-size:inherit!important}
+
+/* Streak card: same outside dimensions; readable text left and mascot right. */
+#viewSiswa .s7-stats-grid>.s7-streak-card{
+ display:flex!important;position:relative!important;flex-direction:row!important;
+ align-items:center!important;justify-content:space-between!important;
+ padding:13px 10px!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-copy{
+ display:flex!important;position:relative!important;inset:auto!important;transform:none!important;
+ z-index:2!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;gap:4px!important;
+ width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;text-align:left!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
+ display:block!important;position:static!important;width:auto!important;height:auto!important;
+ margin:0!important;padding:0!important;color:#648276!important;font-size:7px!important;
+ line-height:1.25!important;font-weight:900!important;letter-spacing:.07em!important;
+ white-space:nowrap!important;text-transform:uppercase!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mainline{
+ display:block!important;position:static!important;width:auto!important;height:auto!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
+ display:block!important;position:static!important;transform:none!important;
+ width:auto!important;max-width:100%!important;height:auto!important;min-height:0!important;
+ margin:0!important;padding:0!important;color:#123e2d!important;
+ font-size:clamp(18px,4.4vw,23px)!important;line-height:1.08!important;
+ font-weight:900!important;letter-spacing:-.04em!important;white-space:nowrap!important;
+ overflow:visible!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-name{
+ display:block!important;position:static!important;width:auto!important;max-width:100%!important;
+ height:auto!important;margin:0!important;padding:0!important;color:#648276!important;
+ font-size:8px!important;line-height:1.2!important;font-weight:800!important;
+ letter-spacing:.04em!important;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{
+ display:flex!important;position:relative!important;inset:auto!important;transform:none!important;
+ z-index:1!important;flex:0 0 68px!important;width:68px!important;height:68px!important;
+ min-width:68px!important;max-width:68px!important;min-height:68px!important;max-height:68px!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ align-items:center!important;justify-content:center!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-art{
+ display:block!important;position:static!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+ margin:0!important;object-fit:contain!important;object-position:center!important;
+}
+@media(min-width:641px){
+ #viewSiswa .s7-stats-grid>.glass-panel{height:116px!important;min-height:116px!important;max-height:116px!important;padding:15px 16px!important;border-radius:18px!important}
+ #viewSiswa .s7-stats-grid>.s7-streak-card{height:116px!important;min-height:116px!important;max-height:116px!important;padding:15px 16px!important}
+ #viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mascot-box{flex-basis:82px!important;width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important}
+}
+</style>
+
+<style id="beesmart-student-hero-streak-visibility-v9">
+/* Sapaan: kapitalisasi normal, tidak dipotong, dan tetap berada di bawah kicker. */
+#viewSiswa .role-hero-identity{
+ flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+}
+#viewSiswa .role-hero-identity>#roleHeroPersonSiswa{
+ display:block!important;position:static!important;flex:none!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+ color:#b9f5d8!important;font-family:inherit!important;
+ font-size:10px!important;font-weight:600!important;line-height:1.3!important;
+ letter-spacing:0!important;text-transform:none!important;text-align:left!important;
+ white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+}
+#viewSiswa .admin-hero-top{display:flex!important;align-items:flex-start!important;gap:12px!important}
+#viewSiswa .admin-hero-top>.admin-live{flex:0 0 auto!important;white-space:nowrap!important}
+
+/* Perbaiki pemotongan vertikal konten streak; ukuran kotak tetap sama dengan kartu lain. */
+#viewSiswa .s7-stats-grid>.s7-streak-card{
+ height:110px!important;min-height:110px!important;max-height:110px!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ overflow:hidden!important;padding:12px!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-copy{
+ position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;display:flex!important;flex:1 1 auto!important;
+ flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
+ gap:4px!important;width:auto!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:3px 0!important;overflow:visible!important;
+ clip-path:none!important;contain:none!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
+ display:block!important;position:static!important;flex:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ font-size:8px!important;line-height:1.25!important;color:#648276!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mainline{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:2px 0!important;overflow:visible!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0 0 2px!important;overflow:visible!important;
+ clip-path:none!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;
+ transform:none!important;color:#123e2d!important;
+ font-size:clamp(18px,4.2vw,22px)!important;line-height:1.2!important;
+ font-weight:900!important;white-space:nowrap!important;letter-spacing:-.035em!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-name{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ color:#648276!important;font-size:8px!important;line-height:1.25!important;
+ white-space:nowrap!important;text-overflow:clip!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-mascot-box{
+ position:relative!important;inset:auto!important;transform:none!important;
+ flex:0 0 68px!important;width:68px!important;height:68px!important;
+ min-width:68px!important;max-width:68px!important;min-height:68px!important;max-height:68px!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-art{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+</style>
+
+<style id="beesmart-streak-two-column-public-type-v10">
+/* Tipografi kartu Siswa disamakan dengan kartu ringkasan Publik. */
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>span:first-child{
+ font-size:7px!important;line-height:1.25!important;font-weight:900!important;
+ letter-spacing:.07em!important;color:#648276!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>h3{
+ font-size:clamp(20px,2.5vw,27px)!important;line-height:1.08!important;
+ font-weight:900!important;letter-spacing:-.04em!important;color:#123e2d!important;
+}
+#viewSiswa .s7-stats-grid>.glass-panel:not(.s7-streak-card)>small{
+ display:block!important;margin-top:3px!important;font-size:9px!important;
+ line-height:1.5!important;color:#70877d!important;
+}
+
+/* Kartu streak: dua bidang tegas — teks kiri, maskot kanan. Ukuran kotak tetap. */
+#viewSiswa .s7-stats-grid>.s7-streak-card{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 72px!important;
+ align-items:center!important;column-gap:4px!important;
+ box-sizing:border-box!important;height:110px!important;min-height:110px!important;
+ max-height:110px!important;padding:10px 8px 10px 12px!important;
+ overflow:hidden!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-copy{
+ grid-column:1!important;grid-row:1!important;
+ position:static!important;inset:auto!important;top:auto!important;right:auto!important;
+ bottom:auto!important;left:auto!important;transform:none!important;float:none!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:4px!important;
+ width:100%!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ clip-path:none!important;contain:none!important;text-align:left!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ color:#648276!important;font-size:7px!important;line-height:1.25!important;
+ font-weight:900!important;letter-spacing:.07em!important;text-transform:uppercase!important;
+ white-space:nowrap!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mainline{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
+ display:block!important;position:static!important;transform:none!important;float:none!important;
+ width:auto!important;max-width:100%!important;height:auto!important;
+ min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:visible!important;clip-path:none!important;
+ color:#123e2d!important;font-size:clamp(20px,2.5vw,27px)!important;
+ line-height:1.08!important;font-weight:900!important;letter-spacing:-.04em!important;
+ white-space:nowrap!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-name{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;max-width:100%!important;height:auto!important;
+ min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:visible!important;color:#70877d!important;font-size:9px!important;
+ line-height:1.5!important;font-weight:800!important;letter-spacing:0!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-mascot-box{
+ grid-column:2!important;grid-row:1!important;
+ display:flex!important;position:static!important;inset:auto!important;
+ transform:none!important;float:none!important;align-self:center!important;justify-self:end!important;
+ flex:none!important;width:72px!important;height:72px!important;
+ min-width:72px!important;max-width:72px!important;min-height:72px!important;max-height:72px!important;
+ margin:0 -3px 0 0!important;padding:0!important;overflow:visible!important;
+ align-items:center!important;justify-content:center!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-art{
+ display:block!important;position:static!important;float:none!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:100%!important;max-height:100%!important;margin:0!important;
+ object-fit:contain!important;object-position:center!important;
+}
+@media(min-width:641px){
+ #viewSiswa .s7-stats-grid>.s7-streak-card{
+  grid-template-columns:minmax(0,1fr) 84px!important;column-gap:8px!important;
+  height:116px!important;min-height:116px!important;max-height:116px!important;
+  padding:14px 12px 14px 16px!important;
+ }
+ #viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-mascot-box{
+  width:84px!important;height:84px!important;min-width:84px!important;max-width:84px!important;
+  min-height:84px!important;max-height:84px!important;
+ }
+}
+</style>
+
+<style id="beesmart-streak-final-position-v11">
+/* HERO sengaja tidak disentuh. Kartu streak: teks rata tengah vertikal, maskot di tepi kanan. */
+#viewSiswa .s7-stats-grid>.s7-streak-card{
+ position:relative!important;display:block!important;box-sizing:border-box!important;
+ height:110px!important;min-height:110px!important;max-height:110px!important;
+ padding:0!important;overflow:hidden!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-copy{
+ position:absolute!important;left:16px!important;right:98px!important;
+ top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:4px!important;
+ width:auto!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ text-align:left!important;clip-path:none!important;contain:none!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-label{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ color:#648276!important;font-size:7px!important;line-height:1.25!important;
+ font-weight:900!important;letter-spacing:.07em!important;text-transform:uppercase!important;
+ white-space:nowrap!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-mainline{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card #siswaStreakCount{
+ display:block!important;position:static!important;transform:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ color:#123e2d!important;font-size:clamp(20px,2.5vw,27px)!important;
+ line-height:1.08!important;font-weight:900!important;letter-spacing:-.04em!important;
+ white-space:nowrap!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card .s7-streak-level-name{
+ display:block!important;position:static!important;flex:none!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ color:#70877d!important;font-size:9px!important;line-height:1.5!important;
+ font-weight:800!important;letter-spacing:0!important;white-space:nowrap!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>#boxFlameIcon{
+ position:absolute!important;left:auto!important;right:4px!important;
+ top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important;
+ min-height:82px!important;max-height:82px!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#viewSiswa .s7-stats-grid>.s7-streak-card>#boxFlameIcon .s7-streak-art{
+ display:block!important;position:static!important;transform:none!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:100%!important;max-height:100%!important;margin:0!important;
+ object-fit:contain!important;object-position:center!important;
+}
+@media(min-width:641px){
+ #viewSiswa .s7-stats-grid>.s7-streak-card{
+  height:116px!important;min-height:116px!important;max-height:116px!important;
+ }
+ #viewSiswa .s7-stats-grid>.s7-streak-card>.s7-streak-copy{
+  left:18px!important;right:116px!important;
+ }
+ #viewSiswa .s7-stats-grid>.s7-streak-card>#boxFlameIcon{
+  right:6px!important;width:96px!important;height:96px!important;
+  min-width:96px!important;max-width:96px!important;min-height:96px!important;max-height:96px!important;
+ }
+}
+</style>
+
+
+
+
+
+
+
+<style id="beesmart-hero-mascot-top-flame-motion-v17">
+/* Maskot lebih rapat ke tepi atas dan animasi jilatan api yang lebih terlihat, tetap santai. */
+#viewSiswa .admin-hero-top{
+ position:relative!important;display:flex!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:0!important;
+}
+#viewSiswa .role-hero-identity{
+ display:flex!important;position:relative!important;flex:0 1 auto!important;
+ flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+ width:calc(100% - 128px)!important;max-width:calc(100% - 128px)!important;
+ min-width:0!important;gap:5px!important;
+}
+#viewSiswa .role-hero-identity>.admin-kicker{
+ display:block!important;margin:0!important;padding:0!important;
+ white-space:normal!important;line-height:1.6!important;
+}
+#viewSiswa .role-hero-identity>#roleHeroPersonSiswa{
+ display:block!important;position:static!important;float:none!important;
+ flex:none!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;color:#b9f5d8!important;
+ font-family:inherit!important;font-size:10px!important;font-weight:600!important;
+ line-height:1.3!important;letter-spacing:0!important;text-transform:none!important;
+ text-align:left!important;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+#viewSiswa #roleHeroMascotSiswa{
+ display:flex!important;position:absolute!important;z-index:3!important;
+ top:-29px!important;right:-14px!important;left:auto!important;bottom:auto!important;
+ width:112px!important;height:112px!important;min-width:112px!important;max-width:112px!important;
+ margin:0!important;padding:0!important;transform:none!important;
+ align-items:center!important;justify-content:center!important;
+ overflow:visible!important;background:transparent!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+#viewSiswa #roleHeroMascotSiswaImg{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+ object-position:center!important;opacity:0;transform-origin:50% 86%!important;
+ animation:s7HeroFlameLickV17 2.35s ease-in-out infinite!important;
+ will-change:transform,filter;
+}
+#viewSiswa #roleHeroMascotSiswaImg.s7-streak-dim{
+ animation:s7HeroFlameDimLickV17 3.0s ease-in-out infinite!important;
+}
+@keyframes s7HeroFlameLickV17{
+ 0%,100%{
+  transform:translate3d(0,0,0) rotate(-2deg) skewX(-1deg) scaleX(1) scaleY(1);
+  filter:drop-shadow(0 4px 7px rgba(0,0,0,.14)) drop-shadow(0 0 4px rgba(255,145,20,.22))
+ }
+ 16%{transform:translate3d(-1px,-2px,0) rotate(2.5deg) skewX(2deg) scaleX(.97) scaleY(1.045)}
+ 34%{transform:translate3d(1px,-1px,0) rotate(-3deg) skewX(-2.5deg) scaleX(1.035) scaleY(.98)}
+ 52%{
+  transform:translate3d(2px,-4px,0) rotate(3.5deg) skewX(2deg) scaleX(.98) scaleY(1.075);
+  filter:drop-shadow(0 5px 9px rgba(0,0,0,.12)) drop-shadow(0 0 9px rgba(255,174,35,.42))
+ }
+ 72%{transform:translate3d(-1px,-2px,0) rotate(-2.5deg) skewX(-1.5deg) scaleX(1.025) scaleY(1.015)}
+ 88%{transform:translate3d(1px,-1px,0) rotate(1.5deg) skewX(1deg) scaleX(.99) scaleY(1.035)}
+}
+@keyframes s7HeroFlameDimLickV17{
+ 0%,100%{transform:translate3d(0,0,0) rotate(-1.5deg) skewX(-.5deg) scale(1)}
+ 30%{transform:translate3d(-1px,-2px,0) rotate(2deg) skewX(1.5deg) scaleX(.985) scaleY(1.035)}
+ 58%{transform:translate3d(1px,-3px,0) rotate(-2.5deg) skewX(-1.5deg) scaleX(1.02) scaleY(.99)}
+ 82%{transform:translate3d(0,-1px,0) rotate(1.5deg) skewX(1deg) scaleX(.99) scaleY(1.02)}
+}
+@media(max-width:600px){
+ #viewSiswa .role-hero-identity{width:calc(100% - 112px)!important;max-width:calc(100% - 112px)!important}
+ #viewSiswa #roleHeroMascotSiswa{
+  width:98px!important;height:98px!important;min-width:98px!important;max-width:98px!important;
+  top:-28px!important;right:-14px!important;
+ }
+}
+@media(max-width:380px){
+ #viewSiswa .role-hero-identity{width:calc(100% - 100px)!important;max-width:calc(100% - 100px)!important}
+ #viewSiswa #roleHeroMascotSiswa{
+  width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;
+  top:-27px!important;right:-12px!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #viewSiswa #roleHeroMascotSiswaImg,
+ #viewSiswa #roleHeroMascotSiswaImg.s7-streak-dim{animation:none!important}
+}
+</style>
+
+
+<style id="beesmart-hero-identity-lowered-v18">
+/* Turunkan baris identitas agar sejajar secara visual dengan maskot.
+   Padding menambah tinggi alur normal sehingga judul di bawahnya ikut turun. */
+#viewSiswa .role-hero-identity{
+ padding-top:27px!important;
+}
+@media(max-width:600px){
+ #viewSiswa .role-hero-identity{padding-top:25px!important}
+}
+@media(max-width:380px){
+ #viewSiswa .role-hero-identity{padding-top:22px!important}
+}
+</style>
+
+
+<style id="beesmart-hero-identity-alignment-fine-v19">
+/* Koreksi posisi berdasarkan tangkapan layar: kurangi offset blok identitas. */
+#viewSiswa .role-hero-identity{padding-top:8px!important}
+@media(max-width:600px){
+ #viewSiswa .role-hero-identity{padding-top:8px!important}
+}
+@media(max-width:380px){
+ #viewSiswa .role-hero-identity{padding-top:7px!important}
+}
+</style>
