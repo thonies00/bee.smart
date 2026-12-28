@@ -1573,7 +1573,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <option value="specific">Tren Spesifik Habit</option>
 </select><span aria-hidden="true" class="bs-public-chart-mode-chevron">⌄</span>
 </div>
-<h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Rata-rata skor sekolah (Pt)</div></div></div>
+<h3>Tren Keseluruhan Habit</h3><div class="bs-public-subnote">Klik judul di atas untuk mengubah jenis habit.</div></div></div>
 <div class="bs-public-chart-toolbar"><div aria-live="polite" class="bs-public-chart-delta" id="pubOverallDelta"></div><div aria-label="Rentang grafik keseluruhan" class="bs-public-controls">
 <button class="pub-btn-chart active" id="btnPubH" onclick="changeChartTimeframePub('overall','HARIAN','btnPubH')" type="button">1D</button>
 <button class="pub-btn-chart" id="btnPubM" onclick="changeChartTimeframePub('overall','MINGGUAN','btnPubM')" type="button">1W</button>
@@ -1582,14 +1582,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <div class="bs-public-chart-box bs-public-chart-box-v12" id="pubOverallChartWrap"><canvas id="chartPubOverall"></canvas></div>
 </article>
 <article class="bs-public-panel bs-public-chart-card" data-public-chart="specific">
-<div class="bs-public-panel-head"><div class="bs-public-chart-heading-choice">
-<div class="bs-public-chart-mode-inline bs-public-chart-mode-inline-specific">
-<select aria-label="Pilih tampilan grafik" class="bs-public-select" id="pubChartModeSpecific" onchange="setPublicChartMode(this.value)">
-<option value="overall">Tren Keseluruhan Habit</option>
-<option selected="" value="specific">Tren Spesifik Habit</option>
-</select><span aria-hidden="true" class="bs-public-chart-mode-chevron">⌄</span>
-</div>
-<div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div></div>
+<div class="bs-public-panel-head"><div><h3>Tren Spesifik Habit</h3><div class="bs-public-subnote">Rata-rata skor habit terpilih (Pt)</div></div></div>
 <select aria-label="Pilih habit" class="bs-public-select bs-public-habit-select" id="selectHabitForChartPub" onchange="loadSpecificChartPub()"><option value="all">Pilih habit...</option></select>
 <div class="bs-public-chart-toolbar"><div aria-live="polite" class="bs-public-chart-delta" id="pubSpecificDelta"></div><div aria-label="Rentang grafik spesifik" class="bs-public-controls">
 <button class="pub-btn-chart active" id="btnPubSH" onclick="changeChartTimeframePub('specific','HARIAN','btnPubSH')" type="button">1D</button>
@@ -6672,10 +6665,8 @@ function renderPublicTables(){
 
 function setPublicChartMode(mode){
  pubChartMode=mode==='specific'?'specific':'overall';
- ['pubChartMode','pubChartModeSpecific'].forEach(id=>{
-   const selector=document.getElementById(id);
-   if(selector && selector.value!==pubChartMode) selector.value=pubChartMode;
- });
+ const selector=document.getElementById('pubChartMode');
+ if(selector && selector.value!==pubChartMode) selector.value=pubChartMode;
  document.querySelectorAll('#viewPublic .bs-public-chart-card[data-public-chart]').forEach(card=>{
    card.classList.toggle('is-mobile-active',card.dataset.publicChart===pubChartMode);
  });
@@ -8996,39 +8987,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 </script>
 
 
-<style id="beesmart-public-requested-polish-20261228">
-/* Public ranking: remove notes below the more buttons; keep comfortable heading-to-list spacing. */
-#viewPublic .bs-public-rank-grid-v12 .bs-public-panel-head{margin-bottom:18px!important}
-#viewPublic .bs-public-rank-grid-v12 .bs-public-rank-list{margin-top:0!important}
-#viewPublic .bs-public-rank-grid-v12 .bs-public-more-link{margin-top:16px!important}
-/* Summary shortcuts are two independent cards using the same card language as Admin. */
-#viewPublic .bs-public-mobile-summary{display:block!important;margin-top:16px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-#viewPublic .bs-public-summary-menu-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-#viewPublic .bs-public-summary-module{width:100%!important;min-width:0!important;min-height:174px!important;text-align:left!important;cursor:pointer!important;color:inherit!important}
-#viewPublic .bs-public-summary-module .admin-module-icon{flex:0 0 auto!important}
-#viewPublic .bs-public-summary-module h3{margin:0 0 4px!important}
-#viewPublic .bs-public-summary-module p{margin:0!important}
-#viewPublic .bs-public-summary-module .admin-module-state{margin-top:auto!important}
-@media(max-width:640px){
- #viewPublic .bs-public-summary-menu-grid{grid-template-columns:1fr!important;gap:10px!important}
- #viewPublic .bs-public-summary-module{min-height:unset!important;padding:15px!important;border-radius:18px!important;gap:10px!important}
- #viewPublic .bs-public-summary-module .admin-module-icon{width:42px!important;height:42px!important}
- #viewPublic .bs-public-summary-module h3{font-size:14px!important}
- #viewPublic .bs-public-summary-module p{font-size:11px!important;line-height:1.55!important}
- #viewPublic .bs-public-summary-module .admin-module-state{font-size:9px!important;padding:8px 10px!important}
-}
-/* Chart selector now sits inside the chart area and visually acts as its title/dropdown. */
-#viewPublic .bs-public-chart-mode-inline{display:none!important}
-@media(max-width:767px){
- #viewPublic .bs-public-chart-mode-inline{display:flex!important;grid-column:1/-1!important;position:relative!important;align-items:center!important;width:100%!important;margin:0 0 2px!important}
- #viewPublic .bs-public-chart-mode-inline select{appearance:none!important;-webkit-appearance:none!important;width:100%!important;min-height:44px!important;padding:8px 42px 8px 0!important;border:0!important;border-bottom:1px solid #d7e9df!important;border-radius:0!important;background:transparent!important;color:#173d2c!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-size:17px!important;font-weight:850!important;line-height:1.3!important;box-shadow:none!important;outline:none!important}
- #viewPublic .bs-public-chart-mode-chevron{position:absolute!important;right:5px!important;top:50%!important;transform:translateY(-55%)!important;color:#087c56!important;font-size:25px!important;font-weight:800!important;pointer-events:none!important}
- #viewPublic .bs-public-chart-grid-v12{display:block!important}
- #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card{display:none!important}
- #viewPublic .bs-public-chart-grid-v12>.bs-public-chart-card.is-mobile-active{display:flex!important}
- #viewPublic .bs-public-chart-card{margin-top:0!important}
-}
-</style>
+
 
 </body>
 </html>
@@ -9548,75 +9507,115 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 </style>
 
 
-<style id="beesmart-public-chart-mode-sync-v4">
-/* Pemilih mode tersedia pada kedua kartu agar tetap bisa berpindah saat mode spesifik aktif. */
+<style id="beesmart-public-chart-selector-final-v4">
+/* Selector utama: tampil seperti judul di dalam kartu, panah rapat dan sejajar. */
+#viewPublic .bs-public-chart-card > .bs-public-panel-head{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  margin:0 0 10px!important;
+  padding:0!important;
+}
+#viewPublic .bs-public-chart-heading-choice{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+}
 #viewPublic .bs-public-chart-mode-inline{
   display:inline-flex!important;
   position:relative!important;
   align-items:center!important;
-  width:fit-content!important;
+  align-self:flex-start!important;
+  width:max-content!important;
   max-width:100%!important;
-  margin:0 0 8px!important;
-  padding:2px 30px 2px 10px!important;
-  border:1px solid #cfe6d9!important;
-  border-radius:11px!important;
-  background:#f0faf4!important;
-  box-shadow:0 2px 7px rgba(15,75,50,.06)!important;
-  vertical-align:middle!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
 }
 #viewPublic .bs-public-chart-mode-inline .bs-public-select{
   display:block!important;
   width:auto!important;
-  max-width:min(255px,68vw)!important;
   min-width:0!important;
+  max-width:calc(100vw - 145px)!important;
   min-height:34px!important;
-  padding:3px 0!important;
+  margin:0!important;
+  padding:0 20px 0 0!important;
   border:0!important;
   border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  color:#174331!important;
-  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
-  font-size:14px!important;
-  font-weight:800!important;
-  line-height:1.25!important;
-  letter-spacing:-.02em!important;
-  white-space:nowrap!important;
-  text-overflow:ellipsis!important;
-  overflow:hidden!important;
   appearance:none!important;
   -webkit-appearance:none!important;
+  background:transparent!important;
+  box-shadow:none!important;
   outline:none!important;
+  color:#173d2c!important;
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+  font-size:clamp(17px,2.1vw,21px)!important;
+  font-weight:900!important;
+  line-height:1.25!important;
+  letter-spacing:-.035em!important;
+  cursor:pointer!important;
 }
-#viewPublic .bs-public-chart-mode-inline .bs-public-chart-mode-chevron{
-  right:9px!important;
+#viewPublic .bs-public-chart-mode-chevron{
+  position:absolute!important;
+  right:0!important;
   top:50%!important;
   transform:translateY(-52%)!important;
   color:#087c56!important;
-  font-size:17px!important;
+  font-size:18px!important;
   line-height:1!important;
+  font-weight:900!important;
+  pointer-events:none!important;
 }
-#viewPublic .bs-public-chart-heading-choice h3{display:none!important}
-#viewPublic #selectHabitForChartPub{
+#viewPublic .bs-public-chart-heading-choice > h3{display:none!important}
+#viewPublic .bs-public-chart-heading-choice > .bs-public-subnote{
   display:block!important;
-  width:min(260px,100%)!important;
+  margin:1px 0 0!important;
+  color:#64796f!important;
+  font-size:11px!important;
+  line-height:1.45!important;
+}
+/* Pemilih habit spesifik: ringkas, rata kanan, dan dekat dengan toolbar D/W/M. */
+#viewPublic .bs-public-chart-card .bs-public-habit-select{
+  display:block!important;
+  width:min(100%, 360px)!important;
   max-width:100%!important;
   min-height:40px!important;
-  margin:8px 0 10px!important;
-  padding:8px 34px 8px 12px!important;
-  border:1px solid #cfe6d9!important;
-  border-radius:12px!important;
-  background:#f7fcf9!important;
-  color:#214b39!important;
+  height:40px!important;
+  margin:8px 0 10px auto!important;
+  padding:7px 36px 7px 13px!important;
+  border:1px solid #cfe3d8!important;
+  border-radius:13px!important;
+  appearance:auto!important;
+  -webkit-appearance:menulist!important;
+  background:#f7fffa!important;
+  color:#173d2c!important;
   font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
   font-size:13px!important;
   font-weight:700!important;
-  line-height:1.3!important;
-  box-shadow:0 2px 7px rgba(15,75,50,.05)!important;
+  line-height:1.25!important;
+  box-shadow:0 2px 8px rgba(13,75,48,.06)!important;
+}
+#viewPublic .bs-public-chart-card .bs-public-chart-toolbar{
+  margin-top:0!important;
+  padding-top:0!important;
 }
 @media(max-width:767px){
- #viewPublic .bs-public-chart-mode-inline{width:fit-content!important;margin-bottom:7px!important}
- #viewPublic .bs-public-chart-mode-inline .bs-public-select{max-width:min(245px,66vw)!important;font-size:13px!important;min-height:31px!important}
- #viewPublic #selectHabitForChartPub{width:min(245px,100%)!important;min-height:38px!important;font-size:12px!important}
+  #viewPublic .bs-public-chart-mode-inline .bs-public-select{
+    max-width:calc(100vw - 150px)!important;
+    font-size:18px!important;
+    min-height:32px!important;
+  }
+  #viewPublic .bs-public-chart-mode-chevron{font-size:18px!important}
+  #viewPublic .bs-public-chart-card .bs-public-habit-select{
+    width:min(100%, 360px)!important;
+    margin:7px 0 9px auto!important;
+    min-height:38px!important;
+    height:38px!important;
+    font-size:12px!important;
+  }
 }
 </style>
+
