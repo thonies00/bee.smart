@@ -8986,6 +8986,94 @@ body:not(.theme-light) #viewPublic .bs-public-section-head :is(h2,p){color:#e9ff
 }
 </style>
 
+
+<style id="beesmart-exact-public-card-text-direct-v25">
+/*
+  Direct mapping from the Public card's final text rules:
+  label = .bs-public-stat-label
+  value = .bs-public-stat strong
+  note  = .bs-public-stat small
+  Only summary-card text is targeted; card size, padding, grid and color are untouched.
+*/
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .s7-stats-grid > .glass-panel:not(.s7-streak-card){
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+ display:grid!important;
+ grid-template-rows:minmax(18px,auto) auto 1fr!important;
+ align-content:start!important;
+ row-gap:4px!important;
+}
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .s7-stats-grid > .glass-panel:not(.s7-streak-card) > span:first-child{
+ display:block!important;
+ min-height:18px!important;
+ margin:0!important;padding:0!important;
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+ font-size:8px!important;
+ font-weight:900!important;
+ line-height:1.25!important;
+ letter-spacing:.12em!important;
+ text-transform:uppercase!important;
+}
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .s7-stats-grid > .glass-panel:not(.s7-streak-card) > h3{
+ display:block!important;
+ align-self:start!important;
+ margin:0!important;padding:0!important;
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+ font-size:clamp(20px,2.5vw,27px)!important;
+ font-weight:850!important;
+ line-height:1.15!important;
+ letter-spacing:-.04em!important;
+ overflow-wrap:anywhere!important;
+}
+:is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .s7-stats-grid > .glass-panel:not(.s7-streak-card) > :is(small,p,div[id="ortuTotalPresensiInfo"]){
+ display:block!important;
+ align-self:start!important;
+ margin:0!important;padding:0!important;
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+ font-size:9px!important;
+ font-weight:500!important;
+ line-height:1.35!important;
+ letter-spacing:normal!important;
+}
+
+/* Public's responsive label rule is copied exactly for role summary cards. */
+@media(max-width:640px){
+ :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .s7-stats-grid > .glass-panel:not(.s7-streak-card) > span:first-child{
+  font-size:7px!important;
+  letter-spacing:.07em!important;
+ }
+}
+
+/* Streak card text maps to the same three Public text levels. Keep mascot hidden. */
+#viewSiswa .s7-stats-grid > .s7-streak-card .s7-streak-copy{
+ display:grid!important;
+ grid-template-rows:minmax(18px,auto) auto auto!important;
+ row-gap:4px!important;
+}
+#viewSiswa .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+ margin:0!important;padding:0!important;
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+ font-size:8px!important;font-weight:900!important;
+ line-height:1.25!important;letter-spacing:.12em!important;
+}
+#viewSiswa .s7-stats-grid > .s7-streak-card #siswaStreakCount{
+ margin:0!important;padding:0!important;
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+ font-size:clamp(20px,2.5vw,27px)!important;font-weight:850!important;
+ line-height:1.15!important;letter-spacing:-.04em!important;
+}
+#viewSiswa .s7-stats-grid > .s7-streak-card .s7-streak-level-name{
+ margin:0!important;padding:0!important;
+ font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;
+ font-size:9px!important;font-weight:500!important;
+ line-height:1.35!important;letter-spacing:normal!important;
+}
+@media(max-width:640px){
+ #viewSiswa .s7-stats-grid > .s7-streak-card .s7-streak-level-label{
+  font-size:7px!important;letter-spacing:.07em!important;
+ }
+}
+</style>
+
 </body>
 </html>
 
