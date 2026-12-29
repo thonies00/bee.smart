@@ -2,7 +2,6 @@
 
 <html lang="id">
 <head>
-
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <!-- Tipografi aplikasi dan lencana: Fredoka, bulat dan santai -->
@@ -1343,7 +1342,10 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
         localStorage.setItem('ehs_theme_mode', mode);
         if (cfg.color) localStorage.setItem('ehs_theme_color', cfg.color);
       } catch(e) { /* fallback CSS default tetap aman */ }
-      // Kelas preload dilepas oleh koordinator boot setelah sesi dan halaman final siap.
+      setTimeout(function() {
+        const body = document.getElementById('appBody');
+        if (body) body.classList.remove('preload');
+      }, 100);
     })();
   </script>
 <header class="glass-header sticky top-0 z-40">
@@ -6451,44 +6453,45 @@ function loadSpecificChartOrtu() {
 </footer>
 <!-- BEGIN JavaScript -->
 <script>
-// Boot senyap: render konteks lokal terlebih dahulu, validasi Supabase di belakang layar.
-// Tidak ada cover, halaman publik sementara, atau penyembunyian seluruh aplikasi.
+// Satu koordinator boot untuk seluruh peran. Profil lokal dipakai untuk render
+// langsung; validasi Supabase berjalan satu kali di latar belakang. Jika cache profil
+// belum tersedia, tampilkan satu layar pemulihan (bukan halaman publik/login sementara).
 let S7_BOOT_PROMISE = null;
-function s7ReadCachedUser_(){try{return JSON.parse(localStorage.getItem('ehs_user_session')||'null');}catch(_){return null;}}
-function s7SameSessionIdentity_(a,b){
-  if(!a||!b)return a===b;
-  const key=x=>[String(x.role||'').toLowerCase(),String(x.username||x.nisn||x.nama||'').toLowerCase()];
-  const x=key(a),y=key(b);return x[0]===y[0]&&x[1]===y[1];
+function s7ShowBootCover_(show) {
+  let cover=document.getElementById('s7BootCover');
+  if(show && !cover){
+    cover=document.createElement('div');cover.id='s7BootCover';
+    cover.setAttribute('role','status');cover.setAttribute('aria-live','polite');
+    cover.innerHTML='<div class="s7-boot-brand"><span class="s7-boot-mark">✓</span><strong>BeeSmart</strong><small>Memulihkan halaman terakhir…</small><i></i></div>';
+    cover.style.cssText='position:fixed;inset:0;z-index:100000;background:var(--base-1,#052e20);display:grid;place-items:center;color:var(--text-primary,#eafff2);font-family:inherit';
+    const style=document.createElement('style');style.id='s7BootCoverStyle';style.textContent='#s7BootCover .s7-boot-brand{display:flex;align-items:center;flex-direction:column;gap:10px}#s7BootCover .s7-boot-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#0BEA38;color:#063b20;font-size:30px;font-weight:900}#s7BootCover strong{font-size:24px}#s7BootCover small{opacity:.75;font-size:12px}#s7BootCover i{width:34px;height:3px;border-radius:9px;background:#0BEA38;animation:s7boot 1s ease-in-out infinite alternate}@keyframes s7boot{from{transform:scaleX(.35);opacity:.55}to{transform:scaleX(1);opacity:1}}';
+    document.head.appendChild(style);document.body.appendChild(cover);
+  }else if(!show && cover){cover.remove();}
 }
 function s7BootApplication_(){
   if(S7_BOOT_PROMISE)return S7_BOOT_PROMISE;
   S7_BOOT_PROMISE=(async()=>{
-    // Terapkan pengaturan cache sebelum permintaan jaringan; tidak menampilkan header default lalu menggantinya.
-    try{if(typeof loadHeaderSettings==='function')loadHeaderSettings();}catch(e){console.warn('Pengaturan header lokal belum tersedia:',e);}
-    // Render posisi terakhir dari profil cache secara sinkron. Data terlindungi tetap divalidasi oleh Supabase.
-    const cached=s7ReadCachedUser_();
-    try{checkSession();}catch(e){console.error('Pemulihan tampilan lokal gagal:',e);}
-    const body=document.getElementById('appBody');if(body)body.classList.remove('preload');
-    // Validasi sesi berjalan tanpa menutup halaman atau menggambar ulang jika identitasnya tetap sama.
-    try{
-      if(!window.BeeSmartAuth||typeof window.BeeSmartAuth.restore!=='function')throw new Error('Modul autentikasi belum siap.');
-      const restored=await window.BeeSmartAuth.restore();
-      const confirmed=s7ReadCachedUser_();
-      if(!restored){
-        // Null dari getCurrentSession merupakan hasil definitif tanpa sesi aktif.
-        try{localStorage.removeItem('ehs_user_session');}catch(_){}
-        if(cached)checkSession();
-      }else if(!s7SameSessionIdentity_(cached,confirmed)){
-        // Hanya navigasi ulang bila akun/role benar-benar berubah, bukan sekadar token diperbarui.
-        checkSession();
-      }
-      return confirmed||null;
-    }catch(err){
-      // Gangguan jaringan/modul tidak sama dengan logout. Pertahankan halaman cache; jangan munculkan Login.
-      console.warn('Validasi sesi ditunda; tampilan terakhir dipertahankan:',err);
-      return cached||null;
-    }
-  })().catch(err=>{console.error('Boot BeeSmart gagal:',err);return null;});
+    try{if(typeof loadHeaderSettings==='function')loadHeaderSettings();}catch(e){console.warn('Pengaturan awal ditunda:',e);}
+    // Navigasi role membangun workspace dan memindahkan panel saat DOMContentLoaded.
+    // Tunggu hasilnya sebelum checkSession memulihkan submenu; jika tidak, checkSession
+    // berjalan lebih dahulu lalu panel dipindahkan/ disembunyikan setelahnya.
+    try{if(window.S7_ROLE_NAV_READY)await window.S7_ROLE_NAV_READY;}catch(e){console.warn('Navigasi role belum siap:',e);}
+    let cached=null;try{cached=JSON.parse(localStorage.getItem('ehs_user_session')||'null');}catch(_){cached=null;}
+    // Jika ada profil cache, render langsung agar refresh tidak menunggu query profil.
+    if(cached&&cached.nama){checkSession();}
+    else{s7ShowBootCover_(true);}
+    let restored=null;
+    try{if(window.BeeSmartAuth&&typeof window.BeeSmartAuth.restore==='function')restored=await window.BeeSmartAuth.restore();}
+    catch(err){console.warn('Pemulihan sesi BeeSmart tertunda:',err);}
+    const current=(()=>{try{return JSON.parse(localStorage.getItem('ehs_user_session')||'null');}catch(_){return null;}})();
+    const stable=u=>u?[String(u.role||'').toLowerCase(),String(u.username||u.nisn||u.nama||'').toLowerCase()].join('|'):'';
+    if(!cached&&current&&current.nama){checkSession();}
+    else if(cached&&!current){checkSession();} // Supabase menyatakan sesi tidak ada/kedaluwarsa.
+    else if(restored&&stable(current)!==stable(cached)){checkSession();}
+    else if(!cached&&!current){checkSession();}
+    s7ShowBootCover_(false);
+    return current||null;
+  })().catch(err=>{s7ShowBootCover_(false);console.error('Inisialisasi BeeSmart gagal:',err);try{checkSession();}catch(_){}return null;});
   return S7_BOOT_PROMISE;
 }
 document.addEventListener('DOMContentLoaded',s7BootApplication_,{once:true});
