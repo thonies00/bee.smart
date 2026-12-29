@@ -5170,21 +5170,11 @@ async function saveWaliStudentProfile(event){
   finally{S7_WALI_STUDENT_EDIT_BUSY=false;if(button){button.disabled=false;button.textContent='Simpan Perubahan';}}
 }
 
-function s7SaveWaliNavigation_(patch) {
-  try {
-    const user=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
-    const key='beesmart_nav_'+String(user.authUserId||user.username||user.nisn||user.role||'session');
-    const current=JSON.parse(localStorage.getItem(key)||'{}');
-    localStorage.setItem(key,JSON.stringify(Object.assign({},current,patch||{}, {updatedAt:Date.now()})));
-  } catch(e) { console.warn('Navigasi terakhir tidak dapat disimpan:',e); }
+
+function s7StoreWaliNav_(patch) {
+  try { const old=JSON.parse(sessionStorage.getItem('bs_wali_nav')||'{}'); sessionStorage.setItem('bs_wali_nav',JSON.stringify(Object.assign({},old,patch||{}))); } catch(e) {}
 }
-function s7ReadWaliNavigation_() {
-  try {
-    const user=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
-    const key='beesmart_nav_'+String(user.authUserId||user.username||user.nisn||user.role||'session');
-    return JSON.parse(localStorage.getItem(key)||'{}')||{};
-  } catch(e) { return {}; }
-}
+function s7GetWaliNav_() { try { return JSON.parse(sessionStorage.getItem('bs_wali_nav')||'{}')||{}; } catch(e) { return {}; } }
 
 function switchGuruTab(tabId) {
   if (tabId !== 'presensi') flushPresensiAutoSave();
@@ -5217,7 +5207,7 @@ function switchGuruTab(tabId) {
   }
   if(tabId === 'periode') bsLoadPeriods();
   if(tabId === 'data_siswa') loadWaliStudentProfiles();
-  s7SaveWaliNavigation_({mainTab:tabId});
+  s7StoreWaliNav_({mainTab:tabId});
 }
 function toggleSedekahMode(mode) {
   const input=mode==='input';
@@ -5227,7 +5217,7 @@ function toggleSedekahMode(mode) {
   if(a){a.classList.toggle('is-active',input);a.setAttribute('aria-selected',String(input));}
   if(b){b.classList.toggle('is-active',!input);b.setAttribute('aria-selected',String(!input));}
   if(!input)renderSedekahRecap();
-  s7SaveWaliNavigation_({sedekahMode:input?'input':'rekap'});
+  s7StoreWaliNav_({sedekahMode:input?'input':'rekap'});
 }
 function togglePuasaMode(mode) {
   ['input', 'update', 'rekap'].forEach(m => {
@@ -5732,38 +5722,51 @@ function saveSedekahRecapEdit(nisn,nama,month){const input=document.getElementBy
 function exportSedekahPDF() {
   const month = document.getElementById('sedekahMonthSelect')?.value;
   if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
-  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success' || !res.data) return alert(res?.message || 'PDF gagal dibuat.'); const d=offerBase64DownloadGuru_(res.data,res.filename,res.mimeType||'application/pdf'); if(!d.ready) alert('File berhasil dibuat, tetapi belum dapat disiapkan untuk diunduh. Coba lagi.'); }).withFailureHandler(err=>alert('Gagal membuat PDF: '+(err?.message||'periksa koneksi.'))).generateSedekahRekapPDF(month);
+  google.script.run.withSuccessHandler(res => {
+    if(!res || res.status!=='success' || !res.data) return alert(res?.message || 'PDF gagal dibuat.');
+    const d=prepareGuruDownload_(res.data,res.filename,res.mimeType||'application/pdf');
+    if(!d.ready) alert('File berhasil dibuat, tetapi tidak dapat disiapkan untuk diunduh: '+(d.error?.message||'coba lagi.'));
+  }).withFailureHandler(err=>alert('Gagal membuat PDF: '+(err?.message||'periksa koneksi.'))).generateSedekahRekapPDF(month);
 }
 function exportSedekahExcel() {
   const month = document.getElementById('sedekahMonthSelect')?.value;
   if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
-  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success' || !res.data) return alert(res?.message || 'Excel gagal dibuat.'); const d=offerBase64DownloadGuru_(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); if(!d.ready) alert('File berhasil dibuat, tetapi belum dapat disiapkan untuk diunduh. Coba lagi.'); }).withFailureHandler(err=>alert('Gagal membuat Excel: '+(err?.message||'periksa koneksi.'))).generateSedekahRekapExcel(month);
+  google.script.run.withSuccessHandler(res => {
+    if(!res || res.status!=='success' || !res.data) return alert(res?.message || 'Excel gagal dibuat.');
+    const d=prepareGuruDownload_(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    if(!d.ready) alert('File berhasil dibuat, tetapi tidak dapat disiapkan untuk diunduh: '+(d.error?.message||'coba lagi.'));
+  }).withFailureHandler(err=>alert('Gagal membuat Excel: '+(err?.message||'periksa koneksi.'))).generateSedekahRekapExcel(month);
 }
-function downloadBase64Guru(base64, filename, mime) {
+function prepareGuruDownload_(base64, filename, mime) {
+  let url='';
   try {
     if(!base64 || typeof base64!=='string') throw new Error('Data file kosong.');
     const clean=base64.includes(',')?base64.slice(base64.indexOf(',')+1):base64;
-    const binary=atob(clean);
-    const bytes=new Uint8Array(binary.length);
+    const binary=atob(clean), bytes=new Uint8Array(binary.length);
     for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
     const blob=new Blob([bytes],{type:mime||'application/octet-stream'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;
-    a.download=filename||'Laporan_BeeSmart';
-    a.style.display='none';
-    a.rel='noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    // Keep the Blob URL alive long enough for Android Chrome's download manager.
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    return {started:true,filename:a.download};
-  } catch(err) {
-    console.error('BeeSmart download error:',err);
-    alert('File berhasil dibuat di server, tetapi unduhan perangkat gagal dimulai. Coba izinkan unduhan/pop-up untuk situs BeeSmart lalu ulangi.');
-    return {started:false,error:err};
-  }
+    url=URL.createObjectURL(blob);
+    const old=document.getElementById('bsGuruDownloadDialog'); if(old){old._bsCleanup?.();old.remove();}
+    const overlay=document.createElement('div'); overlay.id='bsGuruDownloadDialog';
+    overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(2,18,12,.62);display:flex;align-items:center;justify-content:center;padding:18px;';
+    const card=document.createElement('section');
+    card.style.cssText='width:min(100%,420px);background:#f8fff9;color:#173d2d;border:1px solid #cfe8d8;border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.28);font:600 14px/1.5 system-ui,sans-serif;';
+    const title=document.createElement('h3'); title.textContent='File siap diunduh'; title.style.cssText='font-size:18px;font-weight:800;margin:0 0 8px;';
+    const desc=document.createElement('p'); desc.textContent='Tekan tombol Unduh untuk mengirim file ke browser. Pastikan unduhan diizinkan untuk situs BeeSmart.'; desc.style.cssText='margin:0 0 12px;color:#526b5d;';
+    const file=document.createElement('p'); file.textContent=filename||'Laporan_BeeSmart'; file.style.cssText='margin:0 0 16px;overflow-wrap:anywhere;font-size:12px;color:#526b5d;';
+    const link=document.createElement('a'); link.href=url; link.download=filename||'Laporan_BeeSmart'; link.textContent='Unduh file';
+    link.style.cssText='display:block;text-align:center;text-decoration:none;background:#078b5d;color:#fff;padding:13px 16px;border-radius:12px;font-weight:800;';
+    const close=document.createElement('button'); close.type='button'; close.textContent='Tutup'; close.style.cssText='display:block;width:100%;margin-top:10px;padding:10px;border:1px solid #cfe8d8;border-radius:12px;color:#315b46;background:#fff;font-weight:700;';
+    const cleanup=()=>{if(overlay.isConnected)overlay.remove();if(url){const u=url;url='';setTimeout(()=>URL.revokeObjectURL(u),120000);}};
+    overlay._bsCleanup=cleanup; link.addEventListener('click',()=>{desc.textContent='Perintah unduhan sudah dikirim. Jika browser tidak mulai mengunduh, tekan Unduh file sekali lagi.';});
+    close.addEventListener('click',cleanup); card.append(title,desc,file,link,close); overlay.appendChild(card); document.body.appendChild(overlay);
+    return {ready:true,filename:link.download};
+  } catch(err) { if(url)URL.revokeObjectURL(url); console.error('BeeSmart download preparation error:',err); return {ready:false,error:err}; }
+}
+function downloadBase64Guru(base64, filename, mime) {
+  // Jalur lama dipertahankan untuk pemanggil lain; ekspor laporan memakai
+  // prepareGuruDownload_ agar klik unduhan terjadi langsung dari gestur pengguna.
+  return prepareGuruDownload_(base64,filename,mime);
 }
 
 function switchWaliReportSubmenu(name) {
@@ -5778,7 +5781,7 @@ function switchWaliReportSubmenu(name) {
   if(active&&typeof s7AnimatePanelEntry_==='function')s7AnimatePanelEntry_(active);
   if(name==='sedekah')initWaliReportMonthBounds();
   if(name==='rapor'&&typeof muatDaftarSiswaCetak==='function')muatDaftarSiswaCetak();
-  s7SaveWaliNavigation_({reportSubmenu:name});
+  s7StoreWaliNav_({reportSubmenu:name});
 }
 
 function setWaliReportBusy_(buttonId, stateId, busy, message) {
@@ -5797,40 +5800,13 @@ function initWaliReportMonthBounds() {
   if(b&&!b.value)b.value=current;
   if(a&&b&&a.value>b.value)b.value=a.value;
 }
-function offerBase64DownloadGuru_(base64, filename, mime) {
-  try {
-    if(!base64 || typeof base64!=='string') throw new Error('Data file kosong.');
-    const clean=base64.includes(',')?base64.slice(base64.indexOf(',')+1):base64;
-    const binary=atob(clean),bytes=new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-    const blob=new Blob([bytes],{type:mime||'application/octet-stream'});
-    const url=URL.createObjectURL(blob);
-    const old=document.getElementById('bsDownloadReadyDialog');if(old)old.remove();
-    const overlay=document.createElement('div');overlay.id='bsDownloadReadyDialog';
-    overlay.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(2,18,12,.62);display:flex;align-items:center;justify-content:center;padding:18px';
-    const card=document.createElement('section');
-    card.style.cssText='width:min(100%,420px);background:#f8fff9;color:#173d2d;border:1px solid #cfe8d8;border-radius:20px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.28);font:600 14px/1.5 system-ui,sans-serif';
-    const title=document.createElement('h3');title.textContent='File siap diunduh';title.style.cssText='font-size:18px;font-weight:800;margin:0 0 8px';
-    const desc=document.createElement('p');desc.textContent='Tekan tombol di bawah untuk mengunduh file ke perangkat. Setelah itu, periksa folder Download.';desc.style.cssText='margin:0 0 16px;color:#526b5d';
-    const name=document.createElement('p');name.textContent=filename||'Laporan_BeeSmart';name.style.cssText='margin:0 0 16px;overflow-wrap:anywhere;font-size:12px;color:#526b5d';
-    const link=document.createElement('a');link.href=url;link.download=filename||'Laporan_BeeSmart';link.textContent='Unduh sekarang';link.setAttribute('role','button');
-    link.style.cssText='display:block;text-align:center;text-decoration:none;background:#078b5d;color:#fff;padding:13px 16px;border-radius:12px;font-weight:800';
-    const close=document.createElement('button');close.type='button';close.textContent='Tutup';close.style.cssText='display:block;width:100%;margin-top:10px;padding:10px;border:1px solid #cfe8d8;border-radius:12px;color:#315b46;background:#fff;font-weight:700';
-    const cleanup=()=>{overlay.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
-    link.addEventListener('click',()=>{desc.textContent='Permintaan unduhan sudah dikirim ke browser. Jika belum muncul, tekan Unduh sekarang sekali lagi atau periksa izin unduhan situs.';setTimeout(cleanup,1400);});
-    close.addEventListener('click',cleanup);
-    card.append(title,desc,name,link,close);overlay.appendChild(card);document.body.appendChild(overlay);
-    return {ready:true,filename:filename||'Laporan_BeeSmart'};
-  } catch(err) { console.error('BeeSmart file preparation error:',err); return {ready:false,error:err}; }
-}
-
 function runWaliReportExport_(method, args, buttonId, stateId, label) {
   setWaliReportBusy_(buttonId,stateId,true,'Menyiapkan file '+label+'…');
   const runner=google.script.run.withSuccessHandler(res=>{
     if(!res||res.status!=='success'||!res.data){setWaliReportBusy_(buttonId,stateId,false,res&&res.message?res.message:'File belum berhasil dibuat.');alert(res&&res.message?res.message:'File belum berhasil dibuat.');return;}
-    const result=offerBase64DownloadGuru_(res.data,res.filename,res.mimeType||(String(res.filename||'').toLowerCase().endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
-    setWaliReportBusy_(buttonId,stateId,false,result&&result.ready?'File siap diunduh. Tekan tombol Unduh pada jendela konfirmasi.':'File dibuat, tetapi belum dapat disiapkan untuk diunduh.');
-    if(!result||!result.ready) alert('File berhasil dibuat, tetapi tidak dapat disiapkan untuk diunduh. Silakan coba lagi.');
+    const result=prepareGuruDownload_(res.data,res.filename,res.mimeType||(String(res.filename||'').toLowerCase().endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
+    setWaliReportBusy_(buttonId,stateId,false,result&&result.ready?'File siap. Tekan Unduh file pada jendela konfirmasi.':'File belum dapat disiapkan untuk diunduh.');
+    if(!result||!result.ready) alert('File berhasil dibuat, tetapi belum dapat disiapkan untuk diunduh. '+(result?.error?.message||'Silakan coba lagi.'));
   }).withFailureHandler(err=>{
     const message='Gagal membuat '+label+': '+(err&&err.message?err.message:'periksa koneksi.');
     setWaliReportBusy_(buttonId,stateId,false,message);alert(message);
@@ -6696,18 +6672,14 @@ function applyTheme(mode, hexColor) {
   } catch (e) {}
   const body = document.getElementById('appBody');
   if (!body) return;
-  const accent = (hexColor && /^#[0-9a-f]{6}$/i.test(String(hexColor).trim())) ? String(hexColor).trim() : '#0BEA38';
-  const signature=finalMode+'|'+accent.toLowerCase();
-  // Hindari penulisan ulang kelas/variabel tema ketika cache, respons server,
-  // dan sinkronisasi realtime mengirim nilai yang sama.
-  if(window.__BS_APPLIED_THEME_SIGNATURE===signature && body.classList.contains('theme-light')===(finalMode==='light')) return;
-  window.__BS_APPLIED_THEME_SIGNATURE=signature;
   if (finalMode === 'light') {
     body.classList.add('theme-light');
   } else {
     body.classList.remove('theme-light');
   }
-  // Warna pilihan wali kelas berlaku pada kedua mode.
+  // Warna pilihan wali kelas berlaku pada kedua mode. Mode malam sebelumnya
+  // menghapus --custom-bg sehingga selalu kembali ke ungu bawaan.
+  const accent = (hexColor && /^#[0-9a-f]{6}$/i.test(String(hexColor).trim())) ? String(hexColor).trim() : '#0BEA38';
   document.documentElement.style.setProperty('--custom-bg', accent);
   document.documentElement.style.setProperty('--brand-accent', accent);
   document.documentElement.style.setProperty('--brand-on-accent', '#052e16');
@@ -6898,13 +6870,14 @@ function navigateByRole(role) {
     S7_ROLE_VIEW_INIT_KEY = initKey;
     try { loader(); } catch (e) { S7_ROLE_VIEW_INIT_KEY = ''; console.error('Gagal memuat tampilan peran:', e); }
   }
-  // Setelah refresh, pulihkan tab Wali Kelas terakhir; loader tetap memuat ulang data terbaru.
   if (target === 'viewWaliKelas') {
-    const saved=s7ReadWaliNavigation_();
-    const validTabs=['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','orangtua','cetak'];
-    if(validTabs.includes(saved.mainTab)) switchGuruTab(saved.mainTab);
-    if(saved.mainTab==='sedekah' && ['input','rekap'].includes(saved.sedekahMode)) toggleSedekahMode(saved.sedekahMode);
-    if(saved.mainTab==='cetak' && ['rapor','sedekah','presensi','siswa'].includes(saved.reportSubmenu)) switchWaliReportSubmenu(saved.reportSubmenu);
+    const saved=s7GetWaliNav_();
+    const tabs=['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','orangtua','cetak'];
+    if(tabs.includes(saved.mainTab)) {
+      switchGuruTab(saved.mainTab);
+      if(saved.mainTab==='sedekah' && ['input','rekap'].includes(saved.sedekahMode)) toggleSedekahMode(saved.sedekahMode);
+      if(saved.mainTab==='cetak' && ['rapor','sedekah','presensi','siswa'].includes(saved.reportSubmenu)) switchWaliReportSubmenu(saved.reportSubmenu);
+    }
   }
 }
 
@@ -8204,9 +8177,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     const restored = await window.BeeSmartAuth.restore();
     if (restored && typeof checkSession === 'function') checkSession();
   } catch (err) {
-    // Kegagalan jaringan sementara bukan bukti sesi tidak valid. Pertahankan
-    // profil UI lokal agar refresh tidak melempar pengguna ke halaman publik.
-    console.warn('Pemulihan sesi BeeSmart tertunda; mempertahankan sesi tampilan lokal:', err);
+    console.warn('Sesi BeeSmart tidak dapat dipulihkan:', err);
+    localStorage.removeItem('ehs_user_session');
     if (typeof checkSession === 'function') checkSession();
   }
 });
