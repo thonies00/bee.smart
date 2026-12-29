@@ -1321,8 +1321,16 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 <style id="beesmart-logo-only-splash-v1">
 #bsLogoSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#031b13;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;pointer-events:auto}
 #bsLogoSplash.bs-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
-#bsLogoSplash .bs-splash-logo{display:block;width:clamp(104px,25vw,148px);height:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.28));transform-origin:50% 82%;animation:bsLogoWalk .78s ease-in-out infinite}
-@keyframes bsLogoWalk{0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}15%{transform:translate3d(-5px,-9px,0) rotate(-7deg) scale(1.025,.985)}30%{transform:translate3d(0,0,0) rotate(0deg) scale(.985,1.025)}45%{transform:translate3d(5px,-9px,0) rotate(7deg) scale(1.025,.985)}60%{transform:translate3d(0,0,0) rotate(0deg) scale(.985,1.025)}75%{transform:translate3d(-3px,-5px,0) rotate(-4deg) scale(1.01,.995)}}
+#bsLogoSplash .bs-splash-logo{display:block;width:clamp(104px,25vw,148px);height:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.24));transform-origin:50% 50%;animation:bsLogoSoftHeartbeat 2.1s ease-in-out infinite;will-change:transform}
+@keyframes bsLogoSoftHeartbeat{
+  0%,100%{transform:scale(1)}
+  10%{transform:scale(1.035)}
+  19%{transform:scale(1)}
+  28%{transform:scale(1.022)}
+  42%{transform:scale(1)}
+  58%{transform:scale(1.008)}
+  72%{transform:scale(1)}
+}
 @media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none}}
 </style>
 </head>
