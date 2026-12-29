@@ -1319,6 +1319,7 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 </style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
+<script id="bsEarlyThemeBoot">(function(){try{var t=window.BEESMART_INITIAL_THEME||{},m=String(t.mode||'dark').toLowerCase(),c=String(t.color||'#0BEA38');if(m==='auto'){var h=new Date().getHours();m=(h>=6&&h<18)?'light':'dark';}if(m==='light')document.body.classList.add('theme-light');document.documentElement.style.setProperty('--custom-bg',/^#[0-9a-f]{6}$/i.test(c)?c:'#0BEA38');}catch(e){}})();</script>
 <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
 <script>
     (function(){
@@ -3093,6 +3094,7 @@ window.S7_RENDER_CURRENT_STREAK_MASCOT = function() {
 };
 
 function switchSiswaTab(tabId) {
+  s7SaveNavigation_({studentTab:tabId});
   ['habit', 'grafik', 'rekap', 'pencapaian'].forEach(t => {
     const panel = document.getElementById('panelSiswa_' + t);
     const btn = document.getElementById('btnSiswaTab_' + t);
@@ -4426,6 +4428,7 @@ window.addEventListener('popstate',function(){
   if(page&&!page.classList.contains('hidden')){closeAdminModule(true);return;}
 });
 function openAdminModule(key){
+  s7SaveNavigation_({viewId:'viewAdmin',adminModuleKey:key,adminClass:null});
   const session=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
   if(!String(session.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin')){showToastS7_('Menu ini hanya untuk Admin.','error');return;}
   if(!S7_ADMIN_MODULE_HISTORY_ACTIVE){history.pushState({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));S7_ADMIN_MODULE_HISTORY_ACTIVE=true;}
@@ -4890,6 +4893,7 @@ async function toggleAdminAccountAccess(profileId,kind,enabled){const verb=enabl
 let S7_ADMIN_FAMILIES=[];
 let S7_ADMIN_FAMILY_STUDENTS=[];
 function switchAdminAccountView(view){
+  s7SaveNavigation_({adminAccountView:view==='family'?'family':'main'});
   const family=view==='family';
   const main=document.getElementById('adminAccountMainView'),familyPanel=document.getElementById('adminAccountFamilyView');
   if(main)main.classList.toggle('hidden',family);if(familyPanel)familyPanel.classList.toggle('hidden',!family);
@@ -4997,6 +5001,7 @@ async function toggleAdminClass(id,active){
   try{const session=await window.BeeSmartDB.getCurrentSession();if(!session?.profile||!String(session.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin'))throw new Error('Akses hanya untuk Admin.');const db=window.BeeSmartDB.getClient();const r=await db.from('classes').update({is_active:active,updated_at:new Date().toISOString()}).eq('id',id).select('id').single();if(r.error)throw r.error;if(!r.data)throw new Error('Status kelas belum dapat diverifikasi.');await loadAdminClassManagement();await loadAdminView();}catch(e){alert('Status kelas gagal diubah: '+(e.message||String(e)));}
 }
 function closeAdminModule(fromPopState=false){
+  s7SaveNavigation_({viewId:'viewAdmin',adminModuleKey:null,adminClass:null});
   if(!fromPopState&&S7_ADMIN_MODULE_HISTORY_ACTIVE){history.back();return;}
   const page=document.getElementById('adminModulePage'),mount=document.getElementById('adminModuleMount'),root=document.querySelector('#viewAdmin.admin-console');
   ['panel_guru_tema','panel_guru_periode'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('hidden');const wali=document.getElementById('viewWaliKelas');if(wali)wali.appendChild(el);}});
@@ -5024,6 +5029,7 @@ async function loadAdminView() {
 }
 
 function openAdminClassDashboard(classId, code, name) {
+  s7SaveNavigation_({viewId:'viewWaliKelas',adminClass:{id:String(classId),code:String(code||''),name:String(name||'')}});
   const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
   if (!role.replace(/[\s_-]+/g,'').includes('admin')) { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
@@ -5050,6 +5056,7 @@ function openAdminClassDashboard(classId, code, name) {
   loadWaliKelasView();
 }
 function returnAdminToClassPicker(fromPopState=false) {
+  s7SaveNavigation_({viewId:'viewAdmin',adminClass:null,adminModuleKey:'classes'});
   if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){history.back();return;}
   S7_ADMIN_SELECTED_CLASS = null;S7_ADMIN_CLASS_HISTORY_ACTIVE=false;S7_ADMIN_PERIOD_ROWS=[];
   document.body.classList.remove('bs-admin-monitoring-session');
@@ -5170,15 +5177,10 @@ async function saveWaliStudentProfile(event){
   finally{S7_WALI_STUDENT_EDIT_BUSY=false;if(button){button.disabled=false;button.textContent='Simpan Perubahan';}}
 }
 
-
-function s7StoreWaliNav_(patch) {
-  try { const old=JSON.parse(sessionStorage.getItem('bs_wali_nav')||'{}'); sessionStorage.setItem('bs_wali_nav',JSON.stringify(Object.assign({},old,patch||{}))); } catch(e) {}
-}
-function s7GetWaliNav_() { try { return JSON.parse(sessionStorage.getItem('bs_wali_nav')||'{}')||{}; } catch(e) { return {}; } }
-
 function switchGuruTab(tabId) {
+  s7SaveNavigation_({guruTab:tabId});
   if (tabId !== 'presensi') flushPresensiAutoSave();
-  const panels = ['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
+  const panels = ['rekap','data_siswa','analitik','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
   panels.forEach(t => {
     const panel=document.getElementById('panel_guru_' + t);
     if(panel)panel.classList.toggle('hidden',t!==tabId);
@@ -5190,26 +5192,12 @@ function switchGuruTab(tabId) {
   });
   const activePanel = document.getElementById('panel_guru_' + tabId);
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
-  if(['grafik','rata','rincian'].includes(tabId)) renderGuruAnalitik();
-  if(tabId === 'grafik') {
-    guruChartsDirty = true;
-    const paintCharts=()=>{
-      const panel=document.getElementById('panel_guru_grafik');
-      if(!panel||panel.classList.contains('hidden')||panel.getBoundingClientRect().width===0)return;
-      const restored = flushGuruOverallPendingRender_();
-      loadGuruChartsIfNeeded(true);
-      ['chartGuruOverall','chartGuruSpecific'].forEach(id=>{
-        const canvas=document.getElementById(id);
-        if(canvas&&canvas.chartInstance)canvas.chartInstance.resize();
-      });
-    };
-    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(paintCharts,180)));
-  }
+  if(tabId==='analitik') renderGuruAnalitik();
   if(tabId === 'periode') bsLoadPeriods();
   if(tabId === 'data_siswa') loadWaliStudentProfiles();
-  s7StoreWaliNav_({mainTab:tabId});
 }
 function toggleSedekahMode(mode) {
+  s7SaveNavigation_({sedekahMode:mode==='input'?'input':'rekap'});
   const input=mode==='input';
   document.getElementById('sedekah_input_view')?.classList.toggle('hidden',!input);
   document.getElementById('sedekah_rekap_view')?.classList.toggle('hidden',input);
@@ -5217,9 +5205,9 @@ function toggleSedekahMode(mode) {
   if(a){a.classList.toggle('is-active',input);a.setAttribute('aria-selected',String(input));}
   if(b){b.classList.toggle('is-active',!input);b.setAttribute('aria-selected',String(!input));}
   if(!input)renderSedekahRecap();
-  s7StoreWaliNav_({sedekahMode:input?'input':'rekap'});
 }
 function togglePuasaMode(mode) {
+  s7SaveNavigation_({puasaMode:mode});
   ['input', 'update', 'rekap'].forEach(m => {
     document.getElementById('puasa_'+m+'_view').classList.toggle('hidden', m !== mode);
     let btn = document.getElementById('btnPuasa_'+m);
@@ -5722,54 +5710,37 @@ function saveSedekahRecapEdit(nisn,nama,month){const input=document.getElementBy
 function exportSedekahPDF() {
   const month = document.getElementById('sedekahMonthSelect')?.value;
   if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
-  google.script.run.withSuccessHandler(res => {
-    if(!res || res.status!=='success' || !res.data) return alert(res?.message || 'PDF gagal dibuat.');
-    const d=prepareGuruDownload_(res.data,res.filename,res.mimeType||'application/pdf');
-    if(!d.ready) alert('File berhasil dibuat, tetapi tidak dapat disiapkan untuk diunduh: '+(d.error?.message||'coba lagi.'));
-  }).withFailureHandler(err=>alert('Gagal membuat PDF: '+(err?.message||'periksa koneksi.'))).generateSedekahRekapPDF(month);
+  const downloadWindow=s7BeginDownloadWindow_();
+  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success' || !res.data) {if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();return alert(res?.message || 'PDF gagal dibuat.');} const d=downloadBase64Guru(res.data,res.filename,res.mimeType||'application/pdf',downloadWindow); if(d.started) showToastS7_('Unduhan dimulai: '+(res.filename||'laporan PDF'),'success'); }).withFailureHandler(err=>{if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();alert('Gagal membuat PDF: '+(err?.message||'periksa koneksi.'));}).generateSedekahRekapPDF(month);
 }
 function exportSedekahExcel() {
   const month = document.getElementById('sedekahMonthSelect')?.value;
   if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
-  google.script.run.withSuccessHandler(res => {
-    if(!res || res.status!=='success' || !res.data) return alert(res?.message || 'Excel gagal dibuat.');
-    const d=prepareGuruDownload_(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    if(!d.ready) alert('File berhasil dibuat, tetapi tidak dapat disiapkan untuk diunduh: '+(d.error?.message||'coba lagi.'));
-  }).withFailureHandler(err=>alert('Gagal membuat Excel: '+(err?.message||'periksa koneksi.'))).generateSedekahRekapExcel(month);
+  const downloadWindow=s7BeginDownloadWindow_();
+  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success' || !res.data) {if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();return alert(res?.message || 'Excel gagal dibuat.');} const d=downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',downloadWindow); if(d.started) showToastS7_('Unduhan dimulai: '+(res.filename||'laporan Excel'),'success'); }).withFailureHandler(err=>{if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();alert('Gagal membuat Excel: '+(err?.message||'periksa koneksi.'));}).generateSedekahRekapExcel(month);
 }
-function prepareGuruDownload_(base64, filename, mime) {
+function s7BeginDownloadWindow_(){
+  try{const w=window.open('about:blank','_blank');if(w&&!w.closed){w.document.open();w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeeSmart</title></head><body style="font:600 15px system-ui,sans-serif;background:#f3fbf6;color:#174632;display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center"><div>Menyiapkan unduhan BeeSmart…<br><small style="font-weight:400;color:#5d7868">File akan langsung diunduh setelah siap.</small></div></body></html>');w.document.close();}return w;}catch(e){return null;}
+}
+function downloadBase64Guru(base64, filename, mime, downloadWindow) {
   let url='';
-  try {
-    if(!base64 || typeof base64!=='string') throw new Error('Data file kosong.');
+  try{
+    if(!base64||typeof base64!=='string')throw new Error('Data file kosong.');
     const clean=base64.includes(',')?base64.slice(base64.indexOf(',')+1):base64;
-    const binary=atob(clean), bytes=new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-    const blob=new Blob([bytes],{type:mime||'application/octet-stream'});
-    url=URL.createObjectURL(blob);
-    const old=document.getElementById('bsGuruDownloadDialog'); if(old){old._bsCleanup?.();old.remove();}
-    const overlay=document.createElement('div'); overlay.id='bsGuruDownloadDialog';
-    overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(2,18,12,.62);display:flex;align-items:center;justify-content:center;padding:18px;';
-    const card=document.createElement('section');
-    card.style.cssText='width:min(100%,420px);background:#f8fff9;color:#173d2d;border:1px solid #cfe8d8;border-radius:18px;padding:22px;box-shadow:0 18px 55px rgba(0,0,0,.28);font:600 14px/1.5 system-ui,sans-serif;';
-    const title=document.createElement('h3'); title.textContent='File siap diunduh'; title.style.cssText='font-size:18px;font-weight:800;margin:0 0 8px;';
-    const desc=document.createElement('p'); desc.textContent='Tekan tombol Unduh untuk mengirim file ke browser. Pastikan unduhan diizinkan untuk situs BeeSmart.'; desc.style.cssText='margin:0 0 12px;color:#526b5d;';
-    const file=document.createElement('p'); file.textContent=filename||'Laporan_BeeSmart'; file.style.cssText='margin:0 0 16px;overflow-wrap:anywhere;font-size:12px;color:#526b5d;';
-    const link=document.createElement('a'); link.href=url; link.download=filename||'Laporan_BeeSmart'; link.textContent='Unduh file';
-    link.style.cssText='display:block;text-align:center;text-decoration:none;background:#078b5d;color:#fff;padding:13px 16px;border-radius:12px;font-weight:800;';
-    const close=document.createElement('button'); close.type='button'; close.textContent='Tutup'; close.style.cssText='display:block;width:100%;margin-top:10px;padding:10px;border:1px solid #cfe8d8;border-radius:12px;color:#315b46;background:#fff;font-weight:700;';
-    const cleanup=()=>{if(overlay.isConnected)overlay.remove();if(url){const u=url;url='';setTimeout(()=>URL.revokeObjectURL(u),120000);}};
-    overlay._bsCleanup=cleanup; link.addEventListener('click',()=>{desc.textContent='Perintah unduhan sudah dikirim. Jika browser tidak mulai mengunduh, tekan Unduh file sekali lagi.';});
-    close.addEventListener('click',cleanup); card.append(title,desc,file,link,close); overlay.appendChild(card); document.body.appendChild(overlay);
-    return {ready:true,filename:link.download};
-  } catch(err) { if(url)URL.revokeObjectURL(url); console.error('BeeSmart download preparation error:',err); return {ready:false,error:err}; }
-}
-function downloadBase64Guru(base64, filename, mime) {
-  // Jalur lama dipertahankan untuk pemanggil lain; ekspor laporan memakai
-  // prepareGuruDownload_ agar klik unduhan terjadi langsung dari gestur pengguna.
-  return prepareGuruDownload_(base64,filename,mime);
+    const binary=atob(clean),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const blob=new Blob([bytes],{type:mime||'application/octet-stream'});url=URL.createObjectURL(blob);
+    const target=downloadWindow&&!downloadWindow.closed?downloadWindow:window;
+    const doc=target.document;
+    const a=doc.createElement('a');a.href=url;a.download=filename||'Laporan_BeeSmart';a.rel='noopener';a.style.display='none';doc.body.appendChild(a);a.click();a.remove();
+    if(downloadWindow&&!downloadWindow.closed){setTimeout(()=>{try{if(!downloadWindow.closed)downloadWindow.close();}catch(e){}},1800);}
+    setTimeout(()=>URL.revokeObjectURL(url),120000);
+    return {started:true,filename:a.download};
+  }catch(err){if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);if(downloadWindow&&!downloadWindow.closed){try{downloadWindow.close();}catch(e){}}console.error('BeeSmart download error:',err);showToastS7_('Unduhan gagal dimulai. Periksa izin unduhan browser lalu coba lagi.','error');return {started:false,error:err};}
 }
 
 function switchWaliReportSubmenu(name) {
+  s7SaveNavigation_({reportSubmenu:name});
   const names=['rapor','sedekah','presensi','siswa'];
   names.forEach(key=>{
     const panel=document.getElementById('waliReportPanel'+key.charAt(0).toUpperCase()+key.slice(1));
@@ -5781,7 +5752,6 @@ function switchWaliReportSubmenu(name) {
   if(active&&typeof s7AnimatePanelEntry_==='function')s7AnimatePanelEntry_(active);
   if(name==='sedekah')initWaliReportMonthBounds();
   if(name==='rapor'&&typeof muatDaftarSiswaCetak==='function')muatDaftarSiswaCetak();
-  s7StoreWaliNav_({reportSubmenu:name});
 }
 
 function setWaliReportBusy_(buttonId, stateId, busy, message) {
@@ -5801,15 +5771,17 @@ function initWaliReportMonthBounds() {
   if(a&&b&&a.value>b.value)b.value=a.value;
 }
 function runWaliReportExport_(method, args, buttonId, stateId, label) {
+  const downloadWindow=s7BeginDownloadWindow_();
   setWaliReportBusy_(buttonId,stateId,true,'Menyiapkan file '+label+'…');
   const runner=google.script.run.withSuccessHandler(res=>{
-    if(!res||res.status!=='success'||!res.data){setWaliReportBusy_(buttonId,stateId,false,res&&res.message?res.message:'File belum berhasil dibuat.');alert(res&&res.message?res.message:'File belum berhasil dibuat.');return;}
-    const result=prepareGuruDownload_(res.data,res.filename,res.mimeType||(String(res.filename||'').toLowerCase().endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
-    setWaliReportBusy_(buttonId,stateId,false,result&&result.ready?'File siap. Tekan Unduh file pada jendela konfirmasi.':'File belum dapat disiapkan untuk diunduh.');
-    if(!result||!result.ready) alert('File berhasil dibuat, tetapi belum dapat disiapkan untuk diunduh. '+(result?.error?.message||'Silakan coba lagi.'));
+    if(!res||res.status!=='success'||!res.data){if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();setWaliReportBusy_(buttonId,stateId,false,res&&res.message?res.message:'File belum berhasil dibuat.');showToastS7_(res&&res.message?res.message:'File belum berhasil dibuat.','error');return;}
+    const result=downloadBase64Guru(res.data,res.filename,res.mimeType||(String(res.filename||'').toLowerCase().endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),downloadWindow);
+    setWaliReportBusy_(buttonId,stateId,false,result&&result.started?'Unduhan dimulai: '+(res.filename||'file laporan'):'File dibuat, tetapi unduhan belum dimulai.');
+    if(result&&result.started)showToastS7_('Unduhan dimulai: '+(res.filename||'file laporan'),'success');
   }).withFailureHandler(err=>{
+    if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();
     const message='Gagal membuat '+label+': '+(err&&err.message?err.message:'periksa koneksi.');
-    setWaliReportBusy_(buttonId,stateId,false,message);alert(message);
+    setWaliReportBusy_(buttonId,stateId,false,message);showToastS7_(message,'error');
   });
   runner[method](...(Array.isArray(args)?args:[]));
 }
@@ -6055,6 +6027,7 @@ function renderOrtuChildPicker_(){
 }
 
 function switchOrtuTab(tabId) {
+  s7SaveNavigation_({ortuTab:tabId});
   ['validasi', 'jurnal', 'grafik', 'rekap'].forEach(t => {
     const panel = document.getElementById('panelOrtu_' + t);
     const btn = document.getElementById('btnOrtuTab_' + t);
@@ -6672,6 +6645,10 @@ function applyTheme(mode, hexColor) {
   } catch (e) {}
   const body = document.getElementById('appBody');
   if (!body) return;
+  const accent = (hexColor && /^#[0-9a-f]{6}$/i.test(String(hexColor).trim())) ? String(hexColor).trim() : '#0BEA38';
+  const signature=finalMode+'|'+accent.toLowerCase();
+  if(window.__BS_APPLIED_THEME_SIGNATURE===signature && body.classList.contains('theme-light')===(finalMode==='light')) return;
+  window.__BS_APPLIED_THEME_SIGNATURE=signature;
   if (finalMode === 'light') {
     body.classList.add('theme-light');
   } else {
@@ -6679,7 +6656,6 @@ function applyTheme(mode, hexColor) {
   }
   // Warna pilihan wali kelas berlaku pada kedua mode. Mode malam sebelumnya
   // menghapus --custom-bg sehingga selalu kembali ke ungu bawaan.
-  const accent = (hexColor && /^#[0-9a-f]{6}$/i.test(String(hexColor).trim())) ? String(hexColor).trim() : '#0BEA38';
   document.documentElement.style.setProperty('--custom-bg', accent);
   document.documentElement.style.setProperty('--brand-accent', accent);
   document.documentElement.style.setProperty('--brand-on-accent', '#052e16');
@@ -6760,37 +6736,14 @@ function s7DetectInstalledDesktop_(){
   const button=document.getElementById('beeSmartDesktopRefresh');
   if(button)button.hidden=!(standalone&&desktop);
 }
-async function BeeSmartRefreshInstalledApp(){
+function BeeSmartRefreshInstalledApp(){
   const button=document.getElementById('beeSmartDesktopRefresh');
   if(button&&button.disabled)return;
   if(button){button.disabled=true;button.classList.add('is-refreshing');button.setAttribute('aria-busy','true');}
-  try{
-    if('serviceWorker' in navigator){
-      const registrations=await navigator.serviceWorker.getRegistrations();
-      const activeReg=registrations.find(reg=>reg.scope&&location.href.startsWith(reg.scope));
-      if(activeReg){
-        await activeReg.update();
-        // Tunggu worker baru selesai install/aktivasi agar reload tidak kembali
-        // memakai shell lama. sw.js menggunakan skipWaiting saat instalasi.
-        const candidate=activeReg.installing||activeReg.waiting;
-        if(candidate){
-          await new Promise(resolve=>{
-            if(candidate.state==='activated'||candidate.state==='redundant'){resolve();return;}
-            let done=false;const finish=()=>{if(done)return;done=true;candidate.removeEventListener('statechange',onState);resolve();};
-            const onState=()=>{if(candidate.state==='activated'||candidate.state==='redundant')finish();};
-            candidate.addEventListener('statechange',onState);
-            setTimeout(finish,3500);
-          });
-        }
-      }
-    }
-    // Reload halaman tanpa menghapus sesi, pilihan anak, atau data server.
-    window.location.reload();
-  }catch(err){
-    console.warn('Refresh BeeSmart gagal:',err);
-    if(button){button.disabled=false;button.classList.remove('is-refreshing');button.removeAttribute('aria-busy');}
-    if(typeof showToastS7_==='function')showToastS7_('Aplikasi belum dapat disegarkan. Periksa koneksi lalu coba lagi.','error');
-  }
+  // Pembaruan worker berjalan di latar belakang; jangan menahan refresh sampai
+  // proses install/aktivasi selesai. Browser akan memuat data terbaru setelah reload.
+  try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(reg=>{if(reg)reg.update().catch(e=>console.warn('Pembaruan service worker ditunda:',e));}).catch(()=>{});}catch(e){}
+  window.location.reload();
 }
 window.addEventListener('resize',s7DetectInstalledDesktop_);
 window.addEventListener('load',s7DetectInstalledDesktop_);
@@ -6816,6 +6769,24 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
+const S7_NAV_VERSION='v2';
+let S7_NAV_RESTORE_IN_PROGRESS=false;
+function s7NavigationKey_(){
+  try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');const id=u.authUserId||u.userId||u.username||u.nisn||u.role||'guest';return 'beesmart_navigation_'+S7_NAV_VERSION+'_'+String(id).replace(/[^a-zA-Z0-9_-]/g,'_');}catch(e){return 'beesmart_navigation_'+S7_NAV_VERSION+'_guest';}
+}
+function s7SaveNavigation_(patch){
+  if(S7_NAV_RESTORE_IN_PROGRESS||!patch)return;
+  try{const key=s7NavigationKey_(),old=JSON.parse(localStorage.getItem(key)||'{}')||{};localStorage.setItem(key,JSON.stringify(Object.assign({},old,patch,{updatedAt:Date.now()})));}catch(e){console.warn('Navigasi terakhir belum dapat disimpan:',e);}
+}
+function s7ReadNavigation_(){try{return JSON.parse(localStorage.getItem(s7NavigationKey_())||'{}')||{};}catch(e){return {};}}
+function s7RestoreWaliNavigation_(nav){
+  if(!nav)return;
+  const tabs=['rekap','data_siswa','analitik','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
+  if(tabs.includes(nav.guruTab))switchGuruTab(nav.guruTab);
+  if(nav.guruTab==='sedekah'&&['input','rekap'].includes(nav.sedekahMode))toggleSedekahMode(nav.sedekahMode);
+  if(nav.guruTab==='puasa'&&['input','update','rekap'].includes(nav.puasaMode))togglePuasaMode(nav.puasaMode);
+  if(nav.guruTab==='cetak'&&['rapor','sedekah','presensi','siswa'].includes(nav.reportSubmenu))switchWaliReportSubmenu(nav.reportSubmenu);
+}
 function checkSession() {
   const userStr = localStorage.getItem('ehs_user_session'); const user = userStr ? JSON.parse(userStr) : null;
   if (user && user.nama) {
@@ -6857,31 +6828,30 @@ function s7AnimatePanelEntry_(el) {
   document.head.appendChild(st);
 })();
 function navigateByRole(role) {
-  const r = (role || '').toLowerCase();
-  const sessionKey = s7CurrentSessionKey_();
-  let target = 'viewPublic', loader = null;
-  if (r === 'admin') { target = 'viewAdmin'; loader = loadAdminView; }
-  else if (r.includes('siswa')) { target = 'viewSiswa'; loader = loadSiswaDashboard; }
-  else if (r.includes('wali') || r.includes('guru')) { target = 'viewWaliKelas'; loader = loadWaliKelasView; }
-  else if (r.includes('orang') || r.includes('ortu') || r.includes('tua')) { target = 'viewOrangTua'; loader = loadOrangTuaView; }
-  switchView(target);
-  const initKey = sessionKey + '|' + target;
-  if (loader && S7_ROLE_VIEW_INIT_KEY !== initKey) {
-    S7_ROLE_VIEW_INIT_KEY = initKey;
-    try { loader(); } catch (e) { S7_ROLE_VIEW_INIT_KEY = ''; console.error('Gagal memuat tampilan peran:', e); }
-  }
-  if (target === 'viewWaliKelas') {
-    const saved=s7GetWaliNav_();
-    const tabs=['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','orangtua','cetak'];
-    if(tabs.includes(saved.mainTab)) {
-      switchGuruTab(saved.mainTab);
-      if(saved.mainTab==='sedekah' && ['input','rekap'].includes(saved.sedekahMode)) toggleSedekahMode(saved.sedekahMode);
-      if(saved.mainTab==='cetak' && ['rapor','sedekah','presensi','siswa'].includes(saved.reportSubmenu)) switchWaliReportSubmenu(saved.reportSubmenu);
-    }
-  }
+  const r=(role||'').toLowerCase(),nav=s7ReadNavigation_(),sessionKey=s7CurrentSessionKey_();
+  let target='viewPublic',loader=null;
+  if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
+  else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
+  else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
+  else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
+  // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
+  const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
+  S7_NAV_RESTORE_IN_PROGRESS=true;
+  try{
+    switchView(adminClass?'viewAdmin':target);
+    const initKey=sessionKey+'|'+target;
+    if(loader&&!adminClass&&S7_ROLE_VIEW_INIT_KEY!==initKey){S7_ROLE_VIEW_INIT_KEY=initKey;try{loader();}catch(e){S7_ROLE_VIEW_INIT_KEY='';console.error('Gagal memuat tampilan peran:',e);}}
+    if(r==='admin'){
+      if(adminClass){openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');s7RestoreWaliNavigation_(nav);}
+      else if(nav.viewId==='viewAdmin'&&nav.adminModuleKey){openAdminModule(nav.adminModuleKey);if(nav.adminModuleKey==='accounts'&&nav.adminAccountView==='family')switchAdminAccountView('family');}
+    }else if(target==='viewWaliKelas')s7RestoreWaliNavigation_(nav);
+    else if(target==='viewSiswa'&&['habit','grafik','rekap','pencapaian'].includes(nav.studentTab))switchSiswaTab(nav.studentTab);
+    else if(target==='viewOrangTua'&&['validasi','jurnal','grafik','rekap'].includes(nav.ortuTab))switchOrtuTab(nav.ortuTab);
+  }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
 }
 
 function switchView(viewId) {
+  if(viewId!=='modalLogin')s7SaveNavigation_({viewId:viewId});
   const ids = ['viewPublic', 'viewAdmin', 'viewSiswa', 'viewWaliKelas', 'viewOrangTua', 'modalLogin'];
   const changed = S7_ACTIVE_MAIN_VIEW !== viewId;
   ids.forEach(v => {
@@ -8173,14 +8143,12 @@ function hapusLogoSMART7() {
 <script>
 // Pulihkan sesi Supabase pada pemuatan ulang; tidak membaca token buatan lokal.
 document.addEventListener('DOMContentLoaded', async function () {
+  const identity=()=>{try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');return [u.authUserId||u.userId||'',u.role||'',u.username||u.nisn||''].join('|');}catch(e){return '';}};
+  const before=identity();
   try {
-    const restored = await window.BeeSmartAuth.restore();
-    if (restored && typeof checkSession === 'function') checkSession();
-  } catch (err) {
-    console.warn('Sesi BeeSmart tidak dapat dipulihkan:', err);
-    localStorage.removeItem('ehs_user_session');
-    if (typeof checkSession === 'function') checkSession();
-  }
+    const restored=await window.BeeSmartAuth.restore();
+    if(restored&&identity()!==before&&typeof checkSession==='function')checkSession();
+  } catch(err) { console.warn('Pemulihan sesi BeeSmart tertunda:',err); }
 });
 </script>
 <style id="beesmart-admin-glass-directory-v7">
