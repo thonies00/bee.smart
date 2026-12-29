@@ -519,7 +519,7 @@ async function bsRunReset(){
       const batch=args[0]; if(!Array.isArray(batch)||!batch.length)return {status:'error',message:'Tidak ada data sedekah untuk disimpan.'};
       if(batch.length>500) throw fail('Maksimal 500 catatan per penyimpanan.');
       const clean=batch.map(x=>({nisn:String(x&&x.nisn||'').trim(),nama:String(x&&x.nama||'').trim(),tanggal:String(x&&x.tanggal||'').slice(0,10),nominal:Number(x&&x.nominal),catatan:String(x&&x.catatan||'-').trim()}));
-      if(clean.some(x=>!x.nisn||!validDate(x.tanggal)||!Number.isFinite(x.nominal)||x.nominal<0))return {status:'error',message:'Data sedekah tidak valid. Nominal harus berupa angka nol atau lebih.'};
+      if(clean.some(x=>!x.nisn||!validDate(x.tanggal)||!Number.isFinite(x.nominal)||x.nominal<0))return {status:'error',message:'Data sedekah tidak valid. Periksa NISN, tanggal, dan nominal (minimal Rp0).'};
       await assertStudentNisns(clean.map(x=>x.nisn));
       const r=await db.schema('public').rpc('beesmart_save_batch_sedekah',{p_batch:clean});
       if(r.error) throw r.error; if(!r.data||r.data.status!=='success') throw fail(r.data&&r.data.message||'Batch sedekah gagal disimpan.'); return r.data;
@@ -761,7 +761,9 @@ async function bsRunReset(){
     }
     if (method === 'generateSedekahRekapExcel' || method === 'generateSedekahRekapPDF') {
       const account=await requireTeacher();const scope=await teacherNisnScope(account);const month=String(args[0]||monthKey);if(!/^\d{4}-\d{2}$/.test(month))throw fail('Format bulan harus YYYY-MM.');const period=await activePeriodRows();const d=await getReportData(period,scope);const sums=new Map();
-      d.byNisn.forEach((student,nisn)=>sums.set(String(nisn),{nama:student.nama||'',total:0,catatan:0}));
+      // Rekap periode aktif selalu memuat seluruh siswa dalam cakupan Wali Kelas,
+      // termasuk siswa tanpa catatan bulan terpilih (nominal Rp0).
+      d.students.forEach(st=>sums.set(String(st.nisn),{nama:st.nama,total:0,catatan:0}));
       d.sedekah.filter(r=>String(r.tanggal||'').slice(0,7)===month).forEach(r=>{const n=String(r.nisn||'').trim();const v=sums.get(n);if(!v)return;v.total+=Number(r.nominal)||0;v.catatan++;});
       const rows=Array.from(sums.entries()).map(([nisn,x])=>({nisn,...x})).sort((a,b)=>b.total-a.total||a.nama.localeCompare(b.nama,'id'));const total=rows.reduce((a,x)=>a+x.total,0);const table=rows.map((x,i)=>[i+1,x.nama,x.nisn,x.total,x.catatan]);
       if(method==='generateSedekahRekapExcel')return xlsxBase64({'REKAP SEDEKAH':[['REKAP SEDEKAH BeeSmart'],['Bulan',month],[],['No','Nama Siswa','NISN','Jumlah (Rp)','Jumlah Catatan'],...table,['','','TOTAL',total,rows.reduce((a,x)=>a+x.catatan,0)]]},'Rekap_Sedekah_'+month+'.xlsx');
