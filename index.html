@@ -1304,6 +1304,18 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 #viewWaliKelas #panel_guru_sedekah .wali-report-submenu-btn{min-width:112px}
 @media(max-width:760px){#viewWaliKelas .wali-report-submenu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#viewWaliKelas .wali-report-submenu-btn{font-size:10px;padding:9px 10px;min-height:40px}}
+
+/* Revisi lanjutan: sederhanakan lapisan kartu dan rapikan jarak komponen laporan. */
+#viewWaliKelas #panel_guru_sedekah [role="tablist"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+#viewWaliKelas #panel_guru_sedekah [role="tablist"] .wali-report-submenu-btn{width:100%;min-width:0;justify-content:center;text-align:center;min-height:48px;padding:12px 16px;font-size:13px}
+#viewWaliKelas #sedekah_rekap_container{width:100%;max-width:none}
+#viewWaliKelas #sedekah_rekap_container table{width:100%;min-width:100%;font-size:14px}
+#viewWaliKelas #sedekah_rekap_container th,#viewWaliKelas #sedekah_rekap_container td{padding:15px 18px}
+#viewWaliKelas .wali-report-subpanel{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#viewWaliKelas .wali-report-subpanel .wali-report-action-grid{margin-top:18px;gap:12px}
+#viewWaliKelas .wali-report-subpanel .wali-report-button{margin-top:4px;min-height:40px}
+#viewWaliKelas .wali-report-subpanel>div:first-child{margin-bottom:14px}
+@media(max-width:520px){#viewWaliKelas #panel_guru_sedekah [role="tablist"] .wali-report-submenu-btn{font-size:12px;padding:10px 8px}#viewWaliKelas #sedekah_rekap_container th,#viewWaliKelas #sedekah_rekap_container td{padding:12px 10px}}
 </style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
@@ -4036,7 +4048,7 @@ function simpanTargetSiswa(btn) {
 </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_sedekah">
-  <section class="glass-panel p-4 md:p-5 space-y-4 shadow-lg">
+  <section class="space-y-4">
     <div class="flex flex-wrap gap-2 border-b border-emerald-100 pb-3" role="tablist" aria-label="Submenu Sedekah">
       <button type="button" class="wali-report-submenu-btn is-active" id="btnSedekah_input" onclick="toggleSedekahMode('input')" aria-selected="true">Input Bulanan</button>
       <button type="button" class="wali-report-submenu-btn" id="btnSedekah_rekap" onclick="toggleSedekahMode('rekap')" aria-selected="false">Rekap Sedekah</button>
@@ -4175,8 +4187,8 @@ function simpanTargetSiswa(btn) {
 </div>
 <!-- TAB WIDGET CETAK LAPORAN BULANAN (TERPISAH SEBAGAI MENU KHUSUS) -->
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_cetak">
-  <section class="glass-panel p-4 md:p-5 space-y-4 shadow-lg">
-    <div class="border-b border-emerald-100 pb-3"><h2 class="text-base font-extrabold text-emerald-900">Pelaporan</h2><p class="mt-1 text-xs text-slate-600">Pilih salah satu submenu untuk menampilkan pilihan cetak atau unduh laporan.</p></div>
+  <section class="space-y-4">
+    <div class="border-b border-emerald-100 pb-3"><p class="text-xs text-slate-600">Pilih salah satu submenu untuk menampilkan pilihan cetak atau unduh laporan.</p></div>
     <nav class="wali-report-submenu-grid" aria-label="Submenu Pelaporan">
       <button type="button" class="wali-report-submenu-btn is-active" id="btnReportSubRapor" onclick="switchWaliReportSubmenu('rapor')" aria-selected="true"><span>📘</span> Rapor Capaian Siswa</button>
       <button type="button" class="wali-report-submenu-btn" id="btnReportSubSedekah" onclick="switchWaliReportSubmenu('sedekah')" aria-selected="false"><span>🤲</span> Rekap Sedekah</button>
@@ -5601,20 +5613,40 @@ function sedekahMonthLabel(key) {
 }
 function initSedekahMonthSelectors(res) {
   const input = document.getElementById('sedekahInputMonthSelect');
+  const recap = document.getElementById('sedekahMonthSelect');
   const current = String(res.currentMonthText || getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
-  const start = String(res.period?.tanggal_mulai || '').slice(0,7);
-  const end = String(res.period?.tanggal_selesai || '').slice(0,7);
-  if (input) {
-    const previous = input.value;
-    if (start) input.min = start;
-    const maxMonth = end || current;
-    if (maxMonth) input.max = maxMonth;
-    const desired = previous && (!start || previous >= start) && (!maxMonth || previous <= maxMonth) ? previous : current;
-    input.value = desired;
-    if (!input.value && start) input.value = start;
+  const period = res.period || window.guruSedekahPeriod || {};
+  const startRaw = String(period.tanggal_mulai || '').slice(0,7);
+  const endRaw = String(period.tanggal_selesai || '').slice(0,7);
+  const dataMonths = (res.sedekahBanyakBulan || window.sedekahRekapData || [])
+    .map(x => String(x.rawMonth || '').slice(0,7)).filter(x => /^\d{4}-\d{2}$/.test(x)).sort();
+  const start = startRaw || dataMonths[0] || current;
+  const end = endRaw || current;
+  const monthKeys = [];
+  let [yy, mm] = start.split('-').map(Number);
+  const [endY, endM] = end.split('-').map(Number);
+  for (let guard=0; guard<240 && (yy<endY || (yy===endY && mm<=endM)); guard++) {
+    monthKeys.push(yy+'-'+String(mm).padStart(2,'0'));
+    mm++; if(mm>12){mm=1;yy++;}
   }
+  // Retain recorded months if the period metadata is incomplete or older records exist.
+  dataMonths.forEach(k=>{if(!monthKeys.includes(k) && k>=start && k<=end)monthKeys.push(k);});
+  monthKeys.sort();
+  const names=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const options=monthKeys.map(k=>{const [y,m]=k.split('-').map(Number);return `<option value="${k}">${names[m-1]} ${y}</option>`;}).join('');
+  const populate=(el)=>{
+    if(!el)return;
+    const previous=el.value;
+    el.innerHTML=options || `<option value="${current}">${sedekahMonthLabel(current)}</option>`;
+    const preferred=previous && monthKeys.includes(previous) ? previous : (monthKeys.includes(current) ? current : (monthKeys[monthKeys.length-1] || current));
+    el.value=preferred;
+    if(!el.value && el.options.length)el.selectedIndex=el.options.length-1;
+  };
+  [input,recap].forEach(populate);
+  [input,recap].forEach(el=>{if(!el)return;if(start)el.min=start;if(end)el.max=end;});
   initWaliReportMonthBounds();
   renderSedekahInputForMonth();
+  renderSedekahRecap();
 }
 function onSedekahInputMonthChange() {
   renderSedekahInputForMonth();
@@ -9386,7 +9418,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Status Pengisian','Pantau kelengkapan habit dan kondisi pengisian setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Capaian per Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
    {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['data_siswa','👥','Data Siswa','Lihat dan ubah profil siswa pada kelas yang ditugaskan.'],['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
    {n:'04',k:'FAMILY COMMUNICATION',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti jurnal dan keterlibatan keluarga.',items:[['interaksi','💌','Jurnal & Validasi','Tinjau jurnal dan validasi orang tua.'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua','Pantau aktivitas pendampingan keluarga.']]},
-   {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','📑','Pelaporan','Pilih jenis laporan untuk dicetak atau diunduh dalam format PDF dan Excel.']]}
+   {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','📑','Cetak Laporan','Pilih jenis laporan untuk dicetak atau diunduh dalam format PDF dan Excel.']]}
   ],panels:{rekap:'panel_guru_rekap',data_siswa:'panel_guru_data_siswa',grafik:'panel_guru_grafik',rata:'panel_guru_rata',rincian:'panel_guru_rincian',presensi:'panel_guru_presensi',sedekah:'panel_guru_sedekah',puasa:'panel_guru_puasa',interaksi:'panel_guru_interaksi',orangtua:'panel_guru_orangtua',cetak:'panel_guru_cetak'},buttons:{rekap:'tab_btn_rekap',grafik:'tab_btn_analitik',rata:'tab_btn_analitik',rincian:'tab_btn_analitik',presensi:'tab_btn_presensi',sedekah:'tab_btn_sedekah',puasa:'tab_btn_puasa',interaksi:'tab_btn_interaksi',orangtua:'tab_btn_orangtua',cetak:'tab_btn_cetak'},switcher:'switchGuruTab'}
  };
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
