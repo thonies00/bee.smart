@@ -1291,6 +1291,20 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 }
 </style>
 
+
+<style id="beesmart-wali-report-submenus-v2">
+#viewWaliKelas .wali-report-submenu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#viewWaliKelas .wali-report-submenu-btn{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #d6e9dc;border-radius:12px;background:#edf8f1;color:#35634e;font-size:11px;font-weight:800;line-height:1.3;text-align:left;transition:background .18s ease,color .18s ease,border-color .18s ease}
+#viewWaliKelas .wali-report-submenu-btn span{font-size:16px;flex:0 0 auto}
+#viewWaliKelas .wali-report-submenu-btn.is-active{background:#16865d;color:#fff;border-color:#11764f;box-shadow:0 4px 12px rgba(22,134,93,.15)}
+#viewWaliKelas .wali-report-submenu-btn:focus-visible{outline:3px solid #8bd6ae;outline-offset:2px}
+#viewWaliKelas .wali-report-subpanel{padding:16px;border:1px solid #e0eee5;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f7fcf8 100%);color:#214b37}
+#viewWaliKelas .wali-report-subpanel .btn-modern.wali-report-button{background:#16865d!important;color:#fff!important;border:1px solid #11764f!important;box-shadow:0 3px 9px rgba(22,134,93,.13)!important}
+#viewWaliKelas .wali-report-subpanel .btn-modern.wali-report-button:hover{background:#11764f!important}
+#viewWaliKelas #panel_guru_sedekah .wali-report-submenu-btn{min-width:112px}
+@media(max-width:760px){#viewWaliKelas .wali-report-submenu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#viewWaliKelas .wali-report-submenu-btn{font-size:10px;padding:9px 10px;min-height:40px}}
+</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -4022,29 +4036,39 @@ function simpanTargetSiswa(btn) {
 </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_sedekah">
-  <section class="glass-panel p-5 md:p-6 space-y-5 shadow-lg">
-    <div class="border-b border-emerald-100 pb-3">
-      <h3 class="text-base font-extrabold text-emerald-900">Input &amp; Koreksi Sedekah Bulanan</h3>
-      <p class="mt-1 text-xs text-slate-600">Satu nominal akhir untuk setiap siswa pada bulan yang dipilih. Koreksi mengganti nominal sebelumnya.</p>
+  <section class="glass-panel p-4 md:p-5 space-y-4 shadow-lg">
+    <div class="flex flex-wrap gap-2 border-b border-emerald-100 pb-3" role="tablist" aria-label="Submenu Sedekah">
+      <button type="button" class="wali-report-submenu-btn is-active" id="btnSedekah_input" onclick="toggleSedekahMode('input')" aria-selected="true">Input Bulanan</button>
+      <button type="button" class="wali-report-submenu-btn" id="btnSedekah_rekap" onclick="toggleSedekahMode('rekap')" aria-selected="false">Rekap Sedekah</button>
     </div>
-    <div class="wali-sedekah-summary-grid" aria-live="polite">
-      <article class="wali-sedekah-summary-card"><span>Jumlah siswa</span><strong id="sedekahInputStudentCount">0</strong></article>
-      <article class="wali-sedekah-summary-card"><span>Sudah tercatat</span><strong id="sedekahInputFilledCount">0</strong></article>
-      <article class="wali-sedekah-summary-card"><span>Belum ada nominal</span><strong id="sedekahInputZeroCount">0</strong></article>
-      <article class="wali-sedekah-summary-card"><span>Total sedekah</span><strong id="sedekahInputTotal">Rp0</strong></article>
+    <div id="sedekah_input_view" class="space-y-4">
+      <div class="border-b border-emerald-100 pb-3"><h3 class="text-base font-extrabold text-emerald-900">Input &amp; Koreksi Sedekah Bulanan</h3><p class="mt-1 text-xs text-slate-600">Satu nominal akhir untuk setiap siswa pada bulan yang dipilih. Koreksi mengganti nominal sebelumnya.</p></div>
+      <div class="wali-sedekah-summary-grid" aria-live="polite">
+        <article class="wali-sedekah-summary-card"><span>Jumlah siswa</span><strong id="sedekahInputStudentCount">0</strong></article>
+        <article class="wali-sedekah-summary-card"><span>Sudah tercatat</span><strong id="sedekahInputFilledCount">0</strong></article>
+        <article class="wali-sedekah-summary-card"><span>Belum ada nominal</span><strong id="sedekahInputZeroCount">0</strong></article>
+        <article class="wali-sedekah-summary-card"><span>Total sedekah</span><strong id="sedekahInputTotal">Rp0</strong></article>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="wali-sedekah-field">BULAN PENCATATAN<select class="pill-input wali-sedekah-control" id="sedekahInputMonthSelect" onchange="onSedekahInputMonthChange()" aria-label="Bulan pencatatan sedekah"></select></label>
+        <label class="wali-sedekah-field">CARI SISWA<input type="search" class="pill-input wali-sedekah-control" id="sedekahInputSearch" placeholder="Cari nama siswa..." oninput="filterSedekahInputRows()" aria-label="Cari nama siswa"></label>
+      </div>
+      <div class="flex justify-start"><button type="button" class="btn-modern wali-sedekah-save" id="btnSaveSedekah" onclick="submitBatchSedekah()">Simpan Perubahan</button></div>
+      <div class="overflow-x-auto max-h-[600px] pr-1"><table class="w-full text-left text-xs relative"><thead class="sticky top-0 z-10"><tr><th class="p-3">Nama Siswa</th><th class="p-3 w-48">Total Bulanan (Rp)</th></tr></thead><tbody id="tblGuruSedekah"></tbody></table></div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <label class="wali-sedekah-field">BULAN PENCATATAN<input type="month" class="pill-input wali-sedekah-control" id="sedekahInputMonthSelect" onchange="onSedekahInputMonthChange()" aria-label="Bulan pencatatan sedekah"></label>
-      <label class="wali-sedekah-field">CARI SISWA<input type="search" class="pill-input wali-sedekah-control" id="sedekahInputSearch" placeholder="Cari nama siswa..." oninput="filterSedekahInputRows()" aria-label="Cari nama siswa"></label>
-    </div>
-    <div class="flex justify-start">
-      <button type="button" class="btn-modern wali-sedekah-save" id="btnSaveSedekah" onclick="submitBatchSedekah()">Simpan Perubahan</button>
-    </div>
-    <div class="overflow-x-auto max-h-[600px] pr-1">
-      <table class="w-full text-left text-xs relative">
-        <thead class="sticky top-0 z-10"><tr><th class="p-3">Nama Siswa</th><th class="p-3 w-48">Total Bulanan (Rp)</th></tr></thead>
-        <tbody id="tblGuruSedekah"></tbody>
-      </table>
+    <div id="sedekah_rekap_view" class="hidden space-y-4">
+      <div class="border-b border-emerald-100 pb-3"><h3 class="text-base font-extrabold text-emerald-900">Rekap Sedekah</h3><p class="mt-1 text-xs text-slate-600">Lihat nominal sedekah siswa pada bulan yang dipilih dalam periode aktif.</p></div>
+      <div class="wali-sedekah-summary-grid" aria-live="polite">
+        <article class="wali-sedekah-summary-card"><span>Jumlah siswa</span><strong id="sedekahRecapStudentCount">0</strong></article>
+        <article class="wali-sedekah-summary-card"><span>Sudah tercatat</span><strong id="sedekahRecapFilledCount">0</strong></article>
+        <article class="wali-sedekah-summary-card"><span>Belum ada nominal</span><strong id="sedekahRecapZeroCount">0</strong></article>
+        <article class="wali-sedekah-summary-card"><span>Total sedekah</span><strong id="sedekahRecapTotal">Rp0</strong></article>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="wali-sedekah-field">PILIH BULAN &amp; TAHUN<select class="pill-input wali-sedekah-control" id="sedekahMonthSelect" onchange="renderSedekahRecap()" aria-label="Pilih bulan rekap sedekah"></select></label>
+        <label class="wali-sedekah-field">CARI SISWA<input type="search" class="pill-input wali-sedekah-control" id="sedekahRecapSearch" placeholder="Cari nama siswa..." oninput="renderSedekahRecap()" aria-label="Cari siswa pada rekap sedekah"></label>
+      </div>
+      <div class="max-h-[560px] overflow-y-auto pr-1" id="sedekah_rekap_container"></div>
     </div>
   </section>
 </div>
@@ -4151,59 +4175,41 @@ function simpanTargetSiswa(btn) {
 </div>
 <!-- TAB WIDGET CETAK LAPORAN BULANAN (TERPISAH SEBAGAI MENU KHUSUS) -->
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_cetak">
-  <section class="glass-panel p-5 md:p-6 space-y-4 shadow-lg">
-    <div class="border-b border-emerald-100 pb-3">
-      <h2 class="text-base font-extrabold text-emerald-900">Pelaporan</h2>
-      <p class="mt-1 text-xs text-slate-600">Pilih jenis laporan yang ingin dicetak atau diunduh. File PDF dan Excel akan langsung diunduh.</p>
+  <section class="glass-panel p-4 md:p-5 space-y-4 shadow-lg">
+    <div class="border-b border-emerald-100 pb-3"><h2 class="text-base font-extrabold text-emerald-900">Pelaporan</h2><p class="mt-1 text-xs text-slate-600">Pilih salah satu submenu untuk menampilkan pilihan cetak atau unduh laporan.</p></div>
+    <nav class="wali-report-submenu-grid" aria-label="Submenu Pelaporan">
+      <button type="button" class="wali-report-submenu-btn is-active" id="btnReportSubRapor" onclick="switchWaliReportSubmenu('rapor')" aria-selected="true"><span>📘</span> Rapor Capaian Siswa</button>
+      <button type="button" class="wali-report-submenu-btn" id="btnReportSubSedekah" onclick="switchWaliReportSubmenu('sedekah')" aria-selected="false"><span>🤲</span> Rekap Sedekah</button>
+      <button type="button" class="wali-report-submenu-btn" id="btnReportSubPresensi" onclick="switchWaliReportSubmenu('presensi')" aria-selected="false"><span>🗓️</span> Presensi Siswa</button>
+      <button type="button" class="wali-report-submenu-btn" id="btnReportSubSiswa" onclick="switchWaliReportSubmenu('siswa')" aria-selected="false"><span>👥</span> Daftar Siswa</button>
+    </nav>
+    <div id="waliReportPanelRapor" class="wali-report-subpanel space-y-4">
+      <div><h3 class="text-sm font-extrabold text-emerald-900">Rapor Capaian Siswa</h3><p class="mt-1 text-xs text-slate-600">Cetak rapor individu, seluruh siswa, atau rekap capaian kelas pada periode aktif.</p></div>
+      <label class="wali-report-label" for="selectSiswaCetak">PILIH SISWA (UNTUK RAPOR INDIVIDU)</label>
+      <select class="pill-input wali-report-control" id="selectSiswaCetak" onfocus="muatDaftarSiswaCetak()" aria-label="Pilih siswa untuk rapor individu"><option value="">Pilih nama siswa</option></select>
+      <div class="wali-report-action-grid">
+        <button type="button" class="btn-modern wali-report-button" id="btnCetakPdf" onclick="unduhLaporanSiswaPdf()">PDF Siswa <span class="hidden animate-spin" id="loadPdf">⏳</span></button>
+        <button type="button" class="btn-modern wali-report-button" id="btnCetakSemuaPdf" onclick="unduhLaporanSemuaSiswaPdf()">PDF Semua Siswa <span class="hidden animate-spin" id="loadSemuaPdf">⏳</span></button>
+        <button type="button" class="btn-modern wali-report-button" id="btnCetakKelasPdf" onclick="unduhLaporanKelasPdf()">PDF Rekap Kelas <span class="hidden animate-spin" id="loadKelasPdf">⏳</span></button>
+        <button type="button" class="btn-modern wali-report-button" id="btnCetakExcel" onclick="unduhLaporanKelasExcel()">Excel Rekap Kelas <span class="hidden animate-spin" id="loadExcel">⏳</span></button>
+      </div>
+      <span class="wali-report-state" id="waliRaporReportState" aria-live="polite">Data mengikuti periode aktif dan kelas yang ditugaskan.</span>
     </div>
-    <div class="wali-report-grid">
-      <article class="admin-module-card wali-report-card">
-        <span class="admin-module-icon">📘</span>
-        <div><h3>Rapor Capaian Siswa</h3><p>Unduh rapor individu, rapor seluruh siswa, atau rekap capaian kelas pada periode aktif.</p></div>
-        <label class="wali-report-label" for="selectSiswaCetak">PILIH SISWA (UNTUK RAPOR INDIVIDU)</label>
-        <select class="pill-input wali-report-control" id="selectSiswaCetak" onfocus="muatDaftarSiswaCetak()" aria-label="Pilih siswa untuk rapor individu"><option value="">Pilih nama siswa</option></select>
-        <div class="wali-report-action-grid">
-          <button type="button" class="btn-modern wali-report-button" id="btnCetakPdf" onclick="unduhLaporanSiswaPdf()">PDF Siswa <span class="hidden animate-spin" id="loadPdf">⏳</span></button>
-          <button type="button" class="btn-modern wali-report-button" id="btnCetakSemuaPdf" onclick="unduhLaporanSemuaSiswaPdf()">PDF Semua Siswa <span class="hidden animate-spin" id="loadSemuaPdf">⏳</span></button>
-          <button type="button" class="btn-modern wali-report-button" id="btnCetakKelasPdf" onclick="unduhLaporanKelasPdf()">PDF Rekap Kelas <span class="hidden animate-spin" id="loadKelasPdf">⏳</span></button>
-          <button type="button" class="btn-modern wali-report-button" id="btnCetakExcel" onclick="unduhLaporanKelasExcel()">Excel Rekap Kelas <span class="hidden animate-spin" id="loadExcel">⏳</span></button>
-        </div>
-        <span class="wali-report-state" id="waliRaporReportState" aria-live="polite">Data mengikuti periode aktif dan kelas yang ditugaskan.</span>
-      </article>
-
-      <article class="admin-module-card wali-report-card">
-        <span class="admin-module-icon">🤲</span>
-        <div><h3>Rekap Sedekah</h3><p>Unduh rekap nominal sedekah per siswa. Pilih satu bulan atau rentang beberapa bulan.</p></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="wali-report-label">DARI BULAN<input type="month" class="pill-input wali-report-control" id="reportSedekahStart" aria-label="Bulan awal rekap sedekah"></label>
-          <label class="wali-report-label">SAMPAI BULAN<input type="month" class="pill-input wali-report-control" id="reportSedekahEnd" aria-label="Bulan akhir rekap sedekah"></label>
-        </div>
-        <div class="wali-report-action-grid wali-report-action-grid-two">
-          <button type="button" class="btn-modern wali-report-button" id="btnReportSedekahPdf" onclick="exportWaliSedekahPDF()">Cetak PDF</button>
-          <button type="button" class="btn-modern wali-report-button" id="btnReportSedekahExcel" onclick="exportWaliSedekahExcel()">Ekspor Excel</button>
-        </div>
-        <span class="wali-report-state" id="waliSedekahReportState" aria-live="polite">Hanya data periode aktif yang disertakan.</span>
-      </article>
-
-      <article class="admin-module-card wali-report-card">
-        <span class="admin-module-icon">🗓️</span>
-        <div><h3>Presensi Siswa</h3><p>Rekap jumlah Hadir, Sakit, Izin, dan Absen setiap siswa selama periode aktif.</p></div>
-        <div class="wali-report-action-grid wali-report-action-grid-two">
-          <button type="button" class="btn-modern wali-report-button" id="btnReportPresensiPdf" onclick="exportWaliPresensiPDF()">Cetak PDF</button>
-          <button type="button" class="btn-modern wali-report-button" id="btnReportPresensiExcel" onclick="exportWaliPresensiExcel()">Ekspor Excel</button>
-        </div>
-        <span class="wali-report-state" id="waliPresensiReportState" aria-live="polite">Status Alpha ditampilkan sebagai Absen.</span>
-      </article>
-
-      <article class="admin-module-card wali-report-card">
-        <span class="admin-module-icon">👥</span>
-        <div><h3>Daftar Siswa</h3><p>Unduh daftar nomor urut dan nama siswa pada kelas yang ditugaskan kepada Wali Kelas.</p></div>
-        <div class="wali-report-action-grid wali-report-action-grid-two">
-          <button type="button" class="btn-modern wali-report-button" id="btnReportSiswaPdf" onclick="exportWaliStudentListPDF()">Cetak PDF</button>
-          <button type="button" class="btn-modern wali-report-button" id="btnReportSiswaExcel" onclick="exportWaliStudentListExcel()">Ekspor Excel</button>
-        </div>
-        <span class="wali-report-state" id="waliStudentListReportState" aria-live="polite">Daftar dibatasi pada kelas yang dapat diakses.</span>
-      </article>
+    <div id="waliReportPanelSedekah" class="wali-report-subpanel hidden space-y-4">
+      <div><h3 class="text-sm font-extrabold text-emerald-900">Rekap Sedekah</h3><p class="mt-1 text-xs text-slate-600">Pilih rentang bulan untuk mengunduh rekap sedekah pada periode aktif.</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="wali-report-label">DARI BULAN<input type="month" class="pill-input wali-report-control" id="reportSedekahStart" aria-label="Bulan awal rekap sedekah"></label><label class="wali-report-label">SAMPAI BULAN<input type="month" class="pill-input wali-report-control" id="reportSedekahEnd" aria-label="Bulan akhir rekap sedekah"></label></div>
+      <div class="wali-report-action-grid wali-report-action-grid-two"><button type="button" class="btn-modern wali-report-button" id="btnReportSedekahPdf" onclick="exportWaliSedekahPDF()">Cetak PDF</button><button type="button" class="btn-modern wali-report-button" id="btnReportSedekahExcel" onclick="exportWaliSedekahExcel()">Ekspor Excel</button></div>
+      <span class="wali-report-state" id="waliSedekahReportState" aria-live="polite">Hanya data periode aktif yang disertakan.</span>
+    </div>
+    <div id="waliReportPanelPresensi" class="wali-report-subpanel hidden space-y-4">
+      <div><h3 class="text-sm font-extrabold text-emerald-900">Presensi Siswa</h3><p class="mt-1 text-xs text-slate-600">Rekap jumlah Hadir, Sakit, Izin, dan Absen setiap siswa selama periode aktif.</p></div>
+      <div class="wali-report-action-grid wali-report-action-grid-two"><button type="button" class="btn-modern wali-report-button" id="btnReportPresensiPdf" onclick="exportWaliPresensiPDF()">Cetak PDF</button><button type="button" class="btn-modern wali-report-button" id="btnReportPresensiExcel" onclick="exportWaliPresensiExcel()">Ekspor Excel</button></div>
+      <span class="wali-report-state" id="waliPresensiReportState" aria-live="polite">Status Alpha ditampilkan sebagai Absen.</span>
+    </div>
+    <div id="waliReportPanelSiswa" class="wali-report-subpanel hidden space-y-4">
+      <div><h3 class="text-sm font-extrabold text-emerald-900">Daftar Siswa</h3><p class="mt-1 text-xs text-slate-600">Unduh nomor urut dan nama siswa pada kelas yang ditugaskan kepada Wali Kelas.</p></div>
+      <div class="wali-report-action-grid wali-report-action-grid-two"><button type="button" class="btn-modern wali-report-button" id="btnReportSiswaPdf" onclick="exportWaliStudentListPDF()">Cetak PDF</button><button type="button" class="btn-modern wali-report-button" id="btnReportSiswaExcel" onclick="exportWaliStudentListExcel()">Ekspor Excel</button></div>
+      <span class="wali-report-state" id="waliStudentListReportState" aria-live="polite">Daftar dibatasi pada kelas yang dapat diakses.</span>
     </div>
   </section>
 </div>
@@ -5181,15 +5187,13 @@ function switchGuruTab(tabId) {
   if(tabId === 'data_siswa') loadWaliStudentProfiles();
 }
 function toggleSedekahMode(mode) {
-  if(mode === 'input') {
-    document.getElementById('sedekah_input_view').classList.remove('hidden'); document.getElementById('sedekah_rekap_view').classList.add('hidden');
-    document.getElementById('btnSedekah_input').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
-    document.getElementById('btnSedekah_rekap').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
-  } else {
-    document.getElementById('sedekah_input_view').classList.add('hidden'); document.getElementById('sedekah_rekap_view').classList.remove('hidden');
-    document.getElementById('btnSedekah_rekap').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
-    document.getElementById('btnSedekah_input').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
-  }
+  const input=mode==='input';
+  document.getElementById('sedekah_input_view')?.classList.toggle('hidden',!input);
+  document.getElementById('sedekah_rekap_view')?.classList.toggle('hidden',input);
+  const a=document.getElementById('btnSedekah_input'),b=document.getElementById('btnSedekah_rekap');
+  if(a){a.classList.toggle('is-active',input);a.setAttribute('aria-selected',String(input));}
+  if(b){b.classList.toggle('is-active',!input);b.setAttribute('aria-selected',String(!input));}
+  if(!input)renderSedekahRecap();
 }
 function togglePuasaMode(mode) {
   ['input', 'update', 'rekap'].forEach(m => {
@@ -5656,11 +5660,11 @@ function renderSedekahRecap() {
   const zero=rows.length-filled;
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set('sedekahRecapStudentCount',rows.length);set('sedekahRecapFilledCount',filled);set('sedekahRecapZeroCount',zero);set('sedekahRecapTotal','Rp'+total.toLocaleString('id-ID'));
-  let html=`<div class="glass-panel overflow-hidden"><div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-3 bg-black/30 border-b border-white/5"><b class="text-xs text-white">Rekap ${escapeHtmlGuru(sedekahMonthLabel(month))}</b><b class="text-xs text-yellow-400">Total Rp ${total.toLocaleString('id-ID')}</b></div><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[9px] text-slate-400 bg-slate-900/70"><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Status</th><th class="p-3 text-center">Tindakan</th></tr></thead><tbody>`;
-  const shown=rows.filter(r=>!q||r.nama.toLowerCase().includes(q));
-  shown.forEach((r,i)=>{const editing=sedekahEditState&&sedekahEditState.nisn===r.nisn&&sedekahEditState.month===month;html+=`<tr class="border-t border-white/5 hover:bg-white/5"><td class="p-3 text-slate-500">${i+1}</td><td class="p-3 text-white font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold text-yellow-400">${editing?`<input id="sedekahEditNominal" type="number" min="0" step="1" value="${r.nominal}" class="pill-input px-2 py-2 w-32 text-right">`:`Rp ${r.nominal.toLocaleString('id-ID')}`}</td><td class="p-3 text-center"><span class="rounded-md px-2 py-1 text-[9px] font-bold ${r.nominal>0?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-white/5'}">${r.nominal>0?'TERCATAT':'Rp0 / BELUM ADA'}</span></td><td class="p-3 text-center whitespace-nowrap">${editing?`<button class="rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white" onclick="saveSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${escapeHtmlGuru(r.nama)}','${month}')">Simpan</button> <button class="rounded-lg border border-white/10 px-3 py-2 text-[10px]" onclick="cancelSedekahRecapEdit()">Batal</button>`:`<button class="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[10px] font-bold text-amber-300" onclick="startSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${month}')">Edit</button>`}</td></tr>`;});
-  if(!shown.length)html+='<tr><td colspan="5" class="p-5 text-center text-slate-500">Siswa tidak ditemukan.</td></tr>';
-  html+=`</tbody></table></div><div class="p-3 text-[10px] text-slate-500 border-t border-white/5">Rekap menampilkan seluruh siswa pada kelas yang dapat diakses. Nominal Rp0 tidak menambah total sedekah.</div></div>`;
+  const shown=rows.filter(r=>!q||String(r.nama||'').toLowerCase().includes(q));
+  let html='<div class="glass-panel overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th></tr></thead><tbody>';
+  shown.forEach((r,i)=>{html+=`<tr class="border-t border-emerald-100 hover:bg-emerald-50/60"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold">Rp ${r.nominal.toLocaleString('id-ID')}</td></tr>`;});
+  if(!shown.length)html+='<tr><td colspan="3" class="p-4 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>';
+  html+='</tbody></table></div></div>';
   container.innerHTML=html;
 }
 function startSedekahRecapEdit(nisn,month){sedekahEditState={nisn:String(nisn),month:String(month)};renderSedekahRecap();}
@@ -5679,6 +5683,20 @@ function exportSedekahExcel() {
 }
 function downloadBase64Guru(base64, filename, mime) {
   const a=document.createElement('a'); a.href=`data:${mime};base64,${base64}`; a.download=filename || 'laporan.pdf'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+function switchWaliReportSubmenu(name) {
+  const names=['rapor','sedekah','presensi','siswa'];
+  names.forEach(key=>{
+    const panel=document.getElementById('waliReportPanel'+key.charAt(0).toUpperCase()+key.slice(1));
+    const button=document.getElementById('btnReportSub'+key.charAt(0).toUpperCase()+key.slice(1));
+    if(panel)panel.classList.toggle('hidden',key!==name);
+    if(button){button.classList.toggle('is-active',key===name);button.setAttribute('aria-selected',String(key===name));}
+  });
+  const active=document.getElementById('waliReportPanel'+name.charAt(0).toUpperCase()+name.slice(1));
+  if(active&&typeof s7AnimatePanelEntry_==='function')s7AnimatePanelEntry_(active);
+  if(name==='sedekah')initWaliReportMonthBounds();
+  if(name==='rapor'&&typeof muatDaftarSiswaCetak==='function')muatDaftarSiswaCetak();
 }
 
 function setWaliReportBusy_(buttonId, stateId, busy, message) {
