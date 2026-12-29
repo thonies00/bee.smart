@@ -9295,7 +9295,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   const obj=n.panels[key];obj.panel.classList.remove('hidden');n.mount.appendChild(obj.panel);
   const item=def.groups.flatMap(g=>g.items).find(x=>x[0]===key);
   n.title.textContent=item?item[2]:key;n.subtitle.textContent=item?item[3]:'';
-  root.classList.add('role-module-open');n.home.style.display='none';n.workspace.style.display='block';n.dashboardHidden.forEach(x=>{x.el.style.setProperty('display','none','important');});
+  root.classList.add('role-module-open');n.home.style.display='none';n.workspace.style.display='block';const waliGlobalNameFilter=root.querySelector('.bs-wali-overview-filter-home');if(waliGlobalNameFilter)waliGlobalNameFilter.style.setProperty('display','none','important');n.dashboardHidden.forEach(x=>{x.el.style.setProperty('display','none','important');});
   // Wali Kelas: reveal workspace before switcher runs. Chart initialization
   // measures canvas dimensions; previously switcher ran while workspace was display:none.
   if(id==='viewWaliKelas'){requestAnimationFrame(()=>{const fn=window[def.switcher];if(typeof fn==='function')fn(key);});}
@@ -9308,7 +9308,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n)return;
   if(!fromPop&&location.hash.startsWith('#'+id+'-')){history.back();return;}
   Object.entries(n.panels).forEach(([k,obj])=>{if(obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
-  root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';n.dashboardHidden.forEach(x=>{if(x.display)x.el.style.display=x.display;else x.el.style.removeProperty('display');});
+  root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';const waliGlobalNameFilter=root.querySelector('.bs-wali-overview-filter-home');if(waliGlobalNameFilter)waliGlobalNameFilter.style.removeProperty('display');n.dashboardHidden.forEach(x=>{if(x.display)x.el.style.display=x.display;else x.el.style.removeProperty('display');});
   if(location.hash.startsWith('#'+id+'-'))history.replaceState(history.state,'',location.pathname+location.search);
  }
  function boot(){Object.entries(defs).forEach(([id,d])=>init(id,d));}
@@ -9616,6 +9616,58 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 @media(max-width:767px){
  #viewWaliKelas .bs-wali-overview-filter-home{margin-bottom:15px!important}
  #viewWaliKelas .bs-wali-overview-filter-home select{min-height:46px!important;font-size:13px!important}
+}
+</style>
+
+
+<style id="beesmart-wali-filter-compact-v10">
+/* Filter nama global hanya tampil di beranda Wali Kelas, bukan di workspace submenu. */
+#viewWaliKelas.role-module-open .bs-wali-overview-filter-home{
+  display:none!important;
+}
+/* Satu lapis saja: wrapper transparan, tanpa kartu luar. */
+#viewWaliKelas .bs-wali-overview-filter-home{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:0 0 16px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+/* Dropdown lebih ringkas, tetap mudah disentuh pada layar ponsel. */
+#viewWaliKelas .bs-wali-overview-filter-home select#guruSelectSiswa{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:42px!important;
+  height:42px!important;
+  box-sizing:border-box!important;
+  padding:7px 34px 7px 12px!important;
+  margin:0!important;
+  border:1px solid #cfe4d7!important;
+  border-radius:12px!important;
+  background-color:#f7fcf8!important;
+  color:#214b37!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  text-align-last:center!important;
+  box-shadow:0 2px 7px rgba(20,75,48,.045)!important;
+}
+#viewWaliKelas .bs-wali-overview-filter-home select#guruSelectSiswa option{
+  text-align:center!important;
+  font-size:13px!important;
+}
+@media(max-width:767px){
+  #viewWaliKelas .bs-wali-overview-filter-home{margin-bottom:14px!important}
+  #viewWaliKelas .bs-wali-overview-filter-home select#guruSelectSiswa{
+    min-height:40px!important;height:40px!important;font-size:12px!important;
+  }
 }
 </style>
 
