@@ -3908,17 +3908,10 @@ function simpanTargetSiswa(btn) {
 
 <article class="bs-public-stat"><div class="bs-public-stat-label">Total Siswa</div><strong id="txtGuruTotalSiswa">0</strong><small></small></article><article class="bs-public-stat primary"><div class="bs-public-stat-label">Isi Hari Ini</div><strong id="txtGuruSudahMengisi">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label">Belum Isi</div><strong id="txtGuruBelumMengisi">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label" id="lblBulanSedekah">Sedekah Bln Ini</div><strong id="txtGuruTotalSedekah">Rp 0</strong><small></small></article></div>
 </div>
-<div class="bs-wali-overview-filters glass-panel p-4 md:p-5 flex flex-col md:flex-row justify-between gap-4 border-t border-white/10" aria-label="Filter Ringkasan Kelas">
-<div class="flex-1 min-w-0">
-<label for="guruSelectSiswa" class="block text-[10px] font-extrabold uppercase tracking-[.14em] mb-2">Filter nama siswa — berlaku untuk semua menu</label>
-<select class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl outline-none cursor-pointer w-full md:w-64 font-bold shadow-md" id="guruSelectSiswa" onchange="onGuruSiswaSelected()">
+<div class="bs-wali-overview-filters glass-panel" aria-label="Filter nama siswa">
+<select id="guruSelectSiswa" aria-label="Pilih nama siswa" onchange="onGuruSiswaSelected()">
 <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
 </select>
-</div>
-<div class="w-full md:w-auto text-left md:text-right flex items-center">
-<p class="text-[10px] text-slate-400">Filter nama berlaku untuk seluruh menu dan submenu Wali Kelas.</p>
-</div>
-</div>
 </div>
 </div>
 <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3">
@@ -5260,10 +5253,10 @@ function fetchGuruDashboardData() {
           <td class="p-3 text-white font-semibold">${s.nama}</td>
           <td class="p-3">
             <div class="flex gap-1.5 flex-wrap">
-              <button onclick="setPresensi('${s.nisn}', 'Hadir')" id="btn_p_${s.nisn}_Hadir" class="btn-p-${s.nisn} ${s.preStatus==='Hadir'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">H</button>
-              <button onclick="setPresensi('${s.nisn}', 'Sakit')" id="btn_p_${s.nisn}_Sakit" class="btn-p-${s.nisn} ${s.preStatus==='Sakit'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">S</button>
-              <button onclick="setPresensi('${s.nisn}', 'Izin')" id="btn_p_${s.nisn}_Izin" class="btn-p-${s.nisn} ${s.preStatus==='Izin'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">I</button>
-              <button onclick="setPresensi('${s.nisn}', 'Alpha')" id="btn_p_${s.nisn}_Alpha" class="btn-p-${s.nisn} ${s.preStatus==='Alpha'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 transition">A</button>
+              <button onclick="setPresensi('${s.nisn}', 'Hadir')" id="btn_p_${s.nisn}_Hadir" class="btn-p-${s.nisn} ${s.preStatus==='Hadir'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">H</button>
+              <button onclick="setPresensi('${s.nisn}', 'Sakit')" id="btn_p_${s.nisn}_Sakit" class="btn-p-${s.nisn} ${s.preStatus==='Sakit'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">S</button>
+              <button onclick="setPresensi('${s.nisn}', 'Izin')" id="btn_p_${s.nisn}_Izin" class="btn-p-${s.nisn} ${s.preStatus==='Izin'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">I</button>
+              <button onclick="setPresensi('${s.nisn}', 'Alpha')" id="btn_p_${s.nisn}_Alpha" class="btn-p-${s.nisn} ${s.preStatus==='Alpha'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">A</button>
               <input type="hidden" id="val_p_${s.nisn}" class="in-presensi-val" data-nisn="${s.nisn}" data-nama="${s.nama}" value="${s.preStatus}">
             </div>
           </td>
@@ -9276,16 +9269,13 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    section.append(grid);home.append(section);
   });
   stats.insertAdjacentElement('afterend',home);
-  // Wali Kelas: filter hanya milik Ringkasan Kelas. Tempatkan sesudah kartu pada grup pertama,
-  // sehingga otomatis ikut tersembunyi saat pengguna membuka modul/submenu lain.
+  // Wali Kelas: filter nama menjadi kontrol global di halaman utama,
+  // diletakkan sebelum kartu ringkasan utama dan tetap di luar workspace submenu.
   if(id==='viewWaliKelas'){
    const filter=root.querySelector('.bs-wali-overview-filters');
-   const firstSection=home.querySelector('.role-menu-section');
-   if(filter&&firstSection){
+   if(filter){
     filter.classList.add('bs-wali-overview-filter-home');
-    const heading=firstSection.querySelector('.admin-section-head');
-    if(heading)heading.insertAdjacentElement('afterend',filter);
-    else firstSection.insertBefore(filter,firstSection.firstChild);
+    stats.insertAdjacentElement('beforebegin',filter);
    }
   }
   const host=stats.parentElement;const workspace=make('section','admin-workspace-page role-workspace-page');workspace.style.display='none';
@@ -9574,6 +9564,59 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 #viewWaliKelas .bs-guru-missed-days.is-missing{background:#fff0ef!important;color:#a34a43!important}
 #viewWaliKelas .bs-guru-missed-days.is-complete{background:#e8f6ed!important;color:#24734d!important}
 @media(max-width:640px){#viewWaliKelas .bs-guru-status-table{min-width:560px!important}#viewWaliKelas .bs-guru-status-table th{font-size:10px!important;padding:10px 8px!important}#viewWaliKelas .bs-guru-status-table td{font-size:11px!important;padding:11px 8px!important}}
+</style>
+
+
+<style id="beesmart-wali-filter-and-controls-polish-v9">
+/* Filter nama global: ringkas, tanpa label/keterangan, di atas kartu utama. */
+#viewWaliKelas .bs-wali-overview-filter-home{
+ display:block!important;width:100%!important;box-sizing:border-box!important;
+ margin:0 0 18px!important;padding:0!important;background:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important
+}
+#viewWaliKelas .bs-wali-overview-filter-home select{
+ display:block!important;width:100%!important;max-width:none!important;min-height:48px!important;
+ box-sizing:border-box!important;padding:11px 38px 11px 14px!important;
+ text-align:center!important;text-align-last:center!important;
+ background-color:#f7fcf8!important;border:1px solid #cfe4d7!important;border-radius:16px!important;
+ color:#214b37!important;font-size:14px!important;font-weight:800!important;
+ box-shadow:0 4px 14px rgba(20,75,48,.07)!important
+}
+#viewWaliKelas .bs-wali-overview-filter-home select option{text-align:center!important}
+/* Samakan kontrol form lama dengan sistem hijau Wali Kelas. */
+#viewWaliKelas .admin-workspace-page input:not([type="hidden"]),
+#viewWaliKelas .admin-workspace-page textarea,
+#viewWaliKelas .admin-workspace-page select{
+ border-radius:12px!important;border-color:#cfe4d7!important;font-family:inherit!important;
+ box-shadow:0 1px 3px rgba(20,75,48,.045)!important
+}
+#viewWaliKelas #btnSavePresensi,#viewWaliKelas #btnSavePuasa,#viewWaliKelas #btnSaveSedekah{
+ background:linear-gradient(135deg,#16865d,#0d704c)!important;color:#fff!important;
+ border:1px solid #0d704c!important;border-radius:13px!important;
+ box-shadow:0 5px 14px rgba(22,134,93,.18)!important
+}
+#viewWaliKelas .admin-workspace-page input:not([type="hidden"]),
+#viewWaliKelas .admin-workspace-page textarea{
+ background:#fff!important;color:#214b37!important;border:1px solid #cfe4d7!important
+}
+#viewWaliKelas .admin-workspace-page input::placeholder,
+#viewWaliKelas .admin-workspace-page textarea::placeholder{color:#82988b!important;opacity:1!important}
+#viewWaliKelas .admin-workspace-page button[class*="bg-black/30"]{
+ background:#edf8f1!important;color:#35634e!important;border:1px solid #d6e9dc!important;
+ box-shadow:none!important
+}
+#viewWaliKelas .admin-workspace-page button[class*="bg-black/30"]:hover{
+ background:#dff2e6!important;color:#176b49!important;border-color:#b9dfc8!important
+}
+#viewWaliKelas #tblGuruPresensi button[id^="btn_p_"]{
+ width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border-radius:11px!important;line-height:1!important
+}
+@media(max-width:767px){
+ #viewWaliKelas .bs-wali-overview-filter-home{margin-bottom:15px!important}
+ #viewWaliKelas .bs-wali-overview-filter-home select{min-height:46px!important;font-size:13px!important}
+}
 </style>
 
 </body>
