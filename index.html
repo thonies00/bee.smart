@@ -1321,8 +1321,16 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 <style id="beesmart-logo-only-splash-v1">
 #bsLogoSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#031b13;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;pointer-events:auto}
 #bsLogoSplash.bs-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
-#bsLogoSplash .bs-splash-logo{display:block;width:clamp(104px,25vw,148px);height:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.28));transform-origin:50% 82%;animation:bsLogoWalk .78s ease-in-out infinite}
-@keyframes bsLogoWalk{0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}15%{transform:translate3d(-5px,-9px,0) rotate(-7deg) scale(1.025,.985)}30%{transform:translate3d(0,0,0) rotate(0deg) scale(.985,1.025)}45%{transform:translate3d(5px,-9px,0) rotate(7deg) scale(1.025,.985)}60%{transform:translate3d(0,0,0) rotate(0deg) scale(.985,1.025)}75%{transform:translate3d(-3px,-5px,0) rotate(-4deg) scale(1.01,.995)}}
+#bsLogoSplash .bs-splash-logo{display:block;width:clamp(104px,25vw,148px);height:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.24));transform-origin:50% 50%;animation:bsLogoSoftHeartbeat 2.1s ease-in-out infinite;will-change:transform}
+@keyframes bsLogoSoftHeartbeat{
+  0%,100%{transform:scale(1)}
+  10%{transform:scale(1.035)}
+  19%{transform:scale(1)}
+  28%{transform:scale(1.022)}
+  42%{transform:scale(1)}
+  58%{transform:scale(1.008)}
+  72%{transform:scale(1)}
+}
 @media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none}}
 </style>
 </head>
@@ -6843,6 +6851,11 @@ function showToastS7_(message, type) {
 
 const S7_NAV_VERSION='v3';
 let S7_NAV_RESTORE_IN_PROGRESS=false;
+// Hanya pemuatan ulang (refresh) yang boleh memulihkan submenu tersimpan.
+// Pembukaan aplikasi baru dan login baru selalu dimulai dari Beranda.
+let S7_NAV_RESTORE_ON_BOOT=(()=>{try{const n=performance.getEntriesByType('navigation')[0];return !!n&&n.type==='reload';}catch(_){return false;}})();
+let S7_NAV_FORCE_HOME_ONCE=false;
+let S7_NAV_HISTORY_REBUILT=false;
 function s7NavigationIdentity_(){
   try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');const role=String(u.role||'').trim().toLowerCase();
     // Username/NISN stabil sebelum dan sesudah Supabase memulihkan auth_user_id.
@@ -6923,7 +6936,9 @@ function s7AnimatePanelEntry_(el) {
   document.head.appendChild(st);
 })();
 function navigateByRole(role) {
-  const r=(role||'').toLowerCase(),nav=s7ReadNavigation_(),sessionKey=s7CurrentSessionKey_();
+  const restoreNavigation=S7_NAV_RESTORE_ON_BOOT&&!S7_NAV_FORCE_HOME_ONCE;
+  S7_NAV_RESTORE_ON_BOOT=false;S7_NAV_FORCE_HOME_ONCE=false;
+  const r=(role||'').toLowerCase(),nav=restoreNavigation?s7ReadNavigation_():{},sessionKey=s7CurrentSessionKey_();
   let target='viewPublic',loader=null;
   if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
@@ -6947,6 +6962,16 @@ function navigateByRole(role) {
     else if(target==='viewOrangTua'&&['validasi','jurnal','grafik','rekap'].includes(nav.ortuTab)){
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
+    }
+    // Rekonstruksi riwayat hanya sekali, khusus saat refresh yang memulihkan submenu.
+    // Navigasi biasa/login baru tidak boleh menghapus atau menggandakan stack browser.
+    if(restoreNavigation&&!S7_NAV_HISTORY_REBUILT){
+      const roleRoot=document.getElementById(target);
+      const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
+      const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']};
+      if(roleRoot&&roleDefs[target]&&roleDefs[target].includes(roleKey)&&roleRoot.classList.contains('role-module-open')){
+        try{const clean=location.pathname+location.search;history.replaceState({bsRoleHome:target},'',clean);history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));S7_NAV_HISTORY_REBUILT=true;}catch(e){console.warn('Riwayat submenu belum dapat dipulihkan:',e);}
+      }
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
 }
@@ -7074,6 +7099,14 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, char
 
 async function handleAuthAction() {
   if (localStorage.getItem('ehs_user_session')) {
+    // Bersihkan navigasi pengguna yang keluar sebelum identitas sesi dihapus.
+    try{
+      const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
+      [s7NavigationKey_(),u.authUserId,u.userId,u.username,u.nisn,u.nama].filter(Boolean).forEach(id=>{
+        const raw=String(id);localStorage.removeItem(raw.startsWith('beesmart_navigation_')?raw:'beesmart_navigation_v2_'+raw.replace(/[^a-zA-Z0-9_-]/g,'_'));
+      });
+    }catch(_){}
+    S7_NAV_RESTORE_ON_BOOT=false;S7_NAV_FORCE_HOME_ONCE=false;S7_NAV_HISTORY_REBUILT=false;
     try { if (window.BeeSmartAuth) await BeeSmartAuth.logout(); }
     catch (err) { console.warn('Sesi Supabase belum dapat ditutup:', err); localStorage.removeItem('ehs_user_session'); }
     S7_ROLE_VIEW_INIT_KEY = ''; S7_ACTIVE_MAIN_VIEW = '';
@@ -7091,6 +7124,18 @@ async function prosesLogin() {
   btn.innerText = 'MEMVERIFIKASI...'; btn.disabled = true;
   try {
     const res = await BeeSmartAuth.login(u, p);
+    // Login eksplisit selalu mulai dari Beranda; hapus seluruh kunci navigasi
+    // versi aktif/legacy yang dapat menghidupkan kembali submenu sesi sebelumnya.
+    S7_NAV_FORCE_HOME_ONCE=true;S7_NAV_RESTORE_ON_BOOT=false;
+    try{
+      const x=typeof s7NavigationIdentity_==='function'?s7NavigationIdentity_():{};
+      const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
+      const ids=[s7NavigationKey_(),x.auth,u.authUserId,u.userId,u.username,u.nisn,u.nama].filter(Boolean);
+      ids.forEach(id=>{
+        const raw=String(id);
+        localStorage.removeItem(raw.startsWith('beesmart_navigation_')?raw:'beesmart_navigation_v2_'+raw.replace(/[^a-zA-Z0-9_-]/g,'_'));
+      });
+    }catch(_){}
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
     checkSession();
