@@ -1,7 +1,7 @@
 /* BeeSmart Tahap 26/27 compatibility adapter. Original UI call signatures stay intact. */
 (function (w) {
   'use strict';
-  const migrated = new Set(['getAppSettings','getHabitConfig','saveHabitGenderOptions','setHabitActive','updateHabitLabel','createHabitConfig','getAdminHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','savePwaIcons','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','registerPeriodReportBackup','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','getWaliPresensiReport','getWaliStudentList','generateWaliPresensiReportExcel','generateWaliPresensiReportPDF','generateWaliStudentListExcel','generateWaliStudentListPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','generateSchoolWideReportPDF','generateSchoolWideReportExcel','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa','adminImporSiswaMassal']);
+  const migrated = new Set(['getAppSettings','getHabitConfig','saveHabitGenderOptions','setHabitActive','updateHabitLabel','createHabitConfig','getAdminHabitConfig','getMonitoringPeriods','getStreakMascotAssets','saveSiswaHabitLog','getSiswaDashboardData','getGuruDashboardData','getPublicDashboardFull','saveBatchSedekah','saveThemeSettings','saveLogoUrl','uploadAppLogo','savePwaIcons','saveSiswaJournal','saveParentJournalResponse','saveTeacherNote','saveBatchPresensi','saveBatchPuasa','updatePuasaStatus','saveParentValidation','clearStreakNotif','getAdvancedChartData','createMonitoringPeriod','endMonitoringPeriod','getPeriodReportData','registerPeriodReportExport','registerPeriodReportBackup','resetMonitoringPeriodHistory','exportMonitoringBackupExcel','generateSedekahRekapExcel','generateSedekahRekapPDF','getWaliStudentList','generateWaliPresensiReportExcel','generateWaliPresensiReportPDF','generateWaliStudentListExcel','generateWaliStudentListPDF','generateLaporanKelasExcel','generateLaporanKelasPDF','generateRaporSiswaPDF','generateRaporSemuaSiswaPDF','generateSchoolWideReportPDF','generateSchoolWideReportExcel','getSiswaDashboardScoreSummary','getOrangTuaDashboardData','getSiswaAnalyticsTables','resetAllMonitoringData','loginUser','getAdminStudentDirectory','getAdminClassOptions','adminTambahSiswa','adminEditSiswa','adminPindahKelasSiswa','adminNonaktifkanSiswa','adminAktifkanKembaliSiswa','adminImporSiswaMassal']);
   const fail = m => { const e = new Error(m); e.name = 'BeeSmartMigrationError'; return e; };
   const sb = () => { if (!w.BeeSmartDB || !w.BeeSmartDB.getClient) throw fail('Modul Supabase belum siap.'); return w.BeeSmartDB.getClient(); };
   const val = (o, keys, fallback) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null) return o[k]; return fallback; };
@@ -760,29 +760,68 @@ async function bsRunReset(){
       const file= xlsxBase64(sheets,'BeeSmart_Backup_'+(periodId?String(periodId).replace(/[^A-Za-z0-9_-]/g,'_'):'Seluruh_Data')+'.xlsx');return file;
     }
     if (method === 'generateSedekahRekapExcel' || method === 'generateSedekahRekapPDF') {
-      const account=await requireTeacher();const scope=await teacherNisnScope(account);const arg=args[0]||{};const startMonth=typeof arg==='string'?arg:String(arg.startMonth||arg.start||'');const endMonth=typeof arg==='string'?arg:String(arg.endMonth||arg.end||'');
+      const account=await requireTeacher();
+      const scope=await teacherNisnScope(account);
+      const arg=args[0]||{};
+      const startMonth=typeof arg==='string'?arg:String(arg.startMonth||arg.start||'');
+      const endMonth=typeof arg==='string'?arg:String(arg.endMonth||arg.end||'');
       if(!/^\d{4}-\d{2}$/.test(startMonth)||!/^\d{4}-\d{2}$/.test(endMonth)||startMonth>endMonth)throw fail('Rentang bulan Sedekah tidak valid.');
-      const period=await activePeriodRows();const periodStart=String(period.tanggal_mulai||'').slice(0,7);const todayMonth=monthKey;const periodEnd=String(period.tanggal_selesai||todayMonth).slice(0,7);if(startMonth<periodStart||endMonth>periodEnd)throw fail('Rentang bulan harus berada di dalam periode aktif.');const d=await getReportData(period,scope);const startDate=startMonth+'-01',endDate=new Date(Date.UTC(Number(endMonth.slice(0,4)),Number(endMonth.slice(5,7)),0)).toISOString().slice(0,10);
-      const months=[];let cursor=new Date(startMonth+'-01T00:00:00Z'),last=new Date(endMonth+'-01T00:00:00Z'),guard=0;while(cursor<=last&&guard++<60){months.push(cursor.toISOString().slice(0,7));cursor.setUTCMonth(cursor.getUTCMonth()+1);}if(!months.length)throw fail('Rentang bulan kosong atau terlalu panjang.');
-      const students=d.students.map(s=>({nisn:s.nisn,nama:s.nama,byMonth:{},total:0}));const byNisn=new Map(students.map(s=>[s.nisn,s]));
-      d.periodSedekah.filter(r=>{const day=String(r.tanggal||'').slice(0,10),m=day.slice(0,7);return day>=startDate&&day<=endDate&&months.includes(m);}).forEach(r=>{const st=byNisn.get(String(r.nisn||'').trim());if(!st)return;const m=String(r.tanggal).slice(0,7);st.byMonth[m]=(st.byMonth[m]||0)+(Number(r.nominal)||0);st.total+=Number(r.nominal)||0;});
-      const headers=['No.','Nama Siswa',...months.map(m=>m), 'Total'];const table=students.sort((a,b)=>a.nama.localeCompare(b.nama,'id')).map((s,i)=>[i+1,s.nama,...months.map(m=>s.byMonth[m]||0),s.total]);const totalRow=['','TOTAL',...months.map(m=>students.reduce((a,s)=>a+(s.byMonth[m]||0),0)),students.reduce((a,s)=>a+s.total,0)];
+      const period=await activePeriodRows();
+      const periodStart=String(period.tanggal_mulai||'').slice(0,7);
+      const todayWib=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+      const currentMonth=todayWib.slice(0,7);
+      const periodEnd=String(period.tanggal_selesai||todayWib).slice(0,7);
+      if((periodStart&&startMonth<periodStart)||endMonth>currentMonth||(periodEnd&&endMonth>periodEnd))throw fail('Rentang bulan harus berada di dalam periode aktif dan tidak boleh melewati bulan berjalan.');
+      const months=[];
+      let cursor=new Date(startMonth+'-01T00:00:00Z'),last=new Date(endMonth+'-01T00:00:00Z'),guard=0;
+      while(cursor<=last&&guard++<36){months.push(cursor.toISOString().slice(0,7));cursor.setUTCMonth(cursor.getUTCMonth()+1);}
+      if(!months.length||guard>36)throw fail('Rentang bulan kosong atau terlalu panjang (maksimal 36 bulan).');
+      const d=await getReportData(period,scope);
+      const students=d.students.map(s=>({nisn:s.nisn,nama:s.nama,byMonth:{},stampByMonth:{},total:0}));
+      const byNisn=new Map(students.map(s=>[String(s.nisn),s]));
+      d.periodSedekah.filter(r=>months.includes(String(r.tanggal||'').slice(0,7))).forEach(r=>{
+        const st=byNisn.get(String(r.nisn||'').trim());if(!st)return;
+        const month=String(r.tanggal||'').slice(0,7);
+        const stamp=String(r.updated_at||r.created_at||r.tanggal||'');
+        if(!st.stampByMonth[month]||stamp>=st.stampByMonth[month]){st.byMonth[month]=Number(r.nominal)||0;st.stampByMonth[month]=stamp;}
+      });
+      students.forEach(st=>{st.total=months.reduce((sum,m)=>sum+(Number(st.byMonth[m])||0),0);});
+      students.sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+      const headers=['No.','Nama Siswa',...months.map(m=>m),'Total'];
+      const table=students.map((st,i)=>[i+1,st.nama,...months.map(m=>Number(st.byMonth[m])||0),st.total]);
+      const totalRow=['','TOTAL',...months.map(m=>students.reduce((sum,st)=>sum+(Number(st.byMonth[m])||0),0)),students.reduce((sum,st)=>sum+st.total,0)];
       const rangeLabel=startMonth===endMonth?startMonth:startMonth+' s.d. '+endMonth;
       if(method==='generateSedekahRekapExcel')return xlsxBase64({'REKAP SEDEKAH':[['REKAP SEDEKAH BeeSmart'],['Periode',period.nama_periode||period.period_id],['Rentang Bulan',rangeLabel],['Jumlah Siswa',students.length],[],headers,...table,totalRow]},'Rekap_Sedekah_'+startMonth+'_sd_'+endMonth+'.xlsx');
       return await pdfBase64('REKAP SEDEKAH BeeSmart','Periode '+(period.nama_periode||period.period_id)+' | '+rangeLabel,headers,[...table,totalRow],'Rekap_Sedekah_'+startMonth+'_sd_'+endMonth+'.pdf','landscape');
     }
     if (method === 'getWaliStudentList' || method === 'generateWaliStudentListExcel' || method === 'generateWaliStudentListPDF') {
-      const account=await requireTeacher();const scope=await teacherNisnScope(account);let q=db.from('profiles').select('nisn,nama,role').eq('role','Siswa').order('nama',{ascending:true});if(scope!==null)q=q.in('nisn',scope);const result=await q;if(result.error)throw result.error;const list=(result.data||[]).filter(r=>String(r.nisn||'').trim()).map((r,i)=>[i+1,String(r.nama||'Tanpa Nama')]);
-      if(method==='getWaliStudentList')return {status:'success',rows:list.map(r=>({no:r[0],nama:r[1]}))};
-      if(method==='generateWaliStudentListExcel')return xlsxBase64({'DAFTAR SISWA':[['DAFTAR SISWA KELAS'],[],['No.','Nama Siswa'],...list]},'Daftar_Siswa_Kelas.xlsx');
-      return await pdfBase64('DAFTAR SISWA KELAS','SMP Birrul Walidain Muhammadiyah Sragen',['No.','Nama Siswa'],list,'Daftar_Siswa_Kelas.pdf','portrait');
+      const account=await requireTeacher();
+      const scope=await teacherNisnScope(account);
+      const period=await activePeriodRows();
+      const d=await getReportData(period,scope);
+      const rows=d.students.map((student,index)=>({no:index+1,nisn:student.nisn,nama:student.nama}));
+      if(method==='getWaliStudentList')return {status:'success',rows,period:period.nama_periode||period.period_id};
+      const table=rows.map(r=>[r.no,r.nama]);
+      if(method==='generateWaliStudentListExcel')return xlsxBase64({'DAFTAR SISWA':[['DAFTAR SISWA KELAS'],['Periode',period.nama_periode||period.period_id],[],['No.','Nama Siswa'],...table]},'Daftar_Siswa_Kelas.xlsx');
+      return await pdfBase64('DAFTAR SISWA KELAS','SMP Birrul Walidain Muhammadiyah Sragen | '+(period.nama_periode||period.period_id),['No.','Nama Siswa'],table,'Daftar_Siswa_Kelas.pdf','portrait');
     }
-    if (method === 'getWaliPresensiReport' || method === 'generateWaliPresensiReportExcel' || method === 'generateWaliPresensiReportPDF') {
-      const account=await requireTeacher();const scope=await teacherNisnScope(account);const period=await activePeriodRows();const d=await getReportData(period,scope);
-      const presensiRows=d.students.map((s,i)=>{const x=d.byNisn.get(s.nisn);return {no:i+1,nisn:s.nisn,nama:s.nama,hadir:x.presensi.Hadir||0,sakit:x.presensi.Sakit||0,izin:x.presensi.Izin||0,absen:x.presensi.Alpha||0};});
-      if(method==='getWaliPresensiReport')return {status:'success',rows:presensiRows,period:period.nama_periode||period.period_id};
-      if(method==='generateWaliPresensiReportExcel')return xlsxBase64({'REKAP PRESENSI':[['REKAP PRESENSI SISWA'],['Periode',period.nama_periode||period.period_id],[],['No.','Nama Siswa','Hadir','Sakit','Izin','Absen'],...presensiRows.map(r=>[r.no,r.nama,r.hadir,r.sakit,r.izin,r.absen])]},'Rekap_Presensi_Siswa.xlsx');
-      if(method==='generateWaliPresensiReportPDF')return await pdfBase64('REKAP PRESENSI SISWA','SMP Birrul Walidain Muhammadiyah Sragen | '+(period.nama_periode||period.period_id),['No.','Nama Siswa','Hadir','Sakit','Izin','Absen'],presensiRows.map(r=>[r.no,r.nama,r.hadir,r.sakit,r.izin,r.absen]),'Rekap_Presensi_Siswa.pdf','portrait');
+    if (method === 'generateWaliPresensiReportExcel' || method === 'generateWaliPresensiReportPDF') {
+      const account=await requireTeacher();
+      const scope=await teacherNisnScope(account);
+      const period=await activePeriodRows();
+      const d=await getReportData(period,scope);
+      const rows=d.students.map((student,index)=>{
+        const item=d.byNisn.get(student.nisn);
+        const p=item&&item.presensi||{};
+        return {no:index+1,nama:student.nama,hadir:Number(p.Hadir)||0,sakit:Number(p.Sakit)||0,izin:Number(p.Izin)||0,absen:Number(p.Alpha)||0};
+      });
+      const total=rows.reduce((a,r)=>({hadir:a.hadir+r.hadir,sakit:a.sakit+r.sakit,izin:a.izin+r.izin,absen:a.absen+r.absen}),{hadir:0,sakit:0,izin:0,absen:0});
+      const table=rows.map(r=>[r.no,r.nama,r.hadir,r.sakit,r.izin,r.absen]);
+      table.push(['','TOTAL KELAS',total.hadir,total.sakit,total.izin,total.absen]);
+      const subtitle='SMP Birrul Walidain Muhammadiyah Sragen | '+(period.nama_periode||period.period_id);
+      const headers=['No.','Nama Siswa','Hadir','Sakit','Izin','Absen'];
+      if(method==='generateWaliPresensiReportExcel')return xlsxBase64({'PRESENSI SISWA':[['REKAP PRESENSI SISWA'],['Periode',period.nama_periode||period.period_id],[],headers,...table]},'Rekap_Presensi_Siswa.xlsx');
+      return await pdfBase64('REKAP PRESENSI SISWA',subtitle,headers,table,'Rekap_Presensi_Siswa.pdf','portrait');
     }
     if (method === 'generateLaporanKelasExcel' || method === 'generateLaporanKelasPDF') {
       const account=await requireTeacher();const scope=await teacherNisnScope(account);const period=await activePeriodRows();const d=await getReportData(period,scope);const today=monthKey;const days=Number(today.slice(0,4))===new Date().getFullYear()?Number(today.slice(5,7))===new Date().getMonth()+1?new Date().getDate():new Date(Number(today.slice(0,4)),Number(today.slice(5,7)),0).getDate():new Date(Number(today.slice(0,4)),Number(today.slice(5,7)),0).getDate();

@@ -4022,21 +4022,31 @@ function simpanTargetSiswa(btn) {
 </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_sedekah">
-<section class="glass-panel p-5 md:p-6 space-y-4 shadow-lg">
-  <div class="border-b border-white/10 pb-3"><h2 class="text-base font-extrabold text-white">Input Sedekah Bulanan</h2><p class="text-xs text-slate-400 mt-1">Satu nominal akhir untuk setiap siswa pada bulan yang dipilih. Koreksi mengganti nominal sebelumnya.</p></div>
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs" id="sedekahInputSummary">
-    <div class="rounded-xl bg-black/20 p-3">Jumlah siswa <b class="block text-white text-base" id="sedekahInputStudentCount">0</b></div>
-    <div class="rounded-xl bg-black/20 p-3">Sudah tercatat <b class="block text-white text-base" id="sedekahInputFilledCount">0</b></div>
-    <div class="rounded-xl bg-black/20 p-3">Belum ada nominal <b class="block text-white text-base" id="sedekahInputZeroCount">0</b></div>
-    <div class="rounded-xl bg-black/20 p-3">Total sedekah <b class="block text-emerald-300 text-base" id="sedekahInputTotal">Rp0</b></div>
-  </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-    <label class="block text-xs font-bold text-slate-300">BULAN PENCATATAN<input type="month" class="pill-input bs-sedekah-control px-3 py-2.5 text-xs w-full mt-1" id="sedekahInputMonthSelect" onchange="onSedekahInputMonthChange()"></label>
-    <label class="block text-xs font-bold text-slate-300">CARI SISWA<input class="pill-input bs-sedekah-control px-3 py-2.5 text-xs w-full mt-1" id="sedekahInputSearch" placeholder="Cari nama siswa..." oninput="filterSedekahInputRows()"></label>
-  </div>
-  <div class="flex justify-start"><button class="btn-modern px-4 py-2 text-xs font-bold" style="min-height:38px" id="btnSaveSedekah" onclick="submitBatchSedekah()">Simpan Perubahan</button></div>
-  <div class="overflow-x-auto max-h-[600px] pr-1"><table class="w-full text-left text-xs text-slate-300 relative"><thead class="sticky top-0 z-10"><tr><th class="p-3">Nama Siswa</th><th class="p-3 w-48">Total Bulanan (Rp)</th></tr></thead><tbody class="divide-y divide-white/5" id="tblGuruSedekah"></tbody></table></div>
-</section>
+  <section class="glass-panel p-5 md:p-6 space-y-5 shadow-lg">
+    <div class="border-b border-emerald-100 pb-3">
+      <h3 class="text-base font-extrabold text-emerald-900">Input &amp; Koreksi Sedekah Bulanan</h3>
+      <p class="mt-1 text-xs text-slate-600">Satu nominal akhir untuk setiap siswa pada bulan yang dipilih. Koreksi mengganti nominal sebelumnya.</p>
+    </div>
+    <div class="wali-sedekah-summary-grid" aria-live="polite">
+      <article class="wali-sedekah-summary-card"><span>Jumlah siswa</span><strong id="sedekahInputStudentCount">0</strong></article>
+      <article class="wali-sedekah-summary-card"><span>Sudah tercatat</span><strong id="sedekahInputFilledCount">0</strong></article>
+      <article class="wali-sedekah-summary-card"><span>Belum ada nominal</span><strong id="sedekahInputZeroCount">0</strong></article>
+      <article class="wali-sedekah-summary-card"><span>Total sedekah</span><strong id="sedekahInputTotal">Rp0</strong></article>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <label class="wali-sedekah-field">BULAN PENCATATAN<input type="month" class="pill-input wali-sedekah-control" id="sedekahInputMonthSelect" onchange="onSedekahInputMonthChange()" aria-label="Bulan pencatatan sedekah"></label>
+      <label class="wali-sedekah-field">CARI SISWA<input type="search" class="pill-input wali-sedekah-control" id="sedekahInputSearch" placeholder="Cari nama siswa..." oninput="filterSedekahInputRows()" aria-label="Cari nama siswa"></label>
+    </div>
+    <div class="flex justify-start">
+      <button type="button" class="btn-modern wali-sedekah-save" id="btnSaveSedekah" onclick="submitBatchSedekah()">Simpan Perubahan</button>
+    </div>
+    <div class="overflow-x-auto max-h-[600px] pr-1">
+      <table class="w-full text-left text-xs relative">
+        <thead class="sticky top-0 z-10"><tr><th class="p-3">Nama Siswa</th><th class="p-3 w-48">Total Bulanan (Rp)</th></tr></thead>
+        <tbody id="tblGuruSedekah"></tbody>
+      </table>
+    </div>
+  </section>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_puasa">
 <div class="flex gap-3 overflow-x-auto pb-3 border-b border-white/10">
@@ -4142,80 +4152,58 @@ function simpanTargetSiswa(btn) {
 <!-- TAB WIDGET CETAK LAPORAN BULANAN (TERPISAH SEBAGAI MENU KHUSUS) -->
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_cetak">
   <section class="glass-panel p-5 md:p-6 space-y-4 shadow-lg">
-    <div class="border-b border-white/10 pb-3"><h2 class="text-base font-extrabold text-white">Pelaporan</h2><p class="text-xs text-slate-400 mt-1">Pusat unduh laporan kelas dalam format PDF dan Excel.</p></div>
-    <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3" role="tablist" aria-label="Submenu pelaporan">
-      <button type="button" class="btn-modern px-4 py-2 text-xs font-bold" id="btnReport_rapor" onclick="switchWaliReportSection('rapor')">Rapor Capaian Siswa</button>
-      <button type="button" class="bg-black/20 border border-white/10 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold" id="btnReport_sedekah" onclick="switchWaliReportSection('sedekah')">Rekap Sedekah</button>
-      <button type="button" class="bg-black/20 border border-white/10 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold" id="btnReport_presensi" onclick="switchWaliReportSection('presensi')">Presensi Siswa</button>
-      <button type="button" class="bg-black/20 border border-white/10 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold" id="btnReport_siswa" onclick="switchWaliReportSection('siswa')">Daftar Siswa</button>
+    <div class="border-b border-emerald-100 pb-3">
+      <h2 class="text-base font-extrabold text-emerald-900">Pelaporan</h2>
+      <p class="mt-1 text-xs text-slate-600">Pilih jenis laporan yang ingin dicetak atau diunduh. File PDF dan Excel akan langsung diunduh.</p>
     </div>
-    <div id="reportSection_rapor" class="space-y-4"><div class="glass-panel p-5 md:p-6 border-white/10 shadow-2xl">
-<div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
-<div class="w-10 h-10 bg-black/20 rounded-lg flex items-center justify-center text-emerald-300 text-xl shadow-inner">🖨️</div>
-<div>
-<h2 class="text-base font-extrabold text-white">Rapor Capaian Siswa</h2>
-<p class="text-[10px] text-slate-400">Unduh rapor capaian individu atau rekap capaian kelas.</p>
-</div>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-<div class="bg-black/20 p-5 rounded-xl border border-white/5 relative overflow-hidden transition hover:border-emerald-500/30 shadow-inner">
-<h3 class="text-sm font-bold text-white mb-2">Laporan Keseluruhan Kelas</h3>
-<p class="text-[10px] text-slate-400 mb-5 leading-relaxed h-8">Rekap detail seluruh siswa dengan poin tiap habit (1-100).</p>
-<div class="flex gap-2">
-<button class="w-1/2 btn-modern text-xs font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-2" id="btnCetakExcel" onclick="unduhLaporanKelasExcel()">
-<span>Unduh Excel</span> <span class="hidden animate-spin" id="loadExcel">⏳</span>
-</button>
-<button class="w-1/2 btn-modern text-xs font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-2" id="btnCetakKelasPdf" onclick="unduhLaporanKelasPdf()">
-<span>Cetak PDF</span> <span class="hidden animate-spin" id="loadKelasPdf">⏳</span>
-</button>
-</div>
-</div>
-<div class="bg-black/20 p-5 rounded-xl border border-white/5 relative overflow-hidden transition hover:border-pink-500/30 shadow-inner">
-<h3 class="text-sm font-bold text-white mb-2">Rapor Karakter Individu</h3>
-<p class="text-[10px] text-slate-400 mb-3 leading-relaxed h-8">Cetak laporan visual per anak atau langsung seluruh kelas.</p>
-<div class="flex gap-2">
-<select class="pill-input text-xs w-1/2 p-3 cursor-pointer border border-white/10" id="selectSiswaCetak" onfocus="muatDaftarSiswaCetak()">
-<option value="">-- Pilih Nama Siswa --</option>
-</select>
-<button class="w-1/4 btn-modern text-xs font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-1" id="btnCetakPdf" onclick="unduhLaporanSiswaPdf()">
-<span>1 Siswa</span> <span class="hidden animate-spin" id="loadPdf">⏳</span>
-</button>
-<button class="w-1/4 btn-modern text-[10px] font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-1" id="btnCetakSemuaPdf" onclick="unduhLaporanSemuaSiswaPdf()">
-<span>Semua (1 File)</span> <span class="hidden animate-spin" id="loadSemuaPdf">⏳</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-</div></div>
-    <div id="reportSection_sedekah" class="hidden space-y-4">
-      <div class="border-b border-white/10 pb-3"><h3 class="text-sm font-bold text-white">Rekap Sedekah</h3><p class="text-xs text-slate-400 mt-1">Rekap mengikuti bulan yang dipilih dan hanya menggunakan data periode aktif.</p></div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-        <div class="rounded-xl bg-black/20 p-3">Jumlah siswa <b class="block text-white text-base" id="sedekahRecapStudentCount">0</b></div>
-        <div class="rounded-xl bg-black/20 p-3">Sudah tercatat <b class="block text-white text-base" id="sedekahRecapFilledCount">0</b></div>
-        <div class="rounded-xl bg-black/20 p-3">Belum ada nominal <b class="block text-white text-base" id="sedekahRecapZeroCount">0</b></div>
-        <div class="rounded-xl bg-black/20 p-3">Total sedekah <b class="block text-emerald-300 text-base" id="sedekahRecapTotal">Rp0</b></div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label class="block text-xs font-bold text-slate-300">BULAN REKAP<input type="month" class="pill-input bs-sedekah-control px-3 py-2.5 text-xs w-full mt-1" id="sedekahMonthSelect" onchange="renderSedekahRecap()"></label>
-        <label class="block text-xs font-bold text-slate-300">CARI SISWA<input class="pill-input bs-sedekah-control px-3 py-2.5 text-xs w-full mt-1" id="sedekahRecapSearch" placeholder="Cari nama siswa..." oninput="renderSedekahRecap()"></label>
-      </div>
-      <div class="border-t border-white/10 pt-3"><h4 class="text-xs font-bold text-white mb-2">Rentang ekspor</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label class="block text-xs font-bold text-slate-300">DARI BULAN<input type="month" class="pill-input bs-sedekah-control px-3 py-2.5 text-xs w-full mt-1" id="sedekahExportStartMonth"></label>
-        <label class="block text-xs font-bold text-slate-300">SAMPAI BULAN<input type="month" class="pill-input bs-sedekah-control px-3 py-2.5 text-xs w-full mt-1" id="sedekahExportEndMonth"></label>
-      </div><p class="text-[11px] text-slate-400 mt-2">Tabel menampilkan satu bulan terpilih. Rentang di atas hanya menentukan cakupan file ekspor.</p></div>
-      <div class="flex flex-wrap gap-2"><button type="button" class="btn-modern px-4 py-2 text-xs font-bold" onclick="exportSedekahPDF()">Unduh PDF</button><button type="button" class="btn-modern px-4 py-2 text-xs font-bold" onclick="exportSedekahExcel()">Unduh Excel</button></div>
-      <div class="overflow-x-auto rounded-xl border border-white/10"><table class="w-full text-left text-xs"><thead><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th></tr></thead><tbody id="sedekah_rekap_container"></tbody></table></div>
-    </div>
-    <div id="reportSection_presensi" class="hidden space-y-4">
-      <div class="border-b border-white/10 pb-3"><h3 class="text-sm font-bold text-white">Presensi Siswa</h3><p class="text-xs text-slate-400 mt-1">Rekap seluruh catatan presensi dalam periode aktif. Status Alpha ditampilkan sebagai Absen.</p></div>
-      <div class="flex flex-wrap gap-2"><button type="button" class="btn-modern px-4 py-2 text-xs font-bold" onclick="exportWaliPresensi('pdf')">Unduh PDF</button><button type="button" class="btn-modern px-4 py-2 text-xs font-bold" onclick="exportWaliPresensi('excel')">Unduh Excel</button></div>
-      <div class="overflow-x-auto rounded-xl border border-white/10"><table class="w-full text-left text-xs"><thead><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-center">Hadir</th><th class="p-3 text-center">Sakit</th><th class="p-3 text-center">Izin</th><th class="p-3 text-center">Absen</th></tr></thead><tbody id="waliPresensiReportBody"><tr><td colspan="6" class="p-4 text-center">Data akan dimuat saat submenu dibuka.</td></tr></tbody></table></div>
-    </div>
-    <div id="reportSection_siswa" class="hidden space-y-4">
-      <div class="border-b border-white/10 pb-3"><h3 class="text-sm font-bold text-white">Daftar Siswa</h3><p class="text-xs text-slate-400 mt-1">Daftar seluruh siswa pada kelas yang menjadi kewenangan Wali Kelas.</p></div>
-      <div class="flex flex-wrap gap-2"><button type="button" class="btn-modern px-4 py-2 text-xs font-bold" onclick="exportWaliStudentList('pdf')">Unduh PDF</button><button type="button" class="btn-modern px-4 py-2 text-xs font-bold" onclick="exportWaliStudentList('excel')">Unduh Excel</button></div>
-      <div class="overflow-x-auto rounded-xl border border-white/10"><table class="w-full text-left text-xs"><thead><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th></tr></thead><tbody id="waliStudentReportBody"></tbody></table></div>
+    <div class="wali-report-grid">
+      <article class="admin-module-card wali-report-card">
+        <span class="admin-module-icon">📘</span>
+        <div><h3>Rapor Capaian Siswa</h3><p>Unduh rapor individu, rapor seluruh siswa, atau rekap capaian kelas pada periode aktif.</p></div>
+        <label class="wali-report-label" for="selectSiswaCetak">PILIH SISWA (UNTUK RAPOR INDIVIDU)</label>
+        <select class="pill-input wali-report-control" id="selectSiswaCetak" onfocus="muatDaftarSiswaCetak()" aria-label="Pilih siswa untuk rapor individu"><option value="">Pilih nama siswa</option></select>
+        <div class="wali-report-action-grid">
+          <button type="button" class="btn-modern wali-report-button" id="btnCetakPdf" onclick="unduhLaporanSiswaPdf()">PDF Siswa <span class="hidden animate-spin" id="loadPdf">⏳</span></button>
+          <button type="button" class="btn-modern wali-report-button" id="btnCetakSemuaPdf" onclick="unduhLaporanSemuaSiswaPdf()">PDF Semua Siswa <span class="hidden animate-spin" id="loadSemuaPdf">⏳</span></button>
+          <button type="button" class="btn-modern wali-report-button" id="btnCetakKelasPdf" onclick="unduhLaporanKelasPdf()">PDF Rekap Kelas <span class="hidden animate-spin" id="loadKelasPdf">⏳</span></button>
+          <button type="button" class="btn-modern wali-report-button" id="btnCetakExcel" onclick="unduhLaporanKelasExcel()">Excel Rekap Kelas <span class="hidden animate-spin" id="loadExcel">⏳</span></button>
+        </div>
+        <span class="wali-report-state" id="waliRaporReportState" aria-live="polite">Data mengikuti periode aktif dan kelas yang ditugaskan.</span>
+      </article>
+
+      <article class="admin-module-card wali-report-card">
+        <span class="admin-module-icon">🤲</span>
+        <div><h3>Rekap Sedekah</h3><p>Unduh rekap nominal sedekah per siswa. Pilih satu bulan atau rentang beberapa bulan.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="wali-report-label">DARI BULAN<input type="month" class="pill-input wali-report-control" id="reportSedekahStart" aria-label="Bulan awal rekap sedekah"></label>
+          <label class="wali-report-label">SAMPAI BULAN<input type="month" class="pill-input wali-report-control" id="reportSedekahEnd" aria-label="Bulan akhir rekap sedekah"></label>
+        </div>
+        <div class="wali-report-action-grid wali-report-action-grid-two">
+          <button type="button" class="btn-modern wali-report-button" id="btnReportSedekahPdf" onclick="exportWaliSedekahPDF()">Cetak PDF</button>
+          <button type="button" class="btn-modern wali-report-button" id="btnReportSedekahExcel" onclick="exportWaliSedekahExcel()">Ekspor Excel</button>
+        </div>
+        <span class="wali-report-state" id="waliSedekahReportState" aria-live="polite">Hanya data periode aktif yang disertakan.</span>
+      </article>
+
+      <article class="admin-module-card wali-report-card">
+        <span class="admin-module-icon">🗓️</span>
+        <div><h3>Presensi Siswa</h3><p>Rekap jumlah Hadir, Sakit, Izin, dan Absen setiap siswa selama periode aktif.</p></div>
+        <div class="wali-report-action-grid wali-report-action-grid-two">
+          <button type="button" class="btn-modern wali-report-button" id="btnReportPresensiPdf" onclick="exportWaliPresensiPDF()">Cetak PDF</button>
+          <button type="button" class="btn-modern wali-report-button" id="btnReportPresensiExcel" onclick="exportWaliPresensiExcel()">Ekspor Excel</button>
+        </div>
+        <span class="wali-report-state" id="waliPresensiReportState" aria-live="polite">Status Alpha ditampilkan sebagai Absen.</span>
+      </article>
+
+      <article class="admin-module-card wali-report-card">
+        <span class="admin-module-icon">👥</span>
+        <div><h3>Daftar Siswa</h3><p>Unduh daftar nomor urut dan nama siswa pada kelas yang ditugaskan kepada Wali Kelas.</p></div>
+        <div class="wali-report-action-grid wali-report-action-grid-two">
+          <button type="button" class="btn-modern wali-report-button" id="btnReportSiswaPdf" onclick="exportWaliStudentListPDF()">Cetak PDF</button>
+          <button type="button" class="btn-modern wali-report-button" id="btnReportSiswaExcel" onclick="exportWaliStudentListExcel()">Ekspor Excel</button>
+        </div>
+        <span class="wali-report-state" id="waliStudentListReportState" aria-live="polite">Daftar dibatasi pada kelas yang dapat diakses.</span>
+      </article>
     </div>
   </section>
 </div>
@@ -5162,7 +5150,6 @@ async function saveWaliStudentProfile(event){
 
 function switchGuruTab(tabId) {
   if (tabId !== 'presensi') flushPresensiAutoSave();
-  try { localStorage.setItem('bs_wali_last_tab', tabId); } catch(e) {}
   const panels = ['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
   panels.forEach(t => {
     const panel=document.getElementById('panel_guru_' + t);
@@ -5174,7 +5161,6 @@ function switchGuruTab(tabId) {
     }
   });
   const activePanel = document.getElementById('panel_guru_' + tabId);
-  if(tabId==='cetak'){let section='rapor';try{section=localStorage.getItem('bs_wali_report_section')||'rapor';}catch(e){}if(!['rapor','sedekah','presensi','siswa'].includes(section))section='rapor';switchWaliReportSection(section);}
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
   if(['grafik','rata','rincian'].includes(tabId)) renderGuruAnalitik();
   if(tabId === 'grafik') {
@@ -5194,8 +5180,17 @@ function switchGuruTab(tabId) {
   if(tabId === 'periode') bsLoadPeriods();
   if(tabId === 'data_siswa') loadWaliStudentProfiles();
 }
-function toggleSedekahMode(mode){switchGuruTab('sedekah');}
-
+function toggleSedekahMode(mode) {
+  if(mode === 'input') {
+    document.getElementById('sedekah_input_view').classList.remove('hidden'); document.getElementById('sedekah_rekap_view').classList.add('hidden');
+    document.getElementById('btnSedekah_input').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
+    document.getElementById('btnSedekah_rekap').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
+  } else {
+    document.getElementById('sedekah_input_view').classList.add('hidden'); document.getElementById('sedekah_rekap_view').classList.remove('hidden');
+    document.getElementById('btnSedekah_rekap').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
+    document.getElementById('btnSedekah_input').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
+  }
+}
 function togglePuasaMode(mode) {
   ['input', 'update', 'rekap'].forEach(m => {
     document.getElementById('puasa_'+m+'_view').classList.toggle('hidden', m !== mode);
@@ -5285,7 +5280,7 @@ function fetchGuruDashboardData() {
           </td>
           <td class="p-3"><input type="text" id="ket_p_${s.nisn}" class="in-presensi-ket pill-input px-3 py-2 w-full text-xs" placeholder="Catatan opsional..." value="${s.preKet}"></td>
         </tr>`;
-      sedHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${escapeHtmlGuru(s.nisn)}" data-search="${escapeHtmlGuru(s.nama).toLowerCase()}"><td class="p-3 text-white font-semibold">${escapeHtmlGuru(s.nama)}</td><td class="p-3"><input type="number" min="0" step="1" class="in-sedekah pill-input px-4 py-2 w-full text-xs font-bold" oninput="updateSedekahInputSummaryFromFields()" data-nisn="${escapeHtmlGuru(s.nisn)}" data-nama="${escapeHtmlGuru(s.nama)}" placeholder="0" value=""></td></tr>`;
+      sedHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${escapeHtmlGuru(s.nisn)}" data-search="${escapeHtmlGuru(s.nama).toLowerCase()}"><td class="p-3 text-white font-semibold">${escapeHtmlGuru(s.nama)}</td><td class="p-3"><input type="number" min="0" step="1" class="in-sedekah pill-input px-4 py-2 w-full text-xs font-bold" data-nisn="${escapeHtmlGuru(s.nisn)}" data-nama="${escapeHtmlGuru(s.nama)}" placeholder="0" value=""></td></tr>`;
       puaHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${s.nisn}"><td class="p-3 text-white font-semibold">${s.nama}</td><td class="p-3 flex justify-center gap-2"><button onclick="setPuasaStatus('${s.nisn}', 'Puasa')" id="btn_puasa_${s.nisn}_Puasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Puasa</button><button onclick="setPuasaStatus('${s.nisn}', 'Tidak Puasa')" id="btn_puasa_${s.nisn}_TidakPuasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Tidak Puasa</button><input type="hidden" id="val_puasa_${s.nisn}" class="in-puasa-val" data-nisn="${s.nisn}" data-nama="${s.nama}"></td></tr>`;
     });
     document.getElementById('tblGuruPresensi').innerHTML = preHtml;
@@ -5601,18 +5596,23 @@ function sedekahMonthLabel(key) {
   return (names[Number(parts[1])-1]||parts[1])+' '+parts[0];
 }
 function initSedekahMonthSelectors(res) {
-  const records=window.sedekahRekapData||[];
-  const keys=new Set(records.map(x=>String(x.rawMonth||'')).filter(x=>/^\d{4}-\d{2}$/.test(x)));
-  const current=String(res.currentMonthText||getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
-  if(/^\d{4}-\d{2}$/.test(current))keys.add(current);
-  const start=String(res.period?.tanggal_mulai||'').slice(0,7);
-  if(/^\d{4}-\d{2}$/.test(start)&&/^\d{4}-\d{2}$/.test(current)){
-    let cursor=new Date(start+'-01T00:00:00Z'),last=new Date(current+'-01T00:00:00Z'),guard=0;
-    while(cursor<=last&&guard++<180){keys.add(cursor.toISOString().slice(0,7));cursor.setUTCMonth(cursor.getUTCMonth()+1);}
+  const input = document.getElementById('sedekahInputMonthSelect');
+  const current = String(res.currentMonthText || getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
+  const start = String(res.period?.tanggal_mulai || '').slice(0,7);
+  const end = String(res.period?.tanggal_selesai || '').slice(0,7);
+  if (input) {
+    const previous = input.value;
+    if (start) input.min = start;
+    const maxMonth = end || current;
+    if (maxMonth) input.max = maxMonth;
+    const desired = previous && (!start || previous >= start) && (!maxMonth || previous <= maxMonth) ? previous : current;
+    input.value = desired;
+    if (!input.value && start) input.value = start;
   }
-  const sorted=Array.from(keys).sort().reverse();
-  const options=sorted.map(k=>`<option value="${k}">${sedekahMonthLabel(k)}</option>`).join('');
-  ['sedekahMonthSelect','sedekahInputMonthSelect'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const prev=el.value;el.innerHTML=options;if(sorted.includes(prev))el.value=prev;else el.value=current;});
+  initWaliReportMonthBounds();
+  renderSedekahInputForMonth();
+}
+function onSedekahInputMonthChange() {
   renderSedekahInputForMonth();
 }
 function sedekahDateForMonth(month) {
@@ -5634,48 +5634,95 @@ function renderSedekahInputForMonth() {
   const rows=getSedekahMonthRows(month);
   document.querySelectorAll('.in-sedekah').forEach(input=>{const r=rows.find(x=>x.nisn===String(input.dataset.nisn));input.value=r&&r.hasRecord?String(r.nominal):'';});
   const total=rows.reduce((a,r)=>a+r.nominal,0);
-  const count=document.getElementById('sedekahInputStudentCount');if(count)count.textContent=rows.length;
-  const sum=document.getElementById('sedekahInputTotal');if(sum)sum.textContent='Rp'+total.toLocaleString('id-ID');
+  const filled=rows.filter(r=>r.hasRecord&&r.nominal>0).length;
+  const zero=Math.max(0,rows.length-filled);
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set('sedekahInputStudentCount',rows.length);
+  set('sedekahInputFilledCount',filled);
+  set('sedekahInputZeroCount',zero);
+  set('sedekahInputTotal','Rp'+total.toLocaleString('id-ID'));
   filterSedekahInputRows();
 }
 function filterSedekahInputRows(){const q=String(document.getElementById('sedekahInputSearch')?.value||'').toLowerCase().trim();document.querySelectorAll('#tblGuruSedekah tr').forEach(tr=>{tr.classList.toggle('hidden',!!q&&!String(tr.dataset.search||'').includes(q));});}
-function updateSedekahSummary(prefix,rows){
-  const total=rows.reduce((a,r)=>a+(Number(r.nominal)||0),0),filled=rows.filter(r=>Number(r.nominal)>0).length;
-  const values={StudentCount:rows.length,FilledCount:filled,ZeroCount:Math.max(0,rows.length-filled),Total:'Rp'+total.toLocaleString('id-ID')};
-  Object.entries(values).forEach(([suffix,value])=>{const el=document.getElementById('sedekah'+prefix+suffix);if(el)el.textContent=value;});
+let sedekahEditState=null;
+function renderSedekahRecap() {
+  const container=document.getElementById('sedekah_rekap_container');
+  const month=document.getElementById('sedekahMonthSelect')?.value||'';
+  if(!container)return;
+  const rows=getSedekahMonthRows(month);
+  const q=String(document.getElementById('sedekahRecapSearch')?.value||'').toLowerCase().trim();
+  const total=rows.reduce((a,r)=>a+r.nominal,0);
+  const filled=rows.filter(r=>r.hasRecord&&r.nominal>0).length;
+  const zero=rows.length-filled;
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  set('sedekahRecapStudentCount',rows.length);set('sedekahRecapFilledCount',filled);set('sedekahRecapZeroCount',zero);set('sedekahRecapTotal','Rp'+total.toLocaleString('id-ID'));
+  let html=`<div class="glass-panel overflow-hidden"><div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-3 bg-black/30 border-b border-white/5"><b class="text-xs text-white">Rekap ${escapeHtmlGuru(sedekahMonthLabel(month))}</b><b class="text-xs text-yellow-400">Total Rp ${total.toLocaleString('id-ID')}</b></div><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[9px] text-slate-400 bg-slate-900/70"><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Status</th><th class="p-3 text-center">Tindakan</th></tr></thead><tbody>`;
+  const shown=rows.filter(r=>!q||r.nama.toLowerCase().includes(q));
+  shown.forEach((r,i)=>{const editing=sedekahEditState&&sedekahEditState.nisn===r.nisn&&sedekahEditState.month===month;html+=`<tr class="border-t border-white/5 hover:bg-white/5"><td class="p-3 text-slate-500">${i+1}</td><td class="p-3 text-white font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold text-yellow-400">${editing?`<input id="sedekahEditNominal" type="number" min="0" step="1" value="${r.nominal}" class="pill-input px-2 py-2 w-32 text-right">`:`Rp ${r.nominal.toLocaleString('id-ID')}`}</td><td class="p-3 text-center"><span class="rounded-md px-2 py-1 text-[9px] font-bold ${r.nominal>0?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-white/5'}">${r.nominal>0?'TERCATAT':'Rp0 / BELUM ADA'}</span></td><td class="p-3 text-center whitespace-nowrap">${editing?`<button class="rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white" onclick="saveSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${escapeHtmlGuru(r.nama)}','${month}')">Simpan</button> <button class="rounded-lg border border-white/10 px-3 py-2 text-[10px]" onclick="cancelSedekahRecapEdit()">Batal</button>`:`<button class="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[10px] font-bold text-amber-300" onclick="startSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${month}')">Edit</button>`}</td></tr>`;});
+  if(!shown.length)html+='<tr><td colspan="5" class="p-5 text-center text-slate-500">Siswa tidak ditemukan.</td></tr>';
+  html+=`</tbody></table></div><div class="p-3 text-[10px] text-slate-500 border-t border-white/5">Rekap menampilkan seluruh siswa pada kelas yang dapat diakses. Nominal Rp0 tidak menambah total sedekah.</div></div>`;
+  container.innerHTML=html;
 }
-function onSedekahInputMonthChange(){const month=document.getElementById('sedekahInputMonthSelect')?.value;if(!month)return;try{localStorage.setItem('bs_sedekah_month',month);}catch(e){}const recap=document.getElementById('sedekahMonthSelect');if(recap)recap.value=month;renderSedekahInputForMonth();renderSedekahRecap();}
-function initSedekahMonthSelectors(res){
-  const now=String(res.currentMonthText||getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
-  const periodStart=String(res.period?.tanggal_mulai||now+'-01').slice(0,7);
-  const periodEnd=String(res.period?.tanggal_selesai||getLocalYYYYMMDD(new Date())).slice(0,7);
-  const stored=(()=>{try{return localStorage.getItem('bs_sedekah_month')||'';}catch(e){return '';}})();
-  const monthValid=/^\d{4}-\d{2}$/.test(stored)&&stored>=periodStart&&stored<=periodEnd;
-  const selected=monthValid?stored:(now>=periodStart&&now<=periodEnd?now:periodEnd);
-  ['sedekahInputMonthSelect','sedekahMonthSelect'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.min=periodStart;el.max=periodEnd;el.value=selected;});
-  const from=document.getElementById('sedekahExportStartMonth'),to=document.getElementById('sedekahExportEndMonth');
-  [from,to].forEach(el=>{if(el){el.min=periodStart;el.max=periodEnd;}});
-  if(from&&!from.value)from.value=selected;if(to&&!to.value)to.value=selected;
-  renderSedekahInputForMonth();renderSedekahRecap();
-}
-function sedekahMonthLabel(key){const p=String(key||'').split('-');if(p.length!==2)return key;const n=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return (n[Number(p[1])-1]||p[1])+' '+p[0];}
-function sedekahDateForMonth(month){let date=String(month||'')+'-01';const start=String(window.guruSedekahPeriod?.tanggal_mulai||'').slice(0,10),end=String(window.guruSedekahPeriod?.tanggal_selesai||'').slice(0,10);if(start&&date<start)date=start;if(end&&date>end)date=end;return date;}
-function getSedekahMonthRows(month){const item=(window.sedekahRekapData||[]).find(x=>String(x.rawMonth)===String(month));const map=new Map((item?.list||[]).map(r=>[String(r.nisn||''),{nama:r.nama||'',nominal:Number(r.nominal)||0}]));return (window.guruSedekahStudents||[]).map(s=>{const r=map.get(String(s.nisn))||{};return {nisn:String(s.nisn||''),nama:r.nama||s.nama||'',nominal:Number(r.nominal)||0,hasRecord:map.has(String(s.nisn))};}).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));}
-function renderSedekahInputForMonth(){const month=document.getElementById('sedekahInputMonthSelect')?.value;if(!month)return;const rows=getSedekahMonthRows(month);document.querySelectorAll('.in-sedekah').forEach(input=>{const r=rows.find(x=>x.nisn===String(input.dataset.nisn));input.value=r&&r.hasRecord?String(r.nominal):'';});updateSedekahSummary('Input',rows);filterSedekahInputRows();}
-function filterSedekahInputRows(){const q=String(document.getElementById('sedekahInputSearch')?.value||'').toLowerCase().trim();document.querySelectorAll('#tblGuruSedekah tr').forEach(tr=>tr.classList.toggle('hidden',!!q&&!String(tr.dataset.search||'').includes(q)));}
-function updateSedekahInputSummaryFromFields(){const rows=(window.guruSedekahStudents||[]).map(s=>{const el=Array.from(document.querySelectorAll('.in-sedekah')).find(x=>String(x.dataset.nisn)===String(s.nisn));return {nominal:Math.max(0,Number(el?.value)||0)};});updateSedekahSummary('Input',rows); }
-function renderSedekahRecap(){const container=document.getElementById('sedekah_rekap_container'),month=document.getElementById('sedekahMonthSelect')?.value||'';if(!container||!month)return;const rows=getSedekahMonthRows(month),q=String(document.getElementById('sedekahRecapSearch')?.value||'').toLowerCase().trim();updateSedekahSummary('Recap',rows);const shown=rows.filter(r=>!q||r.nama.toLowerCase().includes(q));container.innerHTML=shown.map((r,i)=>`<tr class="border-t border-white/10"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold">Rp ${r.nominal.toLocaleString('id-ID')}</td></tr>`).join('')||'<tr><td colspan="3" class="p-4 text-center">Siswa tidak ditemukan.</td></tr>';}
-function exportSedekahPDF(){const start=document.getElementById('sedekahExportStartMonth')?.value,end=document.getElementById('sedekahExportEndMonth')?.value;if(!start||!end||start>end)return alert('Pilih rentang bulan yang valid.');google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success')return alert(res?.message||'PDF gagal dibuat.');downloadBase64Guru(res.data,res.filename,'application/pdf');}).withFailureHandler(e=>alert(e.message||e)).generateSedekahRekapPDF({startMonth:start,endMonth:end});}
-function exportSedekahExcel(){const start=document.getElementById('sedekahExportStartMonth')?.value,end=document.getElementById('sedekahExportEndMonth')?.value;if(!start||!end||start>end)return alert('Pilih rentang bulan yang valid.');google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success')return alert(res?.message||'Excel gagal dibuat.');downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}).withFailureHandler(e=>alert(e.message||e)).generateSedekahRekapExcel({startMonth:start,endMonth:end});}
-function switchWaliReportSection(section){const keys=['rapor','sedekah','presensi','siswa'];keys.forEach(k=>{const panel=document.getElementById('reportSection_'+k),btn=document.getElementById('btnReport_'+k);if(panel)panel.classList.toggle('hidden',k!==section);if(btn)btn.className=k===section?'btn-modern px-4 py-2 text-xs font-bold':'bg-black/20 border border-white/10 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold';});try{localStorage.setItem('bs_wali_report_section',section);}catch(e){}if(section==='presensi')loadWaliPresensiReport();if(section==='siswa')renderWaliStudentReport();}
-function renderWaliStudentReport(){const body=document.getElementById('waliStudentReportBody');if(!body)return;body.innerHTML='<tr><td colspan="2" class="p-4 text-center">Memuat daftar siswa…</td></tr>';google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success'){body.innerHTML='<tr><td colspan="2" class="p-4 text-center">Daftar siswa belum dapat dimuat.</td></tr>';return;}const rows=res.rows||[];body.innerHTML=rows.map((s,i)=>`<tr class="border-t border-white/10"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${escapeHtmlGuru(s.nama)}</td></tr>`).join('')||'<tr><td colspan="2" class="p-4 text-center">Belum ada siswa.</td></tr>';}).withFailureHandler(e=>{body.innerHTML=`<tr><td colspan="2" class="p-4 text-center">${escapeHtmlGuru(e.message||e)}</td></tr>`;}).getWaliStudentList();}
-function loadWaliPresensiReport(){const body=document.getElementById('waliPresensiReportBody');if(!body)return;body.innerHTML='<tr><td colspan="6" class="p-4 text-center">Memuat data presensi…</td></tr>';google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success'){body.innerHTML=`<tr><td colspan="6" class="p-4 text-center">${escapeHtmlGuru(res?.message||'Gagal membaca presensi.')}</td></tr>`;return;}window.waliPresensiReportRows=res.rows||[];body.innerHTML=window.waliPresensiReportRows.map((r,i)=>`<tr class="border-t border-white/10"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-center">${r.hadir}</td><td class="p-3 text-center">${r.sakit}</td><td class="p-3 text-center">${r.izin}</td><td class="p-3 text-center">${r.absen}</td></tr>`).join('')||'<tr><td colspan="6" class="p-4 text-center">Belum ada siswa.</td></tr>';}).withFailureHandler(e=>{body.innerHTML=`<tr><td colspan="6" class="p-4 text-center">${escapeHtmlGuru(e.message||e)}</td></tr>`;}).getWaliPresensiReport();}
-function exportWaliPresensi(format){google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success')return alert(res?.message||'Ekspor presensi gagal.');downloadBase64Guru(res.data,res.filename,res.mimeType);}).withFailureHandler(e=>alert(e.message||e))['generateWaliPresensiReport'+(format==='pdf'?'PDF':'Excel')]();}
-function exportWaliStudentList(format){google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success')return alert(res?.message||'Ekspor daftar siswa gagal.');downloadBase64Guru(res.data,res.filename,res.mimeType);}).withFailureHandler(e=>alert(e.message||e))['generateWaliStudentList'+(format==='pdf'?'PDF':'Excel')]();}
+function startSedekahRecapEdit(nisn,month){sedekahEditState={nisn:String(nisn),month:String(month)};renderSedekahRecap();}
+function cancelSedekahRecapEdit(){sedekahEditState=null;renderSedekahRecap();}
+function saveSedekahRecapEdit(nisn,nama,month){const input=document.getElementById('sedekahEditNominal');const raw=String(input?.value??'').trim();const nominal=raw===''?0:Number(raw);if(!Number.isFinite(nominal)||nominal<0)return alert('Nominal harus berupa angka nol atau lebih.');if(!confirm(`Ganti total Sedekah ${nama} pada ${sedekahMonthLabel(month)} menjadi Rp ${nominal.toLocaleString('id-ID')}?`))return;const btn=document.querySelector('#sedekah_rekap_container button[onclick^="saveSedekahRecapEdit"]');if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success'){alert(res?.message||'Koreksi belum berhasil disimpan.');renderSedekahRecap();return;}sedekahEditState=null;alert('Koreksi nominal berhasil disimpan.');fetchGuruDashboardData();}).withFailureHandler(err=>{alert('Gagal menyimpan koreksi: '+(err?.message||'periksa koneksi.'));renderSedekahRecap();}).saveBatchSedekah([{nisn,nama,tanggal:sedekahDateForMonth(month),nominal,catatan:'Koreksi total bulanan'}]);}
 
+function exportSedekahPDF() {
+  const month = document.getElementById('sedekahMonthSelect')?.value;
+  if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
+  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success') return alert(res?.message || 'PDF gagal dibuat.'); downloadBase64Guru(res.data,res.filename,'application/pdf'); }).generateSedekahRekapPDF(month);
+}
+function exportSedekahExcel() {
+  const month = document.getElementById('sedekahMonthSelect')?.value;
+  if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
+  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success') return alert(res?.message || 'Excel gagal dibuat.'); if(res.data) downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); else if(res.url) window.open(res.url,'_blank'); }).generateSedekahRekapExcel(month);
+}
 function downloadBase64Guru(base64, filename, mime) {
   const a=document.createElement('a'); a.href=`data:${mime};base64,${base64}`; a.download=filename || 'laporan.pdf'; document.body.appendChild(a); a.click(); a.remove();
 }
+
+function setWaliReportBusy_(buttonId, stateId, busy, message) {
+  const button=document.getElementById(buttonId),state=document.getElementById(stateId);
+  if(button){button.disabled=!!busy;button.classList.toggle('opacity-60',!!busy);button.setAttribute('aria-busy',busy?'true':'false');}
+  if(state&&message)state.textContent=message;
+}
+function initWaliReportMonthBounds() {
+  const period=window.guruSedekahPeriod||{};
+  const start=String(period.tanggal_mulai||'').slice(0,7);
+  const end=String(period.tanggal_selesai||'').slice(0,7)||getLocalYYYYMMDD(new Date()).slice(0,7);
+  const a=document.getElementById('reportSedekahStart'),b=document.getElementById('reportSedekahEnd');
+  [a,b].forEach(el=>{if(!el)return;if(start)el.min=start;if(end)el.max=end;});
+  const current=String(document.getElementById('sedekahInputMonthSelect')?.value||end);
+  if(a&&!a.value)a.value=start||current;
+  if(b&&!b.value)b.value=current;
+  if(a&&b&&a.value>b.value)b.value=a.value;
+}
+function runWaliReportExport_(method, args, buttonId, stateId, label) {
+  setWaliReportBusy_(buttonId,stateId,true,'Menyiapkan file '+label+'…');
+  const runner=google.script.run.withSuccessHandler(res=>{
+    setWaliReportBusy_(buttonId,stateId,false,res&&res.filename?'Berhasil dibuat: '+res.filename:'File berhasil dibuat.');
+    if(!res||res.status!=='success'||!res.data){setWaliReportBusy_(buttonId,stateId,false,res&&res.message?res.message:'File belum berhasil dibuat.');alert(res&&res.message?res.message:'File belum berhasil dibuat.');return;}
+    downloadBase64Guru(res.data,res.filename,res.mimeType||(String(res.filename||'').toLowerCase().endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
+  }).withFailureHandler(err=>{
+    const message='Gagal membuat '+label+': '+(err&&err.message?err.message:'periksa koneksi.');
+    setWaliReportBusy_(buttonId,stateId,false,message);alert(message);
+  });
+  runner[method](...(Array.isArray(args)?args:[]));
+}
+function exportWaliSedekahPDF(){
+  initWaliReportMonthBounds();const start=document.getElementById('reportSedekahStart')?.value||'',end=document.getElementById('reportSedekahEnd')?.value||'';
+  if(!start||!end||start>end)return alert('Pilih rentang bulan Sedekah yang valid.');
+  runWaliReportExport_('generateSedekahRekapPDF',[{startMonth:start,endMonth:end}],'btnReportSedekahPdf','waliSedekahReportState','PDF rekap Sedekah');
+}
+function exportWaliSedekahExcel(){
+  initWaliReportMonthBounds();const start=document.getElementById('reportSedekahStart')?.value||'',end=document.getElementById('reportSedekahEnd')?.value||'';
+  if(!start||!end||start>end)return alert('Pilih rentang bulan Sedekah yang valid.');
+  runWaliReportExport_('generateSedekahRekapExcel',[{startMonth:start,endMonth:end}],'btnReportSedekahExcel','waliSedekahReportState','Excel rekap Sedekah');
+}
+function exportWaliPresensiPDF(){runWaliReportExport_('generateWaliPresensiReportPDF',[],'btnReportPresensiPdf','waliPresensiReportState','PDF Presensi Siswa');}
+function exportWaliPresensiExcel(){runWaliReportExport_('generateWaliPresensiReportExcel',[],'btnReportPresensiExcel','waliPresensiReportState','Excel Presensi Siswa');}
+function exportWaliStudentListPDF(){runWaliReportExport_('generateWaliStudentListPDF',[],'btnReportSiswaPdf','waliStudentListReportState','PDF Daftar Siswa');}
+function exportWaliStudentListExcel(){runWaliReportExport_('generateWaliStudentListExcel',[],'btnReportSiswaExcel','waliStudentListReportState','Excel Daftar Siswa');}
 
 function bsAdminToken_(){try{return (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').logoEditorToken)||'';}catch(e){return '';}}
 let bsPeriodRowsCache_=[];
@@ -7116,15 +7163,21 @@ function loadSpecificChartPub() {
 // --- MODUL CETAK LAPORAN TERINTEGRASI ---
 let isSiswaCetakLoaded = false;
 function muatDaftarSiswaCetak() {
-  if(isSiswaCetakLoaded) return;
+  if (isSiswaCetakLoaded) return;
+  const sel = document.getElementById('selectSiswaCetak');
+  if (!sel) return;
+  sel.disabled = true;
   google.script.run.withSuccessHandler(res => {
-    let sel = document.getElementById('selectSiswaCetak');
-    if(!sel) return;
-    let opts = '<option value="">-- Pilih Nama Siswa --</option>';
-    res.fullScoreList.forEach(s => { opts += `<option value="${s.nisn}_${s.nama}">${s.nama}</option>`; });
-    sel.innerHTML = opts;
+    const current = sel.value;
+    const rows = res && Array.isArray(res.rows) ? res.rows : [];
+    sel.innerHTML = '<option value="">Pilih nama siswa</option>' + rows.map(s => `<option value="${escapeHtmlGuru(s.nisn)}">${escapeHtmlGuru(s.nama)}</option>`).join('');
+    if (rows.some(s => String(s.nisn) === current)) sel.value = current;
     isSiswaCetakLoaded = true;
-  }).getPublicDashboardFull();
+    sel.disabled = false;
+  }).withFailureHandler(err => {
+    sel.disabled = false;
+    alert('Daftar siswa gagal dimuat: ' + (err && err.message ? err.message : 'periksa koneksi.'));
+  }).getWaliStudentList();
 }
 
 function unduhLaporanKelasExcel() {
@@ -7140,8 +7193,8 @@ function unduhLaporanKelasPdf() {
 }
 
 function unduhLaporanSiswaPdf() {
-  const val = document.getElementById('selectSiswaCetak').value; if(!val) return alert("Pilih siswa terlebih dahulu!");
-  const parts = val.split('_'); const nisn = parts[0]; const nama = parts.slice(1).join('_');
+  const sel = document.getElementById('selectSiswaCetak'); const nisn = String(sel?.value || '').trim(); if(!nisn) return alert('Pilih siswa terlebih dahulu!');
+  const nama = sel.options[sel.selectedIndex]?.textContent || 'Siswa';
   const btn = document.getElementById('btnCetakPdf'); const load = document.getElementById('loadPdf');
   btn.disabled = true; load.classList.remove('hidden'); btn.classList.add('opacity-70');
   google.script.run.withSuccessHandler(res => { btn.disabled = false; load.classList.add('hidden'); btn.classList.remove('opacity-70'); if(res.status === 'success') { const link = document.createElement('a'); link.href = "data:application/pdf;base64," + res.data; link.download = res.filename; link.click(); } }).withFailureHandler(err => { btn.disabled = false; load.classList.add('hidden'); btn.classList.remove('opacity-70'); alert("Gagal mencetak PDF Siswa: " + err.message); }).generateRaporSiswaPDF(nisn, nama, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''));
@@ -9315,7 +9368,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Status Pengisian','Pantau kelengkapan habit dan kondisi pengisian setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Capaian per Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
    {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['data_siswa','👥','Data Siswa','Lihat dan ubah profil siswa pada kelas yang ditugaskan.'],['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
    {n:'04',k:'FAMILY COMMUNICATION',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti jurnal dan keterlibatan keluarga.',items:[['interaksi','💌','Jurnal & Validasi','Tinjau jurnal dan validasi orang tua.'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua','Pantau aktivitas pendampingan keluarga.']]},
-   {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','📑','Pelaporan','Rapor capaian, rekap sedekah, presensi, dan daftar siswa.']]}
+   {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','📑','Pelaporan','Pilih jenis laporan untuk dicetak atau diunduh dalam format PDF dan Excel.']]}
   ],panels:{rekap:'panel_guru_rekap',data_siswa:'panel_guru_data_siswa',grafik:'panel_guru_grafik',rata:'panel_guru_rata',rincian:'panel_guru_rincian',presensi:'panel_guru_presensi',sedekah:'panel_guru_sedekah',puasa:'panel_guru_puasa',interaksi:'panel_guru_interaksi',orangtua:'panel_guru_orangtua',cetak:'panel_guru_cetak'},buttons:{rekap:'tab_btn_rekap',grafik:'tab_btn_analitik',rata:'tab_btn_analitik',rincian:'tab_btn_analitik',presensi:'tab_btn_presensi',sedekah:'tab_btn_sedekah',puasa:'tab_btn_puasa',interaksi:'tab_btn_interaksi',orangtua:'tab_btn_orangtua',cetak:'tab_btn_cetak'},switcher:'switchGuruTab'}
  };
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
@@ -9392,7 +9445,6 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  }
  function open(id,def,key,fromPop=false){
   const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n||!n.panels[key])return;
-  if(id==='viewWaliKelas'){try{localStorage.setItem('bs_wali_last_module',key);}catch(e){}}
   Object.entries(n.panels).forEach(([k,obj])=>{if(k!==key&&obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
   const obj=n.panels[key];obj.panel.classList.remove('hidden');n.mount.appendChild(obj.panel);
   const item=def.groups.flatMap(g=>g.items).find(x=>x[0]===key);
@@ -9408,13 +9460,12 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  }
  function close(id,def,fromPop=false){
   const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n)return;
-  if(id==='viewWaliKelas'){try{localStorage.removeItem('bs_wali_last_module');}catch(e){}}
   if(!fromPop&&location.hash.startsWith('#'+id+'-')){history.back();return;}
   Object.entries(n.panels).forEach(([k,obj])=>{if(obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
   root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';const waliGlobalNameFilter=root.querySelector('.bs-wali-overview-filter-home');if(waliGlobalNameFilter)waliGlobalNameFilter.style.removeProperty('display');n.dashboardHidden.forEach(x=>{if(x.display)x.el.style.display=x.display;else x.el.style.removeProperty('display');});
   if(location.hash.startsWith('#'+id+'-'))history.replaceState(history.state,'',location.pathname+location.search);
  }
- function boot(){Object.entries(defs).forEach(([id,d])=>init(id,d));try{const session=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');const role=String(session.role||'').toLowerCase();if(role.includes('wali')&&!role.includes('admin')){const key=localStorage.getItem('bs_wali_last_module');if(key&&defs.viewWaliKelas.panels[key])open('viewWaliKelas',defs.viewWaliKelas,key,true);}}catch(e){}}
+ function boot(){Object.entries(defs).forEach(([id,d])=>init(id,d));}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
  window.addEventListener('popstate',e=>{const st=e.state;if(st&&st.bsRolePage&&defs[st.bsRolePage]){open(st.bsRolePage,defs[st.bsRolePage],st.key,true);return;}Object.entries(defs).forEach(([id,d])=>{const r=document.getElementById(id);if(r&&r.classList.contains('role-module-open'))close(id,d,true);});});
 })();
@@ -9863,14 +9914,40 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 </style>
 
 
-<style id="beesmart-sedekah-report-controls-v1">
-#viewWaliKelas .bs-sedekah-control{height:42px!important;min-height:42px!important;box-sizing:border-box!important;width:100%!important;border-radius:12px!important;padding:9px 12px!important;font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;}
-#viewWaliKelas #btnSaveSedekah{min-height:36px!important;height:36px!important;padding:0 15px!important;font-size:11px!important;border-radius:11px!important;}
-#viewWaliKelas #sedekah_rekap_container th,#viewWaliKelas #sedekah_rekap_container td{vertical-align:middle!important;}
-#viewWaliKelas #sedekah_rekap_container th:first-child,#viewWaliKelas #sedekah_rekap_container td:first-child{width:48px!important;}
-#viewWaliKelas #sedekah_rekap_container th:last-child,#viewWaliKelas #sedekah_rekap_container td:last-child{width:140px!important;text-align:right!important;}
-@media(max-width:640px){#viewWaliKelas .bs-sedekah-control{height:42px!important;min-height:42px!important;}#viewWaliKelas #sedekah_rekap_container td{padding:11px 9px!important;}}
+<style id="beesmart-wali-report-cards-and-sedekah-input-v1">
+#viewWaliKelas .wali-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#viewWaliKelas .wali-report-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0;min-height:unset;padding:18px;border:1px solid #d5eadc;border-radius:20px;background:linear-gradient(145deg,#ffffff 0%,#f3fbf6 100%);box-shadow:0 7px 20px rgba(18,75,47,.055);color:#173d2c;text-align:left}
+#viewWaliKelas .wali-report-card .admin-module-icon{width:42px;height:42px;border-radius:14px;background:#e1f5e9;color:#08764f;font-size:21px}
+#viewWaliKelas .wali-report-card h3{margin:0 0 4px;color:#173d2c;font-size:15px;font-weight:850;line-height:1.35}
+#viewWaliKelas .wali-report-card p{margin:0;color:#61796c;font-size:11px;line-height:1.6}
+#viewWaliKelas .wali-report-label,#viewWaliKelas .wali-sedekah-field{display:block;min-width:0;color:#426653;font-size:10px;font-weight:850;letter-spacing:.04em}
+#viewWaliKelas .wali-report-control,#viewWaliKelas .wali-sedekah-control{display:block;width:100%;height:42px;min-height:42px;box-sizing:border-box;margin-top:6px;padding:8px 12px;border:1px solid #cfe3d6;border-radius:12px;background:#fff;color:#173d2c;font:inherit;font-size:12px;font-weight:650;line-height:1.2}
+#viewWaliKelas .wali-report-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#viewWaliKelas .wali-report-action-grid-two{margin-top:auto}
+#viewWaliKelas .wali-report-button{min-width:0;min-height:38px;padding:9px 11px;border-radius:11px;font-size:10px;font-weight:800;white-space:normal;line-height:1.25}
+#viewWaliKelas .wali-report-state{display:block;margin-top:auto;padding-top:8px;border-top:1px solid #e2eee6;color:#71877b;font-size:9px;line-height:1.5}
+#viewWaliKelas .wali-sedekah-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#viewWaliKelas .wali-sedekah-summary-card{display:flex;flex-direction:column;gap:5px;min-width:0;padding:15px 16px;border:1px solid #e0f0e6;border-radius:17px;background:linear-gradient(145deg,#effaf3,#e8f6ee);color:#234a36}
+#viewWaliKelas .wali-sedekah-summary-card span{font-size:11px;font-weight:650;line-height:1.35;color:#4f6c5b}
+#viewWaliKelas .wali-sedekah-summary-card strong{font-size:clamp(18px,2vw,23px);font-weight:900;line-height:1.2;color:#173d2c;overflow-wrap:anywhere}
+#viewWaliKelas .wali-sedekah-save{min-height:38px;padding:9px 16px;border-radius:11px;font-size:11px;font-weight:850}
+#viewWaliKelas #panel_guru_sedekah table thead{background:#e5f4eb;color:#214b37}
+#viewWaliKelas #panel_guru_sedekah table th{font-size:10px;font-weight:850}
+#viewWaliKelas #panel_guru_sedekah table td{color:#214b37;border-top:1px solid #e8f1eb}
+#viewWaliKelas #panel_guru_sedekah .in-sedekah{height:38px;min-height:38px;border:1px solid #cfe3d6;border-radius:11px;background:#fff;color:#173d2c}
+@media(max-width:640px){
+ #viewWaliKelas .wali-report-grid{grid-template-columns:1fr;gap:10px}
+ #viewWaliKelas .wali-report-card{padding:15px;border-radius:17px;gap:10px}
+ #viewWaliKelas .wali-report-card h3{font-size:14px}
+ #viewWaliKelas .wali-report-card p{font-size:10px}
+ #viewWaliKelas .wali-report-control,#viewWaliKelas .wali-sedekah-control{height:42px;min-height:42px}
+ #viewWaliKelas .wali-sedekah-summary-grid{gap:8px}
+ #viewWaliKelas .wali-sedekah-summary-card{padding:12px;border-radius:14px}
+ #viewWaliKelas .wali-sedekah-summary-card span{font-size:10px}
+ #viewWaliKelas .wali-sedekah-summary-card strong{font-size:19px}
+}
 </style>
+
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
