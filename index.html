@@ -3911,7 +3911,7 @@ function simpanTargetSiswa(btn) {
 </div>
 </div>
 <div class="flex overflow-x-auto gap-3 border-b border-white/10 pb-3">
-<button class="btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md" id="tab_btn_rekap" onclick="switchGuruTab('rekap')">📋 Daftar Status</button>
+<button class="btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md" id="tab_btn_rekap" onclick="switchGuruTab('rekap')">📋 Status Pengisian</button>
 <button class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition" id="tab_btn_analitik" onclick="switchGuruTab('analitik')">📈 Grafik &amp; Tabel</button>
 <button class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition" id="tab_btn_presensi" onclick="switchGuruTab('presensi')">📝 Input Presensi</button>
 <button class="bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition" id="tab_btn_sedekah" onclick="switchGuruTab('sedekah')">🤲 Sedekah</button>
@@ -9074,7 +9074,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    {n:'04',k:'ACTIVITY RECORDS',title:'Rekapitulasi',desc:'Lihat kembali catatan aktivitas ananda.',items:[['rekap','📚','Tabel Rekap 30 Hari','Buka rekap aktivitas selama 30 hari.']]}
   ],panels:{validasi:'panelOrtu_validasi',jurnal:'panelOrtu_jurnal',grafik:'panelOrtu_grafik',rekap:'panelOrtu_rekap'},buttons:{validasi:'btnOrtuTab_validasi',jurnal:'btnOrtuTab_jurnal',grafik:'btnOrtuTab_grafik',rekap:'btnOrtuTab_rekap'},switcher:'switchOrtuTab'},
   viewWaliKelas:{title:'Ruang Wali Kelas',groups:[
-   {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Daftar Status','Lihat kelengkapan habit setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Capaian per Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
+   {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Status Pengisian','Pantau kelengkapan habit dan kondisi pengisian setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Capaian per Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
    {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
    {n:'04',k:'FAMILY COMMUNICATION',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti jurnal dan keterlibatan keluarga.',items:[['interaksi','💌','Jurnal & Validasi','Tinjau jurnal dan validasi orang tua.'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua','Pantau aktivitas pendampingan keluarga.']]},
    {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','🖨️','Cetak Laporan','Cetak rapor dan unduh rekap kelas.']]}
