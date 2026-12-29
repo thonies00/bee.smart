@@ -5490,16 +5490,30 @@ function submitBatchPresensi() {
   flushPresensiAutoSave();
 }
 function submitBatchSedekah() {
-  let b = [];
-  document.querySelectorAll('.in-sedekah').forEach(i => { if (Number(i.value) > 0) b.push({ nisn: i.dataset.nisn, nama: i.dataset.nama, nominal: Number(i.value), tanggal: getLocalYYYYMMDD(new Date()) }); });
-  if(b.length === 0) return alert('Ketik nominal sedekah minimal di satu siswa.');
-  let btn = document.getElementById('btnSaveSedekah'); btn.disabled = true; btn.innerText = "MENYIMPAN...";
+  const tanggal = getLocalYYYYMMDD(new Date());
+  const b = [];
+  let invalidInput = false;
+  document.querySelectorAll('.in-sedekah').forEach(i => {
+    const raw = String(i.value == null ? '' : i.value).trim();
+    const nominal = raw === '' ? 0 : Number(raw);
+    if (!Number.isFinite(nominal) || nominal < 0) {
+      i.focus();
+      alert('Nominal sedekah harus berupa angka nol atau lebih.');
+      invalidInput = true;
+      return;
+    }
+    b.push({ nisn: i.dataset.nisn, nama: i.dataset.nama, nominal, tanggal });
+  });
+  if (invalidInput || !b.length) return;
+  if (!confirm('Simpan total sedekah bulanan seluruh siswa? Kolom kosong akan dianggap Rp0. Nominal yang sudah tersimpan akan diganti sesuai angka pada kolom.')) return;
+  const btn = document.getElementById('btnSaveSedekah');
+  btn.disabled = true; btn.innerText = 'MENYIMPAN...';
   google.script.run.withSuccessHandler(res => {
-    btn.disabled = false; btn.innerText = "Simpan Inputan";
+    btn.disabled = false; btn.innerText = 'Simpan Inputan';
     if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Sedekah belum dapat dipastikan tersimpan.'); return; }
     alert(res.message || 'Data sedekah berhasil disimpan.'); fetchGuruDashboardData();
   }).withFailureHandler(err => {
-    btn.disabled = false; btn.innerText = "Simpan Inputan";
+    btn.disabled = false; btn.innerText = 'Simpan Inputan';
     alert('Gagal menyimpan sedekah: ' + (err && err.message ? err.message : 'periksa koneksi lalu coba lagi.'));
   }).saveBatchSedekah(b);
 }
