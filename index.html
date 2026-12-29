@@ -1319,15 +1319,31 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 </style>
 
 <style id="beesmart-logo-only-splash-v1">
-#bsLogoSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#031b13;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;pointer-events:auto}
+#bsLogoSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#031b13;opacity:1;visibility:visible;transition:opacity .32s ease,visibility .32s ease;pointer-events:auto}
 #bsLogoSplash.bs-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
-#bsLogoSplash .bs-splash-logo{display:block;width:clamp(104px,25vw,148px);height:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.28));transform-origin:50% 82%;animation:bsLogoWalk .78s ease-in-out infinite}
-@keyframes bsLogoWalk{0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}15%{transform:translate3d(-5px,-9px,0) rotate(-7deg) scale(1.025,.985)}30%{transform:translate3d(0,0,0) rotate(0deg) scale(.985,1.025)}45%{transform:translate3d(5px,-9px,0) rotate(7deg) scale(1.025,.985)}60%{transform:translate3d(0,0,0) rotate(0deg) scale(.985,1.025)}75%{transform:translate3d(-3px,-5px,0) rotate(-4deg) scale(1.01,.995)}}
-@media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none}}
+#bsLogoSplash .bs-star-character{position:relative;width:clamp(116px,28vw,164px);aspect-ratio:1;filter:drop-shadow(0 12px 24px rgba(0,0,0,.28));animation:bsStarFallWakeWalk 2.8s cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 78%}
+#bsLogoSplash .bs-star-body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:polygon(0 0,100% 0,100% 76%,76% 76%,50% 70%,24% 76%,0 76%)}
+#bsLogoSplash .bs-star-foot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#bsLogoSplash .bs-star-foot-left{clip-path:polygon(0 66%,52% 66%,52% 100%,0 100%);transform-origin:48% 70%;animation:bsStarLeftStep .42s ease-in-out 1.72s 3}
+#bsLogoSplash .bs-star-foot-right{clip-path:polygon(48% 66%,100% 66%,100% 100%,48% 100%);transform-origin:52% 70%;animation:bsStarRightStep .42s ease-in-out 1.93s 3}
+@keyframes bsStarFallWakeWalk{
+  0%{transform:translate3d(0,-115vh,0) rotate(-24deg) scale(.82);}
+  42%{transform:translate3d(0,0,0) rotate(8deg) scale(1.08,.82);}
+  49%{transform:translate3d(0,-12px,0) rotate(-5deg) scale(.96,1.06);}
+  55%{transform:translate3d(0,0,0) rotate(0) scale(1);}
+  65%{transform:translate3d(0,2px,0) rotate(13deg) scale(1,.98);}
+  73%{transform:translate3d(0,0,0) rotate(0) scale(1);}
+  82%{transform:translate3d(0,-2px,0) rotate(-3deg) scale(1.015,.99);}
+  91%{transform:translate3d(0,0,0) rotate(3deg) scale(.99,1.015);}
+  100%{transform:translate3d(0,0,0) rotate(0) scale(1);}
+}
+@keyframes bsStarLeftStep{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-17deg) translateY(-4px)}}
+@keyframes bsStarRightStep{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(17deg) translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-star-character,#bsLogoSplash .bs-star-foot{animation:none!important}}
 </style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
-<div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div>
+<div id="bsLogoSplash" aria-hidden="true"><div class="bs-star-character"><img class="bs-star-body" src="/beesmart-logo.png" alt=""><img class="bs-star-foot bs-star-foot-left" src="/beesmart-logo.png" alt=""><img class="bs-star-foot bs-star-foot-right" src="/beesmart-logo.png" alt=""></div></div>
 
 <script id="bsEarlyThemeBoot">(function(){try{var t=window.BEESMART_INITIAL_THEME||{},m=String(t.mode||'dark').toLowerCase(),c=String(t.color||'#0BEA38');if(m==='auto'){var h=new Date().getHours();m=(h>=6&&h<18)?'light':'dark';}if(m==='light')document.body.classList.add('theme-light');document.documentElement.style.setProperty('--custom-bg',/^#[0-9a-f]{6}$/i.test(c)?c:'#0BEA38');}catch(e){}})();</script>
 <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -6470,7 +6486,14 @@ let S7_BOOT_PROMISE = null;
 function s7ShowBootCover_(show) {
   const cover=document.getElementById('bsLogoSplash');
   if(!cover)return;
-  cover.classList.toggle('bs-splash-hide',!show);
+  if(show){
+    window.__bsSplashStartedAt=Date.now();
+    cover.classList.remove('bs-splash-hide');
+    return;
+  }
+  const elapsed=Date.now()-(window.__bsSplashStartedAt||0);
+  const wait=Math.max(0,2800-elapsed);
+  setTimeout(()=>cover.classList.add('bs-splash-hide'),wait);
 }
 
 function s7BootApplication_(){
