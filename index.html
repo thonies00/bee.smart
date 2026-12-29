@@ -1291,30 +1291,6 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 }
 </style>
 
-
-<style id="bs-sedekah-module-v2">
-#panel_guru_sedekah .bs-sedekah-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:separate;border-spacing:0}
-#panel_guru_sedekah .bs-sedekah-table th,#panel_guru_sedekah .bs-sedekah-table td{padding:11px 12px;vertical-align:middle}
-#panel_guru_sedekah .bs-sedekah-table th{font-size:10px;font-weight:900;letter-spacing:.04em}
-#panel_guru_sedekah .bs-sedekah-name{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
-#panel_guru_sedekah .bs-sedekah-money{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-#panel_guru_sedekah .bs-sedekah-edit{min-width:76px;white-space:nowrap}
-#panel_guru_sedekah .bs-sedekah-input{min-width:140px;text-align:right;font-variant-numeric:tabular-nums}
-#panel_guru_sedekah .bs-sedekah-table tbody tr:hover{background:rgba(16,185,129,.06)}
-#panel_guru_sedekah :is(input,select,button){max-width:100%}
-#panel_guru_sedekah .bs-sedekah-modal{position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,20,14,.68);backdrop-filter:blur(5px)}
-#panel_guru_sedekah .bs-sedekah-modal-card{width:min(100%,420px);border-radius:20px;padding:20px;background:var(--bs-panel-bg, #fff);color:var(--bs-text,#173d2d);box-shadow:0 24px 80px rgba(0,0,0,.25)}
-@media(max-width:640px){#panel_guru_sedekah .bs-sedekah-table th,#panel_guru_sedekah .bs-sedekah-table td{padding:10px 9px}#panel_guru_sedekah .bs-sedekah-edit{min-width:68px;padding-left:10px!important;padding-right:10px!important}}
-body.theme-light #panel_guru_sedekah .bs-sedekah-table th{background:#e9f7ef;color:#176342}
-body.theme-light #panel_guru_sedekah .bs-sedekah-table td{color:#244b38;border-color:#e1eee6}
-body.theme-light #panel_guru_sedekah .bs-sedekah-table tbody tr:hover{background:#effaf3}
-body:not(.theme-light) #panel_guru_sedekah .bs-sedekah-table th{background:rgba(5,35,26,.94);color:#6ee7b7}
-body:not(.theme-light) #panel_guru_sedekah .bs-sedekah-table td{border-color:rgba(255,255,255,.07)}
-body:not(.theme-light) #panel_guru_sedekah .bs-sedekah-modal-card{background:#0b2d22;color:#eafff2;border:1px solid rgba(110,231,183,.18)}
-body.theme-light #panel_guru_sedekah .bs-sedekah-modal-card{background:#fff;color:#173d2d;border:1px solid #d7ebdf}
-body.theme-light #panel_guru_sedekah #btnSedekah_input:not(.btn-modern),body.theme-light #panel_guru_sedekah #btnSedekah_rekap:not(.btn-modern){background:#eef7f1!important;color:#456b58!important;border-color:#d5e9dc!important}
-body.theme-light #panel_guru_sedekah .bs-sedekah-modal-card button:not(.btn-modern){background:#f3f8f5;color:#365b47;border-color:#d7ebdf}
-</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
@@ -4046,37 +4022,21 @@ function simpanTargetSiswa(btn) {
 </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_sedekah">
-<div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
-<button type="button" class="btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap" id="btnSedekah_input" onclick="toggleSedekahMode('input')">Input Bulanan</button>
-<button type="button" class="px-5 py-2.5 text-xs font-bold rounded-xl border border-white/10 bg-black/20 text-slate-400 hover:text-white whitespace-nowrap" id="btnSedekah_rekap" onclick="toggleSedekahMode('rekap')">Rekap Bulanan</button>
+<div class="flex gap-3 border-b border-white/10 pb-3">
+<button class="btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap" id="btnSedekah_input" onclick="toggleSedekahMode('input')">Input Bulanan</button>
+<button class="bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap" id="btnSedekah_rekap" onclick="toggleSedekahMode('rekap')">Lihat Semua Rekap</button>
 </div>
-<div class="glass-panel p-4 md:p-6 space-y-4 shadow-lg" id="sedekah_input_view">
-<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 border-b border-white/10 pb-4">
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 min-w-0">
-<div><label for="sedekahInputMonth" class="block text-[10px] font-bold mb-1.5 text-emerald-500 uppercase tracking-wide">Bulan pencatatan</label><input type="month" id="sedekahInputMonth" class="pill-input w-full px-3 py-2.5 text-xs" onchange="onSedekahMonthChange('input')"></div>
-<div><label for="sedekahInputSearch" class="block text-[10px] font-bold mb-1.5 text-emerald-500 uppercase tracking-wide">Cari siswa</label><input type="search" id="sedekahInputSearch" class="pill-input w-full px-3 py-2.5 text-xs" placeholder="Ketik nama siswa…" oninput="filterSedekahRows('input')"></div>
+<div class="glass-panel p-5 md:p-6 space-y-5 shadow-lg" id="sedekah_input_view">
+<div class="flex flex-col gap-3 border-b border-white/10 pb-4">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3"><div><h3 class="text-sm font-bold text-white">Input & Koreksi Sedekah Bulanan</h3><p class="text-[10px] text-slate-400 mt-1">Satu nominal akhir untuk setiap siswa pada bulan yang dipilih. Koreksi mengganti nominal sebelumnya.</p></div><button class="bg-amber-500 hover:bg-amber-400 transition text-slate-950 px-6 py-3 text-xs rounded-xl font-bold shadow-lg shadow-amber-500/20 w-full md:w-auto tracking-wide" id="btnSaveSedekah" onclick="submitBatchSedekah()">SIMPAN PERUBAHAN</button></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-[10px] font-bold text-yellow-400">BULAN PENCATATAN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahInputMonthSelect" onchange="renderSedekahInputForMonth()"></select></label><label class="text-[10px] font-bold text-slate-400">CARI SISWA<input class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahInputSearch" placeholder="Ketik nama siswa..." oninput="filterSedekahInputRows()"></label></div>
 </div>
-<button type="button" class="btn-modern px-5 py-3 text-xs font-bold w-full lg:w-auto" id="btnSaveSedekah" onclick="submitBatchSedekah()">Simpan Perubahan</button>
-</div>
-<div class="flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-bold text-slate-500">Nominal merupakan total Sedekah siswa pada bulan yang dipilih. Mengubah nominal akan mengganti catatan bulanan sebelumnya.</div><div class="rounded-xl px-3 py-2 border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 text-xs font-extrabold" id="sedekahInputTotal">Total: Rp0</div></div>
-<div class="overflow-x-auto max-h-[600px] rounded-xl border border-white/10" id="sedekah_input_table_wrap">
-<table class="w-full min-w-[520px] table-fixed text-left text-xs text-slate-300"><colgroup><col style="width:58%"><col style="width:42%"></colgroup>
-<thead class="sticky top-0 z-10"><tr class="bg-slate-900/90 text-[10px] text-emerald-400"><th class="p-3">Nama Siswa</th><th class="p-3">Nominal Bulanan (Rp)</th></tr></thead><tbody class="divide-y divide-white/5" id="tblGuruSedekah"></tbody></table></div>
+<div class="flex flex-wrap gap-2 text-[10px] text-slate-300"><span class="rounded-lg bg-black/20 px-3 py-2">Siswa: <b id="sedekahInputStudentCount">0</b></span><span class="rounded-lg bg-black/20 px-3 py-2">Total bulan: <b class="text-yellow-400" id="sedekahInputTotal">Rp0</b></span><span class="rounded-lg bg-black/20 px-3 py-2">Kosong/Rp0 tidak menambah total</span></div>
+<div class="overflow-x-auto max-h-[600px] pr-2"><table class="w-full text-left text-xs text-slate-300 relative"><thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm"><tr><th class="p-3">Nama Siswa</th><th class="p-3 w-48">Total Bulanan (Rp)</th></tr></thead><tbody class="divide-y divide-white/5" id="tblGuruSedekah"></tbody></table></div>
 </div>
 <div class="hidden space-y-4" id="sedekah_rekap_view">
-<div class="glass-panel p-4 flex flex-col gap-3">
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(180px,1fr)_minmax(200px,1.4fr)_auto] gap-3 items-end">
-<div><label for="sedekahMonthSelect" class="block text-[10px] font-bold mb-1.5 text-emerald-500 uppercase tracking-wide">Bulan rekap</label><input type="month" class="pill-input px-3 py-2.5 text-xs w-full" id="sedekahMonthSelect" onchange="onSedekahMonthChange('rekap')"></div>
-<div><label for="sedekahRecapSearch" class="block text-[10px] font-bold mb-1.5 text-emerald-500 uppercase tracking-wide">Cari siswa</label><input type="search" id="sedekahRecapSearch" class="pill-input px-3 py-2.5 text-xs w-full" placeholder="Cari nama siswa…" oninput="filterSedekahRows('rekap')"></div>
-<div class="flex gap-2"><button type="button" class="btn-modern px-4 py-2.5 text-[10px] font-bold flex-1" onclick="exportSedekahPDF()">Cetak PDF</button><button type="button" class="btn-modern px-4 py-2.5 text-[10px] font-bold flex-1" onclick="exportSedekahExcel()">Ekspor Excel</button></div>
-</div>
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="sedekahRecapStats">
-<div class="rounded-xl border border-white/10 p-3"><div class="text-[9px] uppercase tracking-wide text-slate-500">Jumlah siswa</div><strong id="sedekahStatStudents" class="block text-lg mt-1">0</strong></div>
-<div class="rounded-xl border border-white/10 p-3"><div class="text-[9px] uppercase tracking-wide text-slate-500">Bersedekah</div><strong id="sedekahStatContributors" class="block text-lg mt-1">0</strong></div>
-<div class="rounded-xl border border-white/10 p-3"><div class="text-[9px] uppercase tracking-wide text-slate-500">Belum ada nominal</div><strong id="sedekahStatZero" class="block text-lg mt-1">0</strong></div>
-<div class="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3"><div class="text-[9px] uppercase tracking-wide text-emerald-600">Total Sedekah</div><strong id="sedekahStatTotal" class="block text-lg mt-1 text-emerald-600">Rp0</strong></div>
-</div></div>
-<div class="max-h-[620px] overflow-auto rounded-xl border border-white/10" id="sedekah_rekap_container"></div>
+<div class="glass-panel p-3 space-y-3"><div class="flex flex-col sm:flex-row gap-3 sm:items-end sm:justify-between"><label class="text-[10px] font-bold text-yellow-400 flex-1">PILIH BULAN & TAHUN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahMonthSelect" onchange="renderSedekahRecap()"></select></label><label class="text-[10px] font-bold text-slate-400 flex-1">CARI SISWA<input class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahRecapSearch" placeholder="Cari nama siswa..." oninput="renderSedekahRecap()"></label><div class="flex gap-2"><button class="btn-modern px-4 py-2 text-[10px] font-bold" onclick="exportSedekahPDF()">Cetak PDF</button><button class="btn-modern px-4 py-2 text-[10px] font-bold !bg-emerald-600 !from-emerald-500 !to-emerald-700" onclick="exportSedekahExcel()">Ekspor Excel</button></div></div><div class="flex flex-col sm:flex-row gap-3 sm:items-end border-t border-white/5 pt-3"><div class="flex-1 grid grid-cols-2 gap-2"><label class="text-[10px] font-bold text-slate-400">EKSPOR DARI BULAN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahExportFrom"></select></label><label class="text-[10px] font-bold text-slate-400">SAMPAI BULAN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahExportTo"></select></label></div><p class="text-[9px] text-slate-500 sm:max-w-[220px]">Rentang ini hanya mengatur laporan PDF dan Excel. Tampilan rekap di atas tetap mengikuti bulan yang dipilih.</p></div><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]"><div class="rounded-lg bg-black/20 p-3">Jumlah siswa <b class="block text-white text-sm" id="sedekahRecapStudentCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Sudah tercatat <b class="block text-white text-sm" id="sedekahRecapFilledCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Belum ada nominal <b class="block text-white text-sm" id="sedekahRecapZeroCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Total sedekah <b class="block text-yellow-400 text-sm" id="sedekahRecapTotal">Rp0</b></div></div></div>
+<div class="max-h-[560px] overflow-y-auto pr-1" id="sedekah_rekap_container"></div>
 </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_puasa">
@@ -5061,7 +5021,6 @@ function loadWaliKelasView() {
     if(el){el.max=dStr;if(!el.value)el.value=dStr;}
   });
   document.getElementById('puasaTgl').value = dStr;
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const key='bs_last_role_tab_'+String(u.username||u.nisn||u.nama||u.role||''); const last=localStorage.getItem(key); const allowed=['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','orangtua','cetak']; switchGuruTab(allowed.includes(last)?last:'rekap'); } catch(e) {}
   fetchGuruDashboardData();
   
   if (!guruThemeHooksReady) {
@@ -5165,7 +5124,6 @@ async function saveWaliStudentProfile(event){
 }
 
 function switchGuruTab(tabId) {
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); if(u&&u.role){localStorage.setItem('bs_last_role_tab_'+String(u.username||u.nisn||u.nama||u.role),String(tabId));} } catch(e) {}
   if (tabId !== 'presensi') flushPresensiAutoSave();
   const panels = ['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
   panels.forEach(t => {
@@ -5198,14 +5156,15 @@ function switchGuruTab(tabId) {
   if(tabId === 'data_siswa') loadWaliStudentProfiles();
 }
 function toggleSedekahMode(mode) {
-  mode = mode === 'rekap' ? 'rekap' : 'input';
-  const input=document.getElementById('sedekah_input_view'),recap=document.getElementById('sedekah_rekap_view');
-  if(input)input.classList.toggle('hidden',mode!=='input'); if(recap)recap.classList.toggle('hidden',mode!=='rekap');
-  const a=document.getElementById('btnSedekah_input'),b=document.getElementById('btnSedekah_rekap');
-  if(a)a.className=mode==='input'?'btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md':'px-5 py-2.5 text-xs font-bold rounded-xl border border-white/10 bg-black/20 text-slate-400 hover:text-white whitespace-nowrap';
-  if(b)b.className=mode==='rekap'?'btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md':'px-5 py-2.5 text-xs font-bold rounded-xl border border-white/10 bg-black/20 text-slate-400 hover:text-white whitespace-nowrap';
-  try{localStorage.setItem('bs_sedekah_mode',mode);}catch(e){}
-  if(mode==='rekap')renderSedekahRecap();
+  if(mode === 'input') {
+    document.getElementById('sedekah_input_view').classList.remove('hidden'); document.getElementById('sedekah_rekap_view').classList.add('hidden');
+    document.getElementById('btnSedekah_input').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
+    document.getElementById('btnSedekah_rekap').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
+  } else {
+    document.getElementById('sedekah_input_view').classList.add('hidden'); document.getElementById('sedekah_rekap_view').classList.remove('hidden');
+    document.getElementById('btnSedekah_rekap').className = "btn-modern px-5 py-2.5 text-xs font-bold !bg-gradient-to-r !from-yellow-500 !to-amber-500 !text-slate-900 shadow-md whitespace-nowrap";
+    document.getElementById('btnSedekah_input').className = "bg-black/30 text-slate-400 px-5 py-2.5 rounded-xl text-xs font-bold border border-white/5 hover:text-white transition whitespace-nowrap";
+  }
 }
 function togglePuasaMode(mode) {
   ['input', 'update', 'rekap'].forEach(m => {
@@ -5296,7 +5255,7 @@ function fetchGuruDashboardData() {
           </td>
           <td class="p-3"><input type="text" id="ket_p_${s.nisn}" class="in-presensi-ket pill-input px-3 py-2 w-full text-xs" placeholder="Catatan opsional..." value="${s.preKet}"></td>
         </tr>`;
-
+      sedHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${escapeHtmlGuru(s.nisn)}" data-search="${escapeHtmlGuru(s.nama).toLowerCase()}"><td class="p-3 text-white font-semibold">${escapeHtmlGuru(s.nama)}</td><td class="p-3"><input type="number" min="0" step="1" class="in-sedekah pill-input px-4 py-2 w-full text-xs font-bold" data-nisn="${escapeHtmlGuru(s.nisn)}" data-nama="${escapeHtmlGuru(s.nama)}" placeholder="0" value=""></td></tr>`;
       puaHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${s.nisn}"><td class="p-3 text-white font-semibold">${s.nama}</td><td class="p-3 flex justify-center gap-2"><button onclick="setPuasaStatus('${s.nisn}', 'Puasa')" id="btn_puasa_${s.nisn}_Puasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Puasa</button><button onclick="setPuasaStatus('${s.nisn}', 'Tidak Puasa')" id="btn_puasa_${s.nisn}_TidakPuasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Tidak Puasa</button><input type="hidden" id="val_puasa_${s.nisn}" class="in-puasa-val" data-nisn="${s.nisn}" data-nama="${s.nama}"></td></tr>`;
     });
     document.getElementById('tblGuruPresensi').innerHTML = preHtml;
@@ -5304,17 +5263,10 @@ function fetchGuruDashboardData() {
     document.getElementById('tblGuruPuasa').innerHTML = puaHtml;
     
     window.sedekahRekapData = res.sedekahBanyakBulan || [];
-    window.sedekahRowsData = globalGuruSiswaData || [];
-    window.sedekahPeriodStart = String(res.period && res.period.tanggal_mulai || '').slice(0,10);
-    window.sedekahPeriodEnd = String(res.period && res.period.tanggal_selesai || '').slice(0,10);
-    const nowMonth = getLocalYYYYMMDD(new Date()).slice(0,7);
-    let savedMonth=''; try{savedMonth=localStorage.getItem('bs_sedekah_month')||'';}catch(e){}
-    const monthKeys = buildSedekahMonthOptions_(window.sedekahPeriodStart, window.sedekahPeriodEnd, nowMonth, window.sedekahRekapData);
-    const selectedMonth = monthKeys.includes(savedMonth) ? savedMonth : (monthKeys.includes(nowMonth) ? nowMonth : (monthKeys[monthKeys.length-1]||''));
-    ['sedekahInputMonth','sedekahMonthSelect'].forEach(id=>{const el=document.getElementById(id);if(el){el.min=monthKeys[0]||'';el.max=monthKeys[monthKeys.length-1]||nowMonth;el.value=selectedMonth;}});
-    renderSedekahInput(); renderSedekahRecap();
-    let savedMode='input'; try{savedMode=localStorage.getItem('bs_sedekah_mode')||'input';}catch(e){}
-    toggleSedekahMode(savedMode);
+    window.guruSedekahStudents = res.siswaList || [];
+    window.guruSedekahPeriod = res.period || null;
+    initSedekahMonthSelectors(res);
+    renderSedekahRecap();
     document.getElementById('tblGuruPuasaTanggungan').innerHTML = (res.tanggunganPuasa || []).map(p=>`<tr class="hover:bg-white/5 transition"><td class="p-3 text-white font-bold">${p.nama}</td><td class="p-3 text-pink-400 font-semibold">${p.jenis} <br><span class="text-[9px] text-slate-400">${p.tanggal}</span></td><td class="p-3 text-center"><button onclick="updatePuasaGanti('${p.nisn}','${p.tanggal}')" class="bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500 hover:text-white px-4 py-2 rounded-lg text-[10px] font-bold transition shadow-sm border border-cyan-500/30">Tandai Diganti</button></td></tr>`).join('') || '<tr><td colspan="3" class="p-5 text-center text-cyan-400 font-bold">Luar biasa! Tidak ada tanggungan puasa kelas.</td></tr>';
     
     if(res.rekapPuasaTable && res.rekapPuasaTable.columns.length > 0) {
@@ -5527,44 +5479,34 @@ function submitBatchPresensi() {
   }
   flushPresensiAutoSave();
 }
-function buildSedekahMonthOptions_(periodStart, periodEnd, currentMonth, existingRows) {
-  const start=String(periodStart||currentMonth).slice(0,7), endRaw=String(periodEnd||'').slice(0,10), end=endRaw&&endRaw.slice(0,7)<currentMonth?endRaw.slice(0,7):currentMonth;
-  if(!/^\d{4}-\d{2}$/.test(start)||!/^\d{4}-\d{2}$/.test(end)||start>end)return [currentMonth];
-  const keys=[];let d=new Date(start+'-01T00:00:00Z'),last=new Date(end+'-01T00:00:00Z');
-  while(d<=last&&keys.length<240){keys.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()+1);}
-  (existingRows||[]).forEach(x=>{const k=String(x.rawMonth||'').slice(0,7);if(k&&k>=start&&k<=end&&!keys.includes(k))keys.push(k);});
-  return keys.sort();
-}
-function getSedekahMonth_(){return document.getElementById('sedekahInputMonth')?.value||document.getElementById('sedekahMonthSelect')?.value||getLocalYYYYMMDD(new Date()).slice(0,7);}
-function getSedekahDateForMonth_(month){
-  const start=String(window.sedekahPeriodStart||'').slice(0,10),end=String(window.sedekahPeriodEnd||'').slice(0,10),today=getLocalYYYYMMDD(new Date());
-  const first=month+'-01';const last=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),0)).toISOString().slice(0,10);
-  let date=first;if(start&&date<start)date=start;if(end&&date>end)date=end;if(date>today)date=today;if(date<first)date=first;if(date>last)date=last;
-  if(start&&date<start)date=start; if(end&&date>end)date=end;
-  return date;
-}
-function sedekahMapForMonth_(month){const item=(window.sedekahRekapData||[]).find(x=>String(x.rawMonth)===String(month));const map={};(item?.list||[]).forEach(x=>{map[String(x.nisn)]=Number(x.nominal)||0;});return map;}
-function renderSedekahInput(){
-  const body=document.getElementById('tblGuruSedekah');if(!body)return;const month=getSedekahMonth_(),map=sedekahMapForMonth_(month);
-  body.innerHTML=(window.sedekahRowsData||[]).map((st,i)=>{const nisn=escapeHtmlGuru(st.nisn),nama=escapeHtmlGuru(st.nama),value=map[String(st.nisn)]||0;return `<tr class="bs-sedekah-row border-t border-white/5" data-nisn="${nisn}" data-name="${nama.toLowerCase()}"><td class="bs-sedekah-name font-semibold">${nama}</td><td><input type="number" min="0" step="1" inputmode="numeric" class="in-sedekah pill-input bs-sedekah-input w-full px-3 py-2.5 text-xs font-bold" data-nisn="${nisn}" data-nama="${nama}" value="${value}" aria-label="Nominal Sedekah ${nama}"></td></tr>`;}).join('')||'<tr><td colspan="2" class="p-5 text-center text-slate-500">Belum ada siswa pada kelas ini.</td></tr>';
-  document.querySelectorAll('.in-sedekah').forEach(el=>el.addEventListener('input',updateSedekahInputTotal_));updateSedekahInputTotal_();filterSedekahRows('input');
-}
-function updateSedekahInputTotal_(){const total=[...document.querySelectorAll('.in-sedekah')].reduce((a,e)=>a+Math.max(0,Number(e.value)||0),0);const el=document.getElementById('sedekahInputTotal');if(el)el.textContent='Total: Rp'+total.toLocaleString('id-ID');}
-function onSedekahMonthChange(source){const month=source==='input'?document.getElementById('sedekahInputMonth')?.value:document.getElementById('sedekahMonthSelect')?.value;if(!month)return;['sedekahInputMonth','sedekahMonthSelect'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=month;});try{localStorage.setItem('bs_sedekah_month',month);}catch(e){}renderSedekahInput();renderSedekahRecap();}
-function filterSedekahRows(which){const q=String(document.getElementById(which==='input'?'sedekahInputSearch':'sedekahRecapSearch')?.value||'').trim().toLowerCase();const host=document.getElementById(which==='input'?'tblGuruSedekah':'sedekah_rekap_container');if(!host)return;host.querySelectorAll('[data-name]').forEach(row=>row.classList.toggle('hidden',!!q&&!String(row.dataset.name||'').includes(q)));}
 function submitBatchSedekah() {
-  const month=getSedekahMonth_(),tanggal=getSedekahDateForMonth_(month);let b=[];
-  document.querySelectorAll('.in-sedekah').forEach(i=>{const raw=String(i.value??'').trim();const nominal=raw===''?0:Number(raw);if(Number.isFinite(nominal)&&nominal>=0)b.push({nisn:i.dataset.nisn,nama:i.dataset.nama,nominal,tanggal});});
-  if(!b.length)return alert('Tidak ada data siswa yang dapat disimpan.');
-  if(!confirm(`Simpan total Sedekah ${month} untuk ${b.length} siswa? Nominal yang sudah ada akan diganti sesuai nilai pada tabel. Nilai Rp0 akan mengoreksi catatan sebelumnya menjadi nol.`))return;
-  const btn=document.getElementById('btnSaveSedekah');if(btn){btn.disabled=true;btn.textContent='MENYIMPAN…';}
-  google.script.run.withSuccessHandler(res=>{if(btn){btn.disabled=false;btn.textContent='Simpan Perubahan';}if(!res||res.status!=='success'){alert(res?.message||'Sedekah belum dapat dipastikan tersimpan.');return;}alert(res.message||'Perubahan Sedekah berhasil disimpan.');fetchGuruDashboardData();}).withFailureHandler(err=>{if(btn){btn.disabled=false;btn.textContent='Simpan Perubahan';}alert('Gagal menyimpan Sedekah: '+(err?.message||'periksa koneksi.'));}).saveBatchSedekah(b);
-}
-function editSedekahNominal(nisn){
-  const st=(window.sedekahRowsData||[]).find(x=>String(x.nisn)===String(nisn));if(!st)return;const month=document.getElementById('sedekahMonthSelect')?.value||getSedekahMonth_(),current=sedekahMapForMonth_(month)[String(nisn)]||0;
-  const old=document.getElementById('bsSedekahEditModal');if(old)old.remove();const modal=document.createElement('div');modal.id='bsSedekahEditModal';modal.className='bs-sedekah-modal';modal.innerHTML=`<div class="bs-sedekah-modal-card"><div class="flex items-center justify-between gap-3 mb-4"><h3 class="font-extrabold text-base">Koreksi Sedekah</h3><button type="button" class="text-slate-500 text-xl" aria-label="Tutup" onclick="document.getElementById('bsSedekahEditModal')?.remove()">×</button></div><p class="text-xs opacity-75 mb-1">${escapeHtmlGuru(st.nama)}</p><p class="text-[10px] opacity-60 mb-4">${month} · Nominal saat ini Rp${current.toLocaleString('id-ID')}</p><label for="bsSedekahEditValue" class="block text-xs font-bold mb-2">Nominal baru (Rp)</label><input id="bsSedekahEditValue" type="number" min="0" step="1" inputmode="numeric" class="pill-input w-full px-4 py-3 text-sm font-bold" value="${current}"><div class="flex gap-2 justify-end mt-5"><button type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold" onclick="document.getElementById('bsSedekahEditModal')?.remove()">Batal</button><button type="button" class="btn-modern px-5 py-2.5 text-xs font-bold" onclick="saveSedekahEdit('${escapeHtmlGuru(nisn)}')">Simpan Koreksi</button></div></div>`;document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});setTimeout(()=>document.getElementById('bsSedekahEditValue')?.focus(),30);
-}
-function saveSedekahEdit(nisn){const input=document.getElementById('bsSedekahEditValue'),nominal=Number(input?.value);if(!Number.isFinite(nominal)||nominal<0)return alert('Nominal harus berupa angka nol atau lebih.');const st=(window.sedekahRowsData||[]).find(x=>String(x.nisn)===String(nisn));if(!st)return alert('Data siswa tidak ditemukan.');const month=document.getElementById('sedekahMonthSelect')?.value||getSedekahMonth_(),tanggal=getSedekahDateForMonth_(month);if(!confirm(`Ubah nominal Sedekah ${st.nama} bulan ${month} menjadi Rp${nominal.toLocaleString('id-ID')}?`))return;google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success')return alert(res?.message||'Koreksi belum berhasil.');document.getElementById('bsSedekahEditModal')?.remove();alert('Koreksi nominal berhasil disimpan.');fetchGuruDashboardData();}).withFailureHandler(err=>alert('Gagal menyimpan koreksi: '+(err?.message||err))).saveBatchSedekah([{nisn:st.nisn,nama:st.nama,nominal,tanggal}]);
+  const selectedMonth = document.getElementById('sedekahInputMonthSelect')?.value || getLocalYYYYMMDD(new Date()).slice(0,7);
+  const tanggal = sedekahDateForMonth(selectedMonth);
+  const b = [];
+  let invalidInput = false;
+  document.querySelectorAll('.in-sedekah').forEach(i => {
+    const raw = String(i.value == null ? '' : i.value).trim();
+    const nominal = raw === '' ? 0 : Number(raw);
+    if (!Number.isFinite(nominal) || nominal < 0) {
+      i.focus();
+      alert('Nominal sedekah harus berupa angka nol atau lebih.');
+      invalidInput = true;
+      return;
+    }
+    b.push({ nisn: i.dataset.nisn, nama: i.dataset.nama, nominal, tanggal });
+  });
+  if (invalidInput || !b.length) return;
+  if (!confirm('Simpan total Sedekah seluruh siswa untuk '+sedekahMonthLabel(selectedMonth)+'? Kolom kosong/Rp0 akan mengoreksi nominal lama menjadi Rp0. Nominal positif akan menggantikan nominal sebelumnya.')) return;
+  const btn = document.getElementById('btnSaveSedekah');
+  btn.disabled = true; btn.innerText = 'MENYIMPAN...';
+  google.script.run.withSuccessHandler(res => {
+    btn.disabled = false; btn.innerText = 'Simpan Perubahan';
+    if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Sedekah belum dapat dipastikan tersimpan.'); return; }
+    alert(res.message || 'Data sedekah berhasil disimpan.'); fetchGuruDashboardData();
+  }).withFailureHandler(err => {
+    btn.disabled = false; btn.innerText = 'Simpan Perubahan';
+    alert('Gagal menyimpan sedekah: ' + (err && err.message ? err.message : 'periksa koneksi lalu coba lagi.'));
+  }).saveBatchSedekah(b);
 }
 function submitBatchPuasa() {
   let j = document.getElementById('puasaJenis').value; let t = document.getElementById('puasaTgl').value;
@@ -5622,25 +5564,111 @@ function renderParentEngagement(data) {
   if(el('tblParentEngagement')) el('tblParentEngagement').innerHTML = rows.map(r => `<tr><td class="p-3 font-bold text-white">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-center">${r.jumlahValidasi}</td><td class="p-3">${r.terakhir || '—' } <span class="text-[9px] text-slate-500">(${escapeHtmlGuru(r.statusTerakhir || 'Belum ada validasi')})</span></td><td class="p-3 whitespace-normal min-w-[220px]">${escapeHtmlGuru(r.keteranganWali || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="p-5 text-center text-slate-500">Belum ada catatan validasi orang tua pada bulan ini.</td></tr>';
 }
 function escapeHtmlGuru(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function sedekahMonthLabel(key) {
+  const parts=String(key||'').split('-');
+  if(parts.length!==2)return key;
+  const names=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return (names[Number(parts[1])-1]||parts[1])+' '+parts[0];
+}
+function initSedekahMonthSelectors(res) {
+  const records=window.sedekahRekapData||[];
+  const keys=new Set(records.map(x=>String(x.rawMonth||'')).filter(x=>/^\d{4}-\d{2}$/.test(x)));
+  const current=String(res.currentMonthText||getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
+  if(/^\d{4}-\d{2}$/.test(current))keys.add(current);
+  const start=String(res.period?.tanggal_mulai||'').slice(0,7);
+  if(/^\d{4}-\d{2}$/.test(start)&&/^\d{4}-\d{2}$/.test(current)){
+    let cursor=new Date(start+'-01T00:00:00Z'),last=new Date(current+'-01T00:00:00Z'),guard=0;
+    while(cursor<=last&&guard++<180){keys.add(cursor.toISOString().slice(0,7));cursor.setUTCMonth(cursor.getUTCMonth()+1);}
+  }
+  const sorted=Array.from(keys).sort().reverse();
+  const options=sorted.map(k=>`<option value="${k}">${sedekahMonthLabel(k)}</option>`).join('');
+  ['sedekahMonthSelect','sedekahInputMonthSelect','sedekahExportFrom','sedekahExportTo'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const prev=el.value;el.innerHTML=options;if(sorted.includes(prev))el.value=prev;else el.value=current;});
+  const fromEl=document.getElementById('sedekahExportFrom'),toEl=document.getElementById('sedekahExportTo');
+  if(fromEl&&toEl){const chronological=sorted.slice().reverse();if(!fromEl.dataset.rangeInit){fromEl.value=chronological[0]||current;toEl.value=current;fromEl.dataset.rangeInit='1';}}
+  renderSedekahInputForMonth();
+}
+function sedekahDateForMonth(month) {
+  let date=String(month||'')+'-01';
+  const start=String(window.guruSedekahPeriod?.tanggal_mulai||'').slice(0,10);
+  const end=String(window.guruSedekahPeriod?.tanggal_selesai||'').slice(0,10);
+  if(start&&date<start)date=start;
+  if(end&&date>end)date=end;
+  return date;
+}
+function getSedekahMonthRows(month) {
+  const item=(window.sedekahRekapData||[]).find(x=>String(x.rawMonth)===String(month));
+  const map=new Map((item?.list||[]).map(r=>[String(r.nisn||''),{nama:r.nama||'',nominal:Number(r.nominal)||0}]));
+  return (window.guruSedekahStudents||[]).map(s=>{const r=map.get(String(s.nisn))||{};return {nisn:String(s.nisn||''),nama:r.nama||s.nama||'',nominal:Number(r.nominal)||0,hasRecord:map.has(String(s.nisn))};}).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+}
+function renderSedekahInputForMonth() {
+  const month=document.getElementById('sedekahInputMonthSelect')?.value;
+  if(!month)return;
+  const rows=getSedekahMonthRows(month);
+  document.querySelectorAll('.in-sedekah').forEach(input=>{const r=rows.find(x=>x.nisn===String(input.dataset.nisn));input.value=r&&r.hasRecord?String(r.nominal):'';});
+  const total=rows.reduce((a,r)=>a+r.nominal,0);
+  const count=document.getElementById('sedekahInputStudentCount');if(count)count.textContent=rows.length;
+  const sum=document.getElementById('sedekahInputTotal');if(sum)sum.textContent='Rp'+total.toLocaleString('id-ID');
+  filterSedekahInputRows();
+}
+function filterSedekahInputRows(){const q=String(document.getElementById('sedekahInputSearch')?.value||'').toLowerCase().trim();document.querySelectorAll('#tblGuruSedekah tr').forEach(tr=>{tr.classList.toggle('hidden',!!q&&!String(tr.dataset.search||'').includes(q));});}
+let sedekahEditState=null;
 function renderSedekahRecap() {
-  const container=document.getElementById('sedekah_rekap_container'),select=document.getElementById('sedekahMonthSelect');if(!container)return;
-  const month=select?.value||getSedekahMonth_(),map=sedekahMapForMonth_(month),students=window.sedekahRowsData||[];
-  const rows=students.map(s=>({nisn:String(s.nisn),nama:s.nama,nominal:Number(map[String(s.nisn)])||0})).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),'id'));
-  const total=rows.reduce((a,x)=>a+x.nominal,0),contributors=rows.filter(x=>x.nominal>0).length,zero=rows.length-contributors;
-  const set=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};set('sedekahStatStudents',rows.length);set('sedekahStatContributors',contributors);set('sedekahStatZero',zero);set('sedekahStatTotal','Rp'+total.toLocaleString('id-ID'));
-  let html=`<table class="bs-sedekah-table text-xs"><colgroup><col style="width:8%"><col style="width:48%"><col style="width:27%"><col style="width:17%"></colgroup><thead><tr><th class="text-left">No.</th><th class="text-left">Nama Siswa</th><th class="text-right">Nominal (Rp)</th><th class="text-center">Tindakan</th></tr></thead><tbody>`;
-  rows.forEach((r,i)=>{html+=`<tr class="border-t border-white/5" data-name="${escapeHtmlGuru(r.nama).toLowerCase()}"><td class="text-slate-500">${i+1}</td><td class="bs-sedekah-name font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="bs-sedekah-money font-extrabold">${r.nominal.toLocaleString('id-ID')}</td><td class="text-center"><button type="button" class="btn-modern bs-sedekah-edit px-3 py-2 text-[10px] font-bold" onclick="editSedekahNominal('${escapeHtmlGuru(r.nisn)}')">Edit</button></td></tr>`;});
-  html+='</tbody></table>';container.innerHTML=rows.length?html:'<div class="p-5 text-center text-slate-500">Belum ada siswa pada kelas ini.</div>';filterSedekahRows('rekap');
+  const container=document.getElementById('sedekah_rekap_container');
+  const month=document.getElementById('sedekahMonthSelect')?.value||'';
+  if(!container)return;
+  const rows=getSedekahMonthRows(month);
+  const q=String(document.getElementById('sedekahRecapSearch')?.value||'').toLowerCase().trim();
+  const total=rows.reduce((a,r)=>a+r.nominal,0);
+  const filled=rows.filter(r=>r.hasRecord&&r.nominal>0).length;
+  const zero=rows.length-filled;
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  set('sedekahRecapStudentCount',rows.length);set('sedekahRecapFilledCount',filled);set('sedekahRecapZeroCount',zero);set('sedekahRecapTotal','Rp'+total.toLocaleString('id-ID'));
+  let html=`<div class="glass-panel overflow-hidden"><div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-3 bg-black/30 border-b border-white/5"><b class="text-xs text-white">Rekap ${escapeHtmlGuru(sedekahMonthLabel(month))}</b><b class="text-xs text-yellow-400">Total Rp ${total.toLocaleString('id-ID')}</b></div><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[9px] text-slate-400 bg-slate-900/70"><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Tindakan</th></tr></thead><tbody>`;
+  const shown=rows.filter(r=>!q||r.nama.toLowerCase().includes(q));
+  shown.forEach((r,i)=>{const editing=sedekahEditState&&sedekahEditState.nisn===r.nisn&&sedekahEditState.month===month;html+=`<tr class="border-t border-white/5 hover:bg-white/5"><td class="p-3 text-slate-500">${i+1}</td><td class="p-3 text-white font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold text-yellow-400">${editing?`<input id="sedekahEditNominal" type="number" min="0" step="1" value="${r.nominal}" class="pill-input px-2 py-2 w-32 text-right">`:`Rp ${r.nominal.toLocaleString('id-ID')}`}</td><td class="p-3 text-center whitespace-nowrap">${editing?`<button class="rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white" onclick="saveSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${escapeHtmlGuru(r.nama)}','${month}')">Simpan</button> <button class="rounded-lg border border-white/10 px-3 py-2 text-[10px]" onclick="cancelSedekahRecapEdit()">Batal</button>`:`<button class="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[10px] font-bold text-amber-300" onclick="startSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${month}')">Edit</button>`}</td></tr>`;});
+  if(!shown.length)html+='<tr><td colspan="4" class="p-5 text-center text-slate-500">Siswa tidak ditemukan.</td></tr>';
+  html+=`</tbody></table></div><div class="p-3 text-[10px] text-slate-500 border-t border-white/5">Rekap menampilkan seluruh siswa pada kelas yang dapat diakses. Nominal Rp0 tidak menambah total sedekah.</div></div>`;
+  container.innerHTML=html;
 }
-function exportSedekahPDF() {
-  const month = document.getElementById('sedekahMonthSelect')?.value;
-  if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
-  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success') return alert(res?.message || 'PDF gagal dibuat.'); downloadBase64Guru(res.data,res.filename,'application/pdf'); }).generateSedekahRekapPDF(month);
+function startSedekahRecapEdit(nisn,month){sedekahEditState={nisn:String(nisn),month:String(month)};renderSedekahRecap();}
+function cancelSedekahRecapEdit(){sedekahEditState=null;renderSedekahRecap();}
+function saveSedekahRecapEdit(nisn,nama,month){const input=document.getElementById('sedekahEditNominal');const raw=String(input?.value??'').trim();const nominal=raw===''?0:Number(raw);if(!Number.isFinite(nominal)||nominal<0)return alert('Nominal harus berupa angka nol atau lebih.');if(!confirm(`Ganti total Sedekah ${nama} pada ${sedekahMonthLabel(month)} menjadi Rp ${nominal.toLocaleString('id-ID')}?`))return;const btn=document.querySelector('#sedekah_rekap_container button[onclick^="saveSedekahRecapEdit"]');if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success'){alert(res?.message||'Koreksi belum berhasil disimpan.');renderSedekahRecap();return;}sedekahEditState=null;alert('Koreksi nominal berhasil disimpan.');fetchGuruDashboardData();}).withFailureHandler(err=>{alert('Gagal menyimpan koreksi: '+(err?.message||'periksa koneksi.'));renderSedekahRecap();}).saveBatchSedekah([{nisn,nama,tanggal:sedekahDateForMonth(month),nominal,catatan:'Koreksi total bulanan'}]);}
+
+function getSedekahExportRange_(){
+  const from=document.getElementById('sedekahExportFrom')?.value||'';
+  const to=document.getElementById('sedekahExportTo')?.value||'';
+  if(!from||!to)return {error:'Pilih bulan awal dan bulan akhir ekspor.'};
+  if(from>to)return {error:'Bulan awal tidak boleh melewati bulan akhir.'};
+  const months=Array.from(new Set((window.sedekahRekapData||[]).map(x=>String(x.rawMonth||''))))
+    .filter(x=>/^\d{4}-\d{2}$/.test(x)&&x>=from&&x<=to).sort();
+  // Include every calendar month in the selected range, even when it has no entries.
+  const [fy,fm]=from.split('-').map(Number),[ty,tm]=to.split('-').map(Number);
+  let y=fy,m=fm,guard=0;while((y<ty||(y===ty&&m<=tm))&&guard++<180){const k=`${y}-${String(m).padStart(2,'0')}`;if(!months.includes(k))months.push(k);m++;if(m===13){m=1;y++;}}
+  months.sort();
+  return {from,to,months};
 }
-function exportSedekahExcel() {
-  const month = document.getElementById('sedekahMonthSelect')?.value;
-  if(!month) return alert('Pilih bulan rekap terlebih dahulu.');
-  google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success') return alert(res?.message || 'Excel gagal dibuat.'); if(res.data) downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); else if(res.url) window.open(res.url,'_blank'); }).generateSedekahRekapExcel(month);
+function buildSedekahExportRows_(range){
+  const students=(window.guruSedekahStudents||[]).slice().sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id'));
+  const monthMaps=new Map();
+  range.months.forEach(month=>{const item=(window.sedekahRekapData||[]).find(x=>String(x.rawMonth)===month);monthMaps.set(month,new Map((item?.list||[]).map(r=>[String(r.nisn||''),Number(r.nominal)||0])));});
+  return students.map(s=>{const row={nisn:String(s.nisn||''),nama:String(s.nama||'')};let total=0;range.months.forEach(month=>{const val=monthMaps.get(month).get(row.nisn)||0;row[month]=val;total+=val;});row.total=total;return row;});
+}
+function exportSedekahPDF(){
+  const range=getSedekahExportRange_();if(range.error)return alert(range.error);
+  const rows=buildSedekahExportRows_(range);const total=rows.reduce((a,r)=>a+r.total,0);
+  const monthHeaders=range.months.map(m=>`<th>${escapeHtmlGuru(sedekahMonthLabel(m))}</th>`).join('');
+  const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtmlGuru(r.nama)}</td>${range.months.map(m=>`<td class="num">Rp ${Number(r[m]||0).toLocaleString('id-ID')}</td>`).join('')}<td class="num total">Rp ${r.total.toLocaleString('id-ID')}</td></tr>`).join('');
+  const totals=range.months.map(m=>`<td class="num">Rp ${rows.reduce((a,r)=>a+(r[m]||0),0).toLocaleString('id-ID')}</td>`).join('');
+  const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekap Sedekah ${range.from} - ${range.to}</title><style>body{font:12px Arial,sans-serif;color:#17202a;padding:24px}h2{margin:0 0 6px}p{margin:0 0 18px;color:#475569}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #cbd5e1;padding:7px 6px}th{background:#e8f5ec;text-align:left}.num{text-align:right;white-space:nowrap}.total{font-weight:bold}tfoot{font-weight:bold;background:#f1f5f9}@media print{body{padding:0}@page{size:landscape;margin:12mm}}</style></head><body><h2>LAPORAN REKAP SEDEKAH</h2><p>Rentang: ${escapeHtmlGuru(sedekahMonthLabel(range.from))} – ${escapeHtmlGuru(sedekahMonthLabel(range.to))}</p><table><thead><tr><th>No.</th><th>Nama Siswa</th>${monthHeaders}<th>Total</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="2">TOTAL KELAS</td>${totals}<td class="num">Rp ${total.toLocaleString('id-ID')}</td></tr></tfoot></table></body></html>`;
+  const w=window.open('','_blank');if(!w)return alert('Pop-up laporan diblokir browser. Izinkan pop-up untuk mencetak PDF.');w.document.open();w.document.write(html);w.document.close();w.onload=function(){w.focus();w.print();};
+}
+function exportSedekahExcel(){
+  const range=getSedekahExportRange_();if(range.error)return alert(range.error);
+  if(typeof XLSX==='undefined')return alert('Komponen ekspor Excel belum siap. Muat ulang halaman lalu coba kembali.');
+  const rows=buildSedekahExportRows_(range);const data=rows.map((r,i)=>{const o={'No.':i+1,'Nama Siswa':r.nama};range.months.forEach(m=>o[sedekahMonthLabel(m)]=r[m]||0);o['Total']=r.total;return o;});
+  const totalRow={'No.':'','Nama Siswa':'TOTAL KELAS'};range.months.forEach(m=>totalRow[sedekahMonthLabel(m)]=rows.reduce((a,r)=>a+(r[m]||0),0));totalRow['Total']=rows.reduce((a,r)=>a+r.total,0);data.push(totalRow);
+  const ws=XLSX.utils.json_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Rekap Sedekah');
+  const filename=`Rekap-Sedekah-${range.from}-sampai-${range.to}.xlsx`;XLSX.writeFile(wb,filename);
 }
 function downloadBase64Guru(base64, filename, mime) {
   const a=document.createElement('a'); a.href=`data:${mime};base64,${base64}`; a.download=filename || 'laporan.pdf'; document.body.appendChild(a); a.click(); a.remove();
