@@ -237,7 +237,7 @@
   };
   const streakMap={};selectedStreaks.forEach(s=>{streakMap[String(s.nisn)]=s;});
   const badgeMap={};selectedBadges.forEach(b=>{const n=String(b.nisn||'');(badgeMap[n]||(badgeMap[n]=[])).push(b);});
-  const sumMap={},sedekahMonths={};selectedSedekah.forEach(r=>{const n=String(r.nisn),m=monthOf(r.tanggal);if(m===effectiveMonth)sumMap[n]=(sumMap[n]||0)+num(r.nominal);if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};const g=sedekahMonths[m];g.total+=num(r.nominal);if(!g.map[n])g.map[n]={nama:r.nama||'',nominal:0};g.map[n].nominal+=num(r.nominal);});
+  const sumMap={},sedekahMonths={};selectedSedekah.forEach(r=>{const n=String(r.nisn),m=monthOf(r.tanggal);if(m===effectiveMonth)sumMap[n]=(sumMap[n]||0)+num(r.nominal);if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};const g=sedekahMonths[m];g.total+=num(r.nominal);if(!g.map[n])g.map[n]={nisn:n,nama:r.nama||'',nominal:0};g.map[n].nominal+=num(r.nominal);});
   const sedekahBanyakBulan=Object.keys(sedekahMonths).sort().reverse().map(m=>({rawMonth:m,label:m,total:sedekahMonths[m].total,list:Object.values(sedekahMonths[m].map).sort((a,b)=>b.nominal-a.nominal)}));
   const validationMap={};selectedValidations.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};selectedPresensi.forEach(r=>{presensiMap[String(r.nisn)]=r;});
   const puasaRows=selectedPuasa.map(r=>({nisn:r.nisn,nama:r.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''}));
