@@ -6856,6 +6856,26 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
+// Diagnostik pasif BeeSmart: merekam error runtime dan perubahan riwayat untuk analisis.
+// Tidak mengubah alur navigasi; laporan dapat dibaca melalui window.beeSmartNavDiagnostics().
+(function installBeeSmartNavDiagnostics_(){
+  if(window.__BS_NAV_DIAG_INSTALLED__)return;
+  window.__BS_NAV_DIAG_INSTALLED__=true;
+  const log=[];
+  const add=(kind,detail)=>{
+    const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,state:history.state,view:['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})||'unknown'};
+    log.push(item);if(log.length>80)log.shift();
+    try{sessionStorage.setItem('bs_nav_diag_v1',JSON.stringify(log));}catch(_){}
+    console.warn('[BeeSmart NAV DIAG]',item);
+  };
+  try{const saved=JSON.parse(sessionStorage.getItem('bs_nav_diag_v1')||'[]');if(Array.isArray(saved))saved.slice(-60).forEach(x=>log.push(x));}catch(_){}
+  window.addEventListener('error',e=>add('js-error',(e.message||'Error')+' @ '+(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)));
+  window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&& (e.reason.stack||e.reason.message)||e.reason));
+  window.addEventListener('popstate',e=>add('popstate','state='+JSON.stringify(e.state)+'; hash='+location.hash));
+  window.addEventListener('pageshow',e=>add('pageshow','persisted='+e.persisted+'; navType='+(performance.getEntriesByType('navigation')[0]?.type||'unknown')));
+  window.beeSmartNavDiagnostics=()=>({entries:log.slice(),current:{url:location.href,state:history.state,hash:location.hash,navType:performance.getEntriesByType('navigation')[0]?.type||'unknown',session:localStorage.getItem('ehs_user_session')}});
+})();
+
 const S7_NAV_VERSION='v3';
 let S7_NAV_RESTORE_IN_PROGRESS=false;
 // Hanya pemuatan ulang (refresh) yang boleh memulihkan submenu tersimpan.
@@ -6864,11 +6884,16 @@ let S7_NAV_RESTORE_IN_PROGRESS=false;
 let S7_NAV_RESTORE_ON_BOOT=(()=>{
   try{
     const n=performance.getEntriesByType('navigation')[0];
-    const timingReload=!!n&&n.type==='reload';
-    // Jangan gunakan pagehide/sessionStorage sebagai sinyal refresh.
-    // pagehide juga terjadi ketika PWA ditutup atau dipindahkan ke background.
-    return timingReload;
-  }catch(_){return false;}
+    const hash=String(location.hash||'');
+    // Android/PWA kadang melaporkan refresh sebagai navigation biasa.
+    // Hash submenu menjadi petunjuk tambahan bahwa halaman dibuka ulang dari submenu.
+    const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
+    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
+    return (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu;
+  }catch(_){
+    const hash=String(location.hash||'');
+    return /^#view(Siswa|OrangTua|WaliKelas)-/.test(hash)||/^#admin-(?!class-)/.test(hash);
+  }
 })();
 let S7_NAV_FORCE_HOME_ONCE=false;
 let S7_NAV_HISTORY_REBUILT=false;
@@ -6989,21 +7014,30 @@ function navigateByRole(role) {
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
     }
-    // Rekonstruksi riwayat hanya sekali, khusus saat refresh yang memulihkan submenu.
-    // Navigasi biasa/login baru tidak boleh menghapus atau menggandakan stack browser.
+    // Bangun ulang stack setelah seluruh pemulihan DOM/submenu selesai.
+    // Menunda 500 ms memberi kesempatan switcher lama dan wrapper navigasi siap.
     if(restoreNavigation&&!S7_NAV_HISTORY_REBUILT){
-      const roleRoot=document.getElementById(target);
       const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
       const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']};
-      if(roleRoot&&roleDefs[target]&&roleDefs[target].includes(roleKey)){
-        try{
-          // Panel dapat dipulihkan melalui switcher lama sebelum wrapper submenu siap.
-          // Riwayat tetap harus dibuat agar Back pertama setelah refresh kembali ke Beranda.
-          const clean=location.pathname+location.search;
-          history.replaceState({bsRoleHome:target},'',clean);
-          history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));
-          S7_NAV_HISTORY_REBUILT=true;
-        }catch(e){console.warn('Riwayat submenu belum dapat dipulihkan:',e);}
+      const isRoleSubmenu=!!(roleDefs[target]&&roleDefs[target].includes(roleKey));
+      const isAdminSubmenu=!!(r==='admin'&&nav.viewId==='viewAdmin'&&nav.adminModuleKey);
+      if(isRoleSubmenu||isAdminSubmenu){
+        S7_NAV_HISTORY_REBUILT=true;
+        setTimeout(()=>{
+          try{
+            const clean=location.pathname+location.search;
+            const key=isAdminSubmenu?nav.adminModuleKey:roleKey;
+            const home=isAdminSubmenu?'viewAdmin':target;
+            history.replaceState({bsRoleHome:home},'',clean);
+            if(isAdminSubmenu){
+              history.pushState({beesmartAdminModule:true,key},'',clean+'#admin-'+encodeURIComponent(key));
+              S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+              S7_ADMIN_MODULE_KEY=key;
+            }else{
+              history.pushState({bsRolePage:home,key},'',clean+'#'+home+'-'+encodeURIComponent(key));
+            }
+          }catch(e){console.warn('[BeeSmart NAV DIAG] Rekonstruksi riwayat setelah refresh gagal:',e);}
+        },500);
       }
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
