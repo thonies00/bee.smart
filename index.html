@@ -4028,14 +4028,15 @@ function simpanTargetSiswa(btn) {
 </div>
 <div class="glass-panel p-5 md:p-6 space-y-5 shadow-lg" id="sedekah_input_view">
 <div class="flex flex-col gap-3 border-b border-white/10 pb-4">
-<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3"><div><h3 class="text-sm font-bold text-white">Input & Koreksi Sedekah Bulanan</h3><p class="text-[10px] text-slate-400 mt-1">Satu nominal akhir untuk setiap siswa pada bulan yang dipilih. Koreksi mengganti nominal sebelumnya.</p></div><button class="bg-amber-500 hover:bg-amber-400 transition text-slate-950 px-6 py-3 text-xs rounded-xl font-bold shadow-lg shadow-amber-500/20 w-full md:w-auto tracking-wide" id="btnSaveSedekah" onclick="submitBatchSedekah()">SIMPAN PERUBAHAN</button></div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-[10px] font-bold text-yellow-400">BULAN PENCATATAN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahInputMonthSelect" onchange="renderSedekahInputForMonth()"></select></label><label class="text-[10px] font-bold text-slate-400">CARI SISWA<input class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahInputSearch" placeholder="Ketik nama siswa..." oninput="filterSedekahInputRows()"></label></div>
+<div><h3 class="text-sm font-bold text-white">Input & Koreksi Sedekah Bulanan</h3><p class="text-[10px] text-slate-400 mt-1">Satu nominal akhir untuk setiap siswa pada bulan yang dipilih. Koreksi mengganti nominal sebelumnya.</p></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-[10px] font-bold text-emerald-600">BULAN PENCATATAN<input type="month" class="pill-input px-3 py-2.5 text-xs w-full mt-1" id="sedekahInputMonthSelect" onchange="onSedekahMonthPickerChange('input')"></label><label class="text-[10px] font-bold text-slate-500">CARI SISWA<input class="pill-input px-3 py-2.5 text-xs w-full mt-1" id="sedekahInputSearch" placeholder="Ketik nama siswa..." oninput="filterSedekahInputRows()"></label></div>
+<div class="flex justify-end"><button class="btn-modern px-4 py-2 text-[11px] font-bold w-full sm:w-auto" id="btnSaveSedekah" onclick="submitBatchSedekah()">Simpan Perubahan</button></div>
 </div>
 <div class="flex flex-wrap gap-2 text-[10px] text-slate-300"><span class="rounded-lg bg-black/20 px-3 py-2">Siswa: <b id="sedekahInputStudentCount">0</b></span><span class="rounded-lg bg-black/20 px-3 py-2">Total bulan: <b class="text-yellow-400" id="sedekahInputTotal">Rp0</b></span><span class="rounded-lg bg-black/20 px-3 py-2">Kosong/Rp0 tidak menambah total</span></div>
 <div class="overflow-x-auto max-h-[600px] pr-2"><table class="w-full text-left text-xs text-slate-300 relative"><thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm"><tr><th class="p-3">Nama Siswa</th><th class="p-3 w-48">Total Bulanan (Rp)</th></tr></thead><tbody class="divide-y divide-white/5" id="tblGuruSedekah"></tbody></table></div>
 </div>
 <div class="hidden space-y-4" id="sedekah_rekap_view">
-<div class="glass-panel p-3 space-y-3"><div class="flex flex-col sm:flex-row gap-3 sm:items-end sm:justify-between"><label class="text-[10px] font-bold text-yellow-400 flex-1">PILIH BULAN & TAHUN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahMonthSelect" onchange="renderSedekahRecap()"></select></label><label class="text-[10px] font-bold text-slate-400 flex-1">CARI SISWA<input class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahRecapSearch" placeholder="Cari nama siswa..." oninput="renderSedekahRecap()"></label><div class="flex gap-2"><button class="btn-modern px-4 py-2 text-[10px] font-bold" onclick="exportSedekahPDF()">Cetak PDF</button><button class="btn-modern px-4 py-2 text-[10px] font-bold !bg-emerald-600 !from-emerald-500 !to-emerald-700" onclick="exportSedekahExcel()">Ekspor Excel</button></div></div><div class="flex flex-col sm:flex-row gap-3 sm:items-end border-t border-white/5 pt-3"><div class="flex-1 grid grid-cols-2 gap-2"><label class="text-[10px] font-bold text-slate-400">EKSPOR DARI BULAN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahExportFrom"></select></label><label class="text-[10px] font-bold text-slate-400">SAMPAI BULAN<select class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahExportTo"></select></label></div><p class="text-[9px] text-slate-500 sm:max-w-[220px]">Rentang ini hanya mengatur laporan PDF dan Excel. Tampilan rekap di atas tetap mengikuti bulan yang dipilih.</p></div><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]"><div class="rounded-lg bg-black/20 p-3">Jumlah siswa <b class="block text-white text-sm" id="sedekahRecapStudentCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Sudah tercatat <b class="block text-white text-sm" id="sedekahRecapFilledCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Belum ada nominal <b class="block text-white text-sm" id="sedekahRecapZeroCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Total sedekah <b class="block text-yellow-400 text-sm" id="sedekahRecapTotal">Rp0</b></div></div></div>
+<div class="glass-panel p-3 space-y-3"><div class="flex flex-col sm:flex-row gap-3 sm:items-end sm:justify-between"><label class="text-[10px] font-bold text-emerald-600 flex-1">PILIH BULAN & TAHUN<input type="month" class="pill-input px-3 py-2.5 text-xs w-full mt-1" id="sedekahMonthSelect" onchange="onSedekahMonthPickerChange('recap')"></label><label class="text-[10px] font-bold text-slate-400 flex-1">CARI SISWA<input class="pill-input px-3 py-2 text-xs w-full mt-1" id="sedekahRecapSearch" placeholder="Cari nama siswa..." oninput="renderSedekahRecap()"></label><div class="flex gap-2"><button class="btn-modern px-4 py-2 text-[10px] font-bold" onclick="exportSedekahPDF()">Cetak PDF</button><button class="btn-modern px-4 py-2 text-[10px] font-bold" onclick="exportSedekahExcel()">Ekspor Excel</button></div></div><div class="flex flex-col sm:flex-row gap-3 sm:items-end border-t border-white/5 pt-3"><div class="flex-1 grid grid-cols-2 gap-2"><label class="text-[10px] font-bold text-slate-400">EKSPOR DARI BULAN<input type="month" class="pill-input px-3 py-2.5 text-xs w-full mt-1" id="sedekahExportFrom"></label><label class="text-[10px] font-bold text-slate-400">SAMPAI BULAN<input type="month" class="pill-input px-3 py-2.5 text-xs w-full mt-1" id="sedekahExportTo"></label></div><p class="text-[9px] text-slate-500 sm:max-w-[220px]">Rentang ini hanya mengatur laporan PDF dan Excel. Tampilan rekap di atas tetap mengikuti bulan yang dipilih.</p></div><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]"><div class="rounded-lg bg-black/20 p-3">Jumlah siswa <b class="block text-white text-sm" id="sedekahRecapStudentCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Sudah tercatat <b class="block text-white text-sm" id="sedekahRecapFilledCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Belum ada nominal <b class="block text-white text-sm" id="sedekahRecapZeroCount">0</b></div><div class="rounded-lg bg-black/20 p-3">Total sedekah <b class="block text-yellow-400 text-sm" id="sedekahRecapTotal">Rp0</b></div></div></div>
 <div class="max-h-[560px] overflow-y-auto pr-1" id="sedekah_rekap_container"></div>
 </div>
 </div>
@@ -5570,22 +5571,50 @@ function sedekahMonthLabel(key) {
   const names=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   return (names[Number(parts[1])-1]||parts[1])+' '+parts[0];
 }
-function initSedekahMonthSelectors(res) {
-  const records=window.sedekahRekapData||[];
-  const keys=new Set(records.map(x=>String(x.rawMonth||'')).filter(x=>/^\d{4}-\d{2}$/.test(x)));
-  const current=String(res.currentMonthText||getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
-  if(/^\d{4}-\d{2}$/.test(current))keys.add(current);
-  const start=String(res.period?.tanggal_mulai||'').slice(0,7);
-  if(/^\d{4}-\d{2}$/.test(start)&&/^\d{4}-\d{2}$/.test(current)){
-    let cursor=new Date(start+'-01T00:00:00Z'),last=new Date(current+'-01T00:00:00Z'),guard=0;
-    while(cursor<=last&&guard++<180){keys.add(cursor.toISOString().slice(0,7));cursor.setUTCMonth(cursor.getUTCMonth()+1);}
-  }
-  const sorted=Array.from(keys).sort().reverse();
-  const options=sorted.map(k=>`<option value="${k}">${sedekahMonthLabel(k)}</option>`).join('');
-  ['sedekahMonthSelect','sedekahInputMonthSelect','sedekahExportFrom','sedekahExportTo'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const prev=el.value;el.innerHTML=options;if(sorted.includes(prev))el.value=prev;else el.value=current;});
-  const fromEl=document.getElementById('sedekahExportFrom'),toEl=document.getElementById('sedekahExportTo');
-  if(fromEl&&toEl){const chronological=sorted.slice().reverse();if(!fromEl.dataset.rangeInit){fromEl.value=chronological[0]||current;toEl.value=current;fromEl.dataset.rangeInit='1';}}
+function onSedekahMonthPickerChange(source) {
+  const id = source === 'input' ? 'sedekahInputMonthSelect' : 'sedekahMonthSelect';
+  const month = String(document.getElementById(id)?.value || '').slice(0,7);
+  if (!/^\\d{4}-\\d{2}$/.test(month)) return;
+  ['sedekahInputMonthSelect','sedekahMonthSelect'].forEach(key => {
+    const el = document.getElementById(key);
+    if (el) el.value = month;
+  });
+  try { localStorage.setItem('bs_sedekah_month', month); } catch (e) {}
   renderSedekahInputForMonth();
+  renderSedekahRecap();
+}
+function initSedekahMonthSelectors(res) {
+  const records = window.sedekahRekapData || [];
+  const current = String(res.currentMonthText || getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
+  const stored = (() => { try { return localStorage.getItem('bs_sedekah_month') || ''; } catch(e) { return ''; } })();
+  const start = String(res.period?.tanggal_mulai || '').slice(0,7);
+  const end = String(res.period?.tanggal_selesai || '').slice(0,7);
+  const keys = new Set(records.map(x => String(x.rawMonth || '')).filter(x => /^\\d{4}-\\d{2}$/.test(x)));
+  if (/^\\d{4}-\\d{2}$/.test(current)) keys.add(current);
+  if (/^\\d{4}-\\d{2}$/.test(start) && /^\\d{4}-\\d{2}$/.test(current)) {
+    let cursor = new Date(start + '-01T00:00:00Z');
+    const last = new Date(current + '-01T00:00:00Z');
+    let guard = 0;
+    while (cursor <= last && guard++ < 180) {
+      keys.add(cursor.toISOString().slice(0,7));
+      cursor.setUTCMonth(cursor.getUTCMonth()+1);
+    }
+  }
+  const sorted = Array.from(keys).sort();
+  const defaultMonth = sorted.includes(stored) ? stored : (sorted.includes(current) ? current : (sorted.length ? sorted[sorted.length-1] : current));
+  ['sedekahMonthSelect','sedekahInputMonthSelect'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = defaultMonth;
+  });
+  const fromEl = document.getElementById('sedekahExportFrom');
+  const toEl = document.getElementById('sedekahExportTo');
+  if (fromEl && toEl) {
+    if (!fromEl.value) fromEl.value = sorted[0] || defaultMonth;
+    if (!toEl.value) toEl.value = defaultMonth;
+    if (fromEl.value > toEl.value) fromEl.value = toEl.value;
+  }
+  renderSedekahInputForMonth();
+  renderSedekahRecap();
 }
 function sedekahDateForMonth(month) {
   let date=String(month||'')+'-01';
@@ -5625,14 +5654,37 @@ function renderSedekahRecap() {
   set('sedekahRecapStudentCount',rows.length);set('sedekahRecapFilledCount',filled);set('sedekahRecapZeroCount',zero);set('sedekahRecapTotal','Rp'+total.toLocaleString('id-ID'));
   let html=`<div class="glass-panel overflow-hidden"><div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-3 bg-black/30 border-b border-white/5"><b class="text-xs text-white">Rekap ${escapeHtmlGuru(sedekahMonthLabel(month))}</b><b class="text-xs text-yellow-400">Total Rp ${total.toLocaleString('id-ID')}</b></div><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[9px] text-slate-400 bg-slate-900/70"><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th><th class="p-3 text-center">Tindakan</th></tr></thead><tbody>`;
   const shown=rows.filter(r=>!q||r.nama.toLowerCase().includes(q));
-  shown.forEach((r,i)=>{const editing=sedekahEditState&&sedekahEditState.nisn===r.nisn&&sedekahEditState.month===month;html+=`<tr class="border-t border-white/5 hover:bg-white/5"><td class="p-3 text-slate-500">${i+1}</td><td class="p-3 text-white font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold text-yellow-400">${editing?`<input id="sedekahEditNominal" type="number" min="0" step="1" value="${r.nominal}" class="pill-input px-2 py-2 w-32 text-right">`:`Rp ${r.nominal.toLocaleString('id-ID')}`}</td><td class="p-3 text-center whitespace-nowrap">${editing?`<button class="rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white" onclick="saveSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${escapeHtmlGuru(r.nama)}','${month}')">Simpan</button> <button class="rounded-lg border border-white/10 px-3 py-2 text-[10px]" onclick="cancelSedekahRecapEdit()">Batal</button>`:`<button class="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[10px] font-bold text-amber-300" onclick="startSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${month}')">Edit</button>`}</td></tr>`;});
+  shown.forEach((r,i)=>{const editing=sedekahEditState&&sedekahEditState.nisn===r.nisn&&sedekahEditState.month===month;html+=`<tr class="border-t border-white/5 hover:bg-white/5"><td class="p-3 text-slate-500">${i+1}</td><td class="p-3 text-white font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold text-yellow-400">${editing?`<input id="sedekahEditNominal" type="number" min="0" step="1" value="${r.nominal}" class="pill-input px-2 py-2 w-32 text-right">`:`Rp ${r.nominal.toLocaleString('id-ID')}`}</td><td class="p-3 text-center whitespace-nowrap">${editing?`<button class="btn-modern px-3 py-2 text-[10px] font-bold whitespace-nowrap" onclick="saveSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${escapeHtmlGuru(r.nama)}','${month}')">Simpan</button> <button class="rounded-lg border border-white/10 px-3 py-2 text-[10px]" onclick="cancelSedekahRecapEdit()">Batal</button>`:`<button class="btn-modern px-3 py-2 text-[10px] font-bold whitespace-nowrap" onclick="startSedekahRecapEdit('${escapeHtmlGuru(r.nisn)}','${month}')">Edit</button>`}</td></tr>`;});
   if(!shown.length)html+='<tr><td colspan="4" class="p-5 text-center text-slate-500">Siswa tidak ditemukan.</td></tr>';
   html+=`</tbody></table></div><div class="p-3 text-[10px] text-slate-500 border-t border-white/5">Rekap menampilkan seluruh siswa pada kelas yang dapat diakses. Nominal Rp0 tidak menambah total sedekah.</div></div>`;
   container.innerHTML=html;
 }
 function startSedekahRecapEdit(nisn,month){sedekahEditState={nisn:String(nisn),month:String(month)};renderSedekahRecap();}
 function cancelSedekahRecapEdit(){sedekahEditState=null;renderSedekahRecap();}
-function saveSedekahRecapEdit(nisn,nama,month){const input=document.getElementById('sedekahEditNominal');const raw=String(input?.value??'').trim();const nominal=raw===''?0:Number(raw);if(!Number.isFinite(nominal)||nominal<0)return alert('Nominal harus berupa angka nol atau lebih.');if(!confirm(`Ganti total Sedekah ${nama} pada ${sedekahMonthLabel(month)} menjadi Rp ${nominal.toLocaleString('id-ID')}?`))return;const btn=document.querySelector('#sedekah_rekap_container button[onclick^="saveSedekahRecapEdit"]');if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}google.script.run.withSuccessHandler(res=>{if(!res||res.status!=='success'){alert(res?.message||'Koreksi belum berhasil disimpan.');renderSedekahRecap();return;}sedekahEditState=null;alert('Koreksi nominal berhasil disimpan.');fetchGuruDashboardData();}).withFailureHandler(err=>{alert('Gagal menyimpan koreksi: '+(err?.message||'periksa koneksi.'));renderSedekahRecap();}).saveBatchSedekah([{nisn,nama,tanggal:sedekahDateForMonth(month),nominal,catatan:'Koreksi total bulanan'}]);}
+function saveSedekahRecapEdit(nisn,nama,month){
+  const input=document.getElementById('sedekahEditNominal');
+  const raw=String(input?.value??'').trim();
+  const nominal=raw===''?0:Number(raw);
+  if(!Number.isFinite(nominal)||nominal<0)return alert('Nominal harus berupa angka nol atau lebih.');
+  if(!confirm(`Ganti total Sedekah ${nama} pada ${sedekahMonthLabel(month)} menjadi Rp ${nominal.toLocaleString('id-ID')}?`))return;
+  const btn=document.querySelector('#sedekah_rekap_container button[onclick^="saveSedekahRecapEdit"]');
+  if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}
+  google.script.run.withSuccessHandler(res=>{
+    if(!res||res.status!=='success'){
+      if(btn){btn.disabled=false;btn.textContent='Simpan';}
+      alert(res?.message||'Koreksi belum berhasil disimpan.');
+      renderSedekahRecap();
+      return;
+    }
+    sedekahEditState=null;
+    alert(res.message||'Koreksi nominal berhasil disimpan.');
+    fetchGuruDashboardData();
+  }).withFailureHandler(err=>{
+    if(btn){btn.disabled=false;btn.textContent='Simpan';}
+    alert('Gagal menyimpan koreksi: '+(err?.message||'periksa koneksi.'));
+    renderSedekahRecap();
+  }).saveBatchSedekah([{nisn,nama,tanggal:sedekahDateForMonth(month),nominal,catatan:'Koreksi total bulanan'}]);
+}
 
 function getSedekahExportRange_(){
   const from=document.getElementById('sedekahExportFrom')?.value||'';
