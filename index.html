@@ -6970,21 +6970,23 @@ function navigateByRole(role) {
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
     }
-    // Rekonstruksi riwayat hanya sekali, khusus saat refresh yang memulihkan submenu.
-    // Navigasi biasa/login baru tidak boleh menghapus atau menggandakan stack browser.
+    // Bangun ulang riwayat setelah seluruh pemulihan tampilan selesai.
+    // Android/PWA dapat mengirim Back segera setelah refresh; jadwalkan satu kali
+    // setelah DOM/workspace submenu stabil, bukan di tengah proses switcher.
     if(restoreNavigation&&!S7_NAV_HISTORY_REBUILT){
-      const roleRoot=document.getElementById(target);
       const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
       const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']};
-      if(roleRoot&&roleDefs[target]&&roleDefs[target].includes(roleKey)){
-        try{
-          // Panel dapat dipulihkan melalui switcher lama sebelum wrapper submenu siap.
-          // Riwayat tetap harus dibuat agar Back pertama setelah refresh kembali ke Beranda.
-          const clean=location.pathname+location.search;
-          history.replaceState({bsRoleHome:target},'',clean);
-          history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));
-          S7_NAV_HISTORY_REBUILT=true;
-        }catch(e){console.warn('Riwayat submenu belum dapat dipulihkan:',e);}
+      if(roleDefs[target]&&roleDefs[target].includes(roleKey)){
+        S7_NAV_HISTORY_REBUILT=true;
+        setTimeout(()=>{
+          const roleRoot=document.getElementById(target);
+          if(!roleRoot||S7_ACTIVE_MAIN_VIEW!==target)return;
+          try{
+            const clean=location.pathname+location.search;
+            history.replaceState({bsRoleHome:target},'',clean);
+            history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));
+          }catch(e){console.warn('Riwayat submenu setelah refresh belum dapat dibuat:',e);}
+        },350);
       }
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
