@@ -3933,6 +3933,29 @@ function simpanTargetSiswa(btn) {
 </table>
 </div>
 </div>
+
+<div class="hidden space-y-5 animate-fade-in" id="panel_guru_data_siswa">
+  <section class="glass-panel p-5 md:p-6 space-y-4 shadow-lg">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-emerald-100 pb-4">
+      <div><h3 class="text-base font-black text-emerald-800">Data Profil Siswa</h3><p class="mt-1 text-xs text-slate-600">Daftar ini hanya memuat siswa aktif dari kelas yang ditugaskan kepada akun Wali Kelas Anda.</p></div>
+      <button type="button" id="btnReloadWaliStudentProfiles" onclick="loadWaliStudentProfiles()" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-800">Muat Ulang</button>
+    </div>
+    <p id="waliStudentProfilesState" class="text-xs text-slate-600" aria-live="polite">Daftar profil akan dimuat saat menu dibuka.</p>
+    <div id="waliStudentProfilesList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+  </section>
+  <div id="waliStudentEditModal" class="hidden fixed inset-0 z-[10050] items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="waliStudentEditTitle">
+    <form id="waliStudentEditForm" onsubmit="saveWaliStudentProfile(event)" class="w-full max-w-lg rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3"><div><h3 id="waliStudentEditTitle" class="text-base font-black text-emerald-900">Ubah Profil Siswa</h3><p id="waliStudentEditIdentity" class="mt-1 text-xs text-slate-600"></p></div><button type="button" onclick="closeWaliStudentEditor()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600">Tutup</button></div>
+      <input type="hidden" id="waliStudentEditProfileId">
+      <label class="block text-xs font-bold text-slate-700">Nama lengkap<input id="waliStudentEditName" required maxlength="160" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800"></label>
+      <label class="block text-xs font-bold text-slate-700">Angkatan<input id="waliStudentEditAngkatan" maxlength="40" placeholder="Contoh: 2026" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800"></label>
+      <label class="block text-xs font-bold text-slate-700">Jenis kelamin<select id="waliStudentEditGender" class="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800"><option value="">Belum diatur</option><option value="PUTRA">Putra</option><option value="PUTRI">Putri</option></select></label>
+      <p id="waliStudentEditState" class="text-xs text-slate-600" aria-live="polite">Hanya nama, angkatan, dan jenis kelamin yang dapat diubah.</p>
+      <div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="closeWaliStudentEditor()" class="rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-slate-600">Batal</button><button type="submit" id="btnSaveWaliStudentProfile" class="rounded-xl bg-emerald-700 px-5 py-3 text-xs font-black text-white">Simpan Perubahan</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="hidden space-y-6 animate-fade-in" id="panel_guru_analitik">
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 <div class="glass-panel p-5 md:p-6 shadow-lg">
@@ -4199,6 +4222,7 @@ function simpanTargetSiswa(btn) {
 <script onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);})()" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 let globalGuruSiswaData = [], globalGuruTables = null, guruTfOverall = 'HARIAN', guruTfSpecific = 'HARIAN';
+let S7_WALI_STUDENT_PROFILES = []; let S7_WALI_STUDENT_EDIT_BUSY = false;
 function getLocalYYYYMMDD(date) {
   let y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   return y + '-' + (m<10?'0'+m:m) + '-' + (d<10?'0'+d:d);
@@ -4988,7 +5012,7 @@ function returnAdminToClassPicker(fromPopState=false) {
 }
 
 function loadWaliKelasView() {
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const isAdmin=role.replace(/[\s_-]+/g,'').includes('admin'); const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.add('hidden'); const theme=document.getElementById('tab_btn_tema'); if(theme) theme.classList.add('hidden'); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const roleKey=role.replace(/[\s_-]+/g,''); const isAdmin=roleKey.includes('admin'); const isWali=roleKey.includes('wali')&&!isAdmin; const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.add('hidden'); const theme=document.getElementById('tab_btn_tema'); if(theme) theme.classList.add('hidden'); document.querySelectorAll('#viewWaliKelas [data-role-only="wali"]').forEach(el=>el.classList.toggle('hidden',!isWali)); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
   const dateInput = document.getElementById('guruFilterDate');
   const dStr = getLocalYYYYMMDD(new Date());
   if (!dateInput.value) dateInput.value = dStr;
@@ -5001,9 +5025,95 @@ function loadWaliKelasView() {
     document.getElementById('settingColorHex').addEventListener('input', function(e) { document.getElementById('settingColorPicker').value = e.target.value; });
   }
 }
+
+async function loadWaliStudentProfiles() {
+  const host=document.getElementById('waliStudentProfilesList'), state=document.getElementById('waliStudentProfilesState'), button=document.getElementById('btnReloadWaliStudentProfiles');
+  if(!host||!state)return;
+  host.innerHTML='<div class="rounded-xl border border-emerald-100 bg-white p-4 text-xs text-slate-600">Memuat daftar siswa…</div>';
+  state.textContent='Memeriksa penugasan kelas…';
+  if(button){button.disabled=true;button.textContent='Memuat…';}
+  try{
+    const auth=await window.BeeSmartDB.getCurrentSession();
+    const role=String(auth&&auth.profile&&auth.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    if(!role.includes('wali')||role.includes('admin'))throw new Error('Menu ini hanya tersedia untuk akun Wali Kelas.');
+    const client=window.BeeSmartDB.getClient();
+    const directory=await client.schema('public').rpc('beesmart_teacher_student_directory');
+    if(directory.error)throw directory.error;
+    let rows=directory.data;
+    if(typeof rows==='string'){try{rows=JSON.parse(rows);}catch(_){rows=[];}}
+    if(!Array.isArray(rows))rows=rows&&(rows.rows||rows.students||rows.data)||[];
+    const nisns=[...new Set(rows.map(row=>String(row&&row.nisn||'').trim()).filter(Boolean))];
+    if(!nisns.length){
+      S7_WALI_STUDENT_PROFILES=[];
+      host.innerHTML='<div class="rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600 sm:col-span-2 xl:col-span-3">Belum ada siswa dalam kelas yang ditugaskan kepada Anda.</div>';
+      state.textContent='Tidak ada siswa yang dapat ditampilkan.';return;
+    }
+    // NISN bersumber dari RPC direktori kelas; pembacaan profil tetap tunduk pada RLS.
+    const result=await client.from('profiles').select('id,nisn,nama,angkatan,gender,status_siswa,role').in('nisn',nisns).ilike('role','%siswa%').order('nama',{ascending:true});
+    if(result.error)throw result.error;
+    S7_WALI_STUDENT_PROFILES=(result.data||[]).filter(row=>['aktif','active'].includes(String(row.status_siswa||'').trim().toLowerCase()));
+    renderWaliStudentProfiles();
+    state.textContent='Menampilkan '+S7_WALI_STUDENT_PROFILES.length+' profil siswa aktif sesuai penugasan kelas Anda.';
+  }catch(error){
+    S7_WALI_STUDENT_PROFILES=[];
+    host.innerHTML='<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 sm:col-span-2 xl:col-span-3">'+escapeHtmlGuru(error&&error.message||error)+'</div>';
+    state.textContent='Daftar profil gagal dimuat.';
+  }finally{if(button){button.disabled=false;button.textContent='Muat Ulang';}}
+}
+function renderWaliStudentProfiles(){
+  const host=document.getElementById('waliStudentProfilesList');if(!host)return;
+  if(!S7_WALI_STUDENT_PROFILES.length){host.innerHTML='<div class="rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600 sm:col-span-2 xl:col-span-3">Tidak ada profil siswa aktif yang dapat ditampilkan.</div>';return;}
+  host.innerHTML=S7_WALI_STUDENT_PROFILES.map(student=>{
+    const gender=String(student.gender||'').toUpperCase(),genderLabel=gender==='PUTRA'?'Putra':gender==='PUTRI'?'Putri':'Belum diatur';
+    return `<article class="rounded-xl border border-emerald-100 bg-white p-4 shadow-sm"><div class="font-bold text-emerald-900">${escapeHtmlGuru(student.nama||'Tanpa nama')}</div><div class="mt-1 text-[11px] text-slate-600">NISN: ${escapeHtmlGuru(student.nisn||'—')}</div><div class="mt-3 grid grid-cols-2 gap-2 text-[11px]"><div><span class="text-slate-500">Angkatan</span><div class="mt-0.5 font-semibold text-slate-800">${escapeHtmlGuru(student.angkatan||'—')}</div></div><div><span class="text-slate-500">Jenis kelamin</span><div class="mt-0.5 font-semibold text-slate-800">${genderLabel}</div></div></div><button type="button" data-wali-edit-profile="${escapeHtmlGuru(student.id)}" class="mt-4 w-full rounded-lg bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-800">Ubah Profil</button></article>`;
+  }).join('');
+  host.querySelectorAll('[data-wali-edit-profile]').forEach(button=>button.addEventListener('click',()=>openWaliStudentEditor(button.getAttribute('data-wali-edit-profile'))));
+}
+function openWaliStudentEditor(profileId){
+  const student=S7_WALI_STUDENT_PROFILES.find(item=>String(item.id)===String(profileId));
+  if(!student){alert('Profil siswa tidak ditemukan dalam daftar kelas Anda. Muat ulang daftar siswa.');return;}
+  document.getElementById('waliStudentEditProfileId').value=student.id;
+  document.getElementById('waliStudentEditName').value=student.nama||'';
+  document.getElementById('waliStudentEditAngkatan').value=student.angkatan||'';
+  document.getElementById('waliStudentEditGender').value=String(student.gender||'').toUpperCase();
+  document.getElementById('waliStudentEditIdentity').textContent=(student.nama||'Siswa')+' · NISN '+(student.nisn||'—');
+  document.getElementById('waliStudentEditState').textContent='Hanya nama, angkatan, dan jenis kelamin yang dapat diubah.';
+  const modal=document.getElementById('waliStudentEditModal');modal.classList.remove('hidden');modal.classList.add('flex');
+}
+function closeWaliStudentEditor(){
+  const modal=document.getElementById('waliStudentEditModal');if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}
+  const form=document.getElementById('waliStudentEditForm');if(form)form.reset();
+}
+async function saveWaliStudentProfile(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  if(S7_WALI_STUDENT_EDIT_BUSY)return;
+  const profileId=String(document.getElementById('waliStudentEditProfileId').value||'');
+  const student=S7_WALI_STUDENT_PROFILES.find(item=>String(item.id)===profileId);
+  const name=String(document.getElementById('waliStudentEditName').value||'').trim();
+  const angkatan=String(document.getElementById('waliStudentEditAngkatan').value||'').trim();
+  const gender=String(document.getElementById('waliStudentEditGender').value||'').trim().toUpperCase();
+  const state=document.getElementById('waliStudentEditState'),button=document.getElementById('btnSaveWaliStudentProfile');
+  if(!student){state.textContent='Profil tidak lagi tersedia dalam cakupan kelas Anda. Muat ulang daftar siswa.';return;}
+  if(!name){state.textContent='Nama siswa wajib diisi.';return;}
+  if(gender&&!['PUTRA','PUTRI'].includes(gender)){state.textContent='Jenis kelamin tidak valid.';return;}
+  S7_WALI_STUDENT_EDIT_BUSY=true;if(button){button.disabled=true;button.textContent='Menyimpan…';}
+  state.textContent='Memeriksa kewenangan dan menyimpan perubahan…';
+  try{
+    const auth=await window.BeeSmartDB.getCurrentSession();
+    const role=String(auth&&auth.profile&&auth.profile.role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    if(!role.includes('wali')||role.includes('admin'))throw new Error('Akses ditolak. Fungsi ini hanya untuk Wali Kelas.');
+    const client=window.BeeSmartDB.getClient();
+    const result=await client.schema('public').rpc('wali_edit_siswa_profile',{p_profile_id:profileId,p_nama:name,p_angkatan:angkatan||null,p_gender:gender||null});
+    if(result.error)throw result.error;
+    if(typeof showToastS7_==='function')showToastS7_('Profil siswa berhasil diperbarui.','success');else alert('Profil siswa berhasil diperbarui.');
+    closeWaliStudentEditor();await loadWaliStudentProfiles();fetchGuruDashboardData();
+  }catch(error){state.textContent='Gagal menyimpan: '+(error&&error.message||error);}
+  finally{S7_WALI_STUDENT_EDIT_BUSY=false;if(button){button.disabled=false;button.textContent='Simpan Perubahan';}}
+}
+
 function switchGuruTab(tabId) {
   if (tabId !== 'presensi') flushPresensiAutoSave();
-  const panels = ['rekap','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
+  const panels = ['rekap','data_siswa','grafik','rata','rincian','presensi','sedekah','puasa','interaksi','tema','orangtua','cetak','periode'];
   panels.forEach(t => {
     const panel=document.getElementById('panel_guru_' + t);
     if(panel)panel.classList.toggle('hidden',t!==tabId);
@@ -5031,6 +5141,7 @@ function switchGuruTab(tabId) {
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(paintCharts,180)));
   }
   if(tabId === 'periode') bsLoadPeriods();
+  if(tabId === 'data_siswa') loadWaliStudentProfiles();
 }
 function toggleSedekahMode(mode) {
   if(mode === 'input') {
@@ -9075,10 +9186,10 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   ],panels:{validasi:'panelOrtu_validasi',jurnal:'panelOrtu_jurnal',grafik:'panelOrtu_grafik',rekap:'panelOrtu_rekap'},buttons:{validasi:'btnOrtuTab_validasi',jurnal:'btnOrtuTab_jurnal',grafik:'btnOrtuTab_grafik',rekap:'btnOrtuTab_rekap'},switcher:'switchOrtuTab'},
   viewWaliKelas:{title:'Ruang Wali Kelas',groups:[
    {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Status Pengisian','Pantau kelengkapan habit dan kondisi pengisian setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Capaian per Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
-   {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
+   {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['data_siswa','👥','Data Siswa','Lihat dan ubah profil siswa pada kelas yang ditugaskan.'],['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
    {n:'04',k:'FAMILY COMMUNICATION',title:'Komunikasi & Pendampingan',desc:'Tindak lanjuti jurnal dan keterlibatan keluarga.',items:[['interaksi','💌','Jurnal & Validasi','Tinjau jurnal dan validasi orang tua.'],['orangtua','👨‍👩‍👧','Aktivitas Orang Tua','Pantau aktivitas pendampingan keluarga.']]},
    {n:'05',k:'CLASS REPORTING',title:'Pelaporan',desc:'Siapkan laporan perkembangan kelas.',items:[['cetak','🖨️','Cetak Laporan','Cetak rapor dan unduh rekap kelas.']]}
-  ],panels:{rekap:'panel_guru_rekap',grafik:'panel_guru_grafik',rata:'panel_guru_rata',rincian:'panel_guru_rincian',presensi:'panel_guru_presensi',sedekah:'panel_guru_sedekah',puasa:'panel_guru_puasa',interaksi:'panel_guru_interaksi',orangtua:'panel_guru_orangtua',cetak:'panel_guru_cetak'},buttons:{rekap:'tab_btn_rekap',grafik:'tab_btn_analitik',rata:'tab_btn_analitik',rincian:'tab_btn_analitik',presensi:'tab_btn_presensi',sedekah:'tab_btn_sedekah',puasa:'tab_btn_puasa',interaksi:'tab_btn_interaksi',orangtua:'tab_btn_orangtua',cetak:'tab_btn_cetak'},switcher:'switchGuruTab'}
+  ],panels:{rekap:'panel_guru_rekap',data_siswa:'panel_guru_data_siswa',grafik:'panel_guru_grafik',rata:'panel_guru_rata',rincian:'panel_guru_rincian',presensi:'panel_guru_presensi',sedekah:'panel_guru_sedekah',puasa:'panel_guru_puasa',interaksi:'panel_guru_interaksi',orangtua:'panel_guru_orangtua',cetak:'panel_guru_cetak'},buttons:{rekap:'tab_btn_rekap',grafik:'tab_btn_analitik',rata:'tab_btn_analitik',rincian:'tab_btn_analitik',presensi:'tab_btn_presensi',sedekah:'tab_btn_sedekah',puasa:'tab_btn_puasa',interaksi:'tab_btn_interaksi',orangtua:'tab_btn_orangtua',cetak:'tab_btn_cetak'},switcher:'switchGuruTab'}
  };
  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
  function init(id,def){
@@ -9120,7 +9231,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    const section=make('section','role-menu-section');
    const heading=make('div','admin-section-head');const copy=make('div');copy.append(make('div','admin-section-kicker',g.n+' / '+g.k),make('h2','',g.title),make('p','',g.desc));heading.append(copy,make('span','admin-section-index',g.n));section.append(heading);
    const grid=make('div','admin-management-grid role-menu-cards');
-   g.items.forEach(([key,icon,label,desc])=>{const b=make('button','admin-module-card role-menu-card');b.type='button';b.append(make('span','admin-module-icon',icon),make('h3','',label),make('p','',desc),make('span','admin-module-state','BUKA MODUL  →'));b.addEventListener('click',()=>open(id,def,key));grid.append(b);});
+   g.items.forEach(([key,icon,label,desc])=>{const b=make('button','admin-module-card role-menu-card');b.type='button';if(key==='data_siswa')b.dataset.roleOnly='wali';b.append(make('span','admin-module-icon',icon),make('h3','',label),make('p','',desc),make('span','admin-module-state','BUKA MODUL  →'));b.addEventListener('click',()=>open(id,def,key));grid.append(b);});
    section.append(grid);home.append(section);
   });
   stats.insertAdjacentElement('afterend',home);
