@@ -6865,11 +6865,9 @@ let S7_NAV_RESTORE_ON_BOOT=(()=>{
   try{
     const n=performance.getEntriesByType('navigation')[0];
     const timingReload=!!n&&n.type==='reload';
-    const markerKey='beesmart_refresh_navigation_marker_v1';
-    const marker=Number(sessionStorage.getItem(markerKey)||0);
-    const recentPageHide=marker>0&&(Date.now()-marker)>=0&&(Date.now()-marker)<12000;
-    sessionStorage.removeItem(markerKey);
-    return timingReload||recentPageHide;
+    // Jangan gunakan pagehide/sessionStorage sebagai sinyal refresh.
+    // pagehide juga terjadi ketika PWA ditutup atau dipindahkan ke background.
+    return timingReload;
   }catch(_){return false;}
 })();
 let S7_NAV_FORCE_HOME_ONCE=false;
@@ -7018,8 +7016,8 @@ window.addEventListener('pagehide',function(){
   try{
     const view=['viewAdmin','viewSiswa','viewWaliKelas','viewOrangTua','viewPublic'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});
     if(view)s7SaveNavigation_({viewId:view});
-    // Dipakai hanya untuk membedakan refresh PWA dari pembukaan aplikasi baru.
-    if(localStorage.getItem('ehs_user_session'))sessionStorage.setItem('beesmart_refresh_navigation_marker_v1',String(Date.now()));
+    // pagehide hanya menyimpan snapshot; bukan penanda refresh.
+    // Penentuan refresh dilakukan dari Navigation Timing saat boot.
   }catch(e){}
 });
 
