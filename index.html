@@ -6956,6 +6956,14 @@ function navigateByRole(role) {
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
     }
+    // Setelah refresh pada submenu, pulihkan riwayat internal agar tombol Back
+    // kembali ke Beranda/submenu sebelumnya, bukan menutup aplikasi.
+    const roleRoot=document.getElementById(target);
+    const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
+    const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak']};
+    if(roleRoot&&roleDefs[target]&&roleDefs[target].includes(roleKey)&&roleRoot.classList.contains('role-module-open')){
+      try{const clean=location.pathname+location.search;history.replaceState({bsRoleHome:target},'',clean);history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));}catch(e){console.warn('Riwayat submenu belum dapat dipulihkan:',e);}
+    }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
 }
 
@@ -7099,6 +7107,8 @@ async function prosesLogin() {
   btn.innerText = 'MEMVERIFIKASI...'; btn.disabled = true;
   try {
     const res = await BeeSmartAuth.login(u, p);
+    // Login baru selalu dimulai dari Beranda; navigasi lama hanya dipakai saat refresh sesi aktif.
+    try{const key=typeof s7NavigationKey_==='function'?s7NavigationKey_():'';if(key)localStorage.removeItem(key);const x=typeof s7NavigationIdentity_==='function'?s7NavigationIdentity_():{};if(x.auth)localStorage.removeItem('beesmart_navigation_v2_'+String(x.auth).replace(/[^a-zA-Z0-9_-]/g,'_'));}catch(_){}
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
     checkSession();
