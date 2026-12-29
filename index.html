@@ -6860,7 +6860,17 @@ const S7_NAV_VERSION='v3';
 let S7_NAV_RESTORE_IN_PROGRESS=false;
 // Hanya pemuatan ulang (refresh) yang boleh memulihkan submenu tersimpan.
 // Pembukaan aplikasi baru dan login baru selalu dimulai dari Beranda.
-let S7_NAV_RESTORE_ON_BOOT=(()=>{try{const n=performance.getEntriesByType('navigation')[0];return !!n&&n.type==='reload';}catch(_){return false;}})();
+let S7_NAV_RESTORE_ON_BOOT=(()=>{
+  try{
+    const n=performance.getEntriesByType('navigation')[0];
+    // Android/PWA tidak selalu melaporkan refresh sebagai type='reload'.
+    // Hash submenu yang masih melekat setelah refresh menjadi indikator tambahan.
+    const hash=String(location.hash||'');
+    const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
+    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
+    return (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu;
+  }catch(_){return /^#view(Siswa|OrangTua|WaliKelas)-/.test(String(location.hash||''))||/^#admin-(?!class-)/.test(String(location.hash||''));}
+})();
 let S7_NAV_FORCE_HOME_ONCE=false;
 let S7_NAV_HISTORY_REBUILT=false;
 function s7NavigationIdentity_(){
@@ -6970,23 +6980,31 @@ function navigateByRole(role) {
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
     }
-    // Bangun ulang riwayat setelah seluruh pemulihan tampilan selesai.
-    // Android/PWA dapat mengirim Back segera setelah refresh; jadwalkan satu kali
-    // setelah DOM/workspace submenu stabil, bukan di tengah proses switcher.
+    // Setelah refresh Android/PWA, buat riwayat Beranda -> submenu setelah
+    // pemulihan DOM selesai. Jangan bergantung pada class wrapper yang bisa
+    // belum terpasang ketika switcher legacy memulihkan panel.
     if(restoreNavigation&&!S7_NAV_HISTORY_REBUILT){
       const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
       const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']};
-      if(roleDefs[target]&&roleDefs[target].includes(roleKey)){
+      const isRoleSubmenu=!!(roleDefs[target]&&roleDefs[target].includes(roleKey));
+      const isAdminSubmenu=!!(r==='admin'&&nav.viewId==='viewAdmin'&&nav.adminModuleKey);
+      if(isRoleSubmenu||isAdminSubmenu){
         S7_NAV_HISTORY_REBUILT=true;
         setTimeout(()=>{
-          const roleRoot=document.getElementById(target);
-          if(!roleRoot||S7_ACTIVE_MAIN_VIEW!==target)return;
           try{
             const clean=location.pathname+location.search;
-            history.replaceState({bsRoleHome:target},'',clean);
-            history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));
-          }catch(e){console.warn('Riwayat submenu setelah refresh belum dapat dibuat:',e);}
-        },350);
+            const key=isAdminSubmenu?nav.adminModuleKey:roleKey;
+            const home=isAdminSubmenu?'viewAdmin':target;
+            // Replace current refreshed entry, then add the restored submenu above it.
+            history.replaceState({bsRoleHome:home},'',clean);
+            if(isAdminSubmenu){
+              history.pushState({beesmartAdminModule:true,key},'',clean+'#admin-'+encodeURIComponent(key));
+              S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+            }else{
+              history.pushState({bsRolePage:home,key},'',clean+'#'+home+'-'+encodeURIComponent(key));
+            }
+          }catch(e){console.warn('Riwayat internal setelah refresh gagal dibangun:',e);}
+        },500);
       }
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
