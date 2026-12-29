@@ -6976,8 +6976,15 @@ function navigateByRole(role) {
       const roleRoot=document.getElementById(target);
       const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
       const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']};
-      if(roleRoot&&roleDefs[target]&&roleDefs[target].includes(roleKey)&&roleRoot.classList.contains('role-module-open')){
-        try{const clean=location.pathname+location.search;history.replaceState({bsRoleHome:target},'',clean);history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));S7_NAV_HISTORY_REBUILT=true;}catch(e){console.warn('Riwayat submenu belum dapat dipulihkan:',e);}
+      if(roleRoot&&roleDefs[target]&&roleDefs[target].includes(roleKey)){
+        try{
+          // Panel dapat dipulihkan melalui switcher lama sebelum wrapper submenu siap.
+          // Riwayat tetap harus dibuat agar Back pertama setelah refresh kembali ke Beranda.
+          const clean=location.pathname+location.search;
+          history.replaceState({bsRoleHome:target},'',clean);
+          history.pushState({bsRolePage:target,key:roleKey},'',clean+'#'+target+'-'+encodeURIComponent(roleKey));
+          S7_NAV_HISTORY_REBUILT=true;
+        }catch(e){console.warn('Riwayat submenu belum dapat dipulihkan:',e);}
       }
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
@@ -9719,7 +9726,16 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   finally{if(resolveRoleNavReady){resolveRoleNavReady(true);resolveRoleNavReady=null;}}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.addEventListener('popstate',e=>{const st=e.state;if(st&&st.bsRolePage&&defs[st.bsRolePage]){open(st.bsRolePage,defs[st.bsRolePage],st.key,true);return;}Object.entries(defs).forEach(([id,d])=>{const r=document.getElementById(id);if(r&&r.classList.contains('role-module-open'))close(id,d,true);});});
+ window.addEventListener('popstate',e=>{
+   const st=e.state;
+   if(st&&st.bsRolePage&&defs[st.bsRolePage]){open(st.bsRolePage,defs[st.bsRolePage],st.key,true);return;}
+   Object.entries(defs).forEach(([id,d])=>{
+    const r=document.getElementById(id);
+    // Back ke entri Beranda hasil rekonstruksi refresh harus menutup workspace,
+    // termasuk ketika panel dipulihkan oleh switcher lama tanpa class role-module-open.
+    if(r&&(r.classList.contains('role-module-open')||(st&&st.bsRoleHome===id)))close(id,d,true);
+   });
+  });
 })();
 </script>
 
