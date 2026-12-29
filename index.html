@@ -9274,14 +9274,14 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   if(id==='viewWaliKelas'){
    const filter=root.querySelector('.bs-wali-overview-filters');
    if(filter){
-    // Lepaskan panel kaca lama secara nyata, bukan hanya menimpanya dengan CSS.
-    filter.classList.remove('glass-panel');
-    filter.classList.add('bs-wali-overview-filter-home');
+    // Pertahankan kembali gaya kartu dua lapis yang sebelumnya disukai,
+    // tetapi kurangi tinggi melalui padding dan tinggi dropdown yang lebih ringkas.
+    filter.classList.add('glass-panel','bs-wali-overview-filter-home');
     filter.removeAttribute('style');
-    filter.style.cssText='display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0 0 16px!important;padding:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;';
+    filter.style.cssText='display:block!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0 0 16px!important;padding:10px!important;background:linear-gradient(145deg,#f5fcf7 0%,#eaf7ef 100%)!important;border:1px solid #d5eadc!important;border-radius:20px!important;box-shadow:0 5px 16px rgba(18,75,47,.045)!important;color:#173d2c!important;';
     const nameSelect=filter.querySelector('#guruSelectSiswa');
     if(nameSelect){
-      nameSelect.style.cssText='display:block!important;width:100%!important;max-width:none!important;min-width:0!important;height:42px!important;min-height:42px!important;box-sizing:border-box!important;margin:0!important;padding:7px 34px 7px 12px!important;border:1px solid #cfe4d7!important;border-radius:12px!important;background:#f7fcf8!important;color:#214b37!important;font-family:inherit!important;font-size:12px!important;font-weight:750!important;line-height:1.25!important;text-align:center!important;text-align-last:center!important;box-shadow:0 2px 7px rgba(20,75,48,.045)!important;';
+      nameSelect.style.cssText='display:block!important;width:100%!important;max-width:none!important;min-width:0!important;height:38px!important;min-height:38px!important;box-sizing:border-box!important;margin:0!important;padding:5px 30px 5px 10px!important;border:1px solid #cfe4d7!important;border-radius:12px!important;background:#ffffff!important;color:#214b37!important;font-family:inherit!important;font-size:12px!important;font-weight:750!important;line-height:1.2!important;text-align:center!important;text-align-last:center!important;box-shadow:0 2px 6px rgba(20,75,48,.035)!important;';
     }
     stats.insertAdjacentElement('beforebegin',filter);
    }
@@ -9737,6 +9737,36 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 #viewWaliKelas .bs-wali-overview-filter-home select#guruSelectSiswa{height:40px!important;min-height:40px!important}
 }
 </style>
+
+<style id="beesmart-wali-filter-card-compact-v13">
+#viewWaliKelas .bs-wali-overview-filter-home{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  margin:0 0 16px!important;
+  padding:10px!important;
+  background:linear-gradient(145deg,#f5fcf7 0%,#eaf7ef 100%)!important;
+  border:1px solid #d5eadc!important;
+  border-radius:20px!important;
+  box-shadow:0 5px 16px rgba(18,75,47,.045)!important;
+}
+#viewWaliKelas .bs-wali-overview-filter-home select#guruSelectSiswa{
+  width:100%!important;
+  height:38px!important;
+  min-height:38px!important;
+  padding:5px 30px 5px 10px!important;
+  text-align:center!important;
+  text-align-last:center!important;
+  font-size:12px!important;
+  border-radius:12px!important;
+}
+@media(max-width:767px){
+ #viewWaliKelas .bs-wali-overview-filter-home{padding:9px!important;margin-bottom:14px!important}
+ #viewWaliKelas .bs-wali-overview-filter-home select#guruSelectSiswa{height:36px!important;min-height:36px!important}
+}
+</style>
+
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
