@@ -1321,29 +1321,22 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 <style id="beesmart-logo-only-splash-v1">
 #bsLogoSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#031b13;opacity:1;visibility:visible;transition:opacity .32s ease,visibility .32s ease;pointer-events:auto}
 #bsLogoSplash.bs-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
-#bsLogoSplash .bs-star-character{position:relative;width:clamp(116px,28vw,164px);aspect-ratio:1;filter:drop-shadow(0 12px 24px rgba(0,0,0,.28));animation:bsStarFallWakeWalk 2.8s cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 78%}
-#bsLogoSplash .bs-star-body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:polygon(0 0,100% 0,100% 76%,76% 76%,50% 70%,24% 76%,0 76%)}
-#bsLogoSplash .bs-star-foot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#bsLogoSplash .bs-star-foot-left{clip-path:polygon(0 66%,52% 66%,52% 100%,0 100%);transform-origin:48% 70%;animation:bsStarLeftStep .42s ease-in-out 1.72s 3}
-#bsLogoSplash .bs-star-foot-right{clip-path:polygon(48% 66%,100% 66%,100% 100%,48% 100%);transform-origin:52% 70%;animation:bsStarRightStep .42s ease-in-out 1.93s 3}
-@keyframes bsStarFallWakeWalk{
-  0%{transform:translate3d(0,-115vh,0) rotate(-24deg) scale(.82);}
-  42%{transform:translate3d(0,0,0) rotate(8deg) scale(1.08,.82);}
-  49%{transform:translate3d(0,-12px,0) rotate(-5deg) scale(.96,1.06);}
-  55%{transform:translate3d(0,0,0) rotate(0) scale(1);}
-  65%{transform:translate3d(0,2px,0) rotate(13deg) scale(1,.98);}
-  73%{transform:translate3d(0,0,0) rotate(0) scale(1);}
-  82%{transform:translate3d(0,-2px,0) rotate(-3deg) scale(1.015,.99);}
-  91%{transform:translate3d(0,0,0) rotate(3deg) scale(.99,1.015);}
-  100%{transform:translate3d(0,0,0) rotate(0) scale(1);}
+#bsLogoSplash .bs-splash-logo{display:block;width:clamp(116px,28vw,164px);height:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 12px 20px rgba(0,0,0,.28));transform-origin:50% 85%;animation:bsLogoBallBounce 1.35s cubic-bezier(.36,.07,.25,1) infinite}
+@keyframes bsLogoBallBounce{
+  0%{transform:translate3d(0,-34vh,0) rotate(-18deg) scale(.94,1.06)}
+  28%{transform:translate3d(0,0,0) rotate(10deg) scale(1.13,.82)}
+  39%{transform:translate3d(0,-15vh,0) rotate(-7deg) scale(.96,1.05)}
+  53%{transform:translate3d(0,0,0) rotate(5deg) scale(1.08,.9)}
+  63%{transform:translate3d(0,-7vh,0) rotate(-3deg) scale(.98,1.03)}
+  73%{transform:translate3d(0,0,0) rotate(2deg) scale(1.035,.96)}
+  82%{transform:translate3d(0,-2.5vh,0) rotate(-1deg) scale(.995,1.01)}
+  90%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}
 }
-@keyframes bsStarLeftStep{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-17deg) translateY(-4px)}}
-@keyframes bsStarRightStep{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(17deg) translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-star-character,#bsLogoSplash .bs-star-foot{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none!important}}
 </style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
-<div id="bsLogoSplash" aria-hidden="true"><div class="bs-star-character"><img class="bs-star-body" src="/beesmart-logo.png" alt=""><img class="bs-star-foot bs-star-foot-left" src="/beesmart-logo.png" alt=""><img class="bs-star-foot bs-star-foot-right" src="/beesmart-logo.png" alt=""></div></div>
+<div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div></div>
 
 <script id="bsEarlyThemeBoot">(function(){try{var t=window.BEESMART_INITIAL_THEME||{},m=String(t.mode||'dark').toLowerCase(),c=String(t.color||'#0BEA38');if(m==='auto'){var h=new Date().getHours();m=(h>=6&&h<18)?'light':'dark';}if(m==='light')document.body.classList.add('theme-light');document.documentElement.style.setProperty('--custom-bg',/^#[0-9a-f]{6}$/i.test(c)?c:'#0BEA38');}catch(e){}})();</script>
 <!-- Tema global dari server diterapkan sebelum tampilan awal; localStorage hanya cache, bukan sumber kebenaran. -->
