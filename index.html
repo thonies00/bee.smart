@@ -1359,8 +1359,8 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 </div>
 <!-- TEKS JUDUL SMART-7 DAN SUBJUDUL -->
 <div class="flex flex-col min-w-0">
-<h1 class="text-base md:text-xl font-extrabold text-white leading-tight truncate" id="appHeaderTitle">BeeSmart</h1>
-<p class="text-[9px] md:text-[10px] text-purple-300 font-bold truncate" id="appHeaderSub">Be Consistent, Be Better!</p>
+<h1 class="text-base md:text-xl font-extrabold text-white leading-tight truncate" id="appHeaderTitle"></h1>
+<p class="text-[9px] md:text-[10px] text-purple-300 font-bold truncate" id="appHeaderSub"></p>
 </div>
 </div>
 <!-- BAGIAN KANAN: USER / TOMBOL LOGIN -->
@@ -1370,7 +1370,7 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 <p class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider" id="txtUserRole">Role</p>
 </div>
 <button class="hidden rounded-xl border border-emerald-300/30 bg-emerald-500/15 px-3 py-2 text-[10px] md:text-xs font-bold text-emerald-100 whitespace-nowrap" id="beeSmartInstallBtn" onclick="BeeSmartInstallPWA()" type="button">＋ Instal</button>
-<button class="btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all" id="btnLoginLogout" onclick="handleAuthAction()">Login</button>
+<button class="hidden btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all" id="btnLoginLogout" onclick="handleAuthAction()" type="button" aria-hidden="true" tabindex="-1"></button>
 </div>
 </div>
 </header>
@@ -6880,11 +6880,11 @@ function checkSession() {
     if(document.getElementById('txtUserNama')) document.getElementById('txtUserNama').innerText = user.nama.split(' ')[0];
     if(document.getElementById('txtUserRole')) document.getElementById('txtUserRole').innerText = user.role;
     if(document.getElementById('userDetail')) document.getElementById('userDetail').classList.remove('hidden');
-    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Keluar'; btn.className = 'bg-pink-500/10 text-pink-400 hover:bg-pink-500 hover:text-white px-5 py-2 rounded-xl text-xs font-bold border border-pink-500/20 transition-colors shadow-sm'; }
+    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Keluar'; btn.className = 'bg-pink-500/10 text-pink-400 hover:bg-pink-500 hover:text-white px-5 py-2 rounded-xl text-xs font-bold border border-pink-500/20 transition-colors shadow-sm'; btn.classList.remove('hidden'); btn.removeAttribute('aria-hidden'); btn.removeAttribute('tabindex'); }
     navigateByRole(user.role);
   } else {
     if(document.getElementById('userDetail')) document.getElementById('userDetail').classList.add('hidden');
-    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Login Area'; btn.className = 'btn-modern px-6 py-2 text-xs font-bold shadow-lg transition-all'; }
+    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Login Area'; btn.className = 'btn-modern px-6 py-2 text-xs font-bold shadow-lg transition-all'; btn.classList.remove('hidden'); btn.removeAttribute('aria-hidden'); btn.removeAttribute('tabindex'); }
     switchView('viewPublic');
   }
 }
