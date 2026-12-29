@@ -3910,14 +3910,13 @@ function simpanTargetSiswa(btn) {
 </div>
 <div class="bs-wali-overview-filters glass-panel p-4 md:p-5 flex flex-col md:flex-row justify-between gap-4 border-t border-white/10" aria-label="Filter Ringkasan Kelas">
 <div class="flex-1 min-w-0">
-<label for="guruSelectSiswa" class="block text-[10px] font-extrabold uppercase tracking-[.14em] mb-2">Analisis berdasarkan nama siswa</label>
+<label for="guruSelectSiswa" class="block text-[10px] font-extrabold uppercase tracking-[.14em] mb-2">Filter nama siswa — berlaku untuk semua menu</label>
 <select class="bg-slate-800 border border-slate-600 text-xs text-white p-2.5 rounded-xl outline-none cursor-pointer w-full md:w-64 font-bold shadow-md" id="guruSelectSiswa" onchange="onGuruSiswaSelected()">
 <option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>
 </select>
 </div>
-<div class="w-full md:w-auto text-left md:text-right">
-<label for="guruFilterDate" class="block text-[10px] font-extrabold mb-2 uppercase tracking-[.14em]">Filter tanggal aktif</label>
-<input class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full md:w-auto border focus:border-cyan-500 font-bold text-cyan-400" id="guruFilterDate" onchange="fetchGuruDashboardData()" type="date"/>
+<div class="w-full md:w-auto text-left md:text-right flex items-center">
+<p class="text-[10px] text-slate-400">Filter nama berlaku untuk seluruh menu dan submenu Wali Kelas.</p>
 </div>
 </div>
 </div>
@@ -4013,7 +4012,10 @@ function simpanTargetSiswa(btn) {
 </div>
 <div class="hidden glass-panel p-5 md:p-6 space-y-5 animate-fade-in shadow-lg" id="panel_guru_presensi">
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-<h3 class="text-sm font-bold text-white">Input Presensi Harian (Cepat)</h3>
+<div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full">
+<div class="flex-1"><h3 class="text-sm font-bold text-white">Input Presensi Harian (Cepat)</h3><p class="text-[10px] text-slate-400 mt-1">Pilih hari ini atau tanggal yang sudah berlalu. Tanggal mendatang tidak dapat dipilih.</p></div>
+<div class="w-full sm:w-auto"><label for="guruPresensiDate" class="block text-[10px] font-extrabold mb-1.5 uppercase tracking-[.14em] text-cyan-300">Tanggal Presensi</label><input class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full border focus:border-cyan-500 font-bold text-cyan-400" id="guruPresensiDate" type="date" onchange="onGuruPresensiDateChanged()"/></div>
+</div>
 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
 <span aria-live="polite" class="text-[10px] text-emerald-300 font-semibold text-center" id="presensiAutoStatus" role="status">Simpan otomatis aktif</span>
 <button class="w-full sm:w-auto bg-blue-500 hover:bg-blue-400 transition text-white px-6 py-3 text-xs rounded-xl font-bold shadow-lg tracking-wide" id="btnSavePresensi" onclick="submitBatchPresensi()">SIMPAN SEKARANG</button>
@@ -4099,11 +4101,11 @@ function simpanTargetSiswa(btn) {
 </div>
 <div class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in" id="panel_guru_interaksi">
 <div class="glass-panel p-5 md:p-6 border-cyan-500/20 flex flex-col h-full shadow-lg">
-<h3 class="text-sm font-bold text-white mb-4 border-b border-white/10 pb-3">Validasi &amp; Pesan Ortu</h3>
+<div class="mb-3 border-b border-white/10 pb-3"><h3 class="text-sm font-bold text-white">Validasi &amp; Pesan Ortu</h3><label for="guruValidasiDate" class="block text-[10px] text-cyan-300 font-bold mt-3 mb-1.5">Lihat validasi tanggal</label><input class="pill-input px-3 py-2 text-xs w-full sm:max-w-[220px]" id="guruValidasiDate" type="date" onchange="fetchGuruDashboardData()"/></div>
 <div class="space-y-3 text-xs overflow-y-auto pr-2 flex-1 min-h-[400px]" id="listValidasiGuru"></div>
 </div>
 <div class="glass-panel p-5 md:p-6 border-yellow-500/20 flex flex-col h-full shadow-lg">
-<h3 class="text-sm font-bold text-white mb-4 border-b border-white/10 pb-3">Jurnal &amp; Bantuan Orang Tua</h3>
+<div class="mb-3 border-b border-white/10 pb-3"><h3 class="text-sm font-bold text-white">Jurnal &amp; Bantuan Orang Tua</h3><label for="guruJurnalDate" class="block text-[10px] text-amber-300 font-bold mt-3 mb-1.5">Lihat jurnal tanggal</label><input class="pill-input px-3 py-2 text-xs w-full sm:max-w-[220px]" id="guruJurnalDate" type="date" onchange="fetchGuruDashboardData()"/></div>
 <div class="space-y-3 text-xs overflow-y-auto pr-2 flex-1 min-h-[400px]" id="listJurnalGuru"></div>
 </div>
 </div>
@@ -4258,8 +4260,10 @@ function setPresensiAutoStatus(text, isError) {
 function getPresensiPayloadForNisn(nisn) {
   const statusEl = document.getElementById('val_p_' + nisn);
   const noteEl = document.getElementById('ket_p_' + nisn);
-  const dateEl = document.getElementById('guruFilterDate');
+  const dateEl = document.getElementById('guruPresensiDate');
   if (!statusEl || !dateEl || !dateEl.value || !statusEl.value) return null;
+  const todayKey=getLocalYYYYMMDD(new Date());
+  if(dateEl.value>todayKey){setPresensiAutoStatus('Tanggal mendatang tidak dapat diisi.',true);return null;}
   return {
     nisn: statusEl.dataset.nisn || nisn,
     nama: statusEl.dataset.nama || '',
@@ -4291,7 +4295,7 @@ function flushPresensiAutoSave() {
         guruPresensiLastSavedAt = Date.now();
         batch.forEach(item => {
           const found = globalGuruSiswaData.find(s => String(s.nisn) === String(item.nisn));
-          if (found && document.getElementById('guruFilterDate').value === item.tanggal) {
+          if (found && document.getElementById('guruPresensiDate').value === item.tanggal) {
             found.preStatus = item.status;
             found.preKet = item.keterangan;
           }
@@ -5025,9 +5029,11 @@ function returnAdminToClassPicker(fromPopState=false) {
 
 function loadWaliKelasView() {
   try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const roleKey=role.replace(/[\s_-]+/g,''); const isAdmin=roleKey.includes('admin'); const isWali=roleKey.includes('wali')&&!isAdmin; const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.add('hidden'); const theme=document.getElementById('tab_btn_tema'); if(theme) theme.classList.add('hidden'); document.querySelectorAll('#viewWaliKelas [data-role-only="wali"]').forEach(el=>el.classList.toggle('hidden',!isWali)); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
-  const dateInput = document.getElementById('guruFilterDate');
   const dStr = getLocalYYYYMMDD(new Date());
-  if (!dateInput.value) dateInput.value = dStr;
+  ['guruPresensiDate','guruJurnalDate','guruValidasiDate'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.max=dStr;if(!el.value)el.value=dStr;}
+  });
   document.getElementById('puasaTgl').value = dStr;
   fetchGuruDashboardData();
   
@@ -5065,7 +5071,7 @@ async function loadWaliStudentProfiles() {
     if(result.error)throw result.error;
     S7_WALI_STUDENT_PROFILES=(result.data||[]).filter(row=>['aktif','active'].includes(String(row.status_siswa||'').trim().toLowerCase()));
     renderWaliStudentProfiles();
-    state.textContent='Menampilkan '+S7_WALI_STUDENT_PROFILES.length+' profil siswa aktif sesuai penugasan kelas Anda.';
+    state.textContent='Menampilkan '+(document.getElementById('guruSelectSiswa')?.value?1:S7_WALI_STUDENT_PROFILES.length)+' profil sesuai filter nama dan penugasan kelas Anda.';
   }catch(error){
     S7_WALI_STUDENT_PROFILES=[];
     host.innerHTML='<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 sm:col-span-2 xl:col-span-3">'+escapeHtmlGuru(error&&error.message||error)+'</div>';
@@ -5074,8 +5080,10 @@ async function loadWaliStudentProfiles() {
 }
 function renderWaliStudentProfiles(){
   const host=document.getElementById('waliStudentProfilesList');if(!host)return;
-  if(!S7_WALI_STUDENT_PROFILES.length){host.innerHTML='<div class="rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600 sm:col-span-2 xl:col-span-3">Tidak ada profil siswa aktif yang dapat ditampilkan.</div>';return;}
-  host.innerHTML=S7_WALI_STUDENT_PROFILES.map(student=>{
+  const selectedNisn=String(document.getElementById('guruSelectSiswa')?.value||'').trim();
+  const visibleProfiles=selectedNisn?S7_WALI_STUDENT_PROFILES.filter(student=>String(student.nisn||'').trim()===selectedNisn):S7_WALI_STUDENT_PROFILES;
+  if(!visibleProfiles.length){host.innerHTML='<div class="rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600 sm:col-span-2 xl:col-span-3">Tidak ada profil siswa yang sesuai dengan filter nama.</div>';return;}
+  host.innerHTML=visibleProfiles.map(student=>{
     const gender=String(student.gender||'').toUpperCase(),genderLabel=gender==='PUTRA'?'Putra':gender==='PUTRI'?'Putri':'Belum diatur';
     return `<article class="rounded-xl border border-emerald-100 bg-white p-4 shadow-sm"><div class="font-bold text-emerald-900">${escapeHtmlGuru(student.nama||'Tanpa nama')}</div><div class="mt-1 text-[11px] text-slate-600">NISN: ${escapeHtmlGuru(student.nisn||'—')}</div><div class="mt-3 grid grid-cols-2 gap-2 text-[11px]"><div><span class="text-slate-500">Angkatan</span><div class="mt-0.5 font-semibold text-slate-800">${escapeHtmlGuru(student.angkatan||'—')}</div></div><div><span class="text-slate-500">Jenis kelamin</span><div class="mt-0.5 font-semibold text-slate-800">${genderLabel}</div></div></div><button type="button" data-wali-edit-profile="${escapeHtmlGuru(student.id)}" class="mt-4 w-full rounded-lg bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-800">Ubah Profil</button></article>`;
   }).join('');
@@ -5202,12 +5210,17 @@ function isGuruAnalyticsVisible_(){
 }
 function fetchGuruDashboardData() {
   const requestSeq = ++guruDashboardRequestSeq;
-  const dateVal = document.getElementById('guruFilterDate').value;
+  const dateVal = getLocalYYYYMMDD(new Date()); // Ringkasan utama selalu memakai tanggal hari ini.
+  const presensiDate = document.getElementById('guruPresensiDate')?.value || dateVal;
+  const jurnalDate = document.getElementById('guruJurnalDate')?.value || dateVal;
+  const validasiDate = document.getElementById('guruValidasiDate')?.value || dateVal;
   const filterNisn = document.getElementById('guruSelectSiswa').value;
   
   google.script.run.withSuccessHandler(res => {
     if (requestSeq !== guruDashboardRequestSeq) return;
     if (typeof window.s7UpdateRoleHeroContext === 'function') window.s7UpdateRoleHeroContext(res);
+    const periodStart=String(res.period?.tanggal_mulai||'').slice(0,10);
+    ['guruPresensiDate','guruJurnalDate','guruValidasiDate'].forEach(id=>{const el=document.getElementById(id);if(el){el.max=getLocalYYYYMMDD(new Date());if(periodStart)el.min=periodStart;}});
     document.getElementById('txtGuruTotalSiswa').innerText = res.totalSiswa;
     document.getElementById('txtGuruSudahMengisi').innerText = res.sudahMengisi;
     document.getElementById('txtGuruBelumMengisi').innerText = res.belumMengisi;
@@ -5216,7 +5229,9 @@ function fetchGuruDashboardData() {
     
     globalGuruSiswaData = res.siswaList || [];
     globalGuruTables = res.tables;
-    renderParentEngagement(res.parentEngagement || {totalSiswa:res.totalSiswa,siswaDenganValidasi:0,siswaBelumValidasi:res.totalSiswa,daftar:[]});
+    if(!document.getElementById('panel_guru_data_siswa')?.classList.contains('hidden') && S7_WALI_STUDENT_PROFILES.length) renderWaliStudentProfiles();
+    const selectedValidasi=(res.validasiList||[]);
+    renderParentEngagement({totalSiswa:res.totalSiswa,siswaDenganValidasi:selectedValidasi.length?new Set(selectedValidasi.map(v=>v.nisn)).size:0,siswaBelumValidasi:Math.max(0,res.totalSiswa-(selectedValidasi.length?new Set(selectedValidasi.map(v=>v.nisn)).size:0)),daftar:[]});
     
     let rekapHtml = '';
     globalGuruSiswaData.forEach(s => {
@@ -5308,7 +5323,7 @@ function fetchGuruDashboardData() {
       console.error('fetchGuruDashboardData:', err);
       setPresensiAutoStatus('Gagal memuat data kelas. Coba lagi.', true);
     }
-  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''), ((s7IsAdminSession_() && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_());
+  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''), ((s7IsAdminSession_() && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_(), presensiDate, jurnalDate, validasiDate);
 }
 function renderGuruAnalitik() {
   if(!globalGuruTables) return;
@@ -5456,9 +5471,17 @@ function loadSpecificChartGuru() {
     renderStockbitLineChart('chartGuruSpecific', res.labels, res.data, res.isUp ? '#168b68' : '#d97706');
   }, (ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAdvancedChartData(guruTfSpecific, hId, f, '', ((String((JSON.parse(localStorage.getItem('ehs_user_session')||'{}')).role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin') && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_()));
 }
-function onGuruSiswaSelected() { guruChartsDirty = true; fetchGuruDashboardData(); if (!document.getElementById('panel_guru_grafik').classList.contains('hidden')) setTimeout(() => loadGuruChartsIfNeeded(true), 180); }
+function onGuruSiswaSelected() { guruChartsDirty = true; renderWaliStudentProfiles(); fetchGuruDashboardData(); if (!document.getElementById('panel_guru_grafik').classList.contains('hidden')) setTimeout(() => loadGuruChartsIfNeeded(true), 180); }
+function onGuruPresensiDateChanged(){
+  const dateEl=document.getElementById('guruPresensiDate');
+  const todayKey=getLocalYYYYMMDD(new Date());
+  if(dateEl&&dateEl.value>todayKey){dateEl.value=todayKey;setPresensiAutoStatus('Tanggal mendatang tidak dapat dipilih.',true);}
+  flushPresensiAutoSave();
+  fetchGuruDashboardData();
+}
 function submitBatchPresensi() {
-  const dt = document.getElementById('guruFilterDate').value;
+  const dt = document.getElementById('guruPresensiDate').value;
+  if(!dt||dt>getLocalYYYYMMDD(new Date()))return alert('Tanggal presensi hanya boleh hari ini atau tanggal sebelumnya.');
   document.querySelectorAll('.in-presensi-val').forEach(i => {
     if (!i.value) return;
     const item = {
@@ -5475,7 +5498,7 @@ function submitBatchPresensi() {
 }
 function submitBatchSedekah() {
   let b = [];
-  document.querySelectorAll('.in-sedekah').forEach(i => { if (Number(i.value) > 0) b.push({ nisn: i.dataset.nisn, nama: i.dataset.nama, nominal: Number(i.value), tanggal: document.getElementById('guruFilterDate').value }); });
+  document.querySelectorAll('.in-sedekah').forEach(i => { if (Number(i.value) > 0) b.push({ nisn: i.dataset.nisn, nama: i.dataset.nama, nominal: Number(i.value), tanggal: getLocalYYYYMMDD(new Date()) }); });
   if(b.length === 0) return alert('Ketik nominal sedekah minimal di satu siswa.');
   let btn = document.getElementById('btnSaveSedekah'); btn.disabled = true; btn.innerText = "MENYIMPAN...";
   google.script.run.withSuccessHandler(res => {

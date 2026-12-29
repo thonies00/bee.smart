@@ -139,7 +139,7 @@
    const clean=out.map(normalizeStudent).filter(x=>x.nisn&&x.nama&&/siswa|student/i.test(x.role));
    return {rows:clean,source:'beesmart.profile_classes + profiles (Admin class scope)',diagnostic:{classCode:cls[0].code,membershipCount:ids.length}};
  }
- async function getDashboard(dateFilter,nisnFilter,classId,selectedPeriodId){
+ async function getDashboard(dateFilter,nisnFilter,classId,selectedPeriodId,presensiDateFilter,journalDateFilter,validationDateFilter){
   const auth=await w.BeeSmartDB.getCurrentSession();
   if(!auth||!auth.profile) throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
   const role=String(auth.profile.role||'').toLowerCase();
@@ -164,14 +164,18 @@
   const periodStart=iso(period.tanggal_mulai),periodEnd=iso(period.tanggal_selesai)||today();
   const effectiveDate=date<periodStart?periodStart:(date>periodEnd?periodEnd:date);
   const effectiveMonth=monthOf(effectiveDate);
+  const validDate=(value)=>{const d=iso(value)||today();return d>=periodStart&&d<=periodEnd&&d<=today()?d:'';};
+  const effectivePresensiDate=validDate(presensiDateFilter);
+  const effectiveJournalDate=validDate(journalDateFilter);
+  const effectiveValidationDate=validDate(validationDateFilter);
   const [habits,entries,streaks,sedekah,validations,journals,presensi,puasa,badges]=await Promise.all([
    rows('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
    periodEntries(c,pid,periodStart,periodEnd<today()?periodEnd:today(),[...scopeNisns]),
    rows('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid).in('nisn',[...scopeNisns])),
    optional('Sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('period_id',pid).in('nisn',[...scopeNisns])),
-   optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).gte('tanggal',effectiveMonth+'-01').lte('tanggal',effectiveDate)),
-   optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).gte('tanggal',effectiveMonth+'-01').lte('tanggal',effectiveDate)),
-   optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).eq('tanggal',effectiveDate)),
+   effectiveValidationDate?optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).eq('tanggal',effectiveValidationDate)):Promise.resolve({data:[],error:null}),
+   effectiveJournalDate?optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).eq('tanggal',effectiveJournalDate)):Promise.resolve({data:[],error:null}),
+   effectivePresensiDate?optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).eq('tanggal',effectivePresensiDate)):Promise.resolve({data:[],error:null}),
    optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',[...scopeNisns]).eq('tanggal',effectiveDate)),
    optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('period_id',pid).in('nisn',[...scopeNisns]).order('level',{ascending:true}))
   ]);
@@ -190,12 +194,21 @@
   const allProfiles=profiles.map(normalizeStudent).filter(p=>/siswa|student/i.test(p.role)&&p.nisn&&p.nama).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
   if(!allProfiles.length)throw new Error('Direktori mengembalikan '+profiles.length+' baris, tetapi tidak ada profil siswa lengkap.');
   const selected=nisnFilter&&nisnFilter!=='all'?allProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):allProfiles;
-  const entriesForDate=classEntries.filter(e=>iso(e.tanggal)===effectiveDate); const entryMap={};entriesForDate.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
+  const selectedNisns=new Set(selected.map(p=>String(p.nisn)));
+  const selectedEntries=classEntries.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const selectedStreaks=classStreaks.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const selectedSedekah=classSedekah.data.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const selectedValidations=classValidations.data.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const selectedJournals=classJournals.data.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const selectedPresensi=classPresensi.data.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const selectedPuasa=classPuasa.data.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const selectedBadges=classBadges.data.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
+  const entriesForDate=selectedEntries.filter(e=>iso(e.tanggal)===effectiveDate); const entryMap={};entriesForDate.forEach(e=>{const n=String(e.nisn||'');(entryMap[n]||(entryMap[n]={nisn:n,habits:{},score:0})).habits[String(e.habit_id||'')]=e.jawaban==null?'':String(e.jawaban);entryMap[n].score+=num(e.skor);});
   // Peta habit yang benar-benar terisi untuk setiap siswa dan tanggal.
   // Jawaban bernilai 0 tetap dihitung terisi karena pemeriksaan memakai string kosong,
   // bukan nilai skor.
   const filledHabitsByStudentDay=new Map();
-  classEntries.forEach(e=>{
+  selectedEntries.forEach(e=>{
    const n=String(e.nisn||'').trim(),d=iso(e.tanggal),hid=String(e.habit_id||'');
    if(!n||!d||!hid||e.jawaban==null||String(e.jawaban).trim()==='')return;
    const key=n+'|'+d;
@@ -222,12 +235,12 @@
    }
    return true;
   };
-  const streakMap={};classStreaks.forEach(s=>{streakMap[String(s.nisn)]=s;});
-  const badgeMap={};classBadges.data.forEach(b=>{const n=String(b.nisn||'');(badgeMap[n]||(badgeMap[n]=[])).push(b);});
-  const sumMap={},sedekahMonths={};classSedekah.data.forEach(r=>{const n=String(r.nisn),m=monthOf(r.tanggal);if(m===effectiveMonth)sumMap[n]=(sumMap[n]||0)+num(r.nominal);if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};const g=sedekahMonths[m];g.total+=num(r.nominal);if(!g.map[n])g.map[n]={nama:r.nama||'',nominal:0};g.map[n].nominal+=num(r.nominal);});
+  const streakMap={};selectedStreaks.forEach(s=>{streakMap[String(s.nisn)]=s;});
+  const badgeMap={};selectedBadges.forEach(b=>{const n=String(b.nisn||'');(badgeMap[n]||(badgeMap[n]=[])).push(b);});
+  const sumMap={},sedekahMonths={};selectedSedekah.forEach(r=>{const n=String(r.nisn),m=monthOf(r.tanggal);if(m===effectiveMonth)sumMap[n]=(sumMap[n]||0)+num(r.nominal);if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};const g=sedekahMonths[m];g.total+=num(r.nominal);if(!g.map[n])g.map[n]={nama:r.nama||'',nominal:0};g.map[n].nominal+=num(r.nominal);});
   const sedekahBanyakBulan=Object.keys(sedekahMonths).sort().reverse().map(m=>({rawMonth:m,label:m,total:sedekahMonths[m].total,list:Object.values(sedekahMonths[m].map).sort((a,b)=>b.nominal-a.nominal)}));
-  const validationMap={};classValidations.data.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};classPresensi.data.forEach(r=>{presensiMap[String(r.nisn)]=r;});
-  const puasaRows=classPuasa.data.map(r=>({nisn:r.nisn,nama:r.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''}));
+  const validationMap={};selectedValidations.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};selectedPresensi.forEach(r=>{presensiMap[String(r.nisn)]=r;});
+  const puasaRows=selectedPuasa.map(r=>({nisn:r.nisn,nama:r.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''}));
   const siswaList=selected.map(p=>{
    const n=p.nisn,entry=entryMap[n],answered=entry?cfg.filter(h=>String(entry.habits[String(h.id)]??'').trim()!=='').length:0,total=cfg.length,complete=total>0&&answered===total,st=streakMap[n]||{},v=validationMap[n]||null,pr=presensiMap[n]||null;
    const previousDaysComplete=hasCompletedAllPreviousDays(n);
@@ -242,10 +255,10 @@
   const belumMengisiCount=siswaList.filter(s=>s.status==='Belum Lengkap'||s.status==='Belum Mengisi').length;
   // Nama properti mengikuti kontrak yang dibaca index.html: res.jurnalList.
   // Sebelumnya variabel journalList dideklarasikan, tetapi jurnalList yang dikembalikan tidak ada.
-  const jurnalList=classJournals.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
+  const jurnalList=selectedJournals.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
   const errors=[classSedekah,classValidations,classJournals,classPresensi,classPuasa,classBadges].filter(x=>x.error).map(x=>x.error);
-  const tables=buildClassTables(allProfiles,cfg,classEntries,period,today());
-  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:belumMengisiCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:classValidations.data.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:effectiveMonth,parentEngagement:{totalSiswa:allProfiles.length,siswaDenganValidasi:new Set(classValidations.data.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,allProfiles.length-new Set(classValidations.data.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
+  const tables=buildClassTables(selected,cfg,selectedEntries,period,today());
+  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:belumMengisiCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:selectedValidations.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives:[],sedekahBanyakBulan,tanggunganPuasa:puasaRows.filter(r=>String(r.status).toLowerCase().includes('tidak')),rekapPuasaTable:{columns:[],rows:[]},habitsConfig:cfg,currentMonthText:effectiveMonth,parentEngagement:{totalSiswa:selected.length,siswaDenganValidasi:new Set(selectedValidations.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,selected.length-new Set(selectedValidations.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
  }
  w.BeeSmartTeacherRead=Object.freeze({getDashboard});
 })(window);

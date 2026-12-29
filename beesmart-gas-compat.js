@@ -89,7 +89,7 @@
     }
     if (method === 'getGuruDashboardData') {
       if (!w.BeeSmartTeacherRead) throw fail('Modul dashboard wali kelas belum dimuat.');
-      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3], args[4]);
+      return await w.BeeSmartTeacherRead.getDashboard(args[0], args[1], args[3], args[4], args[5], args[6], args[7]);
     }
     if (method === 'getPublicDashboardFull') {
       if (!w.BeeSmartPublicRead) throw fail('Modul dashboard publik belum dimuat.');
