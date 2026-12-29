@@ -4463,7 +4463,14 @@ function openAdminModule(key){
   s7SaveNavigation_({viewId:'viewAdmin',adminModuleKey:key,adminClass:null});
   const session=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
   if(!String(session.role||'').toLowerCase().replace(/[\s_-]+/g,'').includes('admin')){showToastS7_('Menu ini hanya untuk Admin.','error');return;}
-  if(!S7_ADMIN_MODULE_HISTORY_ACTIVE){history.pushState({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));S7_ADMIN_MODULE_HISTORY_ACTIVE=true;}
+  if(!S7_ADMIN_MODULE_HISTORY_ACTIVE){
+    // Seed halaman Beranda Admin agar Back pertama kembali ke menu Admin, bukan keluar aplikasi.
+    const st=history.state;
+    const hasBeeSmartBase=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass));
+    if(!hasBeeSmartBase)history.replaceState({bsRoleHome:'viewAdmin'},'',location.pathname+location.search);
+    history.pushState({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));
+    S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+  }
   S7_ADMIN_MODULE_KEY=key;s7MeasureAdminViewport_();
   const page=document.getElementById('adminModulePage'), mount=document.getElementById('adminModuleMount');
   const consoleRoot=document.querySelector('#viewAdmin.admin-console');
@@ -9683,7 +9690,16 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   else {const fn=window[def.switcher];if(typeof fn==='function')fn(key);}
   requestAnimationFrame(()=>{const top=n.workspace.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});});
   if(id==='viewWaliKelas'&&key!=='presensi'&&typeof flushPresensiAutoSave==='function')flushPresensiAutoSave();
-  if(!fromPop){try{history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);}catch(e){}}
+  if(!fromPop){
+   try{
+    // Pastikan halaman Beranda menjadi entri riwayat internal sebelum submenu pertama.
+    // Tanpa entri ini, Back pertama dapat kembali ke situs sebelumnya dan terasa keluar dari aplikasi.
+    const st=history.state;
+    const hasBeeSmartBase=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass));
+    if(!hasBeeSmartBase)history.replaceState({bsRoleHome:id},'',location.pathname+location.search);
+    history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);
+   }catch(e){console.warn('Riwayat navigasi submenu tidak dapat dibuat:',e);}
+  }
  }
  window.s7OpenRoleModule_=function(id,key){
   const root=document.getElementById(id),n=root&&root._bsRoleNav;
