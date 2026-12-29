@@ -34,7 +34,7 @@
   async function restore() {
     if (!w.BeeSmartDB) throw new Error('Modul Supabase belum siap.');
     const current = await w.BeeSmartDB.getCurrentSession();
-    if (!current) { w.localStorage.removeItem(LEGACY_KEY); return null; }
+    if (!current) { return null; } // Koordinator boot yang memutuskan kapan profil tampilan dibersihkan.
     return saveLegacyProfile(current.profile);
   }
   async function logout() {
