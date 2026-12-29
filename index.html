@@ -4048,6 +4048,7 @@ function simpanTargetSiswa(btn) {
 </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_sedekah">
+  <div class="glass-panel p-5 md:p-6 space-y-5 shadow-lg">
   <section class="space-y-4">
     <div class="flex flex-wrap gap-2 border-b border-emerald-100 pb-3" role="tablist" aria-label="Submenu Sedekah">
       <button type="button" class="wali-report-submenu-btn is-active" id="btnSedekah_input" onclick="toggleSedekahMode('input')" aria-selected="true">Input Bulanan</button>
@@ -4077,12 +4078,13 @@ function simpanTargetSiswa(btn) {
         <article class="wali-sedekah-summary-card"><span>Total sedekah</span><strong id="sedekahRecapTotal">Rp0</strong></article>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label class="wali-sedekah-field">PILIH BULAN &amp; TAHUN<select class="pill-input wali-sedekah-control" id="sedekahMonthSelect" onchange="renderSedekahRecap()" aria-label="Pilih bulan rekap sedekah"></select></label>
+        <label class="wali-sedekah-field">PILIH BULAN &amp; TAHUN<select class="pill-input wali-sedekah-control" id="sedekahMonthSelect" onchange="onSedekahRecapMonthChange()" aria-label="Pilih bulan rekap sedekah"></select></label>
         <label class="wali-sedekah-field">CARI SISWA<input type="search" class="pill-input wali-sedekah-control" id="sedekahRecapSearch" placeholder="Cari nama siswa..." oninput="renderSedekahRecap()" aria-label="Cari siswa pada rekap sedekah"></label>
       </div>
       <div class="max-h-[560px] overflow-y-auto pr-1" id="sedekah_rekap_container"></div>
     </div>
   </section>
+  </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_puasa">
 <div class="flex gap-3 overflow-x-auto pb-3 border-b border-white/10">
@@ -4187,6 +4189,7 @@ function simpanTargetSiswa(btn) {
 </div>
 <!-- TAB WIDGET CETAK LAPORAN BULANAN (TERPISAH SEBAGAI MENU KHUSUS) -->
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_cetak">
+  <div class="glass-panel p-5 md:p-6 space-y-5 shadow-lg">
   <section class="space-y-4">
     <div class="border-b border-emerald-100 pb-3"><p class="text-xs text-slate-600">Pilih salah satu submenu untuk menampilkan pilihan cetak atau unduh laporan.</p></div>
     <nav class="wali-report-submenu-grid" aria-label="Submenu Pelaporan">
@@ -4224,6 +4227,7 @@ function simpanTargetSiswa(btn) {
       <span class="wali-report-state" id="waliStudentListReportState" aria-live="polite">Daftar dibatasi pada kelas yang dapat diakses.</span>
     </div>
   </section>
+  </div>
 </div>
 <div class="hidden space-y-5 animate-fade-in" id="panel_guru_periode">
 <div class="glass-panel p-5 md:p-6 border-t-2 border-emerald-500">
@@ -5612,41 +5616,36 @@ function sedekahMonthLabel(key) {
   return (names[Number(parts[1])-1]||parts[1])+' '+parts[0];
 }
 function initSedekahMonthSelectors(res) {
-  const input = document.getElementById('sedekahInputMonthSelect');
-  const recap = document.getElementById('sedekahMonthSelect');
-  const current = String(res.currentMonthText || getLocalYYYYMMDD(new Date()).slice(0,7)).slice(0,7);
-  const period = res.period || window.guruSedekahPeriod || {};
-  const startRaw = String(period.tanggal_mulai || '').slice(0,7);
-  const endRaw = String(period.tanggal_selesai || '').slice(0,7);
-  const dataMonths = (res.sedekahBanyakBulan || window.sedekahRekapData || [])
-    .map(x => String(x.rawMonth || '').slice(0,7)).filter(x => /^\d{4}-\d{2}$/.test(x)).sort();
-  const start = startRaw || dataMonths[0] || current;
-  const end = endRaw || current;
-  const monthKeys = [];
-  let [yy, mm] = start.split('-').map(Number);
-  const [endY, endM] = end.split('-').map(Number);
-  for (let guard=0; guard<240 && (yy<endY || (yy===endY && mm<=endM)); guard++) {
-    monthKeys.push(yy+'-'+String(mm).padStart(2,'0'));
-    mm++; if(mm>12){mm=1;yy++;}
-  }
-  // Retain recorded months if the period metadata is incomplete or older records exist.
-  dataMonths.forEach(k=>{if(!monthKeys.includes(k) && k>=start && k<=end)monthKeys.push(k);});
-  monthKeys.sort();
-  const names=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  const options=monthKeys.map(k=>{const [y,m]=k.split('-').map(Number);return `<option value="${k}">${names[m-1]} ${y}</option>`;}).join('');
-  const populate=(el)=>{
-    if(!el)return;
-    const previous=el.value;
-    el.innerHTML=options || `<option value="${current}">${sedekahMonthLabel(current)}</option>`;
-    const preferred=previous && monthKeys.includes(previous) ? previous : (monthKeys.includes(current) ? current : (monthKeys[monthKeys.length-1] || current));
-    el.value=preferred;
-    if(!el.value && el.options.length)el.selectedIndex=el.options.length-1;
-  };
-  [input,recap].forEach(populate);
-  [input,recap].forEach(el=>{if(!el)return;if(start)el.min=start;if(end)el.max=end;});
-  initWaliReportMonthBounds();
-  renderSedekahInputForMonth();
-  renderSedekahRecap();
+  const input=document.getElementById('sedekahInputMonthSelect');
+  const recap=document.getElementById('sedekahMonthSelect');
+  const rawCurrent=String(res.currentMonthText||'');
+  const current=/^\d{4}-\d{2}$/.test(rawCurrent.slice(0,7))?rawCurrent.slice(0,7):getLocalYYYYMMDD(new Date()).slice(0,7);
+  const period=res.period||window.guruSedekahPeriod||{};
+  const startRaw=String(period.tanggal_mulai||'').slice(0,7);
+  const endRaw=String(period.tanggal_selesai||'').slice(0,7);
+  const dataMonths=(res.sedekahBanyakBulan||window.sedekahRekapData||[]).map(x=>String(x.rawMonth||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();
+  const start=startRaw&&/^\d{4}-\d{2}$/.test(startRaw)?startRaw:(dataMonths[0]||current);
+  const end=endRaw&&/^\d{4}-\d{2}$/.test(endRaw)?(endRaw<current?endRaw:current):current;
+  const keys=[];let [y,m]=start.split('-').map(Number);const [ey,em]=end.split('-').map(Number);
+  for(let guard=0;guard<240&&(y<ey||(y===ey&&m<=em));guard++){keys.push(`${y}-${String(m).padStart(2,'0')}`);if(++m>12){m=1;y++;}}
+  dataMonths.forEach(k=>{if(k>=start&&k<=end&&!keys.includes(k))keys.push(k);});keys.sort();
+  const labels=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const options=keys.map(k=>{const [yy,mm]=k.split('-').map(Number);return `<option value="${k}">${labels[mm-1]} ${yy}</option>`;}).join('');
+  const saved=(()=>{try{return localStorage.getItem('bs_sedekah_month')||'';}catch(e){return '';}})();
+  [input,recap].forEach(el=>{if(!el)return;const previous=el.value;el.innerHTML=options||`<option value="${current}">${sedekahMonthLabel(current)}</option>`;el.value=[previous,saved,current,keys[keys.length-1]].find(v=>v&&Array.from(el.options).some(o=>o.value===v))||el.options[0]?.value||'';});
+  renderSedekahInputForMonth();renderSedekahRecap();
+}
+function onSedekahInputMonthChange(){
+  const month=document.getElementById('sedekahInputMonthSelect')?.value||'';
+  const recap=document.getElementById('sedekahMonthSelect');if(recap&&month)recap.value=month;
+  try{if(month)localStorage.setItem('bs_sedekah_month',month);}catch(e){}
+  renderSedekahInputForMonth();renderSedekahRecap();
+}
+function onSedekahRecapMonthChange(){
+  const month=document.getElementById('sedekahMonthSelect')?.value||'';
+  const input=document.getElementById('sedekahInputMonthSelect');if(input&&month)input.value=month;
+  try{if(month)localStorage.setItem('bs_sedekah_month',month);}catch(e){}
+  renderSedekahRecap();renderSedekahInputForMonth();
 }
 function onSedekahInputMonthChange() {
   renderSedekahInputForMonth();
@@ -5693,8 +5692,8 @@ function renderSedekahRecap() {
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   set('sedekahRecapStudentCount',rows.length);set('sedekahRecapFilledCount',filled);set('sedekahRecapZeroCount',zero);set('sedekahRecapTotal','Rp'+total.toLocaleString('id-ID'));
   const shown=rows.filter(r=>!q||String(r.nama||'').toLowerCase().includes(q));
-  let html='<div class="glass-panel overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th></tr></thead><tbody>';
-  shown.forEach((r,i)=>{html+=`<tr class="border-t border-emerald-100 hover:bg-emerald-50/60"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold">Rp ${r.nominal.toLocaleString('id-ID')}</td></tr>`;});
+  let html='<div class="overflow-hidden rounded-xl border border-emerald-100/80"><div class="overflow-x-auto"><table class="bs-sedekah-recap-table w-full text-left text-xs"><colgroup><col style="width:12%"><col style="width:48%"><col style="width:40%"></colgroup><thead><tr><th class="p-3">No.</th><th class="p-3">Nama Siswa</th><th class="p-3 text-right">Nominal</th></tr></thead><tbody>';
+  shown.forEach((r,i)=>{html+=`<tr class="border-t border-emerald-100 hover:bg-emerald-50/60"><td class="p-3">${i+1}</td><td class="p-3 font-semibold bs-sedekah-recap-name">${escapeHtmlGuru(r.nama)}</td><td class="p-3 text-right font-bold bs-sedekah-recap-money">Rp ${r.nominal.toLocaleString('id-ID')}</td></tr>`;});
   if(!shown.length)html+='<tr><td colspan="3" class="p-4 text-center text-slate-500">Tidak ada data siswa yang cocok.</td></tr>';
   html+='</tbody></table></div></div>';
   container.innerHTML=html;
@@ -10690,5 +10689,10 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   transform:translateY(1px)!important;
   pointer-events:none!important;
 }
+
+#panel_guru_sedekah .bs-sedekah-recap-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#panel_guru_sedekah .bs-sedekah-recap-name{white-space:normal;overflow-wrap:anywhere;line-height:1.35;max-width:1px}
+#panel_guru_sedekah .bs-sedekah-recap-money{white-space:nowrap;word-break:normal;font-variant-numeric:tabular-nums;font-size:clamp(10px,2.5vw,13px)}
+#panel_guru_sedekah .bs-sedekah-recap-table th,#panel_guru_sedekah .bs-sedekah-recap-table td{vertical-align:middle}
 </style>
 
