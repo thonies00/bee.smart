@@ -6859,8 +6859,19 @@ function showToastS7_(message, type) {
 const S7_NAV_VERSION='v3';
 let S7_NAV_RESTORE_IN_PROGRESS=false;
 // Hanya pemuatan ulang (refresh) yang boleh memulihkan submenu tersimpan.
-// Pembukaan aplikasi baru dan login baru selalu dimulai dari Beranda.
-let S7_NAV_RESTORE_ON_BOOT=(()=>{try{const n=performance.getEntriesByType('navigation')[0];return !!n&&n.type==='reload';}catch(_){return false;}})();
+// Pada sebagian Android/PWA, NavigationTiming tidak melaporkan refresh sebagai 'reload'.
+// Penanda sessionStorage dibuat saat pagehide dan hanya berlaku singkat untuk pemuatan ulang.
+let S7_NAV_RESTORE_ON_BOOT=(()=>{
+  try{
+    const n=performance.getEntriesByType('navigation')[0];
+    const timingReload=!!n&&n.type==='reload';
+    const markerKey='beesmart_refresh_navigation_marker_v1';
+    const marker=Number(sessionStorage.getItem(markerKey)||0);
+    const recentPageHide=marker>0&&(Date.now()-marker)>=0&&(Date.now()-marker)<12000;
+    sessionStorage.removeItem(markerKey);
+    return timingReload||recentPageHide;
+  }catch(_){return false;}
+})();
 let S7_NAV_FORCE_HOME_ONCE=false;
 let S7_NAV_HISTORY_REBUILT=false;
 function s7NavigationIdentity_(){
@@ -6914,18 +6925,6 @@ function checkSession() {
     if(document.getElementById('userDetail')) document.getElementById('userDetail').classList.add('hidden');
     if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Login Area'; btn.className = 'btn-modern px-6 py-2 text-xs font-bold shadow-lg transition-all'; }
     switchView('viewPublic');
-    // Refresh tanpa sesi tetap berada dalam konteks aplikasi Publik.
-    // Konsumsi flag di sini agar login berikutnya tidak keliru dianggap sebagai refresh.
-    if(S7_NAV_RESTORE_ON_BOOT&&!S7_NAV_HISTORY_REBUILT){
-      try{
-        const clean=location.pathname+location.search;
-        const publicHome={bsRoleHome:'viewPublic'};
-        history.replaceState(publicHome,'',clean);
-        history.pushState(publicHome,'',clean);
-        if(history.state&&history.state.bsRoleHome==='viewPublic')S7_NAV_HISTORY_REBUILT=true;
-      }catch(e){console.warn('Riwayat halaman Publik setelah refresh belum dapat dipulihkan:',e);}
-    }
-    S7_NAV_RESTORE_ON_BOOT=false;
   }
 }
 
@@ -7006,8 +7005,12 @@ function navigateByRole(role) {
 // Simpan snapshot navigasi terakhir ketika browser menangguhkan halaman/PWA.
 // Tidak mengubah rute; hanya memastikan perubahan terakhir sudah tersimpan.
 window.addEventListener('pagehide',function(){
-  try{const view=['viewAdmin','viewSiswa','viewWaliKelas','viewOrangTua','viewPublic'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});
-    if(view)s7SaveNavigation_({viewId:view});}catch(e){}
+  try{
+    const view=['viewAdmin','viewSiswa','viewWaliKelas','viewOrangTua','viewPublic'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});
+    if(view)s7SaveNavigation_({viewId:view});
+    // Dipakai hanya untuk membedakan refresh PWA dari pembukaan aplikasi baru.
+    if(localStorage.getItem('ehs_user_session'))sessionStorage.setItem('beesmart_refresh_navigation_marker_v1',String(Date.now()));
+  }catch(e){}
 });
 
 function switchView(viewId) {
