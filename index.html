@@ -6901,46 +6901,47 @@ function s7AnimatePanelEntry_(el) {
   document.head.appendChild(st);
 })();
 function navigateByRole(role) {
-  const r=(role||'').toLowerCase(),sessionKey=s7CurrentSessionKey_();
+  const r=(role||'').toLowerCase(),nav=s7ReadNavigation_(),sessionKey=s7CurrentSessionKey_();
   let target='viewPublic',loader=null;
   if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
   else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
   else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
-  // Pulihkan submenu terakhir setelah refresh, setelah workspace peran siap.
-  // Login baru tetap dimulai dari Beranda karena state lama dibersihkan saat login.
+  // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
+  const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
   S7_NAV_RESTORE_IN_PROGRESS=true;
   try{
-    const saved=s7ReadNavigation_();
-    switchView(target);
+    switchView(adminClass?'viewAdmin':target);
     const initKey=sessionKey+'|'+target;
-    if(loader&&S7_ROLE_VIEW_INIT_KEY!==initKey){S7_ROLE_VIEW_INIT_KEY=initKey;try{loader();}catch(e){S7_ROLE_VIEW_INIT_KEY='';console.error('Gagal memuat tampilan peran:',e);}}
-    const clean=location.pathname+location.search;
-    history.replaceState({bsRoleHome:target},'',clean);
-    Promise.resolve(window.S7_ROLE_NAV_READY).then(()=>{
-      if(!saved||saved.viewId!==target)return;
-      let restored=false;
-      if(target==='viewSiswa'&&['habit','grafik','rekap','pencapaian'].includes(saved.studentTab)){
-        restored=!!(window.s7OpenRoleModule_&&window.s7OpenRoleModule_(target,saved.studentTab));
-        if(!restored)switchSiswaTab(saved.studentTab);
-      }else if(target==='viewOrangTua'&&['validasi','jurnal','grafik','rekap'].includes(saved.ortuTab)){
-        restored=!!(window.s7OpenRoleModule_&&window.s7OpenRoleModule_(target,saved.ortuTab));
-        if(!restored)switchOrtuTab(saved.ortuTab);
-      }else if(target==='viewWaliKelas'){
-        s7RestoreWaliNavigation_(saved);
-        restored=!!saved.guruTab;
-      }else if(target==='viewAdmin'){
-        if(saved.adminClass&&saved.adminClass.id){
-          const c=saved.adminClass;openAdminClassDashboard(c.id,c.code,c.name);restored=true;
-        }else if(saved.adminModuleKey){openAdminModule(saved.adminModuleKey);restored=true;}
-      }
-      if(restored){
-        try{history.pushState({bsRolePage:target,key:saved.studentTab||saved.ortuTab||saved.guruTab||saved.adminModuleKey||''},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(saved.studentTab||saved.ortuTab||saved.guruTab||saved.adminModuleKey||'submenu'));}catch(e){}
-      }
-    }).catch(e=>console.warn('Pemulihan submenu setelah refresh gagal:',e));
-  }catch(e){console.error('Gagal memulihkan navigasi:',e);}
-  finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
+    if(loader&&!adminClass&&S7_ROLE_VIEW_INIT_KEY!==initKey){S7_ROLE_VIEW_INIT_KEY=initKey;try{loader();}catch(e){S7_ROLE_VIEW_INIT_KEY='';console.error('Gagal memuat tampilan peran:',e);}}
+    if(r==='admin'){
+      if(adminClass){openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');s7RestoreWaliNavigation_(nav);}
+      else if(nav.viewId==='viewAdmin'&&nav.adminModuleKey){openAdminModule(nav.adminModuleKey);if(nav.adminModuleKey==='accounts'&&nav.adminAccountView==='family')switchAdminAccountView('family');}
+    }else if(target==='viewWaliKelas')s7RestoreWaliNavigation_(nav);
+    else if(target==='viewSiswa'&&['habit','grafik','rekap','pencapaian'].includes(nav.studentTab)){
+      const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewSiswa',nav.studentTab);
+      if(!opened)switchSiswaTab(nav.studentTab);
+    }
+    else if(target==='viewOrangTua'&&['validasi','jurnal','grafik','rekap'].includes(nav.ortuTab)){
+      const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
+      if(!opened)switchOrtuTab(nav.ortuTab);
+    }
+    // Pulihkan dua tingkat riwayat: Beranda role -> submenu terakhir.
+    // Back dari submenu kembali ke Beranda, bukan keluar dari aplikasi.
+    const historyTarget=(adminClass?'viewWaliKelas':target);
+    const roleKey=historyTarget==='viewSiswa'?nav.studentTab:(historyTarget==='viewOrangTua'?nav.ortuTab:nav.guruTab);
+    const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak']};
+    const roleRoot=document.getElementById(historyTarget);
+    if(roleRoot&&roleDefs[historyTarget]&&roleDefs[historyTarget].includes(roleKey)&&roleRoot.classList.contains('role-module-open')){
+      try{
+        const clean=location.pathname+location.search;
+        history.replaceState({bsRoleHome:historyTarget},'',clean);
+        history.pushState({bsRolePage:historyTarget,key:roleKey},'',clean+'#'+historyTarget+'-'+encodeURIComponent(roleKey));
+      }catch(e){console.warn('Riwayat submenu belum dapat dipulihkan:',e);}
+    }
+  }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
 }
+
 
 // Simpan snapshot navigasi terakhir ketika browser menangguhkan halaman/PWA.
 // Tidak mengubah rute; hanya memastikan perubahan terakhir sudah tersimpan.
