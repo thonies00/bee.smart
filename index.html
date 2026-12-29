@@ -3108,7 +3108,12 @@ function switchSiswaTab(tabId) {
   });
   const activePanel = document.getElementById('panelSiswa_' + tabId);
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
-  if(tabId === 'grafik') { if (!s7SiswaChartsLoaded) renderBothCharts(); loadSiswaAnalyticsTables_(); renderSiswaTables(); }
+  if(tabId === 'grafik') {
+    if (!s7SiswaChartsLoaded) renderBothCharts();
+    loadSiswaAnalyticsTables_(true);
+    renderSiswaTables();
+    requestAnimationFrame(() => document.querySelectorAll('#panelSiswa_grafik canvas').forEach(c => { if(c.chartInstance){c.chartInstance.resize();c.chartInstance.update('none');} }));
+  }
 }
 
 function getSiswaNisn() { return JSON.parse(localStorage.getItem('ehs_user_session') || '{}').nisn || ''; }
@@ -5192,7 +5197,16 @@ function switchGuruTab(tabId) {
   });
   const activePanel = document.getElementById('panel_guru_' + tabId);
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
-  if(tabId==='analitik') renderGuruAnalitik();
+  if(tabId==='analitik') {
+    // Saat tab Analitik dipulihkan setelah refresh, panel baru saja dibuat terlihat.
+    // Muat ulang ringkasan/rata-rata dan grafik setelah layout memperoleh ukuran.
+    renderGuruAnalitik();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const chartPanel = document.getElementById('panel_guru_grafik');
+      if (chartPanel && !chartPanel.classList.contains('hidden')) loadGuruChartsIfNeeded(true);
+      if (typeof renderGuruAnalitik === 'function') renderGuruAnalitik();
+    }));
+  }
   if(tabId === 'periode') bsLoadPeriods();
   if(tabId === 'data_siswa') loadWaliStudentProfiles();
 }
@@ -6041,10 +6055,13 @@ function switchOrtuTab(tabId) {
   });
   const activePanel = document.getElementById('panelOrtu_' + tabId);
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
-  if(tabId === 'grafik' && !s7OrtuChartsLoaded) {
-    s7OrtuChartsLoaded = true;
-    loadOverallChartOrtu();
-    loadSpecificChartOrtu();
+  if(tabId === 'grafik') {
+    if (!s7OrtuChartsLoaded) {
+      s7OrtuChartsLoaded = true;
+      loadOverallChartOrtu();
+      loadSpecificChartOrtu();
+    }
+    requestAnimationFrame(() => document.querySelectorAll('#panelOrtu_grafik canvas').forEach(c => { if(c.chartInstance){c.chartInstance.resize();c.chartInstance.update('none');} }));
   }
 }
 
@@ -6435,34 +6452,32 @@ function s7ShowBootCover_(show) {
   if(show && !cover){
     cover=document.createElement('div');cover.id='s7BootCover';
     cover.setAttribute('role','status');cover.setAttribute('aria-live','polite');
-    cover.innerHTML='<div class="s7-boot-brand"><span class="s7-boot-mark">✓</span><strong>BeeSmart</strong><small>Memulihkan sesi…</small><i></i></div>';
+    cover.innerHTML='<div class="s7-boot-brand"><span class="s7-boot-mark">✓</span><strong>BeeSmart</strong><small>Memulihkan halaman terakhir…</small><i></i></div>';
     cover.style.cssText='position:fixed;inset:0;z-index:100000;background:var(--base-1,#052e20);display:grid;place-items:center;color:var(--text-primary,#eafff2);font-family:inherit';
     const style=document.createElement('style');style.id='s7BootCoverStyle';style.textContent='#s7BootCover .s7-boot-brand{display:flex;align-items:center;flex-direction:column;gap:10px}#s7BootCover .s7-boot-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#0BEA38;color:#063b20;font-size:30px;font-weight:900}#s7BootCover strong{font-size:24px}#s7BootCover small{opacity:.75;font-size:12px}#s7BootCover i{width:34px;height:3px;border-radius:9px;background:#0BEA38;animation:s7boot 1s ease-in-out infinite alternate}@keyframes s7boot{from{transform:scaleX(.35);opacity:.55}to{transform:scaleX(1);opacity:1}}';
     document.head.appendChild(style);document.body.appendChild(cover);
   }else if(!show && cover){cover.remove();}
 }
-function s7SafeReadSession_(){try{return JSON.parse(localStorage.getItem('ehs_user_session')||'null');}catch(_){return null;}}
-function s7SessionFingerprint_(u){if(!u)return '';return [String(u.role||'').trim().toLowerCase(),String(u.username||'').trim().toLowerCase(),String(u.nisn||'').trim(),String(u.parentAccountId||'')].join('|');}
 function s7BootApplication_(){
   if(S7_BOOT_PROMISE)return S7_BOOT_PROMISE;
   S7_BOOT_PROMISE=(async()=>{
-    const cached=s7SafeReadSession_();
-    // Tema cache diterapkan lebih dahulu; pengaturan server disinkronkan tanpa menahan tampilan.
     try{if(typeof loadHeaderSettings==='function')loadHeaderSettings();}catch(e){console.warn('Pengaturan awal ditunda:',e);}
+    let cached=null;try{cached=JSON.parse(localStorage.getItem('ehs_user_session')||'null');}catch(_){cached=null;}
+    // Jika ada profil cache, render langsung agar refresh tidak menunggu query profil.
     if(cached&&cached.nama){checkSession();}
     else{s7ShowBootCover_(true);}
-    let restored=null,restoreError=null;
+    let restored=null;
     try{if(window.BeeSmartAuth&&typeof window.BeeSmartAuth.restore==='function')restored=await window.BeeSmartAuth.restore();}
-    catch(err){restoreError=err;console.warn('Pemulihan sesi BeeSmart tertunda; sesi cache dipertahankan:',err);}
-    const current=s7SafeReadSession_();
-    // Render ulang hanya bila identitas/peran memang berubah atau belum ada cache lokal.
-    if(!cached&&current&&current.nama)checkSession();
-    else if(cached&&!current&&!restoreError)checkSession();
-    else if(current&&s7SessionFingerprint_(current)!==s7SessionFingerprint_(cached))checkSession();
-    else if(!cached&&!current)checkSession();
+    catch(err){console.warn('Pemulihan sesi BeeSmart tertunda:',err);}
+    const current=(()=>{try{return JSON.parse(localStorage.getItem('ehs_user_session')||'null');}catch(_){return null;}})();
+    const stable=u=>u?[String(u.role||'').toLowerCase(),String(u.username||u.nisn||u.nama||'').toLowerCase()].join('|'):'';
+    if(!cached&&current&&current.nama){checkSession();}
+    else if(cached&&!current){checkSession();} // Supabase menyatakan sesi tidak ada/kedaluwarsa.
+    else if(restored&&stable(current)!==stable(cached)){checkSession();}
+    else if(!cached&&!current){checkSession();}
     s7ShowBootCover_(false);
-    return current||cached||null;
-  })().catch(err=>{console.error('Inisialisasi BeeSmart gagal:',err);s7ShowBootCover_(false);const cached=s7SafeReadSession_();if(cached&&cached.nama){try{checkSession();}catch(_){}}else{try{checkSession();}catch(_){}}return null;});
+    return current||null;
+  })().catch(err=>{s7ShowBootCover_(false);console.error('Inisialisasi BeeSmart gagal:',err);try{checkSession();}catch(_){}return null;});
   return S7_BOOT_PROMISE;
 }
 document.addEventListener('DOMContentLoaded',s7BootApplication_,{once:true});
@@ -6804,17 +6819,14 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
-const S7_NAV_VERSION='v4';
-const S7_NAV_GLOBAL_KEY='beesmart_navigation_last_v4';
+const S7_NAV_VERSION='v3';
 let S7_NAV_RESTORE_IN_PROGRESS=false;
 function s7NavigationIdentity_(){
-  try{
-    const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
-    const role=String(u.role||'').trim().toLowerCase();
-    const stable=String(u.username||u.nisn||u.parentAccountId||u.nama||'').trim().toLowerCase();
-    const auth=String(u.authUserId||u.userId||u.id||'').trim();
-    return {stable:role+'_'+stable,auth,role,account:stable||auth};
-  }catch(e){return {stable:'guest',auth:'',role:'',account:'guest'};}
+  try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');const role=String(u.role||'').trim().toLowerCase();
+    // Username/NISN stabil sebelum dan sesudah Supabase memulihkan auth_user_id.
+    const stable=String(u.username||u.nisn||u.nama||'').trim().toLowerCase();
+    return {stable:role+'_'+stable,auth:String(u.authUserId||u.userId||'').trim(),role:role};
+  }catch(e){return {stable:'guest',auth:'',role:''};}
 }
 function s7NavigationKey_(){
   const x=s7NavigationIdentity_(),id=x.stable&&x.stable!=='_'?x.stable:(x.auth||'guest');
@@ -6822,35 +6834,18 @@ function s7NavigationKey_(){
 }
 function s7SaveNavigation_(patch){
   if(S7_NAV_RESTORE_IN_PROGRESS||!patch)return;
-  try{
-    const x=s7NavigationIdentity_(),key=s7NavigationKey_();
-    const old=JSON.parse(localStorage.getItem(key)||'{}')||{};
-    const next=Object.assign({},old,patch,{role:x.role,account:x.account,authUserId:x.auth,updatedAt:Date.now()});
-    const serialized=JSON.stringify(next);
-    localStorage.setItem(key,serialized);
-    localStorage.setItem(S7_NAV_GLOBAL_KEY,serialized);
-    // Keep v2/v3 compatibility during migration; these keys are read-only fallbacks later.
-    if(x.auth){const legacy='beesmart_navigation_v2_'+String(x.auth).replace(/[^a-zA-Z0-9_-]/g,'_');localStorage.setItem(legacy,serialized);}
+  try{const key=s7NavigationKey_(),old=JSON.parse(localStorage.getItem(key)||'{}')||{};const next=Object.assign({},old,patch,{updatedAt:Date.now()});localStorage.setItem(key,JSON.stringify(next));
+    // Tulis juga ke key lama berbasis auth id agar perpindahan versi tidak menghilangkan jejak.
+    const x=s7NavigationIdentity_();if(x.auth){const legacy='beesmart_navigation_v2_'+String(x.auth).replace(/[^a-zA-Z0-9_-]/g,'_');localStorage.setItem(legacy,JSON.stringify(next));}
   }catch(e){console.warn('Navigasi terakhir belum dapat disimpan:',e);}
 }
 function s7ReadNavigation_(){
-  try{
-    const x=s7NavigationIdentity_(),key=s7NavigationKey_();
-    const parse=k=>{const raw=localStorage.getItem(k);if(!raw)return null;try{return JSON.parse(raw)||null;}catch(_){return null;}};
-    let data=parse(key);
-    if(data)return data;
-    // Migrasi kunci v3 dengan identitas stabil yang sama.
-    const oldStable=x.stable&&x.stable!=='_'?x.stable:(x.auth||'guest');
-    data=parse('beesmart_navigation_v3_'+String(oldStable).replace(/[^a-zA-Z0-9_-]/g,'_'));
-    if(data){localStorage.setItem(key,JSON.stringify(data));return data;}
-    const candidates=[];
+  try{const key=s7NavigationKey_(),saved=localStorage.getItem(key);if(saved)return JSON.parse(saved)||{};
+    const x=s7NavigationIdentity_(),candidates=[];
     if(x.auth)candidates.push('beesmart_navigation_v2_'+String(x.auth).replace(/[^a-zA-Z0-9_-]/g,'_'));
-    const u=s7SafeReadSession_()||{};
+    const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
     [u.username,u.nisn,u.userId,u.authUserId].filter(Boolean).forEach(v=>candidates.push('beesmart_navigation_v2_'+String(v).replace(/[^a-zA-Z0-9_-]/g,'_')));
-    for(const oldKey of candidates){data=parse(oldKey);if(data){localStorage.setItem(key,JSON.stringify(data));return data;}}
-    // Global snapshot hanya boleh dipakai bila peran dan identitas cocok; tidak menyeberang akun.
-    data=parse(S7_NAV_GLOBAL_KEY);
-    if(data&&String(data.role||'')===x.role&&String(data.account||'')===x.account){localStorage.setItem(key,JSON.stringify(data));return data;}
+    for(const oldKey of candidates){const raw=localStorage.getItem(oldKey);if(raw){const data=JSON.parse(raw)||{};localStorage.setItem(key,JSON.stringify(data));return data;}}
     return {};
   }catch(e){return {};}
 }
@@ -6863,7 +6858,7 @@ function s7RestoreWaliNavigation_(nav){
   if(nav.guruTab==='cetak'&&['rapor','sedekah','presensi','siswa'].includes(nav.reportSubmenu))switchWaliReportSubmenu(nav.reportSubmenu);
 }
 function checkSession() {
-  const user = s7SafeReadSession_();
+  const userStr = localStorage.getItem('ehs_user_session'); const user = userStr ? JSON.parse(userStr) : null;
   if (user && user.nama) {
     if(document.getElementById('txtUserNama')) document.getElementById('txtUserNama').innerText = user.nama.split(' ')[0];
     if(document.getElementById('txtUserRole')) document.getElementById('txtUserRole').innerText = user.role;
@@ -6903,20 +6898,20 @@ function s7AnimatePanelEntry_(el) {
   document.head.appendChild(st);
 })();
 function navigateByRole(role) {
-  const r=String(role||'').trim().toLowerCase(),nav=s7ReadNavigation_(),sessionKey=s7CurrentSessionKey_();
+  const r=(role||'').toLowerCase(),nav=s7ReadNavigation_(),sessionKey=s7CurrentSessionKey_();
   let target='viewPublic',loader=null;
-  if(r.includes('admin')){target='viewAdmin';loader=loadAdminView;}
+  if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
   else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
   else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
-  const adminClass=(r.includes('admin')&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
+  // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
+  const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
   S7_NAV_RESTORE_IN_PROGRESS=true;
   try{
-    const actualView=adminClass?'viewAdmin':target;
-    switchView(actualView);
+    switchView(adminClass?'viewAdmin':target);
     const initKey=sessionKey+'|'+target;
     if(loader&&!adminClass&&S7_ROLE_VIEW_INIT_KEY!==initKey){S7_ROLE_VIEW_INIT_KEY=initKey;try{loader();}catch(e){S7_ROLE_VIEW_INIT_KEY='';console.error('Gagal memuat tampilan peran:',e);}}
-    if(r.includes('admin')){
+    if(r==='admin'){
       if(adminClass){openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');s7RestoreWaliNavigation_(nav);}
       else if(nav.viewId==='viewAdmin'&&nav.adminModuleKey){openAdminModule(nav.adminModuleKey);if(nav.adminModuleKey==='accounts'&&nav.adminAccountView==='family')switchAdminAccountView('family');}
     }else if(target==='viewWaliKelas')s7RestoreWaliNavigation_(nav);
