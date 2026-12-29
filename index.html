@@ -6075,7 +6075,9 @@ function switchOrtuTab(tabId) {
   }
 }
 
-function loadOrangTuaView() {
+function loadOrangTuaView(options) {
+  const preserveUi=!!(options&&options.preserveUi);
+  const previousFilterDate=preserveUi?(document.getElementById('ortuFilterDate')?.value||''):'';
   s7OrtuChartsLoaded = false;
   const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
   renderOrtuChildPicker_();
@@ -6135,8 +6137,13 @@ function loadOrangTuaView() {
         optHtml = `<option value="${todayStr}">${todayStr} ⚠️ Belum Validasi</option>` + optHtml;
     }
     
-    document.getElementById('ortuFilterDate').innerHTML = optHtml || '<option value="">Belum ada tanggal</option>';
-    gantiTanggalValidasiOrtu(); 
+    const ortuDateFilter=document.getElementById('ortuFilterDate');
+    ortuDateFilter.innerHTML = optHtml || '<option value="">Belum ada tanggal</option>';
+    if(preserveUi&&previousFilterDate&&Array.from(ortuDateFilter.options).some(o=>o.value===previousFilterDate))ortuDateFilter.value=previousFilterDate;
+    gantiTanggalValidasiOrtu();
+    if(preserveUi&&!document.getElementById('panelOrtu_grafik')?.classList.contains('hidden')){
+      loadOverallChartOrtu();loadSpecificChartOrtu();
+    }
     
     renderOrtuJournalCards();
     
@@ -6800,14 +6807,73 @@ function s7DetectInstalledDesktop_(){
   const button=document.getElementById('beeSmartDesktopRefresh');
   if(button)button.hidden=!(standalone&&desktop);
 }
+let S7_SOFT_REFRESH_RUNNING = false;
+function s7RefreshCurrentViewData_(){
+  if(S7_SOFT_REFRESH_RUNNING)return false;
+  S7_SOFT_REFRESH_RUNNING=true;
+  try{
+    const visible=id=>{const el=document.getElementById(id);return !!(el&&!el.classList.contains('hidden')&&el.getClientRects().length);};
+    const user=(()=>{try{return JSON.parse(localStorage.getItem('ehs_user_session')||'{}');}catch(_){return {};}})();
+    const role=String(user.role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    const adminClass=!!(role.includes('admin')&&S7_ADMIN_SELECTED_CLASS);
+    if(visible('viewPublic')){
+      // Refresh publik hanya meminta snapshot terbaru; panel, filter, dan posisi layar tidak dibangun ulang.
+      initPublicDashboard();
+    }else if(visible('viewSiswa')){
+      fetchSiswaLogsData();
+      const studentTab=s7ReadNavigation_().studentTab;
+      if(studentTab==='grafik'){
+        if(typeof loadSiswaAnalyticsTables_==='function')loadSiswaAnalyticsTables_(true);
+        if(typeof renderBothCharts==='function')renderBothCharts();
+      }
+    }else if(visible('viewOrangTua')){
+      // Parameter mempertahankan tanggal laporan yang sedang dipilih.
+      loadOrangTuaView({preserveUi:true});
+    }else if(visible('viewWaliKelas')||adminClass){
+      fetchGuruDashboardData();
+      if(isGuruAnalyticsVisible_()){
+        // Respons dashboard yang baru akan memuat ulang grafik dan merender rata-rata
+        // setelah data kelas terbaru diterima; jangan kirim permintaan grafik ganda.
+        guruChartsDirty=true;
+      }
+    }else if(visible('viewAdmin')){
+      const key=String(S7_ADMIN_MODULE_KEY||'');
+      const refreshers={
+        'classes':loadAdminClassDirectory,
+        'manage-classes':loadAdminClassManagement,
+        'students':loadAdminStudentDirectory,
+        'teachers':loadAdminTeachers,
+        'accounts':loadAdminAccounts,
+        'tema':loadHeaderSettings,
+        'periode':bsLoadPeriods,
+        'habit':loadAdminHabitList
+      };
+      if(key&&typeof refreshers[key]==='function')refreshers[key]();
+      else loadAdminView();
+    }else{
+      // Tidak mengubah rute atau status sesi ketika tidak ada halaman aktif yang dikenali.
+      console.warn('Refresh data dilewati: halaman aktif tidak dikenali.');
+      return false;
+    }
+    return true;
+  }catch(err){
+    console.error('Refresh data BeeSmart gagal:',err);
+    showToastS7_('Pembaruan data belum berhasil. Coba beberapa saat lagi.','error');
+    return false;
+  }finally{
+    setTimeout(()=>{S7_SOFT_REFRESH_RUNNING=false;},900);
+  }
+}
 function BeeSmartRefreshInstalledApp(){
   const button=document.getElementById('beeSmartDesktopRefresh');
   if(button&&button.disabled)return;
   if(button){button.disabled=true;button.classList.add('is-refreshing');button.setAttribute('aria-busy','true');}
-  // Pembaruan worker berjalan di latar belakang; jangan menahan refresh sampai
-  // proses install/aktivasi selesai. Browser akan memuat data terbaru setelah reload.
+  const started=s7RefreshCurrentViewData_();
+  // Periksa pembaruan worker di latar belakang, tetapi jangan reload dokumen.
+  // Versi kode baru akan dipakai pada pembukaan aplikasi berikutnya.
   try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(reg=>{if(reg)reg.update().catch(e=>console.warn('Pembaruan service worker ditunda:',e));}).catch(()=>{});}catch(e){}
-  window.location.reload();
+  if(!started&&button){button.disabled=false;button.classList.remove('is-refreshing');button.removeAttribute('aria-busy');return;}
+  window.setTimeout(()=>{if(button){button.disabled=false;button.classList.remove('is-refreshing');button.removeAttribute('aria-busy');}},850);
 }
 window.addEventListener('resize',s7DetectInstalledDesktop_);
 window.addEventListener('load',s7DetectInstalledDesktop_);
@@ -6901,6 +6967,9 @@ function s7CurrentSessionKey_() {
 }
 function s7AnimatePanelEntry_(el) {
   if (!el) return;
+  // Saat refresh, tampilkan langsung halaman tujuan yang dipulihkan.
+  // Animasi hanya dipakai untuk perpindahan yang benar-benar dipilih pengguna.
+  if(window.__BS_RESTORING_NAV || S7_NAV_RESTORE_IN_PROGRESS){el.classList.remove('s7-instant-enter');return;}
   el.classList.remove('s7-instant-enter');
   // Reflow hanya pada panel yang baru dibuka, bukan seluruh halaman.
   void el.offsetWidth;
@@ -6924,6 +6993,7 @@ function navigateByRole(role) {
   // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
   const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
   S7_NAV_RESTORE_IN_PROGRESS=true;
+  window.__BS_RESTORING_NAV=true;
   try{
     switchView(adminClass?'viewAdmin':target);
     const initKey=sessionKey+'|'+target;
@@ -6940,7 +7010,7 @@ function navigateByRole(role) {
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
     }
-  }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
+  }finally{S7_NAV_RESTORE_IN_PROGRESS=false;window.__BS_RESTORING_NAV=false;}
 }
 
 
@@ -8153,14 +8223,21 @@ function getLogoEditorToken_() {
   try { const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}'); return u.logoEditorToken || ''; } catch(e) { return ''; }
 }
 function applyLogoToApp(url) {
-  url = normalizeLogoImageUrl_(url);
-  if(url && window.BeeSmartSetPwaIdentity) window.BeeSmartSetPwaIdentity(url);
-  // Cache-busting untuk URL HTTPS; data URL sudah unik berdasarkan isinya.
-  if (url && !/^data:image\//i.test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + 's7v=' + Date.now();
+  const stableLogoUrl = normalizeLogoImageUrl_(url);
+  if(stableLogoUrl && window.BeeSmartSetPwaIdentity) window.BeeSmartSetPwaIdentity(stableLogoUrl);
+  const effectiveLogoUrl = stableLogoUrl || '/beesmart-logo.png';
   const ids = ['appHeaderLogo','loginLogoImage'];
   ids.forEach(id => {
     const img = document.getElementById(id);
     if (!img) return;
+    // Boot memakai logo dari cache lokal, lalu server mengirim konfigurasi yang sama.
+    // Jangan sembunyikan/muat ulang gambar untuk URL identik karena itu menimbulkan
+    // kilatan logo/header setiap kali refresh.
+    if(img.dataset.bsLogoSource===effectiveLogoUrl && img.getAttribute('src')) return;
+    img.dataset.bsLogoSource=effectiveLogoUrl;
+    let displayLogoUrl=effectiveLogoUrl;
+    // Cache-busting hanya ketika sumber logo benar-benar berubah.
+    if (stableLogoUrl && !/^data:image\//i.test(stableLogoUrl)) displayLogoUrl += (displayLogoUrl.indexOf('?') >= 0 ? '&' : '?') + 's7v=' + Date.now();
     const frame = img.parentElement;
     const fallback = frame ? Array.from(frame.children).filter(el => el !== img && (el.tagName === 'SVG' || el.querySelector && el.querySelector('svg'))) : [];
     img.onload = null; img.onerror = null;
@@ -8175,7 +8252,7 @@ function applyLogoToApp(url) {
       img.style.visibility = 'hidden';
       img.onload = () => { img.classList.add('is-ready'); img.style.visibility = 'visible'; img.style.display = 'block'; };
       img.onerror = () => { img.classList.remove('is-ready'); img.style.display = 'none'; img.style.visibility = 'hidden'; img.removeAttribute('src'); };
-      img.src = url;
+      img.src = displayLogoUrl;
     } else {
       // Identitas bawaan memakai logo utama BeeSmart; ikon PWA HP dikelola terpisah.
       // SVG lama disembunyikan agar tidak terjadi perbedaan logo antara header dan layar login.
@@ -8185,7 +8262,7 @@ function applyLogoToApp(url) {
       img.onerror = () => { img.classList.remove('is-ready'); img.style.display = 'none'; img.style.visibility = 'hidden'; };
       img.style.visibility = 'hidden';
       img.style.display = 'block';
-      img.src = '/beesmart-logo.png';
+      img.src = displayLogoUrl;
       if (img.complete && img.naturalWidth) { img.classList.add('is-ready'); img.style.visibility = 'visible'; }
     }
   });
@@ -9628,7 +9705,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   // measures canvas dimensions; previously switcher ran while workspace was display:none.
   if(id==='viewWaliKelas'){requestAnimationFrame(()=>{const fn=window[def.switcher];if(typeof fn==='function')fn(key);});}
   else {const fn=window[def.switcher];if(typeof fn==='function')fn(key);}
-  requestAnimationFrame(()=>{const top=n.workspace.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});});
+  if(!window.__BS_RESTORING_NAV)requestAnimationFrame(()=>{const top=n.workspace.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});});
   if(id==='viewWaliKelas'&&key!=='presensi'&&typeof flushPresensiAutoSave==='function')flushPresensiAutoSave();
   if(!fromPop){try{history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);}catch(e){}}
  }
