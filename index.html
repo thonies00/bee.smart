@@ -6962,6 +6962,16 @@ function navigateByRole(role) {
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
   else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
   else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
+  // Seed a role-home entry on every authenticated boot, not only when a
+  // submenu restoration succeeds. Android Back must have an in-app destination.
+  // Keep an existing BeeSmart entry intact so refresh can restore its submenu.
+  if(r && !S7_NAV_FORCE_HOME_ONCE){
+    try{
+      const st=history.state;
+      const hasBeeSmartEntry=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass||st.beesmartPublicFloating));
+      if(!hasBeeSmartEntry)history.replaceState({bsRoleHome:target},'',location.pathname+location.search);
+    }catch(e){console.warn('Riwayat Beranda belum dapat disiapkan:',e);}
+  }
   // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
   const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
   S7_NAV_RESTORE_IN_PROGRESS=true;
