@@ -6941,8 +6941,8 @@ function showToastS7_(message, type) {
 (function installBeeSmartNavDiagnostics_(){
   if(window.__BS_NAV_DIAG_INSTALLED__)return;
   window.__BS_NAV_DIAG_INSTALLED__=true;
-  const LOG_KEY='bs_nav_diag_v3';
-  const ENABLE_KEY='bs_nav_diag_enabled_v3';
+  const LOG_KEY='bs_nav_diag_v4';
+  const ENABLE_KEY='bs_nav_diag_enabled_v4';
   let enabled=false, log=[];
   try{enabled=localStorage.getItem(ENABLE_KEY)==='1';}catch(_){}
   try{const saved=JSON.parse(localStorage.getItem(LOG_KEY)||'[]');if(Array.isArray(saved))log=saved.slice(-500);}catch(_){}
@@ -6960,7 +6960,15 @@ function showToastS7_(message, type) {
     try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){}
     return item;
   };
-  const current=()=>({enabled,entries:log.slice(-500),current:{at:new Date().toISOString(),url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),displayMode:displayMode(),serviceWorker:serviceWorkerSummary(),view:activeView(),visibility:document.visibilityState}});
+  const navigationApiSnapshot=()=>{
+    try{
+      const nav=window.navigation;
+      if(!nav)return {supported:false};
+      const entries=typeof nav.entries==='function'?nav.entries().slice(-20).map(x=>({index:x.index,key:x.key,url:x.url,state:(()=>{try{return x.getState?.()??null}catch(_){return '[unavailable]'}})()})):[];
+      return {supported:true,currentIndex:nav.currentEntry?.index??null,currentKey:nav.currentEntry?.key??null,currentUrl:nav.currentEntry?.url??null,entries};
+    }catch(e){return {supported:true,error:String(e&&e.message||e)}}
+  };
+  const current=()=>({enabled,entries:log.slice(-500),current:{at:new Date().toISOString(),url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),displayMode:displayMode(),serviceWorker:serviceWorkerSummary(),navigationApi:navigationApiSnapshot(),view:activeView(),visibility:document.visibilityState}});
   const setEnabled=value=>{
     enabled=!!value;
     try{localStorage.setItem(ENABLE_KEY,enabled?'1':'0');}catch(_){}
@@ -7004,14 +7012,30 @@ function showToastS7_(message, type) {
   window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
   window.addEventListener('popstate',e=>{let st='';try{st=JSON.stringify(e.state);}catch(_){st='[state tidak dapat diserialisasi]';}add('popstate','state='+st)});
   window.addEventListener('hashchange',e=>add('hashchange','old='+e.oldURL+'; new='+e.newURL));
-  window.addEventListener('pageshow',e=>add('pageshow','persisted='+e.persisted+'; navType='+navType()));
-  window.addEventListener('pagehide',e=>add('pagehide','persisted='+e.persisted));
+  window.addEventListener('pageshow',e=>add('pageshow',safeJson({persisted:e.persisted,navType:navType(),navigationApi:navigationApiSnapshot()})));
+  window.addEventListener('pagehide',e=>add('pagehide',safeJson({persisted:e.persisted,navType:navType(),navigationApi:navigationApiSnapshot()})));
   window.addEventListener('beforeunload',()=>add('beforeunload','document akan ditinggalkan'));
-  document.addEventListener('visibilitychange',()=>add('visibilitychange','visibilityState='+document.visibilityState));
-  window.addEventListener('focus',()=>add('window-focus','PWA/browser mendapat fokus'));
-  window.addEventListener('blur',()=>add('window-blur','PWA/browser kehilangan fokus'));
+  window.addEventListener('unload',()=>add('unload','dokumen benar-benar menjalankan unload'));
+  document.addEventListener('visibilitychange',()=>add('visibilitychange',safeJson({visibilityState:document.visibilityState,focus:document.hasFocus(),url:location.href,state:safeState()})));
+  window.addEventListener('focus',()=>add('window-focus','Browser mendapat fokus'));
+  window.addEventListener('blur',()=>add('window-blur','Browser kehilangan fokus'));
   window.addEventListener('freeze',()=>add('page-freeze','halaman dibekukan browser'));
   window.addEventListener('resume',()=>add('page-resume','halaman dilanjutkan browser'));
+  // Catat tombol Back berbasis keyboard bila dipakai. Tombol Back toolbar Chrome
+  // tidak mengirim keydown; untuk itu gunakan Navigation API di bawah.
+  window.addEventListener('keydown',e=>{
+    const key=String(e.key||'');
+    if(key==='Escape'||key==='Backspace'||(key==='ArrowLeft'&&e.altKey))add('back-keydown',safeJson({key,altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,defaultPrevented:e.defaultPrevented,target:e.target&&e.target.tagName||''}));
+  },true);
+  // Chrome Navigation API memberi bukti apakah navigasi terjadi sebagai traverse
+  // akibat Back/Forward, termasuk saat popstate tidak sempat dikirim.
+  if(window.navigation){
+    try{
+      window.navigation.addEventListener('navigate',e=>add('navigation-api-navigate',safeJson({navigationType:e.navigationType,userInitiated:e.userInitiated,hashChange:e.hashChange,canIntercept:e.canIntercept,destination:{url:e.destination?.url||'',index:e.destination?.index??null,key:e.destination?.key||''},signalAborted:!!e.signal?.aborted,from:location.href,state:safeState()})));
+      window.navigation.addEventListener('currententrychange',e=>add('navigation-api-currententrychange',safeJson({navigationType:e.navigationType||null,from:e.from?{index:e.from.index,url:e.from.url,key:e.from.key}:null,current:navigationApiSnapshot()})));
+      window.navigation.addEventListener('navigateerror',e=>add('navigation-api-navigateerror',String(e.message||e.error||'unknown')));
+    }catch(e){add('navigation-api-listener-error',String(e&&e.message||e));}
+  }else add('navigation-api-unsupported','window.navigation tidak tersedia pada browser ini');
   if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>add('service-worker-controllerchange','controller='+String(navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL||'none')));
   if(enabled)add('diagnostics-resumed','Perekaman dilanjutkan saat aplikasi dimuat.');
 })();
@@ -7026,8 +7050,8 @@ function renderBeeSmartDiagnosticsAdmin_(){
     <div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-xs font-black tracking-widest text-emerald-700">BEE SMART / SYSTEM TOOLS</div><h2 class="mt-1 text-xl font-black text-slate-900">Diagnostik aplikasi</h2><p class="mt-1 text-sm text-slate-600">Rekam jejak navigasi, refresh, error JavaScript, dan status PWA saat terjadi masalah.</p></div><span class="rounded-full px-3 py-1 text-xs font-extrabold ${enabled?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${enabled?'PEREKAMAN AKTIF':'PEREKAMAN NONAKTIF'}</span></div>
     <div class="mt-4 flex flex-wrap gap-2"><button type="button" onclick="beeSmartNavDiagnostics.setEnabled(${enabled?'false':'true'});renderBeeSmartDiagnosticsAdmin_()" class="rounded-xl px-4 py-3 text-sm font-extrabold ${enabled?'bg-rose-600 text-white':'bg-emerald-600 text-white'}">${enabled?'Nonaktifkan diagnostik':'Aktifkan diagnostik'}</button><button type="button" onclick="copyBeeSmartDiagnosticsReport_()" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-800">Salin laporan</button><button type="button" onclick="renderBeeSmartDiagnosticsAdmin_()" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700">Perbarui</button><button type="button" onclick="clearBeeSmartDiagnosticsReport_()" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">Hapus riwayat</button></div>
     <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Mode aplikasi</small><strong class="block text-sm">${current.displayMode||'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Tampilan aktif</small><strong class="block text-sm">${current.view||'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">History length</small><strong class="block text-sm">${current.historyLength??'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Service Worker</small><strong class="block text-sm">${current.serviceWorker?.controlled?'Terkontrol':'Tidak terkontrol'}</strong></div></div>
-    <p class="mt-3 text-xs text-slate-500">Perekaman hanya berjalan saat diaktifkan. Data disimpan lokal pada sesi browser/perangkat ini. Pelacakan History API aktif saat diagnostik dinyalakan; panggilan asli tetap diteruskan dengan argumen dan hasil yang sama.</p>
-    <div class="mt-4"><div class="mb-2 flex items-center justify-between gap-2"><strong class="text-sm text-slate-800">Jejak kejadian (${entries.length})</strong><span class="text-xs text-slate-500">Maksimal 500 kejadian</span></div><pre id="bsAdminDiagnosticsOutput" class="max-h-[48vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-emerald-100">${escapeHtmlGuru(JSON.stringify({current,entries},null,2))}</pre></div>
+    <p class="mt-3 text-xs text-slate-500">Perekaman hanya berjalan saat diaktifkan. Diagnostik V4 mencatat History API, Chrome Navigation API (jenis traverse/Back), lifecycle halaman, dan tombol keyboard. Tidak mengubah keputusan navigasi.</p>
+    <div class="mt-4"><div class="mb-2 flex items-center justify-between gap-2"><strong class="text-sm text-slate-800">Jejak kejadian V4 (${entries.length})</strong><span class="text-xs text-slate-500">Maksimal 500 kejadian</span></div><pre id="bsAdminDiagnosticsOutput" class="max-h-[48vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-emerald-100">${escapeHtmlGuru(JSON.stringify({current,entries},null,2))}</pre></div>
   </section>`;
 }
 function copyBeeSmartDiagnosticsReport_(){
