@@ -676,10 +676,11 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="beesmart-supabase.js?v=75"></script>
 <script src="beesmart-auth-bridge.js?v=75"></script>
-<script src="beesmart-student-read.js?v=80"></script>
+<script src="beesmart-student-read.js?v=75"></script>
 <script src="beesmart-teacher-read.js?v=75"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=76"></script>
+<script src="beesmart-puasa-app.js?v=81"></script>
 <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -5333,6 +5334,7 @@ function toggleSedekahMode(mode) {
   if(!input)renderSedekahRecap();
 }
 function togglePuasaMode(mode) {
+  if (window.BeeSmartPuasa81) { window.BeeSmartPuasa81.tab(mode === 'input' ? 'config' : mode === 'update' ? 'list' : 'recap'); s7SaveNavigation_({puasaMode:mode}); return; }
   s7SaveNavigation_({puasaMode:mode});
   ['input', 'update', 'rekap'].forEach(m => {
     document.getElementById('puasa_'+m+'_view').classList.toggle('hidden', m !== mode);
@@ -6180,26 +6182,6 @@ function switchOrtuTab(tabId) {
   }
 }
 
-function renderParentPuasaMonitoringReport(report,selectedMonth){
-  window.BS_PUASA_PARENT_REPORT=report;
-  const host=document.getElementById('txtPuasaAlertOrtu');if(!host)return;
-  const monitorings=Array.isArray(report&&report.monitorings)?report.monitorings:[];
-  const answers=Array.isArray(report&&report.answers)?report.answers:[];
-  if(!monitorings.length){host.innerHTML='';return;}
-  const today=getLocalYYYYMMDD(new Date()),month=String(selectedMonth||today.slice(0,7)).slice(0,7);
-  const byKey=new Map(answers.map(a=>[String(a.monitoring_id)+'|'+String(a.tanggal).slice(0,10),a]));
-  const expected=[];
-  const scheduled=(m,d)=>{const sc=m.schedule||{type:'daily'},type=sc.type||'daily';if(type==='daily')return true;if(type==='weekdays')return (sc.days||[]).map(Number).includes(new Date(d+'T12:00:00+07:00').getDay()||7);if(type==='dates')return (sc.dates||[]).includes(d);return false;};
-  monitorings.forEach(m=>{const start=String(m.starts_on||'').slice(0,10),end=String(m.ends_on||'9999-12-31').slice(0,10);if(!start)return;const from=start>month+'-01'?start:month+'-01';const last=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();const to=[end,today,month+'-'+String(last).padStart(2,'0')].sort()[0];if(from>to)return;for(let d=new Date(from+'T12:00:00+07:00');getLocalYYYYMMDD(d)<=to;d.setDate(d.getDate()+1)){const key=getLocalYYYYMMDD(d);if(scheduled(m,key)){const a=byKey.get(String(m.id)+'|'+key);expected.push({monitoring:m,tanggal:key,answer:a||null,status:a?a.status:'Belum Mengisi'});}}});
-  const counts={'Puasa':0,'Tidak Puasa':0,'Sudah Diganti':0,'Belum Mengisi':0};expected.forEach(x=>{if(counts[x.status]!==undefined)counts[x.status]++;});
-  const pending=expected.filter(x=>x.status==='Tidak Puasa');
-  const replaced=expected.filter(x=>x.status==='Sudah Diganti');
-  const rows=pending.map(x=>`<tr class="border-t border-white/10"><td class="p-2">${escapeOrtuHtml(x.monitoring.name||'Monitoring')}</td><td class="p-2">${escapeOrtuHtml(x.tanggal)}</td><td class="p-2 text-amber-300 font-semibold">Belum diganti</td></tr>`).join('');
-  const replacedRows=replaced.map(x=>`<tr class="border-t border-white/10"><td class="p-2">${escapeOrtuHtml(x.monitoring.name||'Monitoring')}</td><td class="p-2">${escapeOrtuHtml(x.tanggal)}</td><td class="p-2 text-cyan-300">${x.answer&&x.answer.replacement_date?'Diganti '+escapeOrtuHtml(String(x.answer.replacement_date).slice(0,10)):'Sudah diganti'}</td></tr>`).join('');
-  const monthOptions=Array.from({length:12},(_,i)=>{const d=new Date(Number(today.slice(0,4)),Number(today.slice(5,7))-1-i,1);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const label=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(d);return `<option value="${key}" ${key===month?'selected':''}>${label}</option>`;}).join('');
-  host.innerHTML=`<section class="bg-amber-950/30 border border-amber-500/20 rounded-2xl p-4 mb-5 text-white"><div class="flex flex-wrap justify-between gap-2 items-center"><h3 class="font-bold text-base">🌙 Laporan Monitoring Puasa</h3><select class="pill-input text-xs px-3 py-2" aria-label="Pilih bulan laporan puasa" onchange="renderParentPuasaMonitoringReport(window.BS_PUASA_PARENT_REPORT,this.value)">${monthOptions}</select></div><div class="text-xs text-slate-400 mt-1">Rekap ${month} · Berdasarkan jadwal monitoring</div><div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">${Object.entries(counts).map(([k,v])=>`<div class="rounded-xl bg-black/20 p-3"><div class="text-[10px] text-slate-300">${k}</div><div class="text-xl font-black">${v}</div></div>`).join('')}</div><p class="text-xs text-slate-300 mt-3">Belum Mengisi bukan tanggungan puasa. Tanggungan hanya dihitung dari status Tidak Puasa yang belum diganti.</p><h4 class="font-bold text-sm mt-4 mb-2">Tanggungan yang belum diganti (${pending.length})</h4>${pending.length?`<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-left text-slate-400"><th class="p-2">Monitoring</th><th class="p-2">Tanggal</th><th class="p-2">Status</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="text-sm text-cyan-300">Alhamdulillah, tidak ada tanggungan puasa yang belum diganti.</p>'}<details class="mt-3"><summary class="cursor-pointer text-xs text-slate-300">Lihat riwayat puasa yang sudah diganti (${replaced.length})</summary><div class="overflow-x-auto mt-2"><table class="w-full text-xs"><tbody>${replacedRows||'<tr><td class="p-2 text-slate-400">Belum ada riwayat penggantian.</td></tr>'}</tbody></table></div></details></section>`;
-}
-
 function loadOrangTuaView() {
   s7OrtuChartsLoaded = false;
   const u = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
@@ -6228,7 +6210,12 @@ function loadOrangTuaView() {
         document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-cyan-900/20 border border-cyan-500/20 text-cyan-400 p-4 rounded-xl font-bold text-center mb-5 shadow-sm">✨ Sempurna! Seluruh laporan habit terisi tertib tanpa lubang.</div>`;
     }
     
-    renderParentPuasaMonitoringReport(res.puasaMonitoringReport);
+    if (res.tanggunganPuasa && res.tanggunganPuasa.length > 0) {
+      let listPuasa = res.tanggunganPuasa.map(p => `${p.jenis} (${p.tgl})`).join(', ');
+      document.getElementById('txtPuasaAlertOrtu').innerHTML = `<div class="bg-amber-900/40 border border-amber-500/30 p-4 rounded-xl shadow-lg mb-5 flex gap-4 items-center"><span class="text-3xl">🌙</span><span class="text-white text-sm">Ananda memiliki tanggungan <b class="text-amber-400">${res.tanggunganPuasa.length} puasa</b> yang belum dilaksanakan: ${listPuasa}.</span></div>`;
+    } else { 
+      document.getElementById('txtPuasaAlertOrtu').innerHTML = ''; 
+    }
     
     document.getElementById('ortuSkorHariIni').innerText = res.todayScore;
     document.getElementById('ortuSedekahBulanInfoTitle').innerText = `Sedekah (${res.sedekahMonthLabel})`;
