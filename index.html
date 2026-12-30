@@ -6937,9 +6937,7 @@ function showToastS7_(message, type) {
   window.beeSmartNavDiagnostics.record=add;
   add('diagnostics-installed','panel='+new URLSearchParams(location.search).get('bsdiag')+'; displayMode='+displayMode());
 
-  // V26 TEST: panel visual diagnostik disembunyikan.
-  // Perekam event dan wrapper History API V16 sengaja dipertahankan utuh
-  // agar pengujian hanya mengisolasi pengaruh panel UI.
+  // Panel visual diagnostik dinonaktifkan; recorder tetap dipertahankan untuk audit.
 
 })();
 
@@ -9973,6 +9971,54 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
     if(r&&(r.classList.contains('role-module-open')||(st&&st.bsRoleHome===id)))close(id,d,true);
    });
   });
+})();
+
+// Pengaman batas riwayat Android/PWA.
+// Jika Back mencapai sentinel awal (atau state kosong) sementara sesi masih
+// memiliki halaman internal terakhir, pulihkan satu halaman internal dahulu.
+// Pengaman hanya bekerja sekali per pemuatan dokumen agar pengguna tetap dapat
+// keluar secara normal setelah kembali ke Beranda.
+(function installBeeSmartPwaBackRecovery_(){
+  if(window.__beeSmartPwaBackRecoveryInstalled)return;
+  window.__beeSmartPwaBackRecoveryInstalled=true;
+  let recovered=false;
+  function standalone(){
+    try{return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||(navigator.standalone===true));}
+    catch(_){return false;}
+  }
+  function roleView(role){
+    const r=String(role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    if(r==='admin')return 'viewAdmin';
+    if(r.includes('siswa'))return 'viewSiswa';
+    if(r.includes('wali')||r.includes('guru'))return 'viewWaliKelas';
+    if(r.includes('orang')||r.includes('ortu')||r.includes('tua'))return 'viewOrangTua';
+    return 'viewPublic';
+  }
+  window.addEventListener('popstate',function(event){
+    if(!standalone()||recovered)return;
+    const state=event&&event.state;
+    if(state && !state.bsRoleStart)return;
+    let user={},saved={};
+    try{user=JSON.parse(localStorage.getItem('ehs_user_session')||'{}')||{};}catch(_){}
+    try{saved=typeof s7ReadNavigation_==='function'?s7ReadNavigation_():{};}catch(_){}
+    if(!user||!user.nama)return;
+    const view=(saved&&saved.viewId)||roleView(user.role);
+    // Jangan mengganggu alur Back normal jika aplikasi sudah berada di Beranda.
+    const isMainHome=state&&state.bsRoleHome===view;
+    if(isMainHome)return;
+    recovered=true;
+    try{
+      const url=location.pathname+location.search;
+      history.pushState({bsRoleHome:view,bsBackRecovery:true},'',url);
+      if(typeof switchView==='function' && view!=='viewPublic')switchView(view);
+      // Jika halaman terakhir adalah submenu Wali Kelas, pulihkan submenu itu
+      // di atas Beranda hasil pemulihan agar Back berikutnya kembali ke Beranda.
+      if(view==='viewWaliKelas'&&saved&&saved.guruTab&&typeof s7OpenRoleModule_==='function'){
+        s7OpenRoleModule_('viewWaliKelas',saved.guruTab);
+        history.pushState({bsRolePage:'viewWaliKelas',key:saved.guruTab,bsBackRecovery:true},'',url+'#viewWaliKelas-'+saved.guruTab);
+      }
+    }catch(err){console.warn('Pemulihan halaman internal saat Back PWA gagal:',err);}
+  },true);
 })();
 </script>
 
