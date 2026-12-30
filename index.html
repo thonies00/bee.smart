@@ -6930,18 +6930,29 @@ let S7_NAV_RESTORE_IN_PROGRESS=false;
 // Pada sebagian Android/PWA, NavigationTiming tidak melaporkan refresh sebagai 'reload'.
 // Penanda sessionStorage dibuat saat pagehide dan hanya berlaku singkat untuk pemuatan ulang.
 let S7_NAV_RESTORE_ON_BOOT=(()=>{
+  const hash=String(location.hash||'');
+  const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
+  const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
+  let navigationReload=false;
   try{
     const n=performance.getEntriesByType('navigation')[0];
-    const hash=String(location.hash||'');
-    // Android/PWA kadang melaporkan refresh sebagai navigation biasa.
-    // Hash submenu menjadi petunjuk tambahan bahwa halaman dibuka ulang dari submenu.
-    const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
-    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
-    return (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu;
-  }catch(_){
-    const hash=String(location.hash||'');
-    return /^#view(Siswa|OrangTua|WaliKelas)-/.test(hash)||/^#admin-(?!class-)/.test(hash);
-  }
+    navigationReload=!!(n&&n.type==='reload');
+  }catch(_){}
+  // Sebagian Android/PWA melaporkan refresh sebagai 'navigate', bukan 'reload'.
+  // Karena itu pagehide menyimpan petunjuk singkat; petunjuk hanya berlaku
+  // untuk URL yang sama dan langsung dikonsumsi satu kali saat boot.
+  let pagehideReloadHint=false;
+  try{
+    const raw=sessionStorage.getItem('bs_nav_pagehide_hint_v1');
+    if(raw){
+      sessionStorage.removeItem('bs_nav_pagehide_hint_v1');
+      const hint=JSON.parse(raw);
+      pagehideReloadHint=!!(hint&&hint.href===location.href&&
+        Number.isFinite(Number(hint.at))&&Date.now()-Number(hint.at)>=0&&
+        Date.now()-Number(hint.at)<=15000);
+    }
+  }catch(_){}
+  return navigationReload||pagehideReloadHint||hasRoleSubmenu||hasAdminSubmenu;
 })();
 let S7_NAV_FORCE_HOME_ONCE=false;
 let S7_NAV_HISTORY_REBUILT=false;
@@ -7141,7 +7152,7 @@ function navigateByRole(role) {
         }
         // Admin module/class sudah membuat satu entri sendiri saat dipulihkan.
         S7_NAV_HISTORY_REBUILT=true;
-      }catch(e){console.warn('[BeeSmart NAV DIAG] Rekonstruksi riwayat setelah refresh gagal:',e);}
+      }catch(e){console.warn('Rekonstruksi riwayat setelah refresh gagal:',e);}
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
   // Normalisasi snapshot setelah pemulihan selesai agar tab usang tidak
@@ -7167,8 +7178,10 @@ window.addEventListener('pagehide',function(){
   try{
     const view=['viewAdmin','viewSiswa','viewWaliKelas','viewOrangTua','viewPublic'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});
     if(view)s7SaveNavigation_({viewId:view});
-    // pagehide hanya menyimpan snapshot; bukan penanda refresh.
-    // Penentuan refresh dilakukan dari Navigation Timing saat boot.
+    // Android/PWA tertentu mengklasifikasikan refresh sebagai navigasi biasa.
+    // Simpan URL persis sebelum halaman dilepas; boot hanya menerima petunjuk
+    // ini bila URL sama dan usianya maksimal 15 detik.
+    sessionStorage.setItem('bs_nav_pagehide_hint_v1',JSON.stringify({href:location.href,at:Date.now()}));
   }catch(e){}
 });
 
