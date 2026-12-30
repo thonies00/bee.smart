@@ -7178,14 +7178,14 @@ function navigateByRole(role) {
         if(isRoleSubmenu){
           history.pushState({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
         }else if(isAdminClass && roleDefs.viewWaliKelas.includes(roleKey) && adminRestoreStack.length){
-          // Bangun ulang hanya dari stack kelas yang sudah divalidasi di awal.
-          let trail=adminRestoreStack.map(x=>x.id);
-          if(trail[trail.length-1]!==roleKey)trail.push(roleKey);
-          // Normalize duplicate adjacent entries, preserving genuine revisits.
-          trail=trail.filter((key,index)=>index===0||key!==trail[index-1]);
-          trail.forEach((key,index)=>{
-            history.pushState({bsRolePage:'viewWaliKelas',key,bsAdminRouteIndex:index},'',location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(key));
-          });
+          // Setelah refresh, jangan putar ulang seluruh jejak submenu lama.
+          // Pulihkan hanya submenu yang terakhir aktif di atas Beranda kelas,
+          // sehingga satu kali Back langsung kembali ke Beranda pemantauan kelas.
+          history.pushState(
+            {bsRolePage:'viewWaliKelas',key:roleKey,bsAdminRouteIndex:0,bsRestoredAfterReload:true},
+            '',
+            location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(roleKey)
+          );
         }
         // Admin module/class sudah membuat satu entri sendiri saat dipulihkan.
         S7_NAV_HISTORY_REBUILT=true;
