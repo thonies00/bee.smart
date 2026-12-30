@@ -4454,8 +4454,15 @@ function s7MeasureAdminViewport_(){
 }
 window.addEventListener('resize',s7MeasureAdminViewport_);
 window.addEventListener('orientationchange',()=>setTimeout(s7MeasureAdminViewport_,120));
-window.addEventListener('popstate',function(){
-  if(S7_ADMIN_SELECTED_CLASS){returnAdminToClassPicker(true);return;}
+window.addEventListener('popstate',function(event){
+  // Saat Admin sedang berada di workspace kelas, Back ke sub-menu Wali Kelas
+  // sebelumnya harus ditangani oleh pengelola riwayat role di bawah.
+  // Kembali ke pemilih kelas hanya jika tujuan history bukan sub-menu Wali Kelas.
+  const state=event&&event.state;
+  if(S7_ADMIN_SELECTED_CLASS){
+    if(state&&state.bsRolePage==='viewWaliKelas')return;
+    returnAdminToClassPicker(true);return;
+  }
   const page=document.getElementById('adminModulePage');
   if(page&&!page.classList.contains('hidden')){closeAdminModule(true);return;}
 });
@@ -5068,7 +5075,8 @@ async function loadAdminView() {
 }
 
 function openAdminClassDashboard(classId, code, name) {
-  s7SaveNavigation_({viewId:'viewWaliKelas',adminClass:{id:String(classId),code:String(code||''),name:String(name||'')}});
+  // Setiap kelas yang dipilih memulai jejak sub-menu Wali Kelas yang baru.
+  s7SaveNavigation_({viewId:'viewWaliKelas',adminClass:{id:String(classId),code:String(code||''),name:String(name||'')},guruTab:null,guruTrail:[]});
   const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
   if (!role.replace(/[\s_-]+/g,'').includes('admin')) { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
@@ -7114,7 +7122,11 @@ function navigateByRole(role) {
         if(isRoleSubmenu){
           history.pushState({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
         }else if(isAdminClass && roleDefs.viewWaliKelas.includes(roleKey)){
-          history.pushState({bsRolePage:'viewWaliKelas',key:roleKey},'',location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(roleKey));
+          // Bangun ulang seluruh urutan sub-menu yang pernah dilalui Admin,
+          // bukan hanya sub-menu terakhir yang sedang tampil saat refresh.
+          let trail=Array.isArray(nav.guruTrail)?nav.guruTrail.filter(k=>roleDefs.viewWaliKelas.includes(k)):[];
+          if(!trail.length||trail[trail.length-1]!==roleKey)trail.push(roleKey);
+          trail.forEach(key=>history.pushState({bsRolePage:'viewWaliKelas',key},'',location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(key)));
         }
         // Admin module/class sudah membuat satu entri sendiri saat dipulihkan.
         S7_NAV_HISTORY_REBUILT=true;
@@ -9843,6 +9855,17 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
     if(!hasBeeSmartBase)s7SeedRoleHomeHistory_(id,false);
     history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);
    }catch(e){console.warn('Riwayat navigasi submenu tidak dapat dibuat:',e);}
+  }
+  // Khusus workspace kelas yang dibuka oleh Admin, simpan urutan sub-menu.
+  // Jejak ini dipakai untuk membangun kembali setiap langkah setelah refresh.
+  if(id==='viewWaliKelas'){
+   try{
+    const saved=s7ReadNavigation_();
+    let trail=Array.isArray(saved.guruTrail)?saved.guruTrail.filter(x=>typeof x==='string'&&x):[];
+    if(fromPop){const index=trail.lastIndexOf(key);trail=index>=0?trail.slice(0,index+1):[key];}
+    else if(trail[trail.length-1]!==key)trail.push(key);
+    s7SaveNavigation_({viewId:'viewWaliKelas',guruTab:key,guruTrail:trail});
+   }catch(e){console.warn('Jejak sub-menu Wali Kelas belum dapat disimpan:',e);}
   }
  }
  window.s7OpenRoleModule_=function(id,key){
