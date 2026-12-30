@@ -11962,7 +11962,13 @@ html body :is(#viewSiswa,#viewOrangTua,#viewWaliKelas).role-module-open>.role-wo
 <style id="beesmart-role-width-and-admin-dock-v81-13">
 /* Prevent role pages and their metric grids from creating a wider-than-screen canvas. */
 html,body{max-width:100%!important;overflow-x:hidden!important}
-#viewSiswa,#viewOrangTua{
+/* Main role views must obey the app's single-view switcher.
+   Width rules apply only to the currently active (non-hidden) view. */
+#viewPublic.hidden,#viewAdmin.hidden,#viewSiswa.hidden,
+#viewWaliKelas.hidden,#viewOrangTua.hidden{
+  display:none!important;
+}
+#viewSiswa:not(.hidden),#viewOrangTua:not(.hidden){
   display:block!important;box-sizing:border-box!important;
   width:100%!important;max-width:100vw!important;min-width:0!important;
   overflow-x:clip!important;
@@ -11995,7 +12001,7 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
   max-width:100%!important;
 }
 @media(max-width:640px){
-  #viewSiswa,#viewOrangTua{padding-left:10px!important;padding-right:10px!important}
+  #viewSiswa:not(.hidden),#viewOrangTua:not(.hidden){padding-left:10px!important;padding-right:10px!important}
   #viewSiswa .admin-hero-copy h1,#viewOrangTua .admin-hero-copy h1{
     font-size:clamp(25px,7vw,34px)!important;line-height:1.12!important;
     letter-spacing:-.045em!important;
@@ -12014,5 +12020,16 @@ html body #bsShortcutDock .bs-dock-item{height:44px!important;min-height:44px!im
 html body #bsShortcutDock .bs-dock-item svg{width:22px!important;height:22px!important}
 </style>
 
+
+<style id="beesmart-single-main-view-guard-v81-14">
+/* Safety guard: only the view selected by switchView() may be visible. */
+html body #viewPublic.hidden,
+html body #viewAdmin.hidden,
+html body #viewSiswa.hidden,
+html body #viewWaliKelas.hidden,
+html body #viewOrangTua.hidden{
+  display:none!important;
+}
+</style>
 </body>
 </html>
