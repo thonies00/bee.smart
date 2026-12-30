@@ -10096,6 +10096,56 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    });
   });
 })();
+
+// Pemulihan batas riwayat untuk tombol Back sistem Android pada PWA terpasang.
+// Jika Android melewati entri internal dan mengirim popstate ke sentinel awal,
+// tampilkan Beranda peran (atau Beranda kelas Admin) alih-alih membiarkan PWA tertutup.
+(function installBeeSmartAndroidBackHomeRecovery_(){
+  if(window.__beeSmartAndroidBackHomeRecoveryInstalled)return;
+  window.__beeSmartAndroidBackHomeRecoveryInstalled=true;
+  let recoveredThisDocument=false;
+  function isStandalone(){
+    try{return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||(navigator.standalone===true));}
+    catch(_){return false;}
+  }
+  function roleHome(role){
+    const r=String(role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    if(r.includes('admin'))return 'viewAdmin';
+    if(r.includes('siswa'))return 'viewSiswa';
+    if(r.includes('wali')||r.includes('guru'))return 'viewWaliKelas';
+    if(r.includes('orang')||r.includes('ortu')||r.includes('tua'))return 'viewOrangTua';
+    return 'viewPublic';
+  }
+  window.addEventListener('popstate',function(event){
+    if(!isStandalone()||recoveredThisDocument)return;
+    const state=event&&event.state;
+    // Jangan menyentuh Back normal dari submenu ke Beranda.
+    if(state && !state.bsRoleStart)return;
+    let user={},saved={};
+    try{user=JSON.parse(localStorage.getItem('ehs_user_session')||'{}')||{};}catch(_){}
+    try{saved=typeof s7ReadNavigation_==='function'?s7ReadNavigation_():{};}catch(_){}
+    if(!user||!user.nama)return;
+    recoveredThisDocument=true;
+    // Cegah handler popstate lama menafsirkan sentinel sebagai perintah keluar.
+    if(event&&typeof event.stopImmediatePropagation==='function')event.stopImmediatePropagation();
+    try{
+      const url=location.pathname+location.search;
+      const role=String(user.role||'');
+      const isAdmin=role.toLowerCase().replace(/[\s_-]+/g,'').includes('admin');
+      const cls=isAdmin&&saved&&saved.adminClass&&saved.adminClass.id?saved.adminClass:null;
+      if(cls&&typeof openAdminClassDashboard==='function'){
+        // Beranda kelas adalah tujuan aman untuk Admin yang sedang memantau kelas.
+        openAdminClassDashboard(cls.id,cls.code||'',cls.name||'Kelas');
+      }else{
+        const view=roleHome(role);
+        history.pushState({bsRoleHome:view,bsBackRecovery:true},'',url);
+        if(typeof switchView==='function')switchView(view);
+      }
+      console.warn('[BeeSmart NAV] Android Back mencapai batas riwayat; Beranda dipulihkan sebagai pengaman.');
+    }catch(err){console.warn('[BeeSmart NAV] Pemulihan Beranda setelah Back Android gagal:',err);}
+  },true);
+})();
+
 </script>
 
 
