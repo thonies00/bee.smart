@@ -4491,7 +4491,7 @@ function openAdminModule(key){
     const st=history.state;
     const hasBeeSmartBase=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass));
     if(!hasBeeSmartBase)s7SeedRoleHomeHistory_('viewAdmin',false);
-    history.pushState({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));
+    s7HistoryPush_({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));
     S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
   }
   S7_ADMIN_MODULE_KEY=key;s7MeasureAdminViewport_();
@@ -5064,12 +5064,12 @@ async function toggleAdminClass(id,active){
 }
 function closeAdminModule(fromPopState=false){
   s7SaveNavigation_({viewId:'viewAdmin',adminModuleKey:null,adminClass:null});
-  if(!fromPopState&&S7_ADMIN_MODULE_HISTORY_ACTIVE){history.back();return;}
+  if(!fromPopState&&S7_ADMIN_MODULE_HISTORY_ACTIVE){s7HistoryBack_();return;}
   const page=document.getElementById('adminModulePage'),mount=document.getElementById('adminModuleMount'),root=document.querySelector('#viewAdmin.admin-console');
   ['panel_guru_tema','panel_guru_periode'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('hidden');const wali=document.getElementById('viewWaliKelas');if(wali)wali.appendChild(el);}});
   if(mount)mount.innerHTML='';page?.classList.add('hidden');root?.classList.remove('admin-module-open');
   S7_ADMIN_MODULE_HISTORY_ACTIVE=false;S7_ADMIN_MODULE_KEY=null;
-  if(location.hash.startsWith('#admin-'))history.replaceState(history.state,'',location.pathname+location.search);
+  if(location.hash.startsWith('#admin-'))s7HistoryReplace_(history.state,'',location.pathname+location.search);
 }
 
 async function loadAdminView() {
@@ -5100,10 +5100,10 @@ function openAdminClassDashboard(classId, code, name) {
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
   document.body.classList.add('bs-admin-monitoring-session');
   if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){
-    history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));
+    s7HistoryPush_({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));
     // Workspace Beranda harus menjadi level riwayat tersendiri di antara
     // pemilihan kelas dan submenu. Back dari submenu berhenti di sini.
-    history.pushState({bsRoleHome:'viewWaliKelas',bsAdminClassHome:true},'',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code)));
+    s7HistoryPush_({bsRoleHome:'viewWaliKelas',bsAdminClassHome:true},'',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code)));
     S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
   }
   const bar = document.getElementById('adminClassContextBar');
@@ -5128,7 +5128,7 @@ function openAdminClassDashboard(classId, code, name) {
 }
 function returnAdminToClassPicker(fromPopState=false) {
   s7SaveNavigation_({viewId:'viewAdmin',adminClass:null,adminModuleKey:'classes'});
-  if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){history.back();return;}
+  if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){s7HistoryBack_();return;}
   S7_ADMIN_SELECTED_CLASS = null;S7_ADMIN_CLASS_HISTORY_ACTIVE=false;S7_ADMIN_PERIOD_ROWS=[];
   document.body.classList.remove('bs-admin-monitoring-session');
   const bar = document.getElementById('adminClassContextBar'); if (bar) bar.classList.add('hidden');
@@ -6888,29 +6888,17 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
-// Kompatibilitas History API: wrapper dipertahankan agar pola pemanggilan
-// navigasi tetap sama seperti versi sumber. Seluruh fungsi diagnostik dinonaktifkan.
-(function preserveBeeSmartHistoryApi_(){
-  const add=()=>null;
-  ['pushState','replaceState'].forEach(method=>{
-    try{
-      const original=history[method].bind(history);
-      history[method]=function(state,title,url){
-        add('history.'+method,'url='+String(url??'(tetap)')+'; state='+JSON.stringify(state));
-        return original(state,title,url);
-      };
-    }catch(_){}
-  });
-  ['back','forward','go'].forEach(method=>{
-    try{
-      const original=history[method].bind(history);
-      history[method]=function(){
-        add('history.'+method,'args='+JSON.stringify(Array.from(arguments)));
-        return original(...arguments);
-      };
-    }catch(_){}
-  });
-})();
+// History adapter BeeSmart: gunakan implementasi native tanpa monkey-patch,
+// logging, serialisasi state, atau listener diagnostik.
+function s7HistoryPush_(state,title,url){
+  return History.prototype.pushState.call(window.history,state,title,url);
+}
+function s7HistoryReplace_(state,title,url){
+  return History.prototype.replaceState.call(window.history,state,title,url);
+}
+function s7HistoryBack_(){
+  return History.prototype.back.call(window.history);
+}
 
 const S7_NAV_VERSION='v6';
 // Android standalone PWA: keep a dedicated internal Beranda entry above the
@@ -6926,15 +6914,15 @@ function s7SeedRoleHomeHistory_(viewId,forceNew){
   if(s7IsStandalonePwa_()&&forceNew){
     // Refresh leaves the old submenu entry as the current browser item.
     // Neutralize that item first, then add a distinct Beranda guard above it.
-    history.replaceState({bsRoleStart:true},'',url);
-    history.pushState(state,'',url);
+    s7HistoryReplace_({bsRoleStart:true},'',url);
+    s7HistoryPush_(state,'',url);
   }else if(s7IsStandalonePwa_()){
     // First entry after launch: retain start_url below the internal Beranda.
-    history.pushState(state,'',url);
+    s7HistoryPush_(state,'',url);
   }else if(forceNew){
-    history.replaceState(state,'',url);
+    s7HistoryReplace_(state,'',url);
   }else{
-    history.replaceState(state,'',url);
+    s7HistoryReplace_(state,'',url);
   }
 }
 let S7_NAV_RESTORE_IN_PROGRESS=false;
@@ -7113,7 +7101,7 @@ function navigateByRole(role) {
     if(r==='admin'){
       if(adminClass){
         // Rebuild the complete Admin path: home -> class list -> selected class -> Wali submenu stack.
-        history.pushState({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
+        s7HistoryPush_({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
         S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
         openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');
         s7RestoreWaliNavigation_(nav);
@@ -7140,12 +7128,12 @@ function navigateByRole(role) {
       const isAdminClass=!!(r==='admin'&&adminClass);
       try{
         if(isRoleSubmenu){
-          history.pushState({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
+          s7HistoryPush_({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
         }else if(isAdminClass && roleDefs.viewWaliKelas.includes(roleKey) && adminRestoreStack.length){
           // Setelah refresh, jangan putar ulang seluruh jejak submenu lama.
           // Pulihkan hanya submenu yang terakhir aktif di atas Beranda kelas,
           // sehingga satu kali Back langsung kembali ke Beranda pemantauan kelas.
-          history.pushState(
+          s7HistoryPush_(
             {bsRolePage:'viewWaliKelas',key:roleKey,bsAdminRouteIndex:0,bsRestoredAfterReload:true},
             '',
             location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(roleKey)
@@ -9890,7 +9878,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
     const st=history.state;
     const hasBeeSmartBase=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass));
     if(!hasBeeSmartBase)s7SeedRoleHomeHistory_(id,false);
-    history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);
+    s7HistoryPush_({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);
    }catch(e){console.warn('Riwayat navigasi submenu tidak dapat dibuat:',e);}
   }
   // Simpan jejak submenu hanya pada navigasi nyata pengguna.
@@ -9922,10 +9910,10 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  };
  function close(id,def,fromPop=false){
   const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n)return;
-  if(!fromPop&&location.hash.startsWith('#'+id+'-')){history.back();return;}
+  if(!fromPop&&location.hash.startsWith('#'+id+'-')){s7HistoryBack_();return;}
   Object.entries(n.panels).forEach(([k,obj])=>{if(obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
   root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';const waliGlobalNameFilter=root.querySelector('.bs-wali-overview-filter-home');if(waliGlobalNameFilter)waliGlobalNameFilter.style.removeProperty('display');n.dashboardHidden.forEach(x=>{if(x.display)x.el.style.display=x.display;else x.el.style.removeProperty('display');});
-  if(location.hash.startsWith('#'+id+'-'))history.replaceState(history.state,'',location.pathname+location.search);
+  if(location.hash.startsWith('#'+id+'-'))s7HistoryReplace_(history.state,'',location.pathname+location.search);
  }
  function boot(){
   try{Object.entries(defs).forEach(([id,d])=>init(id,d));}
