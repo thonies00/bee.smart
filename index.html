@@ -4460,7 +4460,9 @@ window.addEventListener('popstate',function(event){
   // Kembali ke pemilih kelas hanya jika tujuan history bukan sub-menu Wali Kelas.
   const state=event&&event.state;
   if(S7_ADMIN_SELECTED_CLASS){
-    if(state&&state.bsRolePage==='viewWaliKelas')return;
+    // Entri Beranda workspace kelas harus ditangani pengelola role-nav,
+    // bukan dianggap sebagai perintah keluar ke daftar kelas.
+    if(state&&(state.bsRolePage==='viewWaliKelas'||state.bsRoleHome==='viewWaliKelas'))return;
     returnAdminToClassPicker(true);return;
   }
   const page=document.getElementById('adminModulePage');
@@ -5083,7 +5085,13 @@ function openAdminClassDashboard(classId, code, name) {
   if (!role.replace(/[\s_-]+/g,'').includes('admin')) { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
   document.body.classList.add('bs-admin-monitoring-session');
-  if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));S7_ADMIN_CLASS_HISTORY_ACTIVE=true;}
+  if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){
+    history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));
+    // Workspace Beranda harus menjadi level riwayat tersendiri di antara
+    // pemilihan kelas dan submenu. Back dari submenu berhenti di sini.
+    history.pushState({bsRoleHome:'viewWaliKelas',bsAdminClassHome:true},'',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code)));
+    S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
+  }
   const bar = document.getElementById('adminClassContextBar');
   const label = document.getElementById('adminSelectedClassLabel');
   if (label) label.textContent = S7_ADMIN_SELECTED_CLASS.name + ' (' + S7_ADMIN_SELECTED_CLASS.code + ')';
