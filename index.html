@@ -4491,7 +4491,7 @@ function openAdminModule(key){
     const st=history.state;
     const hasBeeSmartBase=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass));
     if(!hasBeeSmartBase)s7SeedRoleHomeHistory_('viewAdmin',false);
-    s7HistoryPush_({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));
+    history.pushState({beesmartAdminModule:true,key},'',location.pathname+location.search+'#admin-'+encodeURIComponent(key));
     S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
   }
   S7_ADMIN_MODULE_KEY=key;s7MeasureAdminViewport_();
@@ -5064,12 +5064,12 @@ async function toggleAdminClass(id,active){
 }
 function closeAdminModule(fromPopState=false){
   s7SaveNavigation_({viewId:'viewAdmin',adminModuleKey:null,adminClass:null});
-  if(!fromPopState&&S7_ADMIN_MODULE_HISTORY_ACTIVE){s7HistoryBack_();return;}
+  if(!fromPopState&&S7_ADMIN_MODULE_HISTORY_ACTIVE){history.back();return;}
   const page=document.getElementById('adminModulePage'),mount=document.getElementById('adminModuleMount'),root=document.querySelector('#viewAdmin.admin-console');
   ['panel_guru_tema','panel_guru_periode'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('hidden');const wali=document.getElementById('viewWaliKelas');if(wali)wali.appendChild(el);}});
   if(mount)mount.innerHTML='';page?.classList.add('hidden');root?.classList.remove('admin-module-open');
   S7_ADMIN_MODULE_HISTORY_ACTIVE=false;S7_ADMIN_MODULE_KEY=null;
-  if(location.hash.startsWith('#admin-'))s7HistoryReplace_(history.state,'',location.pathname+location.search);
+  if(location.hash.startsWith('#admin-'))history.replaceState(history.state,'',location.pathname+location.search);
 }
 
 async function loadAdminView() {
@@ -5100,10 +5100,10 @@ function openAdminClassDashboard(classId, code, name) {
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
   document.body.classList.add('bs-admin-monitoring-session');
   if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){
-    s7HistoryPush_({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));
+    history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));
     // Workspace Beranda harus menjadi level riwayat tersendiri di antara
     // pemilihan kelas dan submenu. Back dari submenu berhenti di sini.
-    s7HistoryPush_({bsRoleHome:'viewWaliKelas',bsAdminClassHome:true},'',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code)));
+    history.pushState({bsRoleHome:'viewWaliKelas',bsAdminClassHome:true},'',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code)));
     S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
   }
   const bar = document.getElementById('adminClassContextBar');
@@ -5128,7 +5128,7 @@ function openAdminClassDashboard(classId, code, name) {
 }
 function returnAdminToClassPicker(fromPopState=false) {
   s7SaveNavigation_({viewId:'viewAdmin',adminClass:null,adminModuleKey:'classes'});
-  if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){s7HistoryBack_();return;}
+  if(!fromPopState&&S7_ADMIN_CLASS_HISTORY_ACTIVE){history.back();return;}
   S7_ADMIN_SELECTED_CLASS = null;S7_ADMIN_CLASS_HISTORY_ACTIVE=false;S7_ADMIN_PERIOD_ROWS=[];
   document.body.classList.remove('bs-admin-monitoring-session');
   const bar = document.getElementById('adminClassContextBar'); if (bar) bar.classList.add('hidden');
@@ -6888,17 +6888,79 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
-// History adapter BeeSmart: gunakan implementasi native tanpa monkey-patch,
-// logging, serialisasi state, atau listener diagnostik.
-function s7HistoryPush_(state,title,url){
-  return History.prototype.pushState.call(window.history,state,title,url);
-}
-function s7HistoryReplace_(state,title,url){
-  return History.prototype.replaceState.call(window.history,state,title,url);
-}
-function s7HistoryBack_(){
-  return History.prototype.back.call(window.history);
-}
+// Diagnostik navigasi BeeSmart. Panel visual hanya aktif jika URL memuat ?bsdiag=1.
+// Instrumentasi ini hanya merekam; tidak mengubah keputusan atau tujuan navigasi.
+(function installBeeSmartNavDiagnostics_(){
+  if(window.__BS_NAV_DIAG_INSTALLED__)return;
+  window.__BS_NAV_DIAG_INSTALLED__=true;
+  const log=[];
+  const safeState=()=>{try{return history.state??null;}catch(e){return 'unavailable';}};
+  const activeView=()=>['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})||'unknown';
+  const add=(kind,detail)=>{
+    const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,state:safeState(),view:activeView()};
+    log.push(item);if(log.length>100)log.shift();
+    try{sessionStorage.setItem('bs_nav_diag_v1',JSON.stringify(log));}catch(_){}
+    console.warn('[BeeSmart NAV DIAG]',item);
+    try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){}
+    return item;
+  };
+  try{const saved=JSON.parse(sessionStorage.getItem('bs_nav_diag_v1')||'[]');if(Array.isArray(saved))saved.slice(-80).forEach(x=>log.push(x));}catch(_){}
+  const navType=()=>{try{return performance.getEntriesByType('navigation')[0]?.type||'unknown';}catch(_){return 'unknown';}};
+  const displayMode=()=>{try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return 'standalone';if(window.matchMedia&&window.matchMedia('(display-mode: minimal-ui)').matches)return 'minimal-ui';if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches)return 'fullscreen';if(window.navigator.standalone===true)return 'standalone-ios';return 'browser';}catch(_){return 'unknown';}};
+  const serviceWorkerSummary=()=>{try{return {supported:!!navigator.serviceWorker,controlled:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),controllerScript:navigator.serviceWorker&&navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL:null};}catch(_){return {supported:'unknown'};}};
+  const sessionSummary=()=>{try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'null');return u?{present:true,role:String(u.role||''),username:String(u.username||u.nisn||'').slice(0,4)+'…'}:{present:false};}catch(_){return {present:'unreadable'};}};
+  window.addEventListener('error',e=>add('js-error',(e.message||'Error')+' @ '+(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)));
+  window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
+  window.addEventListener('popstate',e=>add('popstate','state='+JSON.stringify(e.state)+'; hash='+location.hash));
+  window.addEventListener('hashchange',e=>add('hashchange','old='+e.oldURL+'; new='+e.newURL));
+  window.addEventListener('pageshow',e=>add('pageshow','persisted='+e.persisted+'; navType='+navType()));
+  window.addEventListener('pagehide',e=>add('pagehide','persisted='+e.persisted));
+  window.addEventListener('beforeunload',()=>add('beforeunload','document akan ditinggalkan'));
+  // Catat siklus hidup khusus PWA/Android. Listener ini hanya merekam dan tidak
+  // mencegah aplikasi ditutup atau mengubah perilaku tombol Back.
+  document.addEventListener('visibilitychange',()=>add('visibilitychange','visibilityState='+document.visibilityState));
+  window.addEventListener('focus',()=>add('window-focus','PWA/browser mendapat fokus'));
+  window.addEventListener('blur',()=>add('window-blur','PWA/browser kehilangan fokus'));
+  window.addEventListener('freeze',()=>add('page-freeze','halaman dibekukan browser'));
+  window.addEventListener('resume',()=>add('page-resume','halaman dilanjutkan browser'));
+  if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>add('service-worker-controllerchange','controller='+String(navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL||'none')));}
+  // Catat pemanggilan History API tanpa mengubah argumen, hasil, atau perilaku aslinya.
+  ['pushState','replaceState'].forEach(method=>{
+    try{const original=history[method].bind(history);history[method]=function(state,title,url){add('history.'+method,'url='+String(url??'(tetap)')+'; state='+JSON.stringify(state));return original(state,title,url);};}
+    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
+  });
+  ['back','forward','go'].forEach(method=>{
+    try{const original=history[method].bind(history);history[method]=function(){add('history.'+method,'args='+JSON.stringify(Array.from(arguments)));return original(...arguments);};}
+    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
+  });
+  window.beeSmartNavDiagnostics=()=>({entries:log.slice(),current:{url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),displayMode:displayMode(),serviceWorker:serviceWorkerSummary(),session:sessionSummary(),view:activeView()}});
+  window.beeSmartNavDiagnostics.record=add;
+  add('diagnostics-installed','panel='+new URLSearchParams(location.search).get('bsdiag')+'; displayMode='+displayMode());
+
+  const mountPanel=()=>{
+    // Pada PWA standalone panel aktif otomatis karena address bar tidak tersedia
+    // untuk menambahkan ?bsdiag=1. Di browser biasa tetap perlu opt-in lewat query.
+    const queryEnabled=new URLSearchParams(location.search).get('bsdiag')==='1';
+    const pwaEnabled=displayMode()==='standalone'||displayMode()==='standalone-ios';
+    if((!queryEnabled&&!pwaEnabled)||document.getElementById('bsNavDiagPanel'))return;
+    const panel=document.createElement('section');panel.id='bsNavDiagPanel';
+    panel.style.cssText='position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;max-height:58vh;overflow:auto;background:#10251d;color:#eafff3;border:2px solid #35c98a;border-radius:14px;box-shadow:0 12px 40px #0008;padding:10px;font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;';
+    panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px"><strong style="font:800 13px/1.3 system-ui">BeeSmart · Diagnostik Navigasi PWA</strong><span id="bsNavDiagStatus" style="font:11px system-ui;color:#9de8c3">AKTIF</span></div><div style="font:11px system-ui;color:#b9e8d0;margin-bottom:7px">Mode: '+displayMode()+' · Diagnostik hanya merekam, tidak mengubah navigasi.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px"><button type="button" id="bsNavDiagCopy" style="background:#35c98a;color:#082016;border:0;border-radius:8px;padding:8px 11px;font-weight:800">Salin laporan</button><button type="button" id="bsNavDiagRefresh" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Perbarui</button><button type="button" id="bsNavDiagMin" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Ciutkan</button></div><pre id="bsNavDiagOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07150f;padding:8px;border-radius:8px;max-height:38vh;overflow:auto"></pre>';
+    document.body.appendChild(panel);
+    const output=panel.querySelector('#bsNavDiagOutput');
+    const render=()=>{try{output.textContent=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);}catch(e){output.textContent='Gagal menampilkan laporan: '+e.message;}};
+    panel.querySelector('#bsNavDiagRefresh').addEventListener('click',render);
+    panel.querySelector('#bsNavDiagCopy').addEventListener('click',async()=>{
+      const report=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);const status=panel.querySelector('#bsNavDiagStatus');
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(report);}else{const ta=document.createElement('textarea');ta.value=report;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}status.textContent='TERSALIN';}
+      catch(e){status.textContent='GAGAL MENYALIN';output.textContent=report;}
+    });
+    panel.querySelector('#bsNavDiagMin').addEventListener('click',()=>{const pre=panel.querySelector('pre'),a=panel.querySelector('#bsNavDiagCopy'),b=panel.querySelector('#bsNavDiagRefresh');const min=pre.style.display==='none';pre.style.display=min?'block':'none';a.style.display=min?'':'none';b.style.display=min?'':'none';panel.querySelector('#bsNavDiagMin').textContent=min?'Ciutkan':'Buka laporan';});
+    window.addEventListener('bs-nav-diag-update',render);render();
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountPanel,{once:true});else mountPanel();
+  try{if(window.matchMedia){const standaloneQuery=window.matchMedia('(display-mode: standalone)');const onModeChange=()=>mountPanel();if(standaloneQuery.addEventListener)standaloneQuery.addEventListener('change',onModeChange);else if(standaloneQuery.addListener)standaloneQuery.addListener(onModeChange);}}catch(_){}
+})();
 
 const S7_NAV_VERSION='v6';
 // Android standalone PWA: keep a dedicated internal Beranda entry above the
@@ -6914,15 +6976,15 @@ function s7SeedRoleHomeHistory_(viewId,forceNew){
   if(s7IsStandalonePwa_()&&forceNew){
     // Refresh leaves the old submenu entry as the current browser item.
     // Neutralize that item first, then add a distinct Beranda guard above it.
-    s7HistoryReplace_({bsRoleStart:true},'',url);
-    s7HistoryPush_(state,'',url);
+    history.replaceState({bsRoleStart:true},'',url);
+    history.pushState(state,'',url);
   }else if(s7IsStandalonePwa_()){
     // First entry after launch: retain start_url below the internal Beranda.
-    s7HistoryPush_(state,'',url);
+    history.pushState(state,'',url);
   }else if(forceNew){
-    s7HistoryReplace_(state,'',url);
+    history.replaceState(state,'',url);
   }else{
-    s7HistoryReplace_(state,'',url);
+    history.replaceState(state,'',url);
   }
 }
 let S7_NAV_RESTORE_IN_PROGRESS=false;
@@ -6930,29 +6992,18 @@ let S7_NAV_RESTORE_IN_PROGRESS=false;
 // Pada sebagian Android/PWA, NavigationTiming tidak melaporkan refresh sebagai 'reload'.
 // Penanda sessionStorage dibuat saat pagehide dan hanya berlaku singkat untuk pemuatan ulang.
 let S7_NAV_RESTORE_ON_BOOT=(()=>{
-  const hash=String(location.hash||'');
-  const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
-  const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
-  let navigationReload=false;
   try{
     const n=performance.getEntriesByType('navigation')[0];
-    navigationReload=!!(n&&n.type==='reload');
-  }catch(_){}
-  // Sebagian Android/PWA melaporkan refresh sebagai 'navigate', bukan 'reload'.
-  // Karena itu pagehide menyimpan petunjuk singkat; petunjuk hanya berlaku
-  // untuk URL yang sama dan langsung dikonsumsi satu kali saat boot.
-  let pagehideReloadHint=false;
-  try{
-    const raw=sessionStorage.getItem('bs_nav_pagehide_hint_v1');
-    if(raw){
-      sessionStorage.removeItem('bs_nav_pagehide_hint_v1');
-      const hint=JSON.parse(raw);
-      pagehideReloadHint=!!(hint&&hint.href===location.href&&
-        Number.isFinite(Number(hint.at))&&Date.now()-Number(hint.at)>=0&&
-        Date.now()-Number(hint.at)<=15000);
-    }
-  }catch(_){}
-  return navigationReload||pagehideReloadHint||hasRoleSubmenu||hasAdminSubmenu;
+    const hash=String(location.hash||'');
+    // Android/PWA kadang melaporkan refresh sebagai navigation biasa.
+    // Hash submenu menjadi petunjuk tambahan bahwa halaman dibuka ulang dari submenu.
+    const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
+    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
+    return (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu;
+  }catch(_){
+    const hash=String(location.hash||'');
+    return /^#view(Siswa|OrangTua|WaliKelas)-/.test(hash)||/^#admin-(?!class-)/.test(hash);
+  }
 })();
 let S7_NAV_FORCE_HOME_ONCE=false;
 let S7_NAV_HISTORY_REBUILT=false;
@@ -7112,7 +7163,7 @@ function navigateByRole(role) {
     if(r==='admin'){
       if(adminClass){
         // Rebuild the complete Admin path: home -> class list -> selected class -> Wali submenu stack.
-        s7HistoryPush_({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
+        history.pushState({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
         S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
         openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');
         s7RestoreWaliNavigation_(nav);
@@ -7139,12 +7190,12 @@ function navigateByRole(role) {
       const isAdminClass=!!(r==='admin'&&adminClass);
       try{
         if(isRoleSubmenu){
-          s7HistoryPush_({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
+          history.pushState({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
         }else if(isAdminClass && roleDefs.viewWaliKelas.includes(roleKey) && adminRestoreStack.length){
           // Setelah refresh, jangan putar ulang seluruh jejak submenu lama.
           // Pulihkan hanya submenu yang terakhir aktif di atas Beranda kelas,
           // sehingga satu kali Back langsung kembali ke Beranda pemantauan kelas.
-          s7HistoryPush_(
+          history.pushState(
             {bsRolePage:'viewWaliKelas',key:roleKey,bsAdminRouteIndex:0,bsRestoredAfterReload:true},
             '',
             location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(roleKey)
@@ -7152,7 +7203,7 @@ function navigateByRole(role) {
         }
         // Admin module/class sudah membuat satu entri sendiri saat dipulihkan.
         S7_NAV_HISTORY_REBUILT=true;
-      }catch(e){console.warn('Rekonstruksi riwayat setelah refresh gagal:',e);}
+      }catch(e){console.warn('[BeeSmart NAV DIAG] Rekonstruksi riwayat setelah refresh gagal:',e);}
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
   // Normalisasi snapshot setelah pemulihan selesai agar tab usang tidak
@@ -7178,10 +7229,8 @@ window.addEventListener('pagehide',function(){
   try{
     const view=['viewAdmin','viewSiswa','viewWaliKelas','viewOrangTua','viewPublic'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');});
     if(view)s7SaveNavigation_({viewId:view});
-    // Android/PWA tertentu mengklasifikasikan refresh sebagai navigasi biasa.
-    // Simpan URL persis sebelum halaman dilepas; boot hanya menerima petunjuk
-    // ini bila URL sama dan usianya maksimal 15 detik.
-    sessionStorage.setItem('bs_nav_pagehide_hint_v1',JSON.stringify({href:location.href,at:Date.now()}));
+    // pagehide hanya menyimpan snapshot; bukan penanda refresh.
+    // Penentuan refresh dilakukan dari Navigation Timing saat boot.
   }catch(e){}
 });
 
@@ -9891,7 +9940,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
     const st=history.state;
     const hasBeeSmartBase=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass));
     if(!hasBeeSmartBase)s7SeedRoleHomeHistory_(id,false);
-    s7HistoryPush_({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);
+    history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);
    }catch(e){console.warn('Riwayat navigasi submenu tidak dapat dibuat:',e);}
   }
   // Simpan jejak submenu hanya pada navigasi nyata pengguna.
@@ -9923,10 +9972,10 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  };
  function close(id,def,fromPop=false){
   const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n)return;
-  if(!fromPop&&location.hash.startsWith('#'+id+'-')){s7HistoryBack_();return;}
+  if(!fromPop&&location.hash.startsWith('#'+id+'-')){history.back();return;}
   Object.entries(n.panels).forEach(([k,obj])=>{if(obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
   root.classList.remove('role-module-open');n.home.style.display='block';n.workspace.style.display='none';const waliGlobalNameFilter=root.querySelector('.bs-wali-overview-filter-home');if(waliGlobalNameFilter)waliGlobalNameFilter.style.removeProperty('display');n.dashboardHidden.forEach(x=>{if(x.display)x.el.style.display=x.display;else x.el.style.removeProperty('display');});
-  if(location.hash.startsWith('#'+id+'-'))s7HistoryReplace_(history.state,'',location.pathname+location.search);
+  if(location.hash.startsWith('#'+id+'-'))history.replaceState(history.state,'',location.pathname+location.search);
  }
  function boot(){
   try{Object.entries(defs).forEach(([id,d])=>init(id,d));}
