@@ -6888,6 +6888,20 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
+// Kompatibilitas History API dipertahankan dari versi acuan.
+// Panel, pencatatan, penyimpanan, dan analisis diagnostik telah dicabut.
+(function preserveHistoryApiCompatibility_(){
+  const add=()=>null;
+  ['pushState','replaceState'].forEach(method=>{
+    try{const original=history[method].bind(history);history[method]=function(state,title,url){add('history.'+method);return original(state,title,url);};}
+    catch(_){/* Implementasi native tetap digunakan bila wrapper tidak tersedia. */}
+  });
+  ['back','forward','go'].forEach(method=>{
+    try{const original=history[method].bind(history);history[method]=function(){add('history.'+method);return original(...arguments);};}
+    catch(_){/* Implementasi native tetap digunakan bila wrapper tidak tersedia. */}
+  });
+})();
+
 const S7_NAV_VERSION='v6';
 // Android standalone PWA: keep a dedicated internal Beranda entry above the
 // installed start_url. Some launchers treat returning directly to start_url
