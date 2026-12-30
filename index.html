@@ -6937,29 +6937,10 @@ function showToastS7_(message, type) {
   window.beeSmartNavDiagnostics.record=add;
   add('diagnostics-installed','panel='+new URLSearchParams(location.search).get('bsdiag')+'; displayMode='+displayMode());
 
-  const mountPanel=()=>{
-    // Pada PWA standalone panel aktif otomatis karena address bar tidak tersedia
-    // untuk menambahkan ?bsdiag=1. Di browser biasa tetap perlu opt-in lewat query.
-    const queryEnabled=new URLSearchParams(location.search).get('bsdiag')==='1';
-    const pwaEnabled=displayMode()==='standalone'||displayMode()==='standalone-ios';
-    if((!queryEnabled&&!pwaEnabled)||document.getElementById('bsNavDiagPanel'))return;
-    const panel=document.createElement('section');panel.id='bsNavDiagPanel';
-    panel.style.cssText='position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;max-height:58vh;overflow:auto;background:#10251d;color:#eafff3;border:2px solid #35c98a;border-radius:14px;box-shadow:0 12px 40px #0008;padding:10px;font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;';
-    panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px"><strong style="font:800 13px/1.3 system-ui">BeeSmart · Diagnostik Navigasi PWA</strong><span id="bsNavDiagStatus" style="font:11px system-ui;color:#9de8c3">AKTIF</span></div><div style="font:11px system-ui;color:#b9e8d0;margin-bottom:7px">Mode: '+displayMode()+' · Diagnostik hanya merekam, tidak mengubah navigasi.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px"><button type="button" id="bsNavDiagCopy" style="background:#35c98a;color:#082016;border:0;border-radius:8px;padding:8px 11px;font-weight:800">Salin laporan</button><button type="button" id="bsNavDiagRefresh" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Perbarui</button><button type="button" id="bsNavDiagMin" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Ciutkan</button></div><pre id="bsNavDiagOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07150f;padding:8px;border-radius:8px;max-height:38vh;overflow:auto"></pre>';
-    document.body.appendChild(panel);
-    const output=panel.querySelector('#bsNavDiagOutput');
-    const render=()=>{try{output.textContent=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);}catch(e){output.textContent='Gagal menampilkan laporan: '+e.message;}};
-    panel.querySelector('#bsNavDiagRefresh').addEventListener('click',render);
-    panel.querySelector('#bsNavDiagCopy').addEventListener('click',async()=>{
-      const report=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);const status=panel.querySelector('#bsNavDiagStatus');
-      try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(report);}else{const ta=document.createElement('textarea');ta.value=report;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}status.textContent='TERSALIN';}
-      catch(e){status.textContent='GAGAL MENYALIN';output.textContent=report;}
-    });
-    panel.querySelector('#bsNavDiagMin').addEventListener('click',()=>{const pre=panel.querySelector('pre'),a=panel.querySelector('#bsNavDiagCopy'),b=panel.querySelector('#bsNavDiagRefresh');const min=pre.style.display==='none';pre.style.display=min?'block':'none';a.style.display=min?'':'none';b.style.display=min?'':'none';panel.querySelector('#bsNavDiagMin').textContent=min?'Ciutkan':'Buka laporan';});
-    window.addEventListener('bs-nav-diag-update',render);render();
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountPanel,{once:true});else mountPanel();
-  try{if(window.matchMedia){const standaloneQuery=window.matchMedia('(display-mode: standalone)');const onModeChange=()=>mountPanel();if(standaloneQuery.addEventListener)standaloneQuery.addEventListener('change',onModeChange);else if(standaloneQuery.addListener)standaloneQuery.addListener(onModeChange);}}catch(_){}
+  // V26 TEST: panel visual diagnostik disembunyikan.
+  // Perekam event dan wrapper History API V16 sengaja dipertahankan utuh
+  // agar pengujian hanya mengisolasi pengaruh panel UI.
+
 })();
 
 const S7_NAV_VERSION='v6';
