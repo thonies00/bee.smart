@@ -6856,24 +6856,63 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
-// Diagnostik pasif BeeSmart: merekam error runtime dan perubahan riwayat untuk analisis.
-// Tidak mengubah alur navigasi; laporan dapat dibaca melalui window.beeSmartNavDiagnostics().
+// Diagnostik navigasi BeeSmart. Panel visual hanya aktif jika URL memuat ?bsdiag=1.
+// Instrumentasi ini hanya merekam; tidak mengubah keputusan atau tujuan navigasi.
 (function installBeeSmartNavDiagnostics_(){
   if(window.__BS_NAV_DIAG_INSTALLED__)return;
   window.__BS_NAV_DIAG_INSTALLED__=true;
   const log=[];
+  const safeState=()=>{try{return history.state??null;}catch(e){return 'unavailable';}};
+  const activeView=()=>['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})||'unknown';
   const add=(kind,detail)=>{
-    const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,state:history.state,view:['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})||'unknown'};
-    log.push(item);if(log.length>80)log.shift();
+    const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,state:safeState(),view:activeView()};
+    log.push(item);if(log.length>100)log.shift();
     try{sessionStorage.setItem('bs_nav_diag_v1',JSON.stringify(log));}catch(_){}
     console.warn('[BeeSmart NAV DIAG]',item);
+    try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){}
+    return item;
   };
-  try{const saved=JSON.parse(sessionStorage.getItem('bs_nav_diag_v1')||'[]');if(Array.isArray(saved))saved.slice(-60).forEach(x=>log.push(x));}catch(_){}
+  try{const saved=JSON.parse(sessionStorage.getItem('bs_nav_diag_v1')||'[]');if(Array.isArray(saved))saved.slice(-80).forEach(x=>log.push(x));}catch(_){}
+  const navType=()=>{try{return performance.getEntriesByType('navigation')[0]?.type||'unknown';}catch(_){return 'unknown';}};
+  const sessionSummary=()=>{try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'null');return u?{present:true,role:String(u.role||''),username:String(u.username||u.nisn||'').slice(0,4)+'…'}:{present:false};}catch(_){return {present:'unreadable'};}};
   window.addEventListener('error',e=>add('js-error',(e.message||'Error')+' @ '+(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)));
-  window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&& (e.reason.stack||e.reason.message)||e.reason));
+  window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
   window.addEventListener('popstate',e=>add('popstate','state='+JSON.stringify(e.state)+'; hash='+location.hash));
-  window.addEventListener('pageshow',e=>add('pageshow','persisted='+e.persisted+'; navType='+(performance.getEntriesByType('navigation')[0]?.type||'unknown')));
-  window.beeSmartNavDiagnostics=()=>({entries:log.slice(),current:{url:location.href,state:history.state,hash:location.hash,historyLength:history.length,navType:performance.getEntriesByType('navigation')[0]?.type||'unknown',session:localStorage.getItem('ehs_user_session'),adminModuleHistoryActive:!!window.S7_ADMIN_MODULE_HISTORY_ACTIVE}});
+  window.addEventListener('hashchange',e=>add('hashchange','old='+e.oldURL+'; new='+e.newURL));
+  window.addEventListener('pageshow',e=>add('pageshow','persisted='+e.persisted+'; navType='+navType()));
+  window.addEventListener('pagehide',e=>add('pagehide','persisted='+e.persisted));
+  window.addEventListener('beforeunload',()=>add('beforeunload','document akan ditinggalkan'));
+  // Catat pemanggilan History API tanpa mengubah argumen, hasil, atau perilaku aslinya.
+  ['pushState','replaceState'].forEach(method=>{
+    try{const original=history[method].bind(history);history[method]=function(state,title,url){add('history.'+method,'url='+String(url??'(tetap)')+'; state='+JSON.stringify(state));return original(state,title,url);};}
+    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
+  });
+  ['back','forward','go'].forEach(method=>{
+    try{const original=history[method].bind(history);history[method]=function(){add('history.'+method,'args='+JSON.stringify(Array.from(arguments)));return original(...arguments);};}
+    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
+  });
+  window.beeSmartNavDiagnostics=()=>({entries:log.slice(),current:{url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),session:sessionSummary(),view:activeView()}});
+  window.beeSmartNavDiagnostics.record=add;
+  add('diagnostics-installed','panel='+new URLSearchParams(location.search).get('bsdiag'));
+
+  const mountPanel=()=>{
+    if(new URLSearchParams(location.search).get('bsdiag')!=='1'||document.getElementById('bsNavDiagPanel'))return;
+    const panel=document.createElement('section');panel.id='bsNavDiagPanel';
+    panel.style.cssText='position:fixed;z-index:2147483647;left:10px;right:10px;bottom:10px;max-height:68vh;overflow:auto;background:#10251d;color:#eafff3;border:2px solid #35c98a;border-radius:14px;box-shadow:0 12px 40px #0008;padding:12px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;';
+    panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong style="font:800 14px/1.3 system-ui">BeeSmart · Diagnostik Navigasi</strong><span id="bsNavDiagStatus" style="font:11px system-ui;color:#9de8c3">AKTIF</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button type="button" id="bsNavDiagCopy" style="background:#35c98a;color:#082016;border:0;border-radius:8px;padding:8px 11px;font-weight:800">Salin laporan</button><button type="button" id="bsNavDiagRefresh" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Perbarui</button><button type="button" id="bsNavDiagMin" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Ciutkan</button></div><pre id="bsNavDiagOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07150f;padding:9px;border-radius:8px;max-height:48vh;overflow:auto"></pre>';
+    document.body.appendChild(panel);
+    const output=panel.querySelector('#bsNavDiagOutput');
+    const render=()=>{try{output.textContent=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);}catch(e){output.textContent='Gagal menampilkan laporan: '+e.message;}};
+    panel.querySelector('#bsNavDiagRefresh').addEventListener('click',render);
+    panel.querySelector('#bsNavDiagCopy').addEventListener('click',async()=>{
+      const report=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);const status=panel.querySelector('#bsNavDiagStatus');
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(report);}else{const ta=document.createElement('textarea');ta.value=report;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}status.textContent='TERSALIN';}
+      catch(e){status.textContent='GAGAL MENYALIN';output.textContent=report;}
+    });
+    panel.querySelector('#bsNavDiagMin').addEventListener('click',()=>{const pre=panel.querySelector('pre'),a=panel.querySelector('#bsNavDiagCopy'),b=panel.querySelector('#bsNavDiagRefresh');const min=pre.style.display==='none';pre.style.display=min?'block':'none';a.style.display=min?'':'none';b.style.display=min?'':'none';panel.querySelector('#bsNavDiagMin').textContent=min?'Ciutkan':'Buka laporan';});
+    window.addEventListener('bs-nav-diag-update',render);render();
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountPanel,{once:true});else mountPanel();
 })();
 
 const S7_NAV_VERSION='v3';
