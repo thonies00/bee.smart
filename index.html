@@ -25,6 +25,12 @@
     var user=JSON.parse(localStorage.getItem('ehs_user_session')||'null');
     if(!user||!user.nama)return;
     var role=String(user.role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    // Jika Admin me-refresh submenu pemantauan kelas, titik awal riwayat
+    // harus tetap Beranda Admin. Beranda kelas dan submenu akan dibangun
+    // berurutan oleh navigateByRole/openAdminClassDashboard setelah sesi pulih.
+    // Menandai entri awal sebagai Beranda Wali Kelas membuat jalur Back
+    // memiliki tujuan dasar yang salah pada Chrome.
+    if(role.includes('admin') && match && match[1]==='viewWaliKelas')roleView='viewAdmin';
     if(roleView==='viewAdmin'&&!role.includes('admin'))return;
     if(roleView==='viewWaliKelas'&&!(role.includes('admin')||role.includes('wali')||role.includes('guru')))return;
     if(roleView==='viewSiswa'&&!role.includes('siswa'))return;
@@ -7032,7 +7038,7 @@ function copyBeeSmartDiagnosticsReport_(){
 function clearBeeSmartDiagnosticsReport_(){if(!confirm('Hapus seluruh riwayat diagnostik pada perangkat ini?'))return;window.beeSmartNavDiagnostics?.clear();renderBeeSmartDiagnosticsAdmin_();showToastS7_('Riwayat diagnostik dihapus.','success');}
 window.addEventListener('bs-nav-diag-update',()=>{if(S7_ADMIN_MODULE_KEY==='diagnostics')renderBeeSmartDiagnosticsAdmin_();});
 
-const S7_NAV_VERSION='v6';
+const S7_NAV_VERSION='v7';
 // Android standalone PWA: keep a dedicated internal Beranda entry above the
 // installed start_url. Some launchers treat returning directly to start_url
 // as an app-exit gesture even when a submenu popstate was just handled.
