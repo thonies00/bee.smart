@@ -1366,6 +1366,54 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 }
 @media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none}}
 </style>
+
+<style id="bs-header-footer-dock-v1">
+/* Header/footer/dock only. No role-view, panel, menu, or business-logic selectors. */
+#bsAppHeader{
+  position:sticky!important;top:0!important;z-index:80!important;
+  transition:transform .18s ease,background-color .18s ease,backdrop-filter .18s ease!important;
+  will-change:transform;
+}
+#bsAppHeader.bs-header-hidden{transform:translateY(-110%)!important;pointer-events:none!important}
+#bsAppHeader.bs-header-scroll-up{
+  background:rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+}
+#bsAppFooter{
+  min-height:24px!important;height:24px!important;padding:3px 10px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+#bsAppFooter p{margin:0!important;font-size:9px!important;line-height:1.35!important;font-weight:700!important;opacity:.72}
+.bs-shortcut-dock{
+  position:fixed!important;left:50%!important;bottom:29px!important;transform:translateX(-50%)!important;
+  z-index:90!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;padding:4px!important;border:1px solid rgba(120,145,132,.20)!important;
+  border-radius:18px!important;background:rgba(20,35,28,.78)!important;
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.12)!important;
+}
+.bs-shortcut-dock[hidden]{display:none!important}
+.bs-shortcut-dock button{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:13px!important;background:transparent!important;
+  color:#d9f7e7!important;cursor:pointer!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.bs-shortcut-dock button:active{background:rgba(110,231,183,.20)!important}
+.bs-shortcut-dock button svg{
+  width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+body.theme-light .bs-shortcut-dock{background:rgba(15,55,37,.88)!important;border-color:rgba(15,90,61,.18)!important}
+@media(max-width:640px){
+  #bsAppFooter p{font-size:8px!important}
+  .bs-shortcut-dock{bottom:27px!important;gap:6px!important}
+}
+@media(prefers-reduced-motion:reduce){#bsAppHeader{transition:none!important}}
+</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div>
@@ -1399,7 +1447,7 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
       }, 100);
     })();
   </script>
-<header class="glass-header sticky top-0 z-40" id="beesmartGlobalHeader">
+<header id="bsAppHeader" class="glass-header sticky top-0 z-40">
 <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
 <!-- LOGO DAN JUDUL -->
 <div class="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
@@ -1638,7 +1686,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <article class="bs-public-stat"><div class="bs-public-stat-label">Belum Lengkap <span class="bs-public-stat-icon">◷</span></div><strong id="pubBelumMengisi">0</strong><small>Belum menyelesaikan seluruh habit wajib hari ini</small></article>
 <article class="bs-public-stat"><div class="bs-public-stat-label" id="lblPubBulanSedekah">Sedekah Bulan Ini <span class="bs-public-stat-icon">♡</span></div><strong id="pubTotalSedekah">Rp 0</strong><small>Akumulasi sedekah pada bulan acuan</small></article>
 </section>
-<div class="bs-public-section-head"><div><div class="bs-public-kicker">PENCAPAIAN SISWA</div><h2>Peringkat &amp; Konsistensi</h2><p>Apresiasi untuk capaian skor bulanan dan kebiasaan yang terjaga.</p></div><span class="bs-public-section-index">01</span></div>
+<div id="bsPublicRankSection" class="bs-public-section-head"><div><div class="bs-public-kicker">PENCAPAIAN SISWA</div><h2>Peringkat &amp; Konsistensi</h2><p>Apresiasi untuk capaian skor bulanan dan kebiasaan yang terjaga.</p></div><span class="bs-public-section-index">01</span></div>
 <section aria-label="Peringkat dan konsistensi" class="bs-public-rank-grid bs-public-rank-grid-v12">
 <article class="bs-public-panel">
 <div class="bs-public-panel-head"><h3>🏆 Peringkat Skor Bulan Ini</h3><span class="bs-public-tag">2 PUTRA · 2 PUTRI</span></div>
@@ -1653,7 +1701,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 
 </article>
 </section>
-<div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
+<div id="bsPublicTrendSection" class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
 <section aria-label="Grafik capaian habit" class="bs-public-chart-grid bs-public-chart-grid-v12">
 <article class="bs-public-panel bs-public-chart-card is-mobile-active" data-public-chart="overall">
 <div class="bs-public-panel-head"><div class="bs-public-chart-heading-choice">
@@ -6554,22 +6602,18 @@ function loadSpecificChartOrtu() {
 </div>
 </div>
 
-<nav id="beesmart-shortcut-dock-v1" class="bs-shortcut-dock" aria-label="Navigasi cepat BeeSmart" hidden>
-  <button type="button" class="bs-dock-item" data-dock-action="home" aria-label="Beranda" title="Beranda">
+<nav id="bsShortcutDock" aria-label="Shortcut navigasi BeeSmart" class="bs-shortcut-dock" hidden>
+  <button type="button" data-bs-dock="home" aria-label="Beranda" title="Beranda">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
   </button>
-  <button type="button" class="bs-dock-item bs-dock-primary" data-dock-action="primary" aria-label="Menu utama" title="Menu utama">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.25"/><path d="m16.5 16.5 4 4M11 7v8M7 11h8"/></svg>
+  <button type="button" data-bs-dock="middle" aria-label="Shortcut kedua" title="Shortcut kedua">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
   </button>
-  <button type="button" class="bs-dock-item" data-dock-action="secondary" aria-label="Menu lainnya" title="Menu lainnya">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="10" cy="18" r="1"/></svg>
+  <button type="button" data-bs-dock="right" aria-label="Shortcut ketiga" title="Shortcut ketiga">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/></svg>
   </button>
 </nav>
-
-
-
-
-<footer class="fixed bottom-0 w-full py-2.5 px-4 glass-footer z-50 text-center select-none shadow-[0_-4px_20px_rgba(0,0,0,0.1)]" id="beesmartGlobalFooter">
+<footer id="bsAppFooter" class="fixed bottom-0 w-full px-3 z-50 text-center select-none">
 <p class="text-[10px] font-bold text-dynamic-muted leading-relaxed">Sistem Mandiri Anak Rajin &amp; Takwa | SMP Birrul Walidain Muhammadiyah Sragen</p>
 </footer>
 <!-- BEGIN JavaScript -->
@@ -10642,272 +10686,173 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 </style>
 
 
-<style id="beesmart-header-footer-dock-v1">
-/* HEADER: retain original box dimensions and typography; alter only visibility/surface. */
-#beesmartGlobalHeader{
-  z-index:80!important;
-  transition:transform .22s ease,background-color .22s ease,backdrop-filter .22s ease!important;
-  will-change:transform;
-  background:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  border-bottom:0!important;
-  box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-#beesmartGlobalHeader.bs-header-hidden{transform:translateY(-110%)!important;pointer-events:none!important}
-#beesmartGlobalHeader.bs-header-visible{transform:translateY(0)!important;pointer-events:auto!important}
-
-/* FOOTER: one quiet line, visually merged with the page background. */
-#beesmartGlobalFooter{
-  z-index:55!important;
-  min-height:25px!important;
-  height:auto!important;
-  padding:4px 12px calc(4px + env(safe-area-inset-bottom,0px))!important;
-  margin:0!important;
-  background:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  line-height:1.25!important;
-}
-#beesmartGlobalFooter p{
-  margin:0!important;padding:0!important;
-  font-size:9px!important;font-weight:600!important;line-height:1.25!important;
-  color:var(--text-muted,rgba(130,151,139,.78))!important;
-  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
-}
-
-/* SHORTCUT DOCK: compact 44px icon-only navigation, flat outline, central action emphasized. */
-.bs-shortcut-dock{
-  position:fixed!important;
-  z-index:90!important;
-  left:50%!important;
-  bottom:calc(31px + env(safe-area-inset-bottom,0px))!important;
-  transform:translateX(-50%)!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:7px!important;
-  width:auto!important;
-  height:44px!important;
-  min-height:44px!important;
-  padding:0 7px!important;
-  box-sizing:border-box!important;
-  border:1px solid rgba(104,151,125,.28)!important;
-  border-radius:24px!important;
-  background:rgba(248,253,249,.88)!important;
-  box-shadow:0 5px 18px rgba(16,55,36,.12)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(135%)!important;
-  backdrop-filter:blur(14px) saturate(135%)!important;
-}
-body:not(.theme-light) .bs-shortcut-dock{
-  background:rgba(8,42,31,.88)!important;
-  border-color:rgba(154,219,181,.24)!important;
-  box-shadow:0 5px 20px rgba(0,0,0,.22)!important;
-}
-.bs-shortcut-dock[hidden]{display:none!important}
-.bs-shortcut-dock .bs-dock-item{
-  appearance:none!important;
-  -webkit-appearance:none!important;
-  display:grid!important;
-  place-items:center!important;
-  flex:0 0 44px!important;
-  width:44px!important;
-  height:44px!important;
-  min-width:44px!important;
-  min-height:44px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:50%!important;
-  background:transparent!important;
-  color:#47745c!important;
-  box-shadow:none!important;
-  cursor:pointer!important;
-  transition:background .16s ease,color .16s ease,transform .16s ease!important;
-}
-body:not(.theme-light) .bs-shortcut-dock .bs-dock-item{color:#c1e9d0!important}
-.bs-shortcut-dock .bs-dock-item svg{
-  display:block!important;
-  width:22px!important;height:22px!important;
-  fill:none!important;stroke:currentColor!important;
-  stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
-}
-.bs-shortcut-dock .bs-dock-item:active{transform:scale(.94)!important}
-.bs-shortcut-dock .bs-dock-primary{
-  width:44px!important;height:44px!important;flex-basis:44px!important;
-  background:#087b53!important;color:#fff!important;
-  box-shadow:0 3px 10px rgba(8,123,83,.25)!important;
-}
-.bs-shortcut-dock .bs-dock-item:focus-visible{
-  outline:2px solid #35a879!important;outline-offset:2px!important;
-}
-@media(max-width:640px){
-  #beesmartGlobalFooter{padding-left:8px!important;padding-right:8px!important}
-  .bs-shortcut-dock{bottom:calc(30px + env(safe-area-inset-bottom,0px))!important}
-}
-@media(prefers-reduced-motion:reduce){
-  #beesmartGlobalHeader,.bs-shortcut-dock .bs-dock-item{transition:none!important}
-}
-</style>
-<script id="beesmart-header-footer-dock-controller-v1">
+<script id="bs-header-footer-dock-controller-v1">
 (function(){
-  'use strict';
-  const header=document.getElementById('beesmartGlobalHeader');
-  const dock=document.getElementById('beesmart-shortcut-dock-v1');
-  if(!header||!dock||window.__beeSmartHeaderFooterDockV1)return;
-  window.__beeSmartHeaderFooterDockV1=true;
+  if(window.__bsHeaderFooterDockV1)return;
+  window.__bsHeaderFooterDockV1=true;
 
-  let lastY=Math.max(0,window.scrollY||0),idleTimer=0,headerShown=true;
-  const TOP_EDGE=18,IDLE_HIDE_AFTER=850;
-  function showHeader(){
-    if(headerShown)return;
-    headerShown=true;
-    header.classList.remove('bs-header-hidden');
-    header.classList.add('bs-header-visible');
-  }
-  function hideHeader(){
-    if(!headerShown)return;
-    headerShown=false;
-    header.classList.remove('bs-header-visible');
-    header.classList.add('bs-header-hidden');
-  }
-  function scheduleIdleHide(){
-    if(idleTimer)clearTimeout(idleTimer);
-    idleTimer=setTimeout(()=>{
-      if((window.scrollY||0)>TOP_EDGE)hideHeader();
-    },IDLE_HIDE_AFTER);
-  }
-  function onScroll(){
-    const y=Math.max(0,window.scrollY||0),delta=y-lastY;
-    if(y<=TOP_EDGE)showHeader();
-    else if(delta>2)hideHeader();
-    else if(delta< -2){showHeader();scheduleIdleHide();}
-    else if(!headerShown)scheduleIdleHide();
-    lastY=y;
-  }
-  header.classList.add('bs-header-visible');
-  window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',()=>{if((window.scrollY||0)<=TOP_EDGE)showHeader();},{passive:true});
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='visible'){
-      lastY=Math.max(0,window.scrollY||0);
-      if(lastY<=TOP_EDGE)showHeader();else scheduleIdleHide();
-    }
-  });
+  const dock=document.getElementById('bsShortcutDock');
+  const header=document.getElementById('bsAppHeader');
+  if(!dock||!header)return;
 
-  const icons={
-    home:'Beranda',
-    primary:'Menu utama',
-    secondary:'Menu lainnya'
-  };
-  const session=()=>{
-    try{return JSON.parse(localStorage.getItem('ehs_user_session')||'null')||null;}
-    catch(_){return null;}
-  };
-  const activeView=()=>window.S7_ACTIVE_MAIN_VIEW||document.querySelector('#viewPublic:not(.hidden)')?'viewPublic':'';
-  function currentView(){
-    const ids=['viewPublic','viewAdmin','viewSiswa','viewWaliKelas','viewOrangTua','modalLogin'];
-    for(const id of ids){const el=document.getElementById(id);if(el&&!el.classList.contains('hidden'))return id;}
-    return '';
+  function session_(){
+    try{return JSON.parse(localStorage.getItem('ehs_user_session')||'{}')||{};}
+    catch(_){return {};}
   }
-  function setDockLabels(role){
-    let labels=['Beranda','Menu utama','Menu lainnya'];
-    let names=['Beranda','Menu utama','Menu lainnya'];
-    if(role==='public'){labels=['Beranda','Peringkat','Tren'];names=['Beranda','Peringkat','Tren perkembangan'];}
-    else if(role==='siswa'){labels=['Beranda','Isi Habit','Progres'];names=labels.slice();}
-    else if(role==='ortu'){labels=['Beranda','Validasi Habit','Laporan Anak'];names=labels.slice();}
-    else if(role==='wali'){labels=['Beranda','Pantauan Siswa','Input Presensi'];names=labels.slice();}
-    else if(role==='admin'){labels=['Beranda','Daftar Kelas','Manajemen Siswa'];names=labels.slice();}
-    dock.querySelectorAll('.bs-dock-item').forEach((b,i)=>{
-      b.setAttribute('aria-label',names[i]);
-      b.title=names[i];
-      b.dataset.dockLabel=labels[i];
-    });
-  }
-  function detectRole(){
-    const u=session(),view=currentView();
-    if(view==='modalLogin')return 'hidden';
-    if(document.body.classList.contains('bs-admin-monitoring-session'))return 'wali';
-    if(view==='viewWaliKelas')return 'wali';
-    if(view==='viewSiswa')return 'siswa';
-    if(view==='viewOrangTua')return 'ortu';
-    if(view==='viewAdmin')return 'admin';
-    if(view==='viewPublic'||!u)return 'public';
-    const r=String(u.role||'').toLowerCase().replace(/[\\s_-]+/g,'');
+  function role_(){
+    const r=String(session_().role||'').toLowerCase();
     if(r.includes('admin'))return 'admin';
-    if(r.includes('wali')||r.includes('guru'))return 'wali';
     if(r.includes('siswa'))return 'siswa';
-    if(r.includes('ortu')||r.includes('orangtua'))return 'ortu';
+    if(r.includes('orang')||r.includes('ortu')||r.includes('tua'))return 'ortu';
+    if(r.includes('wali')||r.includes('guru'))return 'wali';
     return 'public';
   }
-  function refreshDock(){
-    const role=detectRole();
-    dock.hidden=role==='hidden';
-    if(role!=='hidden')setDockLabels(role);
-  }
-  function scrollToTop(){
-    window.scrollTo({top:0,left:0,behavior:'auto'});
-    document.documentElement.scrollTop=0;
-    document.body.scrollTop=0;
-  }
-  function scrollPublicTo(kind){
-    const target=kind==='primary'
-      ?document.querySelector('#viewPublic .bs-public-rank-grid')
-      :document.querySelector('#viewPublic .bs-public-chart-grid');
-    if(target)target.scrollIntoView({behavior:'auto',block:'start'});
-    else scrollToTop();
-  }
-  function go(role,action){
-    try{
-      if(role==='public'){
-        if(action==='home')scrollToTop();
-        else scrollPublicTo(action);
-        return;
+  function configure_(){
+    const role=role_();
+    const b=[...dock.querySelectorAll('button')];
+    const configs={
+      public:[
+        ['⌂','Beranda','home'],['🏆','Peringkat','rank'],['⌁','Tren Perkembangan','trend']
+      ],
+      siswa:[
+        ['⌂','Beranda','home'],['✎','Isi Habit','habit'],['↗','Progres','progress']
+      ],
+      ortu:[
+        ['⌂','Beranda','home'],['✓','Validasi Habit','validasi'],['▤','Laporan Anak','report']
+      ],
+      wali:[
+        ['⌂','Beranda','home'],['▦','Pantauan Siswa','monitor'],['✎','Input Presensi','presensi']
+      ],
+      admin:[
+        ['⌂','Beranda','home'],['▦','Daftar Kelas','classes'],['♙','Manajemen Siswa','students']
+      ]
+    };
+    const items=configs[role]||configs.public;
+    b.forEach((btn,i)=>{
+      const [symbol,label,action]=items[i];
+      btn.dataset.bsDock=action;
+      btn.setAttribute('aria-label',label);
+      btn.title=label;
+      const svg=btn.querySelector('svg');
+      if(svg){
+        const paths={
+          home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+          rank:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4"/>',
+          trend:'<path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/>',
+          habit:'<path d="m5 12 4 4L19 6"/>',
+          progress:'<path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/>',
+          validasi:'<path d="m5 12 4 4L19 6"/>',
+          report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',
+          monitor:'<path d="M3 4h18v13H3zM8 21h8M12 17v4M7 9h10M7 13h6"/>',
+          presensi:'<path d="M8 3h8M7 6h10v15H7zM9 11l2 2 4-4M9 17h6"/>',
+          classes:'<path d="M3 20V8l9-5 9 5v12M3 20h18M8 20v-6h8v6M7 9h.01M12 9h.01M17 9h.01"/>',
+          students:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M17 11h6"/>'
+        };
+        svg.innerHTML=paths[action]||paths.home;
       }
-      if(role==='siswa'){
-        if(action==='primary')switchSiswaTab('habit');
-        else if(action==='secondary')switchSiswaTab('grafik');
-      }else if(role==='ortu'){
-        if(action==='primary')switchOrtuTab('validasi');
-        else if(action==='secondary')switchOrtuTab('rekap');
-      }else if(role==='wali'){
-        if(action==='home')switchGuruTab('rekap');
-        else if(action==='primary')switchGuruTab('data_siswa');
-        else switchGuruTab('presensi');
-      }else if(role==='admin'){
-        if(action==='home'){
-          if(typeof closeAdminModule==='function'&&!document.getElementById('adminModulePage')?.classList.contains('hidden'))closeAdminModule();
-        }else if(action==='primary')openAdminModule('classes');
-        else openAdminModule('students');
-      }
-      requestAnimationFrame(()=>requestAnimationFrame(scrollToTop));
-    }catch(err){
-      console.error('[BeeSmart Dock] Navigasi gagal:',err);
+    });
+    dock.hidden=false;
+  }
+
+  function home_(){
+    const st=history.state||{};
+    const role=role_();
+    const hasSub=!!(st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass);
+    if(hasSub){history.back();return;}
+    if(role==='admin'){
+      const page=document.getElementById('adminModulePage');
+      if(page&&!page.classList.contains('hidden')){if(typeof closeAdminModule==='function')closeAdminModule();return;}
+      if(typeof switchView==='function')switchView('viewAdmin');
+    }else if(role==='siswa'){
+      if(typeof switchSiswaTab==='function')switchSiswaTab('habit');
+      window.scrollTo({top:0,behavior:'auto'});
+    }else if(role==='ortu'){
+      if(typeof switchOrtuTab==='function')switchOrtuTab('validasi');
+      window.scrollTo({top:0,behavior:'auto'});
+    }else if(role==='wali'){
+      if(typeof switchGuruTab==='function')switchGuruTab('rekap');
+      window.scrollTo({top:0,behavior:'auto'});
+    }else{
+      window.scrollTo({top:0,behavior:'auto'});
     }
   }
-  dock.addEventListener('click',event=>{
-    const button=event.target.closest('.bs-dock-item');
-    if(!button)return;
-    const role=detectRole();
-    if(role==='hidden')return;
-    go(role,button.dataset.dockAction||'home');
+  function action_(action){
+    const role=role_();
+    if(action==='home'){home_();return;}
+    if(role==='public'){
+      const id=action==='rank'?'bsPublicRankSection':(action==='trend'?'bsPublicTrendSection':'');
+      const target=id&&document.getElementById(id);
+      if(target)target.scrollIntoView({behavior:'auto',block:'start'});
+      return;
+    }
+    function openRoleMenu_(viewId,key,fallback){
+      // Use the exact same grouped-menu route as a normal menu click.
+      if(typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_(viewId,key))return true;
+      if(typeof fallback==='function'){fallback();return true;}
+      return false;
+    }
+    if(role==='siswa'){
+      if(action==='habit')openRoleMenu_('viewSiswa','habit',()=>switchSiswaTab('habit'));
+      else if(action==='progress')openRoleMenu_('viewSiswa','grafik',()=>switchSiswaTab('grafik'));
+      return;
+    }
+    if(role==='ortu'){
+      if(action==='validasi')openRoleMenu_('viewOrangTua','validasi',()=>switchOrtuTab('validasi'));
+      else if(action==='report')openRoleMenu_('viewOrangTua','rekap',()=>switchOrtuTab('rekap'));
+      return;
+    }
+    if(role==='wali'){
+      if(action==='monitor')openRoleMenu_('viewWaliKelas','rekap',()=>switchGuruTab('rekap'));
+      else if(action==='presensi')openRoleMenu_('viewWaliKelas','presensi',()=>switchGuruTab('presensi'));
+      return;
+    }
+    if(role==='admin'&&typeof openAdminModule==='function'){
+      if(action==='classes')openAdminModule('classes');
+      else if(action==='students')openAdminModule('students');
+    }
+  }
+  dock.addEventListener('click',function(e){
+    const btn=e.target.closest('button[data-bs-dock]');
+    if(btn)action_(btn.dataset.bsDock);
   });
-  const observer=new MutationObserver(refreshDock);
-  observer.observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true,childList:true});
-  window.addEventListener('storage',refreshDock);
-  window.addEventListener('pageshow',refreshDock);
-  document.addEventListener('DOMContentLoaded',refreshDock);
-  refreshDock();
+  configure_();
 
+  // Refresh dock role after sign-in/sign-out or view switches without touching page navigation.
+  const mo=new MutationObserver(configure_);
+  ['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].forEach(function(id){
+    const root=document.getElementById(id);
+    if(root)mo.observe(root,{attributes:true,attributeFilter:['class']});
+  });
+  window.addEventListener('storage',configure_);
+
+  // Header: visible at top; hides on downward scroll; briefly appears transparent on upward scroll.
+  let lastY=Math.max(0,window.scrollY||0),hideTimer=0,raf=false;
+  function updateHeader_(){
+    raf=false;
+    const y=Math.max(0,window.scrollY||0),delta=y-lastY;
+    if(y<=8){
+      header.classList.remove('bs-header-hidden','bs-header-scroll-up');
+      clearTimeout(hideTimer);
+    }else if(delta>2){
+      header.classList.add('bs-header-hidden');
+      header.classList.remove('bs-header-scroll-up');
+      clearTimeout(hideTimer);
+    }else if(delta < -2){
+      header.classList.remove('bs-header-hidden');
+      header.classList.add('bs-header-scroll-up');
+      clearTimeout(hideTimer);
+      hideTimer=setTimeout(function(){
+        if((window.scrollY||0)>8)header.classList.add('bs-header-hidden');
+        header.classList.remove('bs-header-scroll-up');
+      },650);
+    }
+    lastY=y;
+  }
+  window.addEventListener('scroll',function(){
+    if(!raf){raf=true;requestAnimationFrame(updateHeader_);}
+  },{passive:true});
 })();
 </script>
-
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
