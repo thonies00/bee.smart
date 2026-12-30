@@ -4462,6 +4462,20 @@ window.addEventListener('popstate',function(event){
   if(S7_ADMIN_SELECTED_CLASS){
     // Entri Beranda workspace kelas harus ditangani pengelola role-nav,
     // bukan dianggap sebagai perintah keluar ke daftar kelas.
+    if(state&&state.bsRoleHome==='viewWaliKelas'&&state.bsAdminClassHome){
+      // Saat Back benar-benar kembali ke Beranda kelas, hapus jejak submenu.
+      // Tanpa ini, submenu lama (mis. Rincian) dipulihkan lagi saat refresh.
+      try{
+        const saved=s7ReadNavigation_();
+        const cls=S7_ADMIN_SELECTED_CLASS||(saved&&saved.adminClass);
+        if(cls&&cls.id){
+          s7WriteAdminGuruTrail_(cls.id,[]);
+          s7WriteAdminRouteStack_(cls.id,[]);
+          s7SaveNavigation_({viewId:'viewWaliKelas',adminClass:{id:String(cls.id),code:String(cls.code||''),name:String(cls.name||'Kelas')},guruTab:null,guruTrail:[]});
+        }
+      }catch(err){console.warn('Jejak submenu tidak dapat dibersihkan saat kembali ke Beranda kelas:',err);}
+      return;
+    }
     if(state&&(state.bsRolePage==='viewWaliKelas'||state.bsRoleHome==='viewWaliKelas'))return;
     returnAdminToClassPicker(true);return;
   }
