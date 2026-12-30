@@ -6888,18 +6888,52 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
-// Kompatibilitas History API dipertahankan dari versi acuan.
-// Panel, pencatatan, penyimpanan, dan analisis diagnostik telah dicabut.
-(function preserveHistoryApiCompatibility_(){
-  const add=()=>null;
+// Kompatibilitas internal History API dipertahankan persis seperti versi acuan.
+// Panel dan antarmuka analisis diagnostik dicabut.
+(function preserveBeeSmartHistoryCompatibility_(){
+  if(window.__BS_NAV_DIAG_INSTALLED__)return;
+  window.__BS_NAV_DIAG_INSTALLED__=true;
+  const log=[];
+  const safeState=()=>{try{return history.state??null;}catch(e){return 'unavailable';}};
+  const activeView=()=>['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})||'unknown';
+  const add=(kind,detail)=>{
+    const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,state:safeState(),view:activeView()};
+    log.push(item);if(log.length>100)log.shift();
+    try{sessionStorage.setItem('bs_nav_diag_v1',JSON.stringify(log));}catch(_){}
+    console.warn('[BeeSmart NAV DIAG]',item);
+    try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){}
+    return item;
+  };
+  try{const saved=JSON.parse(sessionStorage.getItem('bs_nav_diag_v1')||'[]');if(Array.isArray(saved))saved.slice(-80).forEach(x=>log.push(x));}catch(_){}
+  const navType=()=>{try{return performance.getEntriesByType('navigation')[0]?.type||'unknown';}catch(_){return 'unknown';}};
+  const displayMode=()=>{try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return 'standalone';if(window.matchMedia&&window.matchMedia('(display-mode: minimal-ui)').matches)return 'minimal-ui';if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches)return 'fullscreen';if(window.navigator.standalone===true)return 'standalone-ios';return 'browser';}catch(_){return 'unknown';}};
+  const serviceWorkerSummary=()=>{try{return {supported:!!navigator.serviceWorker,controlled:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),controllerScript:navigator.serviceWorker&&navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL:null};}catch(_){return {supported:'unknown'};}};
+  const sessionSummary=()=>{try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'null');return u?{present:true,role:String(u.role||''),username:String(u.username||u.nisn||'').slice(0,4)+'…'}:{present:false};}catch(_){return {present:'unreadable'};}};
+  window.addEventListener('error',e=>add('js-error',(e.message||'Error')+' @ '+(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)));
+  window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
+  window.addEventListener('popstate',e=>add('popstate','state='+JSON.stringify(e.state)+'; hash='+location.hash));
+  window.addEventListener('hashchange',e=>add('hashchange','old='+e.oldURL+'; new='+e.newURL));
+  window.addEventListener('pageshow',e=>add('pageshow','persisted='+e.persisted+'; navType='+navType()));
+  window.addEventListener('pagehide',e=>add('pagehide','persisted='+e.persisted));
+  window.addEventListener('beforeunload',()=>add('beforeunload','document akan ditinggalkan'));
+  // Catat siklus hidup khusus PWA/Android. Listener ini hanya merekam dan tidak
+  // mencegah aplikasi ditutup atau mengubah perilaku tombol Back.
+  document.addEventListener('visibilitychange',()=>add('visibilitychange','visibilityState='+document.visibilityState));
+  window.addEventListener('focus',()=>add('window-focus','PWA/browser mendapat fokus'));
+  window.addEventListener('blur',()=>add('window-blur','PWA/browser kehilangan fokus'));
+  window.addEventListener('freeze',()=>add('page-freeze','halaman dibekukan browser'));
+  window.addEventListener('resume',()=>add('page-resume','halaman dilanjutkan browser'));
+  if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>add('service-worker-controllerchange','controller='+String(navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL||'none')));}
+  // Catat pemanggilan History API tanpa mengubah argumen, hasil, atau perilaku aslinya.
   ['pushState','replaceState'].forEach(method=>{
-    try{const original=history[method].bind(history);history[method]=function(state,title,url){add('history.'+method);return original(state,title,url);};}
-    catch(_){/* Implementasi native tetap digunakan bila wrapper tidak tersedia. */}
+    try{const original=history[method].bind(history);history[method]=function(state,title,url){add('history.'+method,'url='+String(url??'(tetap)')+'; state='+JSON.stringify(state));return original(state,title,url);};}
+    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
   });
   ['back','forward','go'].forEach(method=>{
-    try{const original=history[method].bind(history);history[method]=function(){add('history.'+method);return original(...arguments);};}
-    catch(_){/* Implementasi native tetap digunakan bila wrapper tidak tersedia. */}
+    try{const original=history[method].bind(history);history[method]=function(){add('history.'+method,'args='+JSON.stringify(Array.from(arguments)));return original(...arguments);};}
+    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
   });
+  add('diagnostics-installed','panel='+new URLSearchParams(location.search).get('bsdiag')+'; displayMode='+displayMode());
 })();
 
 const S7_NAV_VERSION='v6';
@@ -7143,7 +7177,7 @@ function navigateByRole(role) {
         }
         // Admin module/class sudah membuat satu entri sendiri saat dipulihkan.
         S7_NAV_HISTORY_REBUILT=true;
-      }catch(e){console.warn('[BeeSmart NAV] Rekonstruksi riwayat setelah refresh gagal:',e);}
+      }catch(e){console.warn('[BeeSmart NAV DIAG] Rekonstruksi riwayat setelah refresh gagal:',e);}
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
   // Normalisasi snapshot setelah pemulihan selesai agar tab usang tidak
