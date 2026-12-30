@@ -51,5 +51,13 @@ async function loadStudentForms(){try{const auth=await getCurrent();const data=a
 async function submitCustom(id,answer){if(!confirm('Kirim jawaban: '+answer+'?'))return;try{await rpc('beesmart_puasa_submit_custom',{p_monitoring_id:id,p_tanggal:dateNow(),p_answer:answer});await loadReport('Student');alert('Jawaban berhasil disimpan.')}catch(e){alert('Jawaban gagal disimpan: '+e.message)}}
 async function init(){addUi();if($('bsPuasaManager')){try{await loadManager();resetForm()}catch(e){setMessage('bsPuasaConfigMsg','Menu monitoring belum dapat dimuat: '+e.message)}}if($('bsPuasaReportStudent')){await loadReport('Student');await loadStudentForms()}if($('bsPuasaReportParent'))await loadReport('Parent')}
 const api={init,refreshManager:loadManager,loadMonitorings,modeChanged,resetForm,save,edit,loadRecap,correct,tab,loadReport,renderCurrentReport,submitCustom,renderHabitMapping,addCustomOption,scheduleChanged};w.BeeSmartPuasa81=Object.freeze(api);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else setTimeout(init,0);
+// Modul Puasa adalah fitur tambahan: jangan menyentuh DOM/peran sebelum boot utama
+// selesai membangun navigasi dan memulihkan sesi. Listener ini berjalan setelah listener
+// boot utama; setTimeout memberi kesempatan boot membuat S7_BOOT_PROMISE terlebih dahulu.
+const startAfterAppBoot=()=>setTimeout(()=>{
+  const boot=w.S7_BOOT_PROMISE;
+  if(boot&&typeof boot.then==='function')boot.then(()=>init()).catch(e=>console.warn('Inisialisasi Puasa ditunda:',e));
+  else init();
+},0);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAfterAppBoot,{once:true});else startAfterAppBoot();
 })(window);

@@ -680,7 +680,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="beesmart-teacher-read.js?v=75"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=76"></script>
-<script src="beesmart-puasa-app.js?v=81.1"></script>
+<script src="beesmart-puasa-app.js?v=81.2"></script>
 <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -6597,6 +6597,7 @@ function s7BootApplication_(){
     s7ShowBootCover_(false);
     return current||null;
   })().catch(err=>{s7ShowBootCover_(false);console.error('Inisialisasi BeeSmart gagal:',err);try{checkSession();}catch(_){}return null;});
+  window.S7_BOOT_PROMISE = S7_BOOT_PROMISE;
   return S7_BOOT_PROMISE;
 }
 document.addEventListener('DOMContentLoaded',s7BootApplication_,{once:true});
