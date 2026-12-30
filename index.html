@@ -9898,14 +9898,13 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
     history.pushState({bsRolePage:id,key},'',location.pathname+location.search+'#'+id+'-'+key);
    }catch(e){console.warn('Riwayat navigasi submenu tidak dapat dibuat:',e);}
   }
-  // Khusus workspace kelas yang dibuka oleh Admin, simpan urutan sub-menu.
-  // Jejak ini dipakai untuk membangun kembali setiap langkah setelah refresh.
-  if(id==='viewWaliKelas'){
+  // Simpan jejak submenu hanya pada navigasi nyata pengguna.
+  // Saat refresh, s7RestoreWaliNavigation_ membuka tab terakhir untuk memulihkan DOM;
+  // pembukaan itu bukan langkah Back dan tidak boleh memotong stack tersimpan.
+  if(id==='viewWaliKelas'&&!S7_NAV_RESTORE_IN_PROGRESS){
    try{
     const saved=s7ReadNavigation_();
     const adminClass=saved&&saved.adminClass&&saved.adminClass.id?saved.adminClass:null;
-    // Untuk sesi Admin, baca/tulis jejak khusus per kelas. Untuk akun Wali Kelas
-    // biasa, pertahankan mekanisme snapshot yang sudah ada.
     let trail=adminClass?s7ReadAdminGuruTrail_(adminClass.id):(Array.isArray(saved.guruTrail)?saved.guruTrail.filter(x=>typeof x==='string'&&x):[]);
     if(fromPop){const index=trail.lastIndexOf(key);trail=index>=0?trail.slice(0,index+1):[key];}
     else trail.push(key);
