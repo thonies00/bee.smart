@@ -5075,8 +5075,10 @@ async function loadAdminView() {
 }
 
 function openAdminClassDashboard(classId, code, name) {
-  // Setiap kelas yang dipilih memulai jejak sub-menu Wali Kelas yang baru.
-  s7SaveNavigation_({viewId:'viewWaliKelas',adminClass:{id:String(classId),code:String(code||''),name:String(name||'')},guruTab:null,guruTrail:[]});
+  // Pilihan kelas baru memulai jejak tersendiri. Saat refresh, pertahankan
+  // jejak yang sudah tersimpan agar urutan submenu dapat dibangun ulang.
+  if(!S7_NAV_RESTORE_IN_PROGRESS)s7WriteAdminGuruTrail_(classId,[]);
+  s7SaveNavigation_({viewId:'viewWaliKelas',adminClass:{id:String(classId),code:String(code||''),name:String(name||'')},guruTab:null,guruTrail:S7_NAV_RESTORE_IN_PROGRESS?s7ReadAdminGuruTrail_(classId):[]});
   const role = String((JSON.parse(localStorage.getItem('ehs_user_session') || '{}')).role || '').toLowerCase();
   if (!role.replace(/[\s_-]+/g,'').includes('admin')) { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
@@ -6938,7 +6940,7 @@ function showToastS7_(message, type) {
   try{if(window.matchMedia){const standaloneQuery=window.matchMedia('(display-mode: standalone)');const onModeChange=()=>mountPanel();if(standaloneQuery.addEventListener)standaloneQuery.addEventListener('change',onModeChange);else if(standaloneQuery.addListener)standaloneQuery.addListener(onModeChange);}}catch(_){}
 })();
 
-const S7_NAV_VERSION='v4';
+const S7_NAV_VERSION='v5';
 // Android standalone PWA: keep a dedicated internal Beranda entry above the
 // installed start_url. Some launchers treat returning directly to start_url
 // as an app-exit gesture even when a submenu popstate was just handled.
@@ -7000,6 +7002,20 @@ function s7SaveNavigation_(patch){
     // Tulis juga ke key lama berbasis auth id agar perpindahan versi tidak menghilangkan jejak.
     const x=s7NavigationIdentity_();if(x.auth){const legacy='beesmart_navigation_v2_'+String(x.auth).replace(/[^a-zA-Z0-9_-]/g,'_');localStorage.setItem(legacy,JSON.stringify(next));}
   }catch(e){console.warn('Navigasi terakhir belum dapat disimpan:',e);}
+}
+// Jejak submenu Admin dipisahkan dari snapshot navigasi umum agar tidak
+// tertimpa oleh penyimpanan view lain saat workspace kelas dipulihkan.
+function s7AdminGuruTrailKey_(classId){
+  const identity=s7NavigationIdentity_();
+  const user=String(identity.stable||identity.auth||'admin').replace(/[^a-zA-Z0-9_-]/g,'_');
+  const cls=String(classId||'').replace(/[^a-zA-Z0-9_-]/g,'_');
+  return 'beesmart_admin_guru_trail_v1_'+user+'_'+cls;
+}
+function s7ReadAdminGuruTrail_(classId){
+  try{const raw=localStorage.getItem(s7AdminGuruTrailKey_(classId));const data=raw?JSON.parse(raw):[];return Array.isArray(data)?data.filter(x=>typeof x==='string'&&x):[];}catch(_){return [];}
+}
+function s7WriteAdminGuruTrail_(classId,trail){
+  try{localStorage.setItem(s7AdminGuruTrailKey_(classId),JSON.stringify(Array.isArray(trail)?trail:[]));}catch(e){console.warn('Jejak submenu Admin tidak dapat disimpan:',e);}
 }
 function s7ReadNavigation_(){
   try{const key=s7NavigationKey_(),saved=localStorage.getItem(key);if(saved)return JSON.parse(saved)||{};
@@ -7091,6 +7107,11 @@ function navigateByRole(role) {
   }
   // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
   const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
+  if(adminClass){
+    // Sumber kebenaran jejak submenu Admin adalah penyimpanan khusus per kelas.
+    const storedTrail=s7ReadAdminGuruTrail_(adminClass.id);
+    if(storedTrail.length)nav.guruTrail=storedTrail;
+  }
   S7_NAV_RESTORE_IN_PROGRESS=true;
   try{
     switchView(adminClass?'viewAdmin':target);
@@ -9861,9 +9882,13 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   if(id==='viewWaliKelas'){
    try{
     const saved=s7ReadNavigation_();
-    let trail=Array.isArray(saved.guruTrail)?saved.guruTrail.filter(x=>typeof x==='string'&&x):[];
+    const adminClass=saved&&saved.adminClass&&saved.adminClass.id?saved.adminClass:null;
+    // Untuk sesi Admin, baca/tulis jejak khusus per kelas. Untuk akun Wali Kelas
+    // biasa, pertahankan mekanisme snapshot yang sudah ada.
+    let trail=adminClass?s7ReadAdminGuruTrail_(adminClass.id):(Array.isArray(saved.guruTrail)?saved.guruTrail.filter(x=>typeof x==='string'&&x):[]);
     if(fromPop){const index=trail.lastIndexOf(key);trail=index>=0?trail.slice(0,index+1):[key];}
     else if(trail[trail.length-1]!==key)trail.push(key);
+    if(adminClass)s7WriteAdminGuruTrail_(adminClass.id,trail);
     s7SaveNavigation_({viewId:'viewWaliKelas',guruTab:key,guruTrail:trail});
    }catch(e){console.warn('Jejak sub-menu Wali Kelas belum dapat disimpan:',e);}
   }
