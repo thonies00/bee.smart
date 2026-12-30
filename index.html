@@ -6899,12 +6899,13 @@ function showToastS7_(message, type) {
 (function installBeeSmartNavDiagnostics_(){
   if(window.__BS_NAV_DIAG_INSTALLED__)return;
   window.__BS_NAV_DIAG_INSTALLED__=true;
-  const LOG_KEY='bs_nav_diag_v2';
-  const ENABLE_KEY='bs_nav_diag_enabled_v2';
+  const LOG_KEY='bs_nav_diag_v3';
+  const ENABLE_KEY='bs_nav_diag_enabled_v3';
   let enabled=false, log=[];
   try{enabled=localStorage.getItem(ENABLE_KEY)==='1';}catch(_){}
-  try{const saved=JSON.parse(localStorage.getItem(LOG_KEY)||'[]');if(Array.isArray(saved))log=saved.slice(-150);}catch(_){}
+  try{const saved=JSON.parse(localStorage.getItem(LOG_KEY)||'[]');if(Array.isArray(saved))log=saved.slice(-500);}catch(_){}
   const safeState=()=>{try{return history.state??null;}catch(e){return 'unavailable';}};
+  const safeJson=value=>{try{return JSON.stringify(value);}catch(e){return '[tidak dapat diserialisasi: '+(e&&e.message||e)+']';}};
   const activeView=()=>['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})||'unknown';
   const navType=()=>{try{return performance.getEntriesByType('navigation')[0]?.type||'unknown';}catch(_){return 'unknown';}};
   const displayMode=()=>{try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return 'standalone';if(window.navigator.standalone===true)return 'standalone-ios';return 'browser';}catch(_){return 'unknown';}};
@@ -6913,11 +6914,11 @@ function showToastS7_(message, type) {
   const add=(kind,detail)=>{
     if(!enabled)return null;
     const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,hash:location.hash,state:safeState(),historyLength:history.length,view:activeView(),visibility:document.visibilityState};
-    log.push(item);if(log.length>150)log=log.slice(-150);persist();
+    log.push(item);if(log.length>500)log=log.slice(-500);persist();
     try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){}
     return item;
   };
-  const current=()=>({enabled,entries:log.slice(-150),current:{at:new Date().toISOString(),url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),displayMode:displayMode(),serviceWorker:serviceWorkerSummary(),view:activeView(),visibility:document.visibilityState}});
+  const current=()=>({enabled,entries:log.slice(-500),current:{at:new Date().toISOString(),url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),displayMode:displayMode(),serviceWorker:serviceWorkerSummary(),view:activeView(),visibility:document.visibilityState}});
   const setEnabled=value=>{
     enabled=!!value;
     try{localStorage.setItem(ENABLE_KEY,enabled?'1':'0');}catch(_){}
@@ -6929,6 +6930,33 @@ function showToastS7_(message, type) {
   window.beeSmartNavDiagnostics.record=add;
   window.beeSmartNavDiagnostics.setEnabled=setEnabled;
   window.beeSmartNavDiagnostics.clear=()=>{log=[];persist();try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){};};
+  // Pelacakan History API: panggilan asli tetap dijalankan dengan receiver dan argumen
+  // yang sama. Hasil/exception asli diteruskan tanpa perubahan. Rekaman hanya aktif
+  // ketika Admin mengaktifkan diagnostik.
+  const historyMethods=['pushState','replaceState','back','forward','go'];
+  const originalHistoryMethods={};
+  historyMethods.forEach(method=>{
+    const original=history[method];
+    if(typeof original!=='function')return;
+    originalHistoryMethods[method]=original;
+    try{
+      Object.defineProperty(history,method,{configurable:true,writable:true,value:function(...args){
+        if(!enabled)return original.apply(this,args);
+        const before={url:location.href,hash:location.hash,state:safeState(),length:history.length};
+        let callId='';
+        try{callId=String(Date.now())+'-'+Math.random().toString(36).slice(2,8);}catch(_){}
+        add('history-'+method+'-call',safeJson({callId,args:method==='pushState'||method==='replaceState'?{state:args[0]??null,title:args[1]??'',url:args[2]??null}:args,before,stack:(new Error()).stack||''}));
+        try{
+          const result=original.apply(this,args);
+          add('history-'+method+'-return',safeJson({callId,after:{url:location.href,hash:location.hash,state:safeState(),length:history.length}}));
+          return result;
+        }catch(error){
+          add('history-'+method+'-throw',safeJson({callId,name:error&&error.name||'Error',message:error&&error.message||String(error)}));
+          throw error;
+        }
+      }});
+    }catch(error){add('history-trace-install-error',method+': '+(error&&error.message||error));}
+  });
   // Listener hanya mengumpulkan informasi saat Admin mengaktifkan diagnostik.
   window.addEventListener('error',e=>add('js-error',(e.message||'Error')+' @ '+(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)));
   window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
@@ -6956,8 +6984,8 @@ function renderBeeSmartDiagnosticsAdmin_(){
     <div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-xs font-black tracking-widest text-emerald-700">BEE SMART / SYSTEM TOOLS</div><h2 class="mt-1 text-xl font-black text-slate-900">Diagnostik aplikasi</h2><p class="mt-1 text-sm text-slate-600">Rekam jejak navigasi, refresh, error JavaScript, dan status PWA saat terjadi masalah.</p></div><span class="rounded-full px-3 py-1 text-xs font-extrabold ${enabled?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${enabled?'PEREKAMAN AKTIF':'PEREKAMAN NONAKTIF'}</span></div>
     <div class="mt-4 flex flex-wrap gap-2"><button type="button" onclick="beeSmartNavDiagnostics.setEnabled(${enabled?'false':'true'});renderBeeSmartDiagnosticsAdmin_()" class="rounded-xl px-4 py-3 text-sm font-extrabold ${enabled?'bg-rose-600 text-white':'bg-emerald-600 text-white'}">${enabled?'Nonaktifkan diagnostik':'Aktifkan diagnostik'}</button><button type="button" onclick="copyBeeSmartDiagnosticsReport_()" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-800">Salin laporan</button><button type="button" onclick="renderBeeSmartDiagnosticsAdmin_()" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700">Perbarui</button><button type="button" onclick="clearBeeSmartDiagnosticsReport_()" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">Hapus riwayat</button></div>
     <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Mode aplikasi</small><strong class="block text-sm">${current.displayMode||'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Tampilan aktif</small><strong class="block text-sm">${current.view||'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">History length</small><strong class="block text-sm">${current.historyLength??'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Service Worker</small><strong class="block text-sm">${current.serviceWorker?.controlled?'Terkontrol':'Tidak terkontrol'}</strong></div></div>
-    <p class="mt-3 text-xs text-slate-500">Perekaman hanya berjalan saat diaktifkan. Data disimpan lokal pada sesi browser/perangkat ini. Diagnostik tidak mengubah atau membungkus History API.</p>
-    <div class="mt-4"><div class="mb-2 flex items-center justify-between gap-2"><strong class="text-sm text-slate-800">Jejak kejadian (${entries.length})</strong><span class="text-xs text-slate-500">Maksimal 150 kejadian</span></div><pre id="bsAdminDiagnosticsOutput" class="max-h-[48vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-emerald-100">${escapeHtmlGuru(JSON.stringify({current,entries},null,2))}</pre></div>
+    <p class="mt-3 text-xs text-slate-500">Perekaman hanya berjalan saat diaktifkan. Data disimpan lokal pada sesi browser/perangkat ini. Pelacakan History API aktif saat diagnostik dinyalakan; panggilan asli tetap diteruskan dengan argumen dan hasil yang sama.</p>
+    <div class="mt-4"><div class="mb-2 flex items-center justify-between gap-2"><strong class="text-sm text-slate-800">Jejak kejadian (${entries.length})</strong><span class="text-xs text-slate-500">Maksimal 500 kejadian</span></div><pre id="bsAdminDiagnosticsOutput" class="max-h-[48vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-emerald-100">${escapeHtmlGuru(JSON.stringify({current,entries},null,2))}</pre></div>
   </section>`;
 }
 function copyBeeSmartDiagnosticsReport_(){
