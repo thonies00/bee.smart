@@ -1532,6 +1532,23 @@ body.theme-light .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
 .bs-shortcut-dock button:not(:nth-child(2)) svg{width:25px!important;height:25px!important}
 @media (max-width: 767px){.bs-shortcut-dock button:not(:nth-child(2)) svg{width:24px!important;height:24px!important}}
 </style>
+<style id="bs-dock-header-icon-refine-v13">
+/* Shortcut dock transparan: hilangkan seluruh bidang/latar pada tombol, termasuk tombol tengah. */
+.bs-shortcut-dock button,
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button[aria-current="page"],
+body.theme-light .bs-shortcut-dock button:nth-child(2),
+body.theme-light .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.bs-shortcut-dock button:hover,.bs-shortcut-dock button:active{background:transparent!important;box-shadow:none!important}
+/* Ikon shortcut tetap solid/filled. */
+.bs-shortcut-dock button svg{fill:currentColor!important;stroke:none!important}
+/* Notifikasi dan login/logout kembali ke gaya outline. */
+#bsAppHeader .bs-header-icon-btn svg{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div>
@@ -10860,14 +10877,14 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
       if(svg){
         const paths={
           home:'<path d="M12 3 2.8 10.4a1 1 0 0 0 1.2 1.6l.8-.6V20a1 1 0 0 0 1 1h5v-6h2.4v6h5a1 1 0 0 0 1-1v-8.6l.8.6a1 1 0 1 0 1.2-1.6L12 3z"/>',
-          rank:'<path d="m12 2.7 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.7z"/>',
-          trend:'<path d="M3 19.5a1 1 0 0 1 1-1h1.8v-3.7a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1v3.7h1.6V10a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1v9.5h1.6v-6.2a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1v6.2h.8a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1z"/>',
+          rank:'<path d="M7 3h10v2.2c0 3.1 1.2 5.1 3.5 6.1-.5 2.4-2.5 4-5.3 4.4-.5.9-1.2 1.5-2.2 1.8V20h4v2H7v-2h4v-2.5c-1-.3-1.7-.9-2.2-1.8-2.8-.4-4.8-2-5.3-4.4C5.8 10.3 7 8.3 7 5.2V3zm2 2.2c0 3.5-1 5.7-3 6.8.6 1 1.5 1.6 2.8 1.8-.5-1.2-.8-2.7-.8-4.5V5.2zm6 0v4.1c0 1.8-.3 3.3-.8 4.5 1.3-.2 2.2-.8 2.8-1.8-2-1.1-3-3.3-3-6.8z"/>',
+          trend:'<path d="M4 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4zm2 13.5 3.4-4.1a1 1 0 0 1 1.5-.1l2.2 2 3.7-5a1 1 0 0 1 1.6 1.2l-4.4 6a1 1 0 0 1-1.5.2l-2.3-2.1-2.7 3.2a1 1 0 0 1-1.5-1.3z"/>',
           habit:'<path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.1 9.1 2.5 2.5 5.4-5.4-1.4-1.4-4 4-1.1-1.1-1.4 1.4z"/>',
           progress:'<path d="M4 20a1 1 0 0 1-1-1v-2.2a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4zm5.9 0a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1H12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9.9zm5.9 0a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2.1z"/>',
           validasi:'<path d="M7 2.8h10a2 2 0 0 1 2 2v14.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2zm1.2 9.3 2.4 2.4 5.3-5.3-1.5-1.5-3.8 3.8-1-1-1.4 1.6z"/>',
           report:'<path d="M6 2.8h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V2.8zm8 1.8v4h4M9 12h6v1.7H9zm0 3.5h6v1.7H9z"/>',
-          monitor:'<path d="M4 3.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-5v2h2v1.5H7V20h2v-2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zm0 2v10.8h16V5.5H4z"/>',
-          presensi:'<path d="M8 2.5h8v2h2a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2v-2zm-1 6.8v9.5h10V9.3H7zm2 3.1 1.5-1.5 1.5 1.5 2.8-2.8 1.5 1.5-4.3 4.3L9 12.4z"/>',
+          monitor:'<path d="M6 2.5h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zm2 4v2h8v-2H8zm0 4v2h3v-2H8zm5 0v2h3v-2h-3zm-5 4v2h8v-2H8z"/><path d="m8.5 16.5 1.5 1.5 3-3-1.4-1.4-1.6 1.6-.1-.1z"/>',
+          presensi:'<path d="M7 2h10a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1V4a2 2 0 0 1 2-2zm0 3h10V4H7v1zm-1 5v9h12v-9H6zm2 4 1.5-1.5 1.5 1.5 3-3 1.5 1.5-4.5 4.5L8 14z"/>',
           classes:'<path d="m12 2.8 10 5.3v2H2v-2l10-5.3zM4 11.5h3V19h2v-7.5h3V19h2v-7.5h3V19h2v-7.5h1V21H3v-2h1v-7.5z"/>',
           students:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7.2.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM2 20v-1.2a7 7 0 0 1 14 0V20H2zm14.2-5.2a5.5 5.5 0 0 1 5.8 5.2h-4v-2a8.5 8.5 0 0 0-1.8-3.2z"/>'
         };
