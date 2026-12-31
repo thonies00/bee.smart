@@ -9,6 +9,39 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <title>BeeSmart</title>
+<script id="bs-early-refresh-history-guard-v31">
+(function(){
+  // Pasang pagar riwayat sedini mungkin, sebelum pemulihan sesi/DOM berjalan.
+  // Dengan demikian tombol Back Android tidak dapat melewati aplikasi saat splash masih tampil.
+  try{
+    var hash=String(location.hash||'');
+    var match=hash.match(/^#(viewSiswa|viewOrangTua|viewWaliKelas)-/);
+    var adminMatch=hash.match(/^#admin-(?!class-)/);
+    var nav=performance&&performance.getEntriesByType?performance.getEntriesByType('navigation')[0]:null;
+    var isReload=!!(nav&&nav.type==='reload');
+    if(!match&&!adminMatch)return;
+    if(!isReload&&!match&&!adminMatch)return;
+    var roleView=match?match[1]:'viewAdmin';
+    var user=JSON.parse(localStorage.getItem('ehs_user_session')||'null');
+    if(!user||!user.nama)return;
+    var role=String(user.role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    // Jika Admin me-refresh submenu pemantauan kelas, titik awal riwayat
+    // harus tetap Beranda Admin. Beranda kelas dan submenu akan dibangun
+    // berurutan oleh navigateByRole/openAdminClassDashboard setelah sesi pulih.
+    // Menandai entri awal sebagai Beranda Wali Kelas membuat jalur Back
+    // memiliki tujuan dasar yang salah pada Chrome.
+    if(role.includes('admin') && match && match[1]==='viewWaliKelas')roleView='viewAdmin';
+    if(roleView==='viewAdmin'&&!role.includes('admin'))return;
+    if(roleView==='viewWaliKelas'&&!(role.includes('admin')||role.includes('wali')||role.includes('guru')))return;
+    if(roleView==='viewSiswa'&&!role.includes('siswa'))return;
+    if(roleView==='viewOrangTua'&&!(role.includes('orang')||role.includes('ortu')||role.includes('tua')))return;
+    var base=location.pathname+location.search;
+    history.replaceState({bsRoleStart:true,bsEarlyRefreshGuard:true},'',base);
+    history.pushState({bsRoleHome:roleView,bsEarlyRefreshGuard:true},'',base);
+    window.__bsEarlyRefreshGuardV31=true;
+  }catch(e){console.warn('[BeeSmart NAV] Pagar riwayat awal tidak dapat dipasang:',e);}
+})();
+</script>
 <!-- Meta Tag Aplikasi PWA (Progressive Web App) -->
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
@@ -1333,6 +1366,375 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 }
 @media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none}}
 </style>
+
+<style id="bs-header-footer-dock-v2">
+/* Header/footer/dock only. Keep all page and module layouts untouched. */
+/* Header at the top: no box, no background layer; it blends into the page. */
+#bsAppHeader,
+body #bsAppHeader,
+body:has(#viewAdmin:not(.hidden)) #bsAppHeader,
+body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader{
+  position:sticky!important;top:0!important;z-index:80!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:transform .18s ease,background .18s ease,background-color .18s ease,
+             border-color .18s ease,box-shadow .18s ease,backdrop-filter .18s ease!important;
+  will-change:transform;
+}
+/* The upward-scroll glass state uses the Admin header treatment on every role. */
+#bsAppHeader.bs-header-scroll-up,
+body #bsAppHeader.bs-header-scroll-up,
+body:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
+  background:linear-gradient(110deg,rgba(4,39,28,.98),rgba(7,67,47,.97))!important;
+  background-image:linear-gradient(110deg,rgba(4,39,28,.98),rgba(7,67,47,.97))!important;
+  border:0!important;border-bottom:1px solid rgba(110,231,183,.22)!important;
+  box-shadow:0 8px 24px rgba(0,25,16,.16)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+body.theme-light #bsAppHeader.bs-header-scroll-up,
+body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
+  background:linear-gradient(110deg,#ffffff 0%,#f2fbf5 100%)!important;
+  background-image:linear-gradient(110deg,#ffffff 0%,#f2fbf5 100%)!important;
+  border-bottom:1px solid #d9eee1!important;
+  box-shadow:0 5px 20px rgba(20,70,45,.07)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+#bsAppHeader.bs-header-hidden{transform:translateY(-110%)!important;pointer-events:none!important}
+
+/* Footer is normal document flow, after the page content—not fixed to the viewport. */
+#bsAppFooter{
+  position:relative!important;inset:auto!important;bottom:auto!important;top:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  margin:28px 0 0!important;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  clear:both!important;
+}
+#bsAppFooter p{margin:0!important;font-size:9px!important;line-height:1.45!important;font-weight:700!important;opacity:.72}
+/* Keep the fixed dock clear of the final content and footer. */
+#appBody{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+.bs-shortcut-dock{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;
+  z-index:90!important;width:100%!important;min-height:68px!important;
+  display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+  gap:0!important;padding:5px max(12px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px))!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.bs-shortcut-dock[hidden]{display:none!important}
+.bs-shortcut-dock button{
+  flex:0 0 50px!important;
+  width:50px!important;min-width:50px!important;max-width:50px!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+  aspect-ratio:1/1!important;box-sizing:border-box!important;
+  margin:0 auto!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(145,158,151,.075)!important;border-radius:50%!important;
+  background:rgba(145,158,151,.055)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.25)!important;
+  backdrop-filter:blur(12px) saturate(1.25)!important;
+  color:rgba(145,158,151,.82)!important;cursor:pointer!important;
+  transform:translateY(5px)!important;
+  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+  transition:color .18s ease,transform .18s ease,filter .18s ease!important;
+}
+.bs-shortcut-dock button svg{
+  display:block!important;width:27px!important;height:27px!important;
+  fill:currentColor!important;stroke:none!important;stroke-width:0!important;
+}
+.bs-shortcut-dock button[aria-current="page"]{
+  color:#18b981!important;
+  background:rgba(16,185,129,.13)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.3)!important;
+  backdrop-filter:blur(12px) saturate(1.3)!important;
+  border-color:rgba(16,185,129,.12)!important;
+  box-shadow:0 2px 9px rgba(16,185,129,.10)!important;
+}
+.bs-shortcut-dock button:active{
+  background:rgba(16,185,129,.20)!important;
+  transform:translateY(5px) scale(.93)!important;
+}
+body.theme-light .bs-shortcut-dock button{
+  color:rgba(93,108,99,.76)!important;
+  background:rgba(93,108,99,.055)!important;border-color:rgba(93,108,99,.075)!important;
+}
+body.theme-light .bs-shortcut-dock button[aria-current="page"]{
+  color:#0b9c68!important;background:rgba(16,185,129,.12)!important;
+  border-color:rgba(16,185,129,.12)!important;box-shadow:0 2px 9px rgba(16,185,129,.08)!important;
+}
+/* Center shortcut is the visual anchor: a soft rounded-square surface. */
+.bs-shortcut-dock button:nth-child(2){
+  flex:0 0 54px!important;width:54px!important;min-width:54px!important;max-width:54px!important;
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+  aspect-ratio:1/1!important;border-radius:17px!important;
+  background:rgba(145,158,151,.085)!important;border:1px solid rgba(145,158,151,.12)!important;
+  -webkit-backdrop-filter:blur(13px) saturate(1.3)!important;backdrop-filter:blur(13px) saturate(1.3)!important;
+}
+.bs-shortcut-dock button:nth-child(2) svg{width:30px!important;height:30px!important}
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  background:rgba(16,185,129,.16)!important;border-color:rgba(16,185,129,.18)!important;
+  color:#18b981!important;box-shadow:0 3px 12px rgba(16,185,129,.13)!important;
+}
+body.theme-light .bs-shortcut-dock button:nth-child(2){
+  background:rgba(93,108,99,.085)!important;border-color:rgba(93,108,99,.12)!important;
+}
+body.theme-light .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  background:rgba(16,185,129,.15)!important;border-color:rgba(16,185,129,.17)!important;color:#0b9c68!important;
+}
+@media(max-width:640px){
+  #bsAppFooter p{font-size:8px!important}
+  .bs-shortcut-dock{min-height:64px!important;padding-top:3px!important;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))!important}
+  .bs-shortcut-dock button{
+    flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+    height:48px!important;min-height:48px!important;max-height:48px!important;
+    aspect-ratio:1/1!important;transform:translateY(5px)!important
+  }
+  .bs-shortcut-dock button svg{width:26px!important;height:26px!important}
+  .bs-shortcut-dock button:nth-child(2){
+    flex:0 0 52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;
+    height:52px!important;min-height:52px!important;max-height:52px!important;border-radius:16px!important;
+  }
+  .bs-shortcut-dock button:nth-child(2) svg{width:29px!important;height:29px!important}
+}
+
+/* Header action controls: icon-only, same header surface, no separate panel. */
+#bsAppHeader .bs-header-icon-btn{
+  flex:0 0 38px!important;width:38px!important;height:38px!important;
+  min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;
+  display:grid!important;place-items:center!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  color:inherit!important;box-shadow:none!important;cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+  transition:background-color .16s ease,color .16s ease,transform .16s ease!important;
+}
+#bsAppHeader .bs-header-icon-btn svg{
+  width:21px!important;height:21px!important;display:block!important;
+  fill:currentColor!important;stroke:none!important;stroke-width:0!important;
+}
+#bsAppHeader .bs-header-icon-btn:active{transform:scale(.92)!important}
+#bsAppHeader .bs-header-icon-btn:hover{background:rgba(125,145,135,.10)!important}
+#bsAppHeader #btnLoginLogout{color:inherit!important}
+#bsAppHeader #btnNotifications{color:inherit!important;opacity:.88!important}
+@media(max-width:640px){
+  #bsAppHeader .bs-header-icon-btn{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important}
+  #bsAppHeader .bs-header-icon-btn svg{width:20px!important;height:20px!important}
+}
+
+@media(prefers-reduced-motion:reduce){#bsAppHeader{transition:none!important}}
+</style>
+
+<style id="bs-dock-side-icons-v11">
+/* v11: kecilkan glyph ikon kiri/kanan; ukuran dan ikon tengah tetap */
+.bs-shortcut-dock button:not(:nth-child(2)) svg{width:25px!important;height:25px!important}
+@media (max-width: 767px){.bs-shortcut-dock button:not(:nth-child(2)) svg{width:24px!important;height:24px!important}}
+</style>
+<style id="bs-dock-header-icon-refine-v13">
+/* Shortcut dock transparan: hilangkan seluruh bidang/latar pada tombol, termasuk tombol tengah. */
+.bs-shortcut-dock button,
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button[aria-current="page"],
+body.theme-light .bs-shortcut-dock button:nth-child(2),
+body.theme-light .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.bs-shortcut-dock button:hover,.bs-shortcut-dock button:active{background:transparent!important;box-shadow:none!important}
+/* Ikon shortcut tetap solid/filled. */
+.bs-shortcut-dock button svg{fill:currentColor!important;stroke:none!important}
+/* Notifikasi dan login/logout kembali ke gaya outline. */
+#bsAppHeader .bs-header-icon-btn svg{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+</style>
+
+<style id="beesmart-dock-background-match-home-v14">
+/* Dock mengikuti warna/gradient halaman utama sesuai tema aktif. */
+.bs-shortcut-dock{
+  background-color:var(--base-2)!important;
+  background-image:linear-gradient(135deg,var(--base-1) 0%,var(--base-2) 50%,var(--base-3) 100%)!important;
+  background-attachment:fixed!important;
+  border-top:1px solid rgba(110,231,183,.16)!important;
+  box-shadow:0 -8px 24px rgba(2,35,22,.12)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Tombol samping tetap tanpa bidang; hanya ikon yang tampil. */
+.bs-shortcut-dock button:not(:nth-child(2)),
+.bs-shortcut-dock button:not(:nth-child(2))[aria-current="page"]{
+  background:transparent!important;background-color:transparent!important;
+  border-color:transparent!important;box-shadow:none!important;
+}
+/* Shortcut tengah menjadi aksen warna berbeda ala dock modern. */
+.bs-shortcut-dock button:nth-child(2){
+  background:linear-gradient(145deg,#10b981 0%,#087b53 100%)!important;
+  background-color:#0b9c68!important;
+  border:1px solid rgba(167,243,208,.48)!important;
+  color:#ffffff!important;
+  box-shadow:0 5px 16px rgba(5,120,78,.30),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  background:linear-gradient(145deg,#34d399 0%,#059669 100%)!important;
+  color:#ffffff!important;
+  border-color:rgba(209,250,229,.68)!important;
+  box-shadow:0 6px 18px rgba(5,150,105,.38),inset 0 1px 0 rgba(255,255,255,.25)!important;
+}
+.bs-shortcut-dock button:nth-child(2):active{filter:brightness(.94)!important;transform:translateY(5px) scale(.95)!important}
+body.theme-light .bs-shortcut-dock{
+  background-color:var(--base-2)!important;
+  background-image:linear-gradient(135deg,#f5fbf7 0%,#f8fcf9 52%,#e8f6ed 100%)!important;
+  border-top-color:rgba(15,90,61,.12)!important;
+  box-shadow:0 -8px 24px rgba(15,65,45,.08)!important;
+}
+body.theme-light .bs-shortcut-dock button:nth-child(2){
+  background:linear-gradient(145deg,#10b981 0%,#087b53 100%)!important;
+  color:#fff!important;
+}
+</style>
+
+<style id="beesmart-dock-compact-transparent-v15">
+/* v15: dock tanpa bidang latar maupun garis pembatas; tinggi area lebih pendek dari tombol tengah. */
+.bs-shortcut-dock{
+  min-height:42px!important;height:42px!important;
+  padding:0 max(12px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px))!important;
+  align-items:center!important;overflow:visible!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;border-top:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.bs-shortcut-dock button:not(:nth-child(2)),
+.bs-shortcut-dock button:not(:nth-child(2))[aria-current="page"]{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+/* Aksen tengah berupa kaca putih transparan, bukan hijau solid. */
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  background:rgba(255,255,255,.20)!important;background-color:rgba(255,255,255,.20)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.13))!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  color:#ffffff!important;
+  box-shadow:0 4px 16px rgba(0,35,23,.14),inset 0 1px 0 rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.15)!important;backdrop-filter:blur(10px) saturate(1.15)!important;
+}
+.bs-shortcut-dock button:nth-child(2):active{
+  background:rgba(255,255,255,.28)!important;filter:brightness(.98)!important;
+}
+@media(max-width:640px){
+  .bs-shortcut-dock{min-height:38px!important;height:38px!important;padding-top:0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px))!important}
+}
+</style>
+<style id="beesmart-v35-light-ui-unification">
+/* V35 — penyelarasan universal mode terang. Mode gelap sengaja tidak disentuh. */
+body.theme-light{
+  --brand-accent:#087a57 !important;
+  --brand-on-accent:#ffffff !important;
+  --glass-bg:#ffffff !important;
+  --glass-border:transparent !important;
+  --text-main:#173b2e !important;
+  --text-muted:#526b5e !important;
+  --input-bg:#f5faf7 !important;
+  --input-border:transparent !important;
+}
+body.theme-light .glass-panel,
+body.theme-light .card,
+body.theme-light [class*="rounded-"][class*="shadow"]{
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+body.theme-light .glass-panel{
+  background:#ffffff !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+}
+/* Grid pembungkus empat kartu tidak boleh meninggalkan bidang/kotak di belakang kartu. */
+body.theme-light .grid-cols-2:has(> .glass-panel),
+body.theme-light .grid-cols-2:has(> .rounded-2xl),
+body.theme-light .grid-cols-2:has(> .rounded-3xl),
+body.theme-light .grid-cols-4:has(> .glass-panel){
+  background:transparent !important;border:0 !important;outline:0 !important;
+  box-shadow:none !important;padding:0 !important;
+}
+/* Keempat kartu ringkasan dibuat setara; tidak ada kartu kanan-atas yang hijau sendiri. */
+body.theme-light .s7-stats-grid > .glass-panel:not(.s7-streak-card),
+body.theme-light .grid-cols-2 > .glass-panel,
+body.theme-light .grid-cols-4 > .glass-panel{
+  background:#ffffff !important;color:#173b2e !important;
+  border:0 !important;box-shadow:none !important;
+}
+body.theme-light .s7-stats-grid > .glass-panel:not(.s7-streak-card) *{
+  color:#173b2e !important;
+}
+/* Warna teks utama, termasuk judul hero dan teks kecil yang sebelumnya redup/putih. */
+body.theme-light h1,body.theme-light h2,body.theme-light h3,
+body.theme-light .hero-title,body.theme-light [class*="hero"] h1,
+body.theme-light [class*="hero"] h2,body.theme-light [class*="hero"] .text-emerald-300,
+body.theme-light [class*="hero"] .text-emerald-400{
+  color:#123b2c !important;
+}
+body.theme-light p,body.theme-light label,body.theme-light small,
+body.theme-light .text-dynamic-muted,body.theme-light [class*="text-slate-"],
+body.theme-light [class*="text-gray-"]{color:#405d4e !important;}
+body.theme-light .text-emerald-300,body.theme-light .text-emerald-400,
+body.theme-light .text-emerald-500,body.theme-light .text-green-300,
+body.theme-light .text-green-400,body.theme-light .text-green-500,
+body.theme-light [class*="text-brand"]{color:#087a57 !important;}
+/* Bidang input dan tombol bersih: tanpa garis tepi maupun bayangan. */
+body.theme-light input,body.theme-light textarea,body.theme-light select,
+body.theme-light .pill-input,body.theme-light .wali-report-control,
+body.theme-light .wali-sedekah-control{
+  color:#173b2e !important;background:#f4f9f6 !important;
+  border:0 !important;box-shadow:none !important;outline-offset:2px;
+}
+body.theme-light input::placeholder,body.theme-light textarea::placeholder{color:#71877b !important;opacity:1 !important;}
+body.theme-light input:focus,body.theme-light textarea:focus,body.theme-light select:focus{
+  outline:2px solid rgba(8,122,87,.35) !important;outline-offset:1px !important;
+  border:0 !important;box-shadow:none !important;
+}
+body.theme-light button,body.theme-light .btn-modern{
+  border-color:transparent !important;box-shadow:none !important;
+}
+body.theme-light .btn-modern{
+  background:#087a57 !important;color:#ffffff !important;
+}
+body.theme-light .btn-modern *{color:#ffffff !important;}
+body.theme-light table,body.theme-light thead,body.theme-light th,
+body.theme-light td{border-color:transparent !important;box-shadow:none !important;}
+body.theme-light thead,body.theme-light th{background:#edf4f0 !important;color:#173b2e !important;}
+body.theme-light td{color:#294b3a !important;}
+/* Shortcut tengah: bidang aktif hanya sedikit lebih besar dari ikon, bukan kotak hijau besar. */
+body.theme-light .bs-shortcut-dock button:nth-child(2),
+body.theme-light .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex:0 0 42px !important;width:42px !important;min-width:42px !important;max-width:42px !important;
+  height:42px !important;min-height:42px !important;max-height:42px !important;
+  padding:3px !important;border-radius:12px !important;
+  background:rgba(8,122,87,.10) !important;border:0 !important;
+  color:#087a57 !important;box-shadow:none !important;
+}
+body.theme-light .bs-shortcut-dock button:nth-child(2) svg{width:32px !important;height:32px !important;}
+/* Maskot streak siswa tetap tampil; aturan hanya berlaku untuk mode terang. */
+body.theme-light #viewSiswa .s7-streak-mascot-box,
+body.theme-light #viewSiswa .s7-streak-art{
+  display:block !important;visibility:visible !important;opacity:1 !important;
+}
+body.theme-light #viewSiswa .s7-streak-mascot-box{display:flex !important;align-items:center !important;}
+body.theme-light #viewSiswa .s7-streak-art{object-fit:contain !important;filter:drop-shadow(0 2px 4px rgba(8,122,87,.14)) !important;}
+</style>
+<style id="beesmart-v35-light-ui-final-pass">
+/* Final pass: hapus panel induk di belakang empat kartu dan ratakan teks hero bergradasi. */
+body.theme-light .glass-panel:has(> .s7-stats-grid),
+body.theme-light .glass-panel:has(> .grid-cols-2 > .glass-panel){
+ background:transparent !important;border:0 !important;box-shadow:none !important;
+ padding:0 !important;outline:0 !important;
+}
+body.theme-light .s7-stats-grid{background:transparent !important;border:0 !important;box-shadow:none !important;}
+body.theme-light .hero-title,body.theme-light [class*="hero"] h1,body.theme-light [class*="hero"] h2,
+body.theme-light h1.text-transparent,body.theme-light h2.text-transparent{
+ background:none !important;background-image:none !important;-webkit-background-clip:border-box !important;
+ background-clip:border-box !important;-webkit-text-fill-color:#123b2c !important;color:#123b2c !important;
+}
+</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div>
@@ -1366,7 +1768,7 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
       }, 100);
     })();
   </script>
-<header class="glass-header sticky top-0 z-40">
+<header id="bsAppHeader" class="glass-header sticky top-0 z-40">
 <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
 <!-- LOGO DAN JUDUL -->
 <div class="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
@@ -1388,7 +1790,12 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 <p class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider" id="txtUserRole">Role</p>
 </div>
 <button class="hidden rounded-xl border border-emerald-300/30 bg-emerald-500/15 px-3 py-2 text-[10px] md:text-xs font-bold text-emerald-100 whitespace-nowrap" id="beeSmartInstallBtn" onclick="BeeSmartInstallPWA()" type="button">＋ Instal</button>
-<button class="btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all" id="btnLoginLogout" onclick="handleAuthAction()">Login</button>
+<button type="button" id="btnNotifications" class="bs-header-icon-btn" aria-label="Notifikasi" title="Notifikasi">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+</button>
+<button class="bs-header-icon-btn" id="btnLoginLogout" onclick="handleAuthAction()" type="button" aria-label="Login" title="Login">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+</button>
 </div>
 </div>
 </header>
@@ -1605,7 +2012,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <article class="bs-public-stat"><div class="bs-public-stat-label">Belum Lengkap <span class="bs-public-stat-icon">◷</span></div><strong id="pubBelumMengisi">0</strong><small>Belum menyelesaikan seluruh habit wajib hari ini</small></article>
 <article class="bs-public-stat"><div class="bs-public-stat-label" id="lblPubBulanSedekah">Sedekah Bulan Ini <span class="bs-public-stat-icon">♡</span></div><strong id="pubTotalSedekah">Rp 0</strong><small>Akumulasi sedekah pada bulan acuan</small></article>
 </section>
-<div class="bs-public-section-head"><div><div class="bs-public-kicker">PENCAPAIAN SISWA</div><h2>Peringkat &amp; Konsistensi</h2><p>Apresiasi untuk capaian skor bulanan dan kebiasaan yang terjaga.</p></div><span class="bs-public-section-index">01</span></div>
+<div id="bsPublicRankSection" class="bs-public-section-head"><div><div class="bs-public-kicker">PENCAPAIAN SISWA</div><h2>Peringkat &amp; Konsistensi</h2><p>Apresiasi untuk capaian skor bulanan dan kebiasaan yang terjaga.</p></div><span class="bs-public-section-index">01</span></div>
 <section aria-label="Peringkat dan konsistensi" class="bs-public-rank-grid bs-public-rank-grid-v12">
 <article class="bs-public-panel">
 <div class="bs-public-panel-head"><h3>🏆 Peringkat Skor Bulan Ini</h3><span class="bs-public-tag">2 PUTRA · 2 PUTRI</span></div>
@@ -1620,7 +2027,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 
 </article>
 </section>
-<div class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
+<div id="bsPublicTrendSection" class="bs-public-section-head"><div><div class="bs-public-kicker">TREN PERKEMBANGAN</div><h2>Grafik Capaian Habit</h2><p>Perkembangan skor sekolah dan habit terpilih.</p></div><span class="bs-public-section-index">02</span></div>
 <section aria-label="Grafik capaian habit" class="bs-public-chart-grid bs-public-chart-grid-v12">
 <article class="bs-public-panel bs-public-chart-card is-mobile-active" data-public-chart="overall">
 <div class="bs-public-panel-head"><div class="bs-public-chart-heading-choice">
@@ -1824,6 +2231,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <button class="admin-module-card text-left" onclick="openAdminModule('tema')" type="button"><span class="admin-module-icon">◐</span><div><h3>Tema &amp; identitas sekolah</h3><p>Logo, warna, dan tampilan global BeeSmart.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
 <button class="admin-module-card text-left" onclick="openAdminModule('periode')" type="button"><span class="admin-module-icon">◷</span><div><h3>Periode pemantauan</h3><p>Kelola periode aktif, arsip, dan ekspor laporan.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
 <button class="admin-module-card text-left" onclick="openAdminModule('habit')" type="button"><span class="admin-module-icon">✓</span><div><h3>Konfigurasi Habit</h3><p>Lihat dan atur daftar habit yang digunakan sekolah.</p></div><span class="admin-module-state">BUKA KONFIGURASI →</span></button>
+<button class="admin-module-card text-left" onclick="openAdminModule('diagnostics')" type="button"><span class="admin-module-icon">⌁</span><div><h3>Diagnostik Aplikasi</h3><p>Aktifkan perekaman untuk menelusuri masalah navigasi, refresh, PWA, dan error aplikasi.</p></div><span class="admin-module-state">BUKA DIAGNOSTIK →</span></button>
 </section>
 <section class="hidden admin-workspace-page" id="adminModulePage">
 <div class="admin-module-heading">
@@ -3371,6 +3779,11 @@ function renderDynamicHabitForm(configList) {
 function selectHabitOption(habitId, selectedVal, restoring) {
   const targetInput = document.getElementById(`h_${habitId}`);
   if (!targetInput) return;
+  const habitForm = document.getElementById('formSiswaHabit');
+  // Riwayat lampau yang sudah tersimpan bersifat read-only. Pemanggilan
+  // internal saat memuat data (restoring=true) tetap diperbolehkan.
+  if (!restoring && habitForm && habitForm.dataset.historyLocked === '1') return;
+  if (targetInput.disabled && !restoring) return;
   targetInput.value = String(selectedVal);
 
   // Hindari selector CSS yang dibentuk dari ID konfigurasi; ID bisa berisi karakter khusus.
@@ -3660,10 +4073,10 @@ function applyHabitValuesToForm(targetDateStr) {
   });
   const form = document.getElementById('formSiswaHabit');
   if (form) form.dataset.recordExists = record ? '1' : '0';
-  s7UpdateHabitEditLock_();
   // Prioritaskan draft lokal setelah data riwayat server diterapkan.
   // Ini mencegah respons log yang datang terlambat menimpa pilihan siswa.
   restoreS7HabitDraft_();
+  s7UpdateHabitEditLock_();
   updateSiswaHabitProgress_();
 }
 
@@ -3683,6 +4096,20 @@ function s7UpdateHabitEditLock_() {
 
   const isPreviouslySaved = form.dataset.recordExists === '1';
   const isPastSavedRecord = isPreviouslySaved && selectedDate && selectedDate < todayDate;
+  form.dataset.historyLocked = isPastSavedRecord ? '1' : '0';
+
+  // Kunci semua kontrol yang dapat mengubah isi riwayat, bukan hanya tombol simpan.
+  form.querySelectorAll('.habit-option-btn').forEach(option => {
+    option.disabled = !!isPastSavedRecord;
+    option.setAttribute('aria-disabled', String(!!isPastSavedRecord));
+    option.classList.toggle('is-history-locked', !!isPastSavedRecord);
+    option.tabIndex = isPastSavedRecord ? -1 : 0;
+  });
+  form.querySelectorAll('.habit-reason-input').forEach(input => {
+    input.readOnly = !!isPastSavedRecord;
+    input.setAttribute('aria-readonly', String(!!isPastSavedRecord));
+  });
+
   btn.disabled = !!isPastSavedRecord || !!window.S7_HABIT_SUBMIT_PENDING;
   btn.classList.toggle('opacity-60', !!isPastSavedRecord);
   btn.classList.toggle('cursor-not-allowed', !!isPastSavedRecord);
@@ -3707,6 +4134,10 @@ function submitFormSiswa(event) {
   const btn = document.getElementById('btnSubmitHabit');
   if (window.S7_HABIT_SUBMIT_PENDING) return;
   const activeForm = document.getElementById('formSiswaHabit');
+  if (activeForm && activeForm.dataset.historyLocked === '1') {
+    alert('Catatan habit hari sebelumnya sudah terkunci dan tidak dapat diperbarui.');
+    return;
+  }
   const selectedDate = String((document.getElementById('habitLogDate') || {}).value || '');
   const currentDate = new Date();
   const todayDate = [
@@ -4460,7 +4891,23 @@ window.addEventListener('popstate',function(event){
   // Kembali ke pemilih kelas hanya jika tujuan history bukan sub-menu Wali Kelas.
   const state=event&&event.state;
   if(S7_ADMIN_SELECTED_CLASS){
-    if(state&&state.bsRolePage==='viewWaliKelas')return;
+    // Entri Beranda workspace kelas harus ditangani pengelola role-nav,
+    // bukan dianggap sebagai perintah keluar ke daftar kelas.
+    if(state&&state.bsRoleHome==='viewWaliKelas'&&state.bsAdminClassHome){
+      // Saat Back benar-benar kembali ke Beranda kelas, hapus jejak submenu.
+      // Tanpa ini, submenu lama (mis. Rincian) dipulihkan lagi saat refresh.
+      try{
+        const saved=s7ReadNavigation_();
+        const cls=S7_ADMIN_SELECTED_CLASS||(saved&&saved.adminClass);
+        if(cls&&cls.id){
+          s7WriteAdminGuruTrail_(cls.id,[]);
+          s7WriteAdminRouteStack_(cls.id,[]);
+          s7SaveNavigation_({viewId:'viewWaliKelas',adminClass:{id:String(cls.id),code:String(cls.code||''),name:String(cls.name||'Kelas')},guruTab:null,guruTrail:[]});
+        }
+      }catch(err){console.warn('Jejak submenu tidak dapat dibersihkan saat kembali ke Beranda kelas:',err);}
+      return;
+    }
+    if(state&&(state.bsRolePage==='viewWaliKelas'||state.bsRoleHome==='viewWaliKelas'))return;
     returnAdminToClassPicker(true);return;
   }
   const page=document.getElementById('adminModulePage');
@@ -4484,7 +4931,7 @@ function openAdminModule(key){
   if(!page||!mount)return;
   consoleRoot?.classList.add('admin-module-open');
   page.classList.remove('hidden');
-  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',accounts:'Manajemen Akun',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit'};
+  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',accounts:'Manajemen Akun',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit',diagnostics:'Diagnostik Aplikasi'};
   const titleEl=document.getElementById('adminModuleTitle');if(titleEl)titleEl.textContent=titles[key]||'Administrasi Sekolah';
   mount.innerHTML='<div class="admin-module-loading" role="status">Memuat halaman…</div>';
   if(key==='tema'||key==='periode'){
@@ -4511,6 +4958,11 @@ function openAdminModule(key){
       if(key==='periode')bsLoadPeriods();
     }
     else mount.textContent='Panel pengaturan tidak ditemukan.';
+    return;
+  }
+  if(key==='diagnostics'){
+    mount.innerHTML='<div id="bsAdminDiagnosticsMount"></div>';
+    renderBeeSmartDiagnosticsAdmin_();
     return;
   }
   if(key==='classes'){
@@ -5083,7 +5535,22 @@ function openAdminClassDashboard(classId, code, name) {
   if (!role.replace(/[\s_-]+/g,'').includes('admin')) { showToastS7_('Sesi Admin tidak valid. Silakan login kembali.', 'error'); return; }
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
   document.body.classList.add('bs-admin-monitoring-session');
-  if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));S7_ADMIN_CLASS_HISTORY_ACTIVE=true;}
+  if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){
+    if(S7_NAV_RESTORE_IN_PROGRESS&&window.__bsEarlyRefreshGuardV31){
+      // Saat refresh, ringkas rekonstruksi menjadi satu entri Beranda kelas.
+      // Hindari menumpuk entri daftar kelas + kelas terpilih pada setiap reload.
+      history.pushState(
+        {bsRoleHome:'viewWaliKelas',bsAdminClassHome:true,bsAdminClassHomeRestored:true},
+        '',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code))
+      );
+    }else{
+      history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));
+      // Workspace Beranda menjadi level riwayat tersendiri di antara
+      // pemilihan kelas dan submenu. Back dari submenu berhenti di sini.
+      history.pushState({bsRoleHome:'viewWaliKelas',bsAdminClassHome:true},'',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code)));
+    }
+    S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
+  }
   const bar = document.getElementById('adminClassContextBar');
   const label = document.getElementById('adminSelectedClassLabel');
   if (label) label.textContent = S7_ADMIN_SELECTED_CLASS.name + ' (' + S7_ADMIN_SELECTED_CLASS.code + ')';
@@ -5267,7 +5734,14 @@ function togglePuasaMode(mode) {
   ['input', 'update', 'rekap'].forEach(m => {
     document.getElementById('puasa_'+m+'_view').classList.toggle('hidden', m !== mode);
     let btn = document.getElementById('btnPuasa_'+m);
-    btn.className = (m === mode) ? "btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md" : "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap";
+    if (btn) {
+      btn.className = (m === mode)
+        ? "btn-modern px-5 py-2.5 text-xs font-bold whitespace-nowrap shadow-md active"
+        : "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap";
+      btn.classList.toggle('active', m === mode);
+      btn.setAttribute('aria-selected', String(m === mode));
+      btn.setAttribute('aria-pressed', String(m === mode));
+    }
   });
 }
 function setPresensi(nisn, val) {
@@ -5301,7 +5775,13 @@ function fetchGuruDashboardData() {
   
   google.script.run.withSuccessHandler(res => {
     if (requestSeq !== guruDashboardRequestSeq) return;
-    if (typeof window.s7UpdateRoleHeroContext === 'function') window.s7UpdateRoleHeroContext(res);
+    // Konteks hero hanya dekorasi/identitas; jangan biarkan kegagalannya
+    // menghentikan pembaruan angka dan isi dashboard yang sudah berhasil dibaca.
+    try {
+      if (typeof window.s7UpdateRoleHeroContext === 'function') window.s7UpdateRoleHeroContext(res);
+    } catch (heroError) {
+      console.warn('[BeeSmart Wali] Pembaruan konteks hero gagal:', heroError);
+    }
     const periodStart=String(res.period?.tanggal_mulai||'').slice(0,10);
     ['guruPresensiDate','guruJurnalDate','guruValidasiDate'].forEach(id=>{const el=document.getElementById(id);if(el){el.max=getLocalYYYYMMDD(new Date());if(periodStart)el.min=periodStart;}});
     document.getElementById('txtGuruTotalSiswa').innerText = res.totalSiswa;
@@ -5400,8 +5880,11 @@ function fetchGuruDashboardData() {
     loadGuruChartsIfNeeded(false);
   }).withFailureHandler(err => {
     if (requestSeq === guruDashboardRequestSeq) {
+      const detail = String(err && err.message ? err.message : (err || 'Kesalahan tidak diketahui'));
       console.error('fetchGuruDashboardData:', err);
-      setPresensiAutoStatus('Gagal memuat data kelas. Coba lagi.', true);
+      // Tampilkan sebab kegagalan yang sebenarnya. Pesan disisipkan sebagai
+      // textContent oleh setPresensiAutoStatus, bukan HTML dari server.
+      setPresensiAutoStatus('Gagal memuat data kelas: ' + detail.slice(0, 260), true);
     }
   }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''), ((s7IsAdminSession_() && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_(), presensiDate, jurnalDate, validasiDate);
 }
@@ -6483,7 +6966,19 @@ function loadSpecificChartOrtu() {
 </div>
 </div>
 </div>
-<footer class="fixed bottom-0 w-full py-2.5 px-4 glass-footer z-50 text-center select-none shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+
+<nav id="bsShortcutDock" aria-label="Shortcut navigasi BeeSmart" class="bs-shortcut-dock" hidden>
+  <button type="button" data-bs-dock="home" aria-label="Beranda" title="Beranda">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+  </button>
+  <button type="button" data-bs-dock="middle" aria-label="Shortcut kedua" title="Shortcut kedua">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+  </button>
+  <button type="button" data-bs-dock="right" aria-label="Shortcut ketiga" title="Shortcut ketiga">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/></svg>
+  </button>
+</nav>
+<footer id="bsAppFooter" class="w-full text-center select-none">
 <p class="text-[10px] font-bold text-dynamic-muted leading-relaxed">Sistem Mandiri Anak Rajin &amp; Takwa | SMP Birrul Walidain Muhammadiyah Sragen</p>
 </footer>
 <!-- BEGIN JavaScript -->
@@ -6866,81 +7361,133 @@ function showToastS7_(message, type) {
   }, 2600);
 }
 
-// Diagnostik navigasi BeeSmart. Panel visual hanya aktif jika URL memuat ?bsdiag=1.
-// Instrumentasi ini hanya merekam; tidak mengubah keputusan atau tujuan navigasi.
+// Diagnostik BeeSmart: pencatatan pasif, dikendalikan dari menu Admin.
+// Tidak membungkus atau mengganti History API agar diagnostik tidak mengubah navigasi.
 (function installBeeSmartNavDiagnostics_(){
   if(window.__BS_NAV_DIAG_INSTALLED__)return;
   window.__BS_NAV_DIAG_INSTALLED__=true;
-  const log=[];
+  const LOG_KEY='bs_nav_diag_v4';
+  const ENABLE_KEY='bs_nav_diag_enabled_v4';
+  let enabled=false, log=[];
+  try{enabled=localStorage.getItem(ENABLE_KEY)==='1';}catch(_){}
+  try{const saved=JSON.parse(localStorage.getItem(LOG_KEY)||'[]');if(Array.isArray(saved))log=saved.slice(-500);}catch(_){}
   const safeState=()=>{try{return history.state??null;}catch(e){return 'unavailable';}};
+  const safeJson=value=>{try{return JSON.stringify(value);}catch(e){return '[tidak dapat diserialisasi: '+(e&&e.message||e)+']';}};
   const activeView=()=>['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].find(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})||'unknown';
+  const navType=()=>{try{return performance.getEntriesByType('navigation')[0]?.type||'unknown';}catch(_){return 'unknown';}};
+  const displayMode=()=>{try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return 'standalone';if(window.navigator.standalone===true)return 'standalone-ios';return 'browser';}catch(_){return 'unknown';}};
+  const serviceWorkerSummary=()=>{try{return {supported:!!navigator.serviceWorker,controlled:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),controllerScript:navigator.serviceWorker&&navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL:null};}catch(e){return {supported:'unknown'};}};
+  const persist=()=>{try{localStorage.setItem(LOG_KEY,JSON.stringify(log.slice(-150)));}catch(_){}};
   const add=(kind,detail)=>{
-    const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,state:safeState(),view:activeView()};
-    log.push(item);if(log.length>100)log.shift();
-    try{sessionStorage.setItem('bs_nav_diag_v1',JSON.stringify(log));}catch(_){}
-    console.warn('[BeeSmart NAV DIAG]',item);
+    if(!enabled)return null;
+    const item={at:new Date().toISOString(),kind,detail:String(detail||''),url:location.href,hash:location.hash,state:safeState(),historyLength:history.length,view:activeView(),visibility:document.visibilityState};
+    log.push(item);if(log.length>500)log=log.slice(-500);persist();
     try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){}
     return item;
   };
-  try{const saved=JSON.parse(sessionStorage.getItem('bs_nav_diag_v1')||'[]');if(Array.isArray(saved))saved.slice(-80).forEach(x=>log.push(x));}catch(_){}
-  const navType=()=>{try{return performance.getEntriesByType('navigation')[0]?.type||'unknown';}catch(_){return 'unknown';}};
-  const displayMode=()=>{try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return 'standalone';if(window.matchMedia&&window.matchMedia('(display-mode: minimal-ui)').matches)return 'minimal-ui';if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches)return 'fullscreen';if(window.navigator.standalone===true)return 'standalone-ios';return 'browser';}catch(_){return 'unknown';}};
-  const serviceWorkerSummary=()=>{try{return {supported:!!navigator.serviceWorker,controlled:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),controllerScript:navigator.serviceWorker&&navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL:null};}catch(_){return {supported:'unknown'};}};
-  const sessionSummary=()=>{try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'null');return u?{present:true,role:String(u.role||''),username:String(u.username||u.nisn||'').slice(0,4)+'…'}:{present:false};}catch(_){return {present:'unreadable'};}};
+  const navigationApiSnapshot=()=>{
+    try{
+      const nav=window.navigation;
+      if(!nav)return {supported:false};
+      const entries=typeof nav.entries==='function'?nav.entries().slice(-20).map(x=>({index:x.index,key:x.key,url:x.url,state:(()=>{try{return x.getState?.()??null}catch(_){return '[unavailable]'}})()})):[];
+      return {supported:true,currentIndex:nav.currentEntry?.index??null,currentKey:nav.currentEntry?.key??null,currentUrl:nav.currentEntry?.url??null,entries};
+    }catch(e){return {supported:true,error:String(e&&e.message||e)}}
+  };
+  const current=()=>({enabled,entries:log.slice(-500),current:{at:new Date().toISOString(),url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),displayMode:displayMode(),serviceWorker:serviceWorkerSummary(),navigationApi:navigationApiSnapshot(),view:activeView(),visibility:document.visibilityState}});
+  const setEnabled=value=>{
+    enabled=!!value;
+    try{localStorage.setItem(ENABLE_KEY,enabled?'1':'0');}catch(_){}
+    if(enabled)add('diagnostics-enabled','Perekaman diagnostik diaktifkan dari menu Admin.');
+    try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){}
+    return enabled;
+  };
+  window.beeSmartNavDiagnostics=current;
+  window.beeSmartNavDiagnostics.record=add;
+  window.beeSmartNavDiagnostics.setEnabled=setEnabled;
+  window.beeSmartNavDiagnostics.clear=()=>{log=[];persist();try{window.dispatchEvent(new CustomEvent('bs-nav-diag-update'));}catch(_){};};
+  // Pelacakan History API: panggilan asli tetap dijalankan dengan receiver dan argumen
+  // yang sama. Hasil/exception asli diteruskan tanpa perubahan. Rekaman hanya aktif
+  // ketika Admin mengaktifkan diagnostik.
+  const historyMethods=['pushState','replaceState','back','forward','go'];
+  const originalHistoryMethods={};
+  historyMethods.forEach(method=>{
+    const original=history[method];
+    if(typeof original!=='function')return;
+    originalHistoryMethods[method]=original;
+    try{
+      Object.defineProperty(history,method,{configurable:true,writable:true,value:function(...args){
+        if(!enabled)return original.apply(this,args);
+        const before={url:location.href,hash:location.hash,state:safeState(),length:history.length};
+        let callId='';
+        try{callId=String(Date.now())+'-'+Math.random().toString(36).slice(2,8);}catch(_){}
+        add('history-'+method+'-call',safeJson({callId,args:method==='pushState'||method==='replaceState'?{state:args[0]??null,title:args[1]??'',url:args[2]??null}:args,before,stack:(new Error()).stack||''}));
+        try{
+          const result=original.apply(this,args);
+          add('history-'+method+'-return',safeJson({callId,after:{url:location.href,hash:location.hash,state:safeState(),length:history.length}}));
+          return result;
+        }catch(error){
+          add('history-'+method+'-throw',safeJson({callId,name:error&&error.name||'Error',message:error&&error.message||String(error)}));
+          throw error;
+        }
+      }});
+    }catch(error){add('history-trace-install-error',method+': '+(error&&error.message||error));}
+  });
+  // Listener hanya mengumpulkan informasi saat Admin mengaktifkan diagnostik.
   window.addEventListener('error',e=>add('js-error',(e.message||'Error')+' @ '+(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)));
   window.addEventListener('unhandledrejection',e=>add('unhandled-rejection',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
-  window.addEventListener('popstate',e=>add('popstate','state='+JSON.stringify(e.state)+'; hash='+location.hash));
+  window.addEventListener('popstate',e=>{let st='';try{st=JSON.stringify(e.state);}catch(_){st='[state tidak dapat diserialisasi]';}add('popstate','state='+st)});
   window.addEventListener('hashchange',e=>add('hashchange','old='+e.oldURL+'; new='+e.newURL));
-  window.addEventListener('pageshow',e=>add('pageshow','persisted='+e.persisted+'; navType='+navType()));
-  window.addEventListener('pagehide',e=>add('pagehide','persisted='+e.persisted));
+  window.addEventListener('pageshow',e=>add('pageshow',safeJson({persisted:e.persisted,navType:navType(),navigationApi:navigationApiSnapshot()})));
+  window.addEventListener('pagehide',e=>add('pagehide',safeJson({persisted:e.persisted,navType:navType(),navigationApi:navigationApiSnapshot()})));
   window.addEventListener('beforeunload',()=>add('beforeunload','document akan ditinggalkan'));
-  // Catat siklus hidup khusus PWA/Android. Listener ini hanya merekam dan tidak
-  // mencegah aplikasi ditutup atau mengubah perilaku tombol Back.
-  document.addEventListener('visibilitychange',()=>add('visibilitychange','visibilityState='+document.visibilityState));
-  window.addEventListener('focus',()=>add('window-focus','PWA/browser mendapat fokus'));
-  window.addEventListener('blur',()=>add('window-blur','PWA/browser kehilangan fokus'));
+  window.addEventListener('unload',()=>add('unload','dokumen benar-benar menjalankan unload'));
+  document.addEventListener('visibilitychange',()=>add('visibilitychange',safeJson({visibilityState:document.visibilityState,focus:document.hasFocus(),url:location.href,state:safeState()})));
+  window.addEventListener('focus',()=>add('window-focus','Browser mendapat fokus'));
+  window.addEventListener('blur',()=>add('window-blur','Browser kehilangan fokus'));
   window.addEventListener('freeze',()=>add('page-freeze','halaman dibekukan browser'));
   window.addEventListener('resume',()=>add('page-resume','halaman dilanjutkan browser'));
-  if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>add('service-worker-controllerchange','controller='+String(navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL||'none')));}
-  // Catat pemanggilan History API tanpa mengubah argumen, hasil, atau perilaku aslinya.
-  ['pushState','replaceState'].forEach(method=>{
-    try{const original=history[method].bind(history);history[method]=function(state,title,url){add('history.'+method,'url='+String(url??'(tetap)')+'; state='+JSON.stringify(state));return original(state,title,url);};}
-    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
-  });
-  ['back','forward','go'].forEach(method=>{
-    try{const original=history[method].bind(history);history[method]=function(){add('history.'+method,'args='+JSON.stringify(Array.from(arguments)));return original(...arguments);};}
-    catch(e){add('history-instrumentation-error',method+': '+(e.message||e));}
-  });
-  window.beeSmartNavDiagnostics=()=>({entries:log.slice(),current:{url:location.href,state:safeState(),hash:location.hash,historyLength:history.length,navType:navType(),displayMode:displayMode(),serviceWorker:serviceWorkerSummary(),session:sessionSummary(),view:activeView()}});
-  window.beeSmartNavDiagnostics.record=add;
-  add('diagnostics-installed','panel='+new URLSearchParams(location.search).get('bsdiag')+'; displayMode='+displayMode());
-
-  const mountPanel=()=>{
-    // Pada PWA standalone panel aktif otomatis karena address bar tidak tersedia
-    // untuk menambahkan ?bsdiag=1. Di browser biasa tetap perlu opt-in lewat query.
-    const queryEnabled=new URLSearchParams(location.search).get('bsdiag')==='1';
-    const pwaEnabled=displayMode()==='standalone'||displayMode()==='standalone-ios';
-    if((!queryEnabled&&!pwaEnabled)||document.getElementById('bsNavDiagPanel'))return;
-    const panel=document.createElement('section');panel.id='bsNavDiagPanel';
-    panel.style.cssText='position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;max-height:58vh;overflow:auto;background:#10251d;color:#eafff3;border:2px solid #35c98a;border-radius:14px;box-shadow:0 12px 40px #0008;padding:10px;font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;';
-    panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px"><strong style="font:800 13px/1.3 system-ui">BeeSmart · Diagnostik Navigasi PWA</strong><span id="bsNavDiagStatus" style="font:11px system-ui;color:#9de8c3">AKTIF</span></div><div style="font:11px system-ui;color:#b9e8d0;margin-bottom:7px">Mode: '+displayMode()+' · Diagnostik hanya merekam, tidak mengubah navigasi.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px"><button type="button" id="bsNavDiagCopy" style="background:#35c98a;color:#082016;border:0;border-radius:8px;padding:8px 11px;font-weight:800">Salin laporan</button><button type="button" id="bsNavDiagRefresh" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Perbarui</button><button type="button" id="bsNavDiagMin" style="background:#24483a;color:#eafff3;border:1px solid #4a8068;border-radius:8px;padding:8px 11px;font-weight:700">Ciutkan</button></div><pre id="bsNavDiagOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#07150f;padding:8px;border-radius:8px;max-height:38vh;overflow:auto"></pre>';
-    document.body.appendChild(panel);
-    const output=panel.querySelector('#bsNavDiagOutput');
-    const render=()=>{try{output.textContent=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);}catch(e){output.textContent='Gagal menampilkan laporan: '+e.message;}};
-    panel.querySelector('#bsNavDiagRefresh').addEventListener('click',render);
-    panel.querySelector('#bsNavDiagCopy').addEventListener('click',async()=>{
-      const report=JSON.stringify(window.beeSmartNavDiagnostics(),null,2);const status=panel.querySelector('#bsNavDiagStatus');
-      try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(report);}else{const ta=document.createElement('textarea');ta.value=report;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}status.textContent='TERSALIN';}
-      catch(e){status.textContent='GAGAL MENYALIN';output.textContent=report;}
-    });
-    panel.querySelector('#bsNavDiagMin').addEventListener('click',()=>{const pre=panel.querySelector('pre'),a=panel.querySelector('#bsNavDiagCopy'),b=panel.querySelector('#bsNavDiagRefresh');const min=pre.style.display==='none';pre.style.display=min?'block':'none';a.style.display=min?'':'none';b.style.display=min?'':'none';panel.querySelector('#bsNavDiagMin').textContent=min?'Ciutkan':'Buka laporan';});
-    window.addEventListener('bs-nav-diag-update',render);render();
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountPanel,{once:true});else mountPanel();
-  try{if(window.matchMedia){const standaloneQuery=window.matchMedia('(display-mode: standalone)');const onModeChange=()=>mountPanel();if(standaloneQuery.addEventListener)standaloneQuery.addEventListener('change',onModeChange);else if(standaloneQuery.addListener)standaloneQuery.addListener(onModeChange);}}catch(_){}
+  // Catat tombol Back berbasis keyboard bila dipakai. Tombol Back toolbar Chrome
+  // tidak mengirim keydown; untuk itu gunakan Navigation API di bawah.
+  window.addEventListener('keydown',e=>{
+    const key=String(e.key||'');
+    if(key==='Escape'||key==='Backspace'||(key==='ArrowLeft'&&e.altKey))add('back-keydown',safeJson({key,altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,defaultPrevented:e.defaultPrevented,target:e.target&&e.target.tagName||''}));
+  },true);
+  // Chrome Navigation API memberi bukti apakah navigasi terjadi sebagai traverse
+  // akibat Back/Forward, termasuk saat popstate tidak sempat dikirim.
+  if(window.navigation){
+    try{
+      window.navigation.addEventListener('navigate',e=>add('navigation-api-navigate',safeJson({navigationType:e.navigationType,userInitiated:e.userInitiated,hashChange:e.hashChange,canIntercept:e.canIntercept,destination:{url:e.destination?.url||'',index:e.destination?.index??null,key:e.destination?.key||''},signalAborted:!!e.signal?.aborted,from:location.href,state:safeState()})));
+      window.navigation.addEventListener('currententrychange',e=>add('navigation-api-currententrychange',safeJson({navigationType:e.navigationType||null,from:e.from?{index:e.from.index,url:e.from.url,key:e.from.key}:null,current:navigationApiSnapshot()})));
+      window.navigation.addEventListener('navigateerror',e=>add('navigation-api-navigateerror',String(e.message||e.error||'unknown')));
+    }catch(e){add('navigation-api-listener-error',String(e&&e.message||e));}
+  }else add('navigation-api-unsupported','window.navigation tidak tersedia pada browser ini');
+  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>add('service-worker-controllerchange','controller='+String(navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL||'none')));
+  if(enabled)add('diagnostics-resumed','Perekaman dilanjutkan saat aplikasi dimuat.');
 })();
 
-const S7_NAV_VERSION='v6';
+function renderBeeSmartDiagnosticsAdmin_(){
+  const host=document.getElementById('bsAdminDiagnosticsMount');if(!host)return;
+  const report=window.beeSmartNavDiagnostics?window.beeSmartNavDiagnostics():{enabled:false,entries:[],current:{}};
+  const enabled=!!report.enabled;
+  const current=report.current||{};
+  const entries=report.entries||[];
+  host.innerHTML=`<section class="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 text-slate-800">
+    <div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-xs font-black tracking-widest text-emerald-700">BEE SMART / SYSTEM TOOLS</div><h2 class="mt-1 text-xl font-black text-slate-900">Diagnostik aplikasi</h2><p class="mt-1 text-sm text-slate-600">Rekam jejak navigasi, refresh, error JavaScript, dan status PWA saat terjadi masalah.</p></div><span class="rounded-full px-3 py-1 text-xs font-extrabold ${enabled?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-600'}">${enabled?'PEREKAMAN AKTIF':'PEREKAMAN NONAKTIF'}</span></div>
+    <div class="mt-4 flex flex-wrap gap-2"><button type="button" onclick="beeSmartNavDiagnostics.setEnabled(${enabled?'false':'true'});renderBeeSmartDiagnosticsAdmin_()" class="rounded-xl px-4 py-3 text-sm font-extrabold ${enabled?'bg-rose-600 text-white':'bg-emerald-600 text-white'}">${enabled?'Nonaktifkan diagnostik':'Aktifkan diagnostik'}</button><button type="button" onclick="copyBeeSmartDiagnosticsReport_()" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-800">Salin laporan</button><button type="button" onclick="renderBeeSmartDiagnosticsAdmin_()" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700">Perbarui</button><button type="button" onclick="clearBeeSmartDiagnosticsReport_()" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">Hapus riwayat</button></div>
+    <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Mode aplikasi</small><strong class="block text-sm">${current.displayMode||'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Tampilan aktif</small><strong class="block text-sm">${current.view||'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">History length</small><strong class="block text-sm">${current.historyLength??'—'}</strong></div><div class="rounded-xl bg-slate-50 p-3"><small class="text-xs text-slate-500">Service Worker</small><strong class="block text-sm">${current.serviceWorker?.controlled?'Terkontrol':'Tidak terkontrol'}</strong></div></div>
+    <p class="mt-3 text-xs text-slate-500">Perekaman hanya berjalan saat diaktifkan. Diagnostik V4 mencatat History API, Chrome Navigation API (jenis traverse/Back), lifecycle halaman, dan tombol keyboard. Tidak mengubah keputusan navigasi.</p>
+    <div class="mt-4"><div class="mb-2 flex items-center justify-between gap-2"><strong class="text-sm text-slate-800">Jejak kejadian V4 (${entries.length})</strong><span class="text-xs text-slate-500">Maksimal 500 kejadian</span></div><pre id="bsAdminDiagnosticsOutput" class="max-h-[48vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-slate-950 p-3 text-[11px] leading-relaxed text-emerald-100">${escapeHtmlGuru(JSON.stringify({current,entries},null,2))}</pre></div>
+  </section>`;
+}
+function copyBeeSmartDiagnosticsReport_(){
+  const report=JSON.stringify(window.beeSmartNavDiagnostics?window.beeSmartNavDiagnostics():{},null,2);
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=report;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToastS7_('Laporan diagnostik disalin.','success');}catch(e){showToastS7_('Gagal menyalin laporan.','error');}ta.remove();};
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>showToastS7_('Laporan diagnostik disalin.','success')).catch(fallback);else fallback();
+}
+function clearBeeSmartDiagnosticsReport_(){if(!confirm('Hapus seluruh riwayat diagnostik pada perangkat ini?'))return;window.beeSmartNavDiagnostics?.clear();renderBeeSmartDiagnosticsAdmin_();showToastS7_('Riwayat diagnostik dihapus.','success');}
+window.addEventListener('bs-nav-diag-update',()=>{if(S7_ADMIN_MODULE_KEY==='diagnostics')renderBeeSmartDiagnosticsAdmin_();});
+
+const S7_NAV_VERSION='v7';
 // Android standalone PWA: keep a dedicated internal Beranda entry above the
 // installed start_url. Some launchers treat returning directly to start_url
 // as an app-exit gesture even when a submenu popstate was just handled.
@@ -7053,11 +7600,11 @@ function checkSession() {
     if(document.getElementById('txtUserNama')) document.getElementById('txtUserNama').innerText = user.nama.split(' ')[0];
     if(document.getElementById('txtUserRole')) document.getElementById('txtUserRole').innerText = user.role;
     if(document.getElementById('userDetail')) document.getElementById('userDetail').classList.remove('hidden');
-    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Keluar'; btn.className = 'bg-pink-500/10 text-pink-400 hover:bg-pink-500 hover:text-white px-5 py-2 rounded-xl text-xs font-bold border border-pink-500/20 transition-colors shadow-sm'; }
+    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.setAttribute('aria-label','Keluar'); btn.title='Keluar'; btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17l5-5-5-5"/><path d="M19 12H8"/><path d="M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/></svg>'; }
     navigateByRole(user.role);
   } else {
     if(document.getElementById('userDetail')) document.getElementById('userDetail').classList.add('hidden');
-    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Login Area'; btn.className = 'btn-modern px-6 py-2 text-xs font-bold shadow-lg transition-all'; }
+    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.setAttribute('aria-label','Login Area'); btn.title='Login Area'; btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>'; }
     switchView('viewPublic');
   }
 }
@@ -7090,7 +7637,8 @@ function s7AnimatePanelEntry_(el) {
 function navigateByRole(role) {
   const restoreNavigation=S7_NAV_RESTORE_ON_BOOT&&!S7_NAV_FORCE_HOME_ONCE;
   S7_NAV_RESTORE_ON_BOOT=false;S7_NAV_FORCE_HOME_ONCE=false;
-  const r=(role||'').toLowerCase(),nav=restoreNavigation?s7ReadNavigation_():{},sessionKey=s7CurrentSessionKey_();
+  const r=(role||'').toLowerCase(),sessionKey=s7CurrentSessionKey_();
+  let nav=restoreNavigation?s7ReadNavigation_():{};
   let target='viewPublic',loader=null;
   if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
@@ -7102,7 +7650,9 @@ function navigateByRole(role) {
   // pengguna dapat menekan Back segera setelah halaman tampil.
   if(r && restoreNavigation){
     try{
-      s7SeedRoleHomeHistory_(target,true);
+      // Guard V31 sudah dipasang di <head>, sebelum splash dan pemulihan sesi.
+      // Jangan menambahkan guard kedua ketika navigateByRole mulai memulihkan DOM.
+      if(!(history.state&&history.state.bsEarlyRefreshGuard))s7SeedRoleHomeHistory_(target,true);
       S7_ADMIN_MODULE_HISTORY_ACTIVE=false;
       S7_ADMIN_CLASS_HISTORY_ACTIVE=false;
       S7_ADMIN_MODULE_KEY=null;
@@ -7116,10 +7666,21 @@ function navigateByRole(role) {
   }
   // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
   const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
+  let adminRestoreStack=[];
   if(adminClass){
-    // Sumber kebenaran jejak submenu Admin adalah penyimpanan khusus per kelas.
-    const storedTrail=s7ReadAdminGuruTrail_(adminClass.id);
-    if(storedTrail.length)nav.guruTrail=storedTrail;
+    // Stack per kelas adalah sumber kebenaran. Snapshot umum bisa tertinggal
+    // pada submenu lama ketika Admin sudah kembali ke beranda kelas.
+    adminRestoreStack=s7ReadAdminRouteStack_(adminClass.id)
+      .filter(x=>['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode'].includes(x.id));
+    const lastRoute=adminRestoreStack.length?adminRestoreStack[adminRestoreStack.length-1].id:null;
+    nav=Object.assign({},nav,{
+      guruTab:lastRoute,
+      guruTrail:adminRestoreStack.map(x=>x.id)
+    });
+    if(!lastRoute){
+      // Beranda kelas: jangan izinkan guruTab lama membuka kembali submenu.
+      nav.sedekahMode=null;nav.puasaMode=null;nav.reportSubmenu=null;
+    }
   }
   S7_NAV_RESTORE_IN_PROGRESS=true;
   try{
@@ -7128,7 +7689,8 @@ function navigateByRole(role) {
     if(loader&&!adminClass&&S7_ROLE_VIEW_INIT_KEY!==initKey){S7_ROLE_VIEW_INIT_KEY=initKey;try{loader();}catch(e){S7_ROLE_VIEW_INIT_KEY='';console.error('Gagal memuat tampilan peran:',e);}}
     if(r==='admin'){
       if(adminClass){
-        // Rebuild the complete Admin path: home -> class list -> selected class -> Wali submenu stack.
+        // Pada refresh, guard awal langsung menjadi Beranda kelas; jangan
+        // membangun ulang daftar kelas/kelas terpilih sebagai entri tambahan.
         history.pushState({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
         S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
         openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');
@@ -7157,24 +7719,35 @@ function navigateByRole(role) {
       try{
         if(isRoleSubmenu){
           history.pushState({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
-        }else if(isAdminClass && roleDefs.viewWaliKelas.includes(roleKey)){
-          // Bangun ulang seluruh urutan sub-menu yang pernah dilalui Admin,
-          // bukan hanya sub-menu terakhir yang sedang tampil saat refresh.
-          let routeStack=s7ReadAdminRouteStack_(adminClass.id);
-          let trail=routeStack.map(x=>x.id).filter(k=>roleDefs.viewWaliKelas.includes(k));
-          if(!trail.length)trail=Array.isArray(nav.guruTrail)?nav.guruTrail.filter(k=>roleDefs.viewWaliKelas.includes(k)):[];
-          if(!trail.length||trail[trail.length-1]!==roleKey)trail.push(roleKey);
-          // Normalize duplicate adjacent entries, preserving genuine revisits.
-          trail=trail.filter((key,index)=>index===0||key!==trail[index-1]);
-          trail.forEach((key,index)=>{
-            history.pushState({bsRolePage:'viewWaliKelas',key,bsAdminRouteIndex:index},'',location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(key));
-          });
+        }else if(isAdminClass && roleDefs.viewWaliKelas.includes(roleKey) && adminRestoreStack.length){
+          // Setelah refresh, jangan putar ulang seluruh jejak submenu lama.
+          // Pulihkan hanya submenu yang terakhir aktif di atas Beranda kelas,
+          // sehingga satu kali Back langsung kembali ke Beranda pemantauan kelas.
+          history.pushState(
+            {bsRolePage:'viewWaliKelas',key:roleKey,bsAdminRouteIndex:0,bsRestoredAfterReload:true},
+            '',
+            location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(roleKey)
+          );
         }
         // Admin module/class sudah membuat satu entri sendiri saat dipulihkan.
         S7_NAV_HISTORY_REBUILT=true;
       }catch(e){console.warn('[BeeSmart NAV DIAG] Rekonstruksi riwayat setelah refresh gagal:',e);}
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
+  // Normalisasi snapshot setelah pemulihan selesai agar tab usang tidak
+  // muncul lagi pada refresh berikutnya. Stack kosong berarti beranda kelas.
+  if(adminClass){
+    s7SaveNavigation_({
+      viewId:'viewWaliKelas',
+      adminClass:{id:String(adminClass.id),code:String(adminClass.code||''),name:String(adminClass.name||'Kelas')},
+      guruTab:adminRestoreStack.length?adminRestoreStack[adminRestoreStack.length-1].id:null,
+      guruTrail:adminRestoreStack.map(x=>x.id)
+    });
+    if(!adminRestoreStack.length){
+      s7WriteAdminGuruTrail_(adminClass.id,[]);
+      s7WriteAdminRouteStack_(adminClass.id,[]);
+    }
+  }
 }
 
 
@@ -9948,6 +10521,56 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
    });
   });
 })();
+
+// Pemulihan batas riwayat untuk tombol Back sistem Android pada PWA terpasang.
+// Jika Android melewati entri internal dan mengirim popstate ke sentinel awal,
+// tampilkan Beranda peran (atau Beranda kelas Admin) alih-alih membiarkan PWA tertutup.
+(function installBeeSmartAndroidBackHomeRecovery_(){
+  if(window.__beeSmartAndroidBackHomeRecoveryInstalled)return;
+  window.__beeSmartAndroidBackHomeRecoveryInstalled=true;
+  let recoveredThisDocument=false;
+  function isStandalone(){
+    try{return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||(navigator.standalone===true));}
+    catch(_){return false;}
+  }
+  function roleHome(role){
+    const r=String(role||'').toLowerCase().replace(/[\s_-]+/g,'');
+    if(r.includes('admin'))return 'viewAdmin';
+    if(r.includes('siswa'))return 'viewSiswa';
+    if(r.includes('wali')||r.includes('guru'))return 'viewWaliKelas';
+    if(r.includes('orang')||r.includes('ortu')||r.includes('tua'))return 'viewOrangTua';
+    return 'viewPublic';
+  }
+  window.addEventListener('popstate',function(event){
+    if(!isStandalone()||recoveredThisDocument)return;
+    const state=event&&event.state;
+    // Jangan menyentuh Back normal dari submenu ke Beranda.
+    if(state && !state.bsRoleStart)return;
+    let user={},saved={};
+    try{user=JSON.parse(localStorage.getItem('ehs_user_session')||'{}')||{};}catch(_){}
+    try{saved=typeof s7ReadNavigation_==='function'?s7ReadNavigation_():{};}catch(_){}
+    if(!user||!user.nama)return;
+    recoveredThisDocument=true;
+    // Cegah handler popstate lama menafsirkan sentinel sebagai perintah keluar.
+    if(event&&typeof event.stopImmediatePropagation==='function')event.stopImmediatePropagation();
+    try{
+      const url=location.pathname+location.search;
+      const role=String(user.role||'');
+      const isAdmin=role.toLowerCase().replace(/[\s_-]+/g,'').includes('admin');
+      const cls=isAdmin&&saved&&saved.adminClass&&saved.adminClass.id?saved.adminClass:null;
+      if(cls&&typeof openAdminClassDashboard==='function'){
+        // Beranda kelas adalah tujuan aman untuk Admin yang sedang memantau kelas.
+        openAdminClassDashboard(cls.id,cls.code||'',cls.name||'Kelas');
+      }else{
+        const view=roleHome(role);
+        history.pushState({bsRoleHome:view,bsBackRecovery:true},'',url);
+        if(typeof switchView==='function')switchView(view);
+      }
+      console.warn('[BeeSmart NAV] Android Back mencapai batas riwayat; Beranda dipulihkan sebagai pengaman.');
+    }catch(err){console.warn('[BeeSmart NAV] Pemulihan Beranda setelah Back Android gagal:',err);}
+  },true);
+})();
+
 </script>
 
 
@@ -10427,6 +11050,688 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 }
 </style>
 
+
+<script id="bs-header-footer-dock-controller-v1">
+(function(){
+  if(window.__bsHeaderFooterDockV1)return;
+  window.__bsHeaderFooterDockV1=true;
+
+  const dock=document.getElementById('bsShortcutDock');
+  const header=document.getElementById('bsAppHeader');
+  if(!dock||!header)return;
+
+  function session_(){
+    try{return JSON.parse(localStorage.getItem('ehs_user_session')||'{}')||{};}
+    catch(_){return {};}
+  }
+  function role_(){
+    const r=String(session_().role||'').toLowerCase();
+    if(r.includes('admin'))return 'admin';
+    if(r.includes('siswa'))return 'siswa';
+    if(r.includes('orang')||r.includes('ortu')||r.includes('tua'))return 'ortu';
+    if(r.includes('wali')||r.includes('guru'))return 'wali';
+    return 'public';
+  }
+  function configure_(){
+    const role=role_();
+    const notification=document.getElementById('btnNotifications');
+    const authButton=document.getElementById('btnLoginLogout');
+    if(notification) notification.hidden=(role==='public');
+    if(authButton && role==='public'){
+      authButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Login</span>';
+      authButton.setAttribute('aria-label','Login');
+      authButton.title='Login';
+      authButton.classList.add('bs-login-text-button');
+    }else if(authButton){
+      authButton.classList.remove('bs-login-text-button');
+    }
+    const b=[...dock.querySelectorAll('button')];
+    const configs={
+      public:[
+        ['⌂','Beranda','home'],['🏅','Peringkat','rank'],['⌁','Tren Perkembangan','trend']
+      ],
+      siswa:[
+        ['⌂','Beranda','home'],['✎','Isi Habit','habit'],['↗','Progres','progress']
+      ],
+      ortu:[
+        ['⌂','Beranda','home'],['✓','Validasi Habit','validasi'],['▤','Laporan Anak','report']
+      ],
+      wali:[
+        ['⌂','Beranda','home'],['▦','Pantauan Siswa','monitor'],['✎','Input Presensi','presensi']
+      ],
+      admin:[
+        ['⌂','Beranda','home'],['▦','Daftar Kelas','classes'],['♙','Manajemen Siswa','students']
+      ]
+    };
+    const items=configs[role]||configs.public;
+    b.forEach((btn,i)=>{
+      const [symbol,label,action]=items[i];
+      btn.dataset.bsDock=action;
+      btn.setAttribute('aria-label',label);
+      btn.title=label;
+      const svg=btn.querySelector('svg');
+      if(svg){
+        const paths={
+          home:'<path d="M12 3 2.8 10.4a1 1 0 0 0 1.2 1.6l.8-.6V20a1 1 0 0 0 1 1h5v-6h2.4v6h5a1 1 0 0 0 1-1v-8.6l.8.6a1 1 0 1 0 1.2-1.6L12 3z"/>',
+          rank:'<path d="M7 3.5h10v2h3a2 2 0 0 1 2 2v1.2a5 5 0 0 1-5 5h-.8a6 6 0 0 1-2.7 2.1V18h2.5a2 2 0 0 1 2 2v1H6v-1a2 2 0 0 1 2-2h2.5v-2.2A6 6 0 0 1 7.8 13.7H7a5 5 0 0 1-5-5V7.5a2 2 0 0 1 2-2h3v-2zm10 4v4a3 3 0 0 0 3-3V7.5h-3zm-10 0H4v1a3 3 0 0 0 3 3v-4z"/><path d="m12 6 .8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3L12 6z"/>',
+          trend:'<path d="M4 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4zm2 13.5 3.4-4.1a1 1 0 0 1 1.5-.1l2.2 2 3.7-5a1 1 0 0 1 1.6 1.2l-4.4 6a1 1 0 0 1-1.5.2l-2.3-2.1-2.7 3.2a1 1 0 0 1-1.5-1.3z"/>',
+          habit:'<path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.1 9.1 2.5 2.5 5.4-5.4-1.4-1.4-4 4-1.1-1.1-1.4 1.4z"/>',
+          progress:'<path d="M4 20a1 1 0 0 1-1-1v-2.2a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4zm5.9 0a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1H12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9.9zm5.9 0a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2.1z"/>',
+          validasi:'<path d="M7 2.8h10a2 2 0 0 1 2 2v14.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2zm1.2 9.3 2.4 2.4 5.3-5.3-1.5-1.5-3.8 3.8-1-1-1.4 1.6z"/>',
+          report:'<path d="M6 2.8h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V2.8zm8 1.8v4h4M9 12h6v1.7H9zm0 3.5h6v1.7H9z"/>',
+          monitor:'<path d="M6 2.5h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zm2 4v2h8v-2H8zm0 4v2h3v-2H8zm5 0v2h3v-2h-3zm-5 4v2h8v-2H8z"/><path d="m8.5 16.5 1.5 1.5 3-3-1.4-1.4-1.6 1.6-.1-.1z"/>',
+          presensi:'<path d="M7 2h10a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1V4a2 2 0 0 1 2-2zm0 3h10V4H7v1zm-1 5v9h12v-9H6zm2 4 1.5-1.5 1.5 1.5 3-3 1.5 1.5-4.5 4.5L8 14z"/>',
+          classes:'<path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6 5h12v8H6z" fill="#fff" opacity=".96"/>',
+          students:'<path d="M8.1 11.1a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2zm7.8-.1a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM1.2 19.6a6.9 6.9 0 0 1 13.8 0V22H1.2v-2.4zm13.1 2.4v-2.2a8.1 8.1 0 0 0-1.5-4.7 6.1 6.1 0 0 1 10 5V22h-8.5z"/>',
+        };
+        svg.innerHTML=paths[action]||paths.home;
+      }
+    });
+    dock.hidden=false;
+  }
+
+  function home_(){
+    const st=history.state||{};
+    const role=role_();
+    const hasSub=!!(st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass);
+    if(hasSub){history.back();return;}
+    if(role==='admin'){
+      const page=document.getElementById('adminModulePage');
+      if(page&&!page.classList.contains('hidden')){if(typeof closeAdminModule==='function')closeAdminModule();return;}
+      if(typeof switchView==='function')switchView('viewAdmin');
+    }else if(role==='siswa'){
+      if(typeof switchSiswaTab==='function')switchSiswaTab('habit');
+      window.scrollTo({top:0,behavior:'auto'});
+    }else if(role==='ortu'){
+      if(typeof switchOrtuTab==='function')switchOrtuTab('validasi');
+      window.scrollTo({top:0,behavior:'auto'});
+    }else if(role==='wali'){
+      if(typeof switchGuruTab==='function')switchGuruTab('rekap');
+      window.scrollTo({top:0,behavior:'auto'});
+    }else{
+      window.scrollTo({top:0,behavior:'auto'});
+    }
+  }
+  function action_(action){
+    const role=role_();
+    if(action==='home'){home_();return;}
+    if(role==='public'){
+      const id=action==='rank'?'bsPublicRankSection':(action==='trend'?'bsPublicTrendSection':'');
+      const target=id&&document.getElementById(id);
+      if(target)target.scrollIntoView({behavior:'auto',block:'start'});
+      return;
+    }
+    function openRoleMenu_(viewId,key,fallback){
+      // Use the exact same grouped-menu route as a normal menu click.
+      if(typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_(viewId,key))return true;
+      if(typeof fallback==='function'){fallback();return true;}
+      return false;
+    }
+    if(role==='siswa'){
+      if(action==='habit')openRoleMenu_('viewSiswa','habit',()=>switchSiswaTab('habit'));
+      else if(action==='progress')openRoleMenu_('viewSiswa','grafik',()=>switchSiswaTab('grafik'));
+      return;
+    }
+    if(role==='ortu'){
+      if(action==='validasi')openRoleMenu_('viewOrangTua','validasi',()=>switchOrtuTab('validasi'));
+      else if(action==='report')openRoleMenu_('viewOrangTua','rekap',()=>switchOrtuTab('rekap'));
+      return;
+    }
+    if(role==='wali'){
+      if(action==='monitor')openRoleMenu_('viewWaliKelas','rekap',()=>switchGuruTab('rekap'));
+      else if(action==='presensi')openRoleMenu_('viewWaliKelas','presensi',()=>switchGuruTab('presensi'));
+      return;
+    }
+    if(role==='admin'&&typeof openAdminModule==='function'){
+      if(action==='classes')openAdminModule('classes');
+      else if(action==='students')openAdminModule('students');
+    }
+  }
+  dock.addEventListener('click',function(e){
+    const btn=e.target.closest('button[data-bs-dock]');
+    if(btn){
+      dock.querySelectorAll('button[data-bs-dock]').forEach(function(item){
+        item.removeAttribute('aria-current');
+      });
+      btn.setAttribute('aria-current','page');
+      action_(btn.dataset.bsDock);
+    }
+  });
+  configure_();
+
+  // Refresh dock role after sign-in/sign-out or view switches without touching page navigation.
+  const mo=new MutationObserver(configure_);
+  ['viewPublic','viewAdmin','viewSiswa','viewOrangTua','viewWaliKelas'].forEach(function(id){
+    const root=document.getElementById(id);
+    if(root)mo.observe(root,{attributes:true,attributeFilter:['class']});
+  });
+  window.addEventListener('storage',configure_);
+
+  // Header: visible at top; hides on downward scroll; briefly appears transparent on upward scroll.
+  let lastY=Math.max(0,window.scrollY||0),hideTimer=0,raf=false;
+  function updateHeader_(){
+    raf=false;
+    const y=Math.max(0,window.scrollY||0),delta=y-lastY;
+    if(y<=8){
+      header.classList.remove('bs-header-hidden','bs-header-scroll-up');
+      clearTimeout(hideTimer);
+    }else if(delta>2){
+      header.classList.add('bs-header-hidden');
+      header.classList.remove('bs-header-scroll-up');
+      clearTimeout(hideTimer);
+    }else if(delta < -2){
+      header.classList.remove('bs-header-hidden');
+      header.classList.add('bs-header-scroll-up');
+      clearTimeout(hideTimer);
+      hideTimer=setTimeout(function(){
+        if((window.scrollY||0)>8)header.classList.add('bs-header-hidden');
+        header.classList.remove('bs-header-scroll-up');
+      },650);
+    }
+    lastY=y;
+  }
+  window.addEventListener('scroll',function(){
+    if(!raf){raf=true;requestAnimationFrame(updateHeader_);}
+  },{passive:true});
+})();
+</script>
+
+
+
+
+
+<style id="beesmart-dock-system-nav-v17">
+/* v17: warna dock mengikuti preferensi tampilan sistem perangkat, bukan tema BeeSmart. */
+.bs-shortcut-dock{
+  position:fixed!important;left:0!important;right:0!important;
+  bottom:env(safe-area-inset-bottom,0px)!important;
+  width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
+  box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;justify-content:space-evenly!important;
+  gap:0!important;padding:0 max(16px,env(safe-area-inset-left,0px)) 1px max(16px,env(safe-area-inset-right,0px))!important;
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  border:0!important;border-top:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;
+}
+.bs-shortcut-dock button,
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button[aria-current="page"],
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;
+  background-image:none!important;box-shadow:none!important;color:#929292!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;
+}
+.bs-shortcut-dock button svg{display:block!important;width:34px!important;height:34px!important;fill:currentColor!important;stroke:none!important;stroke-width:0!important}
+.bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
+.bs-shortcut-dock button:nth-child(2) svg{width:40px!important;height:40px!important}
+.bs-shortcut-dock button:active{background:transparent!important;transform:scale(.94)!important;box-shadow:none!important}
+/* Android/iOS system appearance: white in light mode, black in dark mode. */
+@media(prefers-color-scheme:dark){
+ .bs-shortcut-dock{background:#000!important;background-color:#000!important;box-shadow:none!important}
+ .bs-shortcut-dock button{color:#929292!important}
+ .bs-shortcut-dock button[aria-current="page"]{color:#fff!important}
+}
+@media(prefers-color-scheme:light){
+ .bs-shortcut-dock{background:#fff!important;background-color:#fff!important;box-shadow:none!important}
+ .bs-shortcut-dock button{color:#929292!important}
+ .bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
+}
+@media(max-width:640px){
+ .bs-shortcut-dock{height:46px!important;min-height:46px!important;max-height:46px!important;padding-bottom:0!important}
+ .bs-shortcut-dock button,.bs-shortcut-dock button:nth-child(2),
+ .bs-shortcut-dock button[aria-current="page"],.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex-basis:46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;
+  height:42px!important;min-height:42px!important;max-height:42px!important;
+ }
+ .bs-shortcut-dock button svg{width:33px!important;height:33px!important}
+ .bs-shortcut-dock button:nth-child(2) svg{width:39px!important;height:39px!important}
+}
+</style>
+
+
+
+<style id="beesmart-public-login-button-v25">
+#bsAppHeader .bs-login-text-button{width:auto!important;min-width:82px!important;height:36px!important;padding:0 13px!important;gap:7px!important;border:1px solid rgba(16,185,129,.30)!important;border-radius:999px!important;background:rgba(16,185,129,.10)!important;box-shadow:0 2px 8px rgba(16,90,60,.08)!important;font-size:13px!important;font-weight:800!important;letter-spacing:.01em!important;color:inherit!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;transition:background .16s ease,transform .16s ease,box-shadow .16s ease!important}
+#bsAppHeader .bs-login-text-button svg{display:block!important;width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#bsAppHeader .bs-login-text-button:active{transform:scale(.96)!important;background:rgba(16,185,129,.16)!important}
+body.theme-light #bsAppHeader .bs-login-text-button{background:rgba(16,185,129,.08)!important;border-color:rgba(5,150,105,.22)!important}
+</style>
+
+<style id="beesmart-dock-system-correction-v29">
+/* Dock kompak: warna mengikuti mode tampilan sistem perangkat, bukan tema BeeSmart. */
+.bs-shortcut-dock{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+  gap:0!important;padding:0 max(16px,env(safe-area-inset-left,0px))!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;
+}
+.bs-shortcut-dock button,
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button[aria-current="page"],
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;
+  background-image:none!important;box-shadow:none!important;color:#929292!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:translateY(7px)!important;
+}
+.bs-shortcut-dock button svg{display:block!important;width:34px!important;height:34px!important;fill:currentColor!important;stroke:none!important;stroke-width:0!important}
+.bs-shortcut-dock button:nth-child(2) svg{width:40px!important;height:40px!important}
+.bs-shortcut-dock button:active{background:transparent!important;transform:translateY(7px) scale(.94)!important;box-shadow:none!important}
+@media(prefers-color-scheme:dark){
+ .bs-shortcut-dock{background:#000!important;background-color:#000!important;background-image:none!important}
+ .bs-shortcut-dock button{color:#929292!important}
+ .bs-shortcut-dock button[aria-current="page"]{color:#fff!important}
+}
+@media(prefers-color-scheme:light){
+ .bs-shortcut-dock{background:#fff!important;background-color:#fff!important;background-image:none!important}
+ .bs-shortcut-dock button{color:#929292!important}
+ .bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
+}
+@media(max-width:640px){
+ .bs-shortcut-dock{height:48px!important;min-height:48px!important;max-height:48px!important;padding-top:0!important;padding-bottom:0!important}
+ .bs-shortcut-dock button,.bs-shortcut-dock button:nth-child(2),
+ .bs-shortcut-dock button[aria-current="page"],.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex-basis:48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+ }
+}
+/* Footer tetap normal-flow dan dirapatkan ke area navigasi bawah. */
+#bsAppFooter{margin:8px 0 0!important;padding:4px 12px 8px!important}
+/* Halaman publik: hapus garis tepi tombol Login tanpa mengubah ikon atau bentuknya. */
+#bsAppHeader .bs-login-text-button,
+#bsAppHeader .bs-login-text-button:hover,
+#bsAppHeader .bs-login-text-button:focus,
+#bsAppHeader .bs-login-text-button:active{
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+</style>
+<style id="bs-light-theme-health-reference-v31">
+
+/* BEESMART LIGHT THEME — reference: clean health dashboard */
+body.theme-light{
+  --base-1:#f4f6f8!important;--base-2:#ffffff!important;--base-3:#eef1f4!important;
+  --text-main:#17191c!important;--text-muted:#68717b!important;
+  --glass-border:#edf0f2!important;--input-bg:#ffffff!important;--input-border:#dfe4e8!important;
+  background:#f4f6f8!important;color:#17191c!important;
+}
+body.theme-light,
+body.theme-light #app,
+body.theme-light main,
+body.theme-light .app-shell,
+body.theme-light .main-content,
+body.theme-light .page-content{
+  background-color:#f4f6f8!important;color:#17191c!important;
+}
+body.theme-light::before{background:none!important;opacity:0!important}
+body.theme-light :is(.glass-panel,.role-workspace-page,.role-menu-card,
+  .admin-workspace-page,.dashboard-card,.stat-card,.metric-card,.content-card,
+  .role-page-card,.bs-card,.panel-card){
+  background:#fff!important;background-image:none!important;
+  border:1px solid #f0f2f4!important;border-radius:22px!important;
+  box-shadow:0 2px 10px rgba(20,30,40,.025)!important;
+  color:#17191c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.theme-light :is(.role-workspace-page,.admin-workspace-page){background:#fff!important;color:#17191c!important}
+body.theme-light :is(h1,h2,h3,h4,h5,h6,.font-bold,.font-extrabold,.font-black,strong,b){
+  color:#17191c!important;
+}
+body.theme-light :is(p,span,small,label,li,td,dd,dt,.text-dynamic-muted){
+  color:#343a40!important;
+}
+body.theme-light :is(.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,
+ .text-slate-500,.text-gray-300,.text-gray-400,.text-gray-500,.text-white){
+  color:#343a40!important;
+}
+body.theme-light :is(.text-xs,.text-sm,.text-muted,.text-secondary,.text-dynamic-muted){
+  color:#737d87!important;font-weight:500!important;
+}
+body.theme-light :is(.admin-section-kicker,.role-page-kicker,.section-kicker){
+  color:#159568!important;
+}
+body.theme-light :is(input,select,textarea,.pill-input){
+  background:#fff!important;color:#17191c!important;border:1px solid #dfe4e8!important;
+  box-shadow:none!important;
+}
+body.theme-light :is(input,select,textarea)::placeholder{color:#8a939c!important;opacity:1!important}
+body.theme-light :is(table,thead,tbody,tr,th,td){
+  color:#252a30!important;
+}
+body.theme-light thead,body.theme-light th{background:#f1f3f5!important;color:#252a30!important}
+body.theme-light td{background:#fff!important;color:#343a40!important;border-color:#edf0f2!important}
+body.theme-light :is(.bg-slate-900,.bg-slate-800,.bg-slate-700,.bg-black\/30,.bg-black\/20){
+  background:#fff!important;color:#17191c!important;
+}
+body.theme-light :is(button.btn-modern,.btn-modern,[type=submit].btn-modern){
+  color:#fff!important;
+}
+body.theme-light :is(button.bg-emerald-500,button.bg-emerald-600,button.bg-green-500,
+ button.bg-green-600,button.bg-blue-500,button.bg-blue-600,[type=submit]){
+  color:#fff!important;
+}
+body.theme-light :is(.badge,.status-badge){font-weight:700!important}
+body.theme-light .glass-header{background:rgba(255,255,255,.92)!important;border-color:#edf0f2!important}
+body.theme-light .glass-footer{background:#fff!important;border-color:#edf0f2!important}
+
+</style>
+
+
+<!-- V32: tema terang netral universal + dock mengikuti appearance perangkat -->
+<style id="bs-v32-universal-light-neutral">
+/* Latar halaman tunggal: hilangkan panel pembungkus horizontal pada halaman peran. */
+body.theme-light,
+body.theme-light #app,
+body.theme-light main,
+body.theme-light .role-admin-parity,
+body.theme-light #viewSiswa,
+body.theme-light #viewOrangTua,
+body.theme-light #viewWaliKelas,
+body.theme-light #viewAdmin,
+body.theme-light #viewPublic{
+  background-color:#f3f4f6!important;
+  background-image:none!important;
+  color:#111827!important;
+}
+body.theme-light .role-admin-parity,
+body.theme-light #viewSiswa,
+body.theme-light #viewOrangTua,
+body.theme-light #viewWaliKelas{
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Semua hero ikut mode terang: permukaan netral, bukan blok hijau permanen. */
+body.theme-light .admin-hero,
+body.theme-light .role-page-hero,
+body.theme-light #viewPublic .public-hero,
+body.theme-light #viewPublic .bs-public-hero{
+  color:#111827!important;
+  background:linear-gradient(145deg,#ffffff 0%,#f8fafc 100%)!important;
+  border:1px solid #e5e7eb!important;
+  box-shadow:0 8px 28px rgba(15,23,42,.055)!important;
+}
+body.theme-light .admin-hero :is(h1,h2,h3,p,span,small,strong,div),
+body.theme-light .role-page-hero :is(h1,h2,h3,p,span,small,strong){color:#111827!important}
+body.theme-light .admin-hero .admin-kicker,
+body.theme-light .role-page-hero .admin-kicker{color:#0f9f72!important}
+body.theme-light .admin-hero .admin-live{background:#f3f4f6!important;border-color:#e5e7eb!important;color:#374151!important}
+body.theme-light .admin-hero:after,
+body.theme-light .role-page-hero:after{color:rgba(15,23,42,.025)!important}
+body.theme-light .admin-hero-glow{opacity:.06!important}
+/* Kartu, panel, modul, statistik, tabel, dan kolom: putih bersih dengan teks gelap. */
+body.theme-light :is(.glass-panel,.admin-card,.admin-class-panel,.admin-class-directory-card,
+ .admin-module-card,.admin-stat-card,.role-card,.dashboard-card,.summary-card,
+ .bs-public-chart-card,.bs-public-ranking-card,.s7-stats-grid>.glass-panel,
+ #viewSiswa .rounded-2xl,#viewOrangTua .rounded-2xl,#viewWaliKelas .rounded-2xl,
+ #viewAdmin .rounded-2xl,#viewPublic .rounded-2xl){
+  background:#ffffff!important;background-image:none!important;
+  color:#111827!important;border:1px solid #e5e7eb!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.045)!important;
+}
+body.theme-light :is(.glass-panel,.admin-card,.admin-class-panel,.admin-class-directory-card,
+ .admin-module-card,.admin-stat-card,.role-card,.dashboard-card,.summary-card,
+ .bs-public-chart-card,.bs-public-ranking-card) :is(h1,h2,h3,h4,h5,p,span,label,small,strong,td,th,div){
+  color:inherit;
+}
+body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-gray-100,.text-gray-200){color:#111827!important}
+body.theme-light :is(.text-white\/70,.text-white\/60,.text-slate-300,.text-gray-300,.text-gray-400){color:#6b7280!important}
+body.theme-light :is(.text-dynamic-muted,.admin-muted,.admin-section-desc,.admin-footnote){color:#6b7280!important}
+body.theme-light :is(table,thead,tbody,tr,th,td){border-color:#e5e7eb!important}
+body.theme-light table{background:#fff!important;color:#111827!important}
+body.theme-light thead{background:#f3f4f6!important;color:#374151!important}
+body.theme-light tbody tr:nth-child(even){background:#f9fafb!important}
+body.theme-light :is(input,select,textarea,.pill-input){background:#fff!important;color:#111827!important;border-color:#d1d5db!important}
+body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#9ca3af!important}
+body.theme-light :is(.bg-emerald-50,.bg-green-50,.bg-teal-50,.bg-lime-50){background:#f9fafb!important}
+body.theme-light :is(.bg-emerald-100,.bg-green-100,.bg-teal-100,.bg-lime-100){background:#f3f4f6!important}
+body.theme-light :is(.border-emerald-100,.border-green-100,.border-teal-100,.border-lime-100){border-color:#e5e7eb!important}
+/* Warna mint hanya untuk aksen/icon/status, bukan bidang kartu atau latar halaman. */
+body.theme-light :is(.admin-kicker,.admin-section-kicker,.text-emerald-600,.text-green-600){color:#0f9f72!important}
+/* Dock tidak mengikuti pilihan tema aplikasi. Selalu mengikuti mode terang/gelap sistem HP. */
+.bs-shortcut-dock{height:48px!important;min-height:48px!important;background-image:none!important;box-shadow:none!important}
+@media(prefers-color-scheme:light){
+ .bs-shortcut-dock{background:#fff!important;background-color:#fff!important;border-top:1px solid #f1f1f1!important}
+ .bs-shortcut-dock button{background:transparent!important;border-color:transparent!important;color:#9ca3af!important;box-shadow:none!important}
+ .bs-shortcut-dock button[aria-current="page"]{background:transparent!important;border-color:transparent!important;color:#111827!important;box-shadow:none!important}
+}
+@media(prefers-color-scheme:dark){
+ .bs-shortcut-dock{background:#000!important;background-color:#000!important;border-top:1px solid #171717!important}
+ .bs-shortcut-dock button{background:transparent!important;border-color:transparent!important;color:#777!important;box-shadow:none!important}
+ .bs-shortcut-dock button[aria-current="page"]{background:transparent!important;border-color:transparent!important;color:#fff!important;box-shadow:none!important}
+}
+</style>
+
+
+<style id="bs-v33-light-theme-global-surface-correction">
+/* v33 — mode terang netral dingin, mengikuti referensi Health. */
+body.theme-light{
+  background:#f4f5f7!important;
+  color:#17191c!important;
+}
+body.theme-light #app,
+body.theme-light main,
+body.theme-light .app-shell,
+body.theme-light .main-content,
+body.theme-light .page-content,
+body.theme-light .admin-console,
+body.theme-light .role-admin-parity,
+body.theme-light #viewSiswa,
+body.theme-light #viewOrangTua,
+body.theme-light #viewWaliKelas,
+body.theme-light #viewAdmin,
+body.theme-light #viewPublic,
+body.theme-light .admin-shell,
+body.theme-light .bs-wali-overview-block,
+body.theme-light .role-workspace-page,
+body.theme-light .admin-workspace-page{
+  background:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+/* Hilangkan bidang pembungkus horizontal; jangan menghapus struktur layout. */
+body.theme-light .role-admin-parity,
+body.theme-light .bs-wali-overview-block,
+body.theme-light .admin-shell,
+body.theme-light .role-workspace-page,
+body.theme-light .admin-workspace-page{
+  background-color:transparent!important;
+  background-image:none!important;
+}
+/* Hero dalam mode terang tidak lagi hijau permanen. */
+body.theme-light :is(.admin-hero,.role-page-hero,.admin-hero.admin-hero-public,
+  #viewPublic .public-hero,#viewPublic .bs-public-hero){
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#17191c!important;
+  border:1px solid #e8eaed!important;
+  box-shadow:0 3px 14px rgba(20,28,38,.035)!important;
+}
+body.theme-light :is(.admin-hero,.role-page-hero,.public-hero,.bs-public-hero) :is(h1,h2,h3,p,span,small,strong,div){
+  color:#17191c!important;
+}
+body.theme-light :is(.admin-hero,.role-page-hero,.public-hero,.bs-public-hero) :is(.admin-kicker,.admin-eyebrow){
+  color:#69737d!important;
+}
+body.theme-light .admin-hero-glow{opacity:0!important}
+/* Semua permukaan kartu/panel menjadi putih dingin, tanpa mint. */
+body.theme-light :is(
+ .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
+ .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,
+ .role-card,.role-menu-card,.role-page-card,.role-workspace-card,
+ .dashboard-card,.summary-card,.stat-card,.metric-card,.content-card,
+ .glass-panel,.glass-card,.bs-card,.bs-public-chart-card,
+ .bs-public-ranking-card,.bs-public-summary-module,.bs-sedekah-card,
+ .wali-sedekah-summary-card,.s7-stats-grid>.glass-panel,
+ .role-workspace-page .rounded-2xl,.admin-workspace-page .rounded-2xl,
+ #viewSiswa .rounded-2xl,#viewOrangTua .rounded-2xl,
+ #viewWaliKelas .rounded-2xl,#viewAdmin .rounded-2xl,#viewPublic .rounded-2xl
+){
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#17191c!important;
+  border-color:#e8eaed!important;
+  box-shadow:0 2px 12px rgba(20,28,38,.035)!important;
+}
+/* Utilitas warna mint tidak boleh mewarnai permukaan panel/kartu. */
+body.theme-light :is(
+ .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
+ .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,
+ .role-card,.role-menu-card,.role-page-card,.role-workspace-card,
+ .dashboard-card,.summary-card,.stat-card,.metric-card,.content-card,
+ .glass-panel,.glass-card,.bs-card,.bs-public-chart-card,
+ .bs-public-ranking-card,.bs-public-summary-module
+) :is(h1,h2,h3,h4,h5,h6,p,span,small,strong,label,div){
+  text-shadow:none!important;
+}
+/* Teks gelap e inclusivo; keterangan in secondary gray. */
+body.theme-light :is(h1,h2,h3,h4,h5,h6,.font-bold,.font-extrabold,.font-black,strong,b){
+  color:#17191c!important;
+}
+body.theme-light :is(p,li,td,dd,dt,label){
+  color:#343a40!important;
+}
+body.theme-light :is(small,.text-xs,.text-sm,.text-muted,.text-secondary,
+ .text-dynamic-muted,.admin-muted,.admin-section-desc,.admin-footnote){
+  color:#737d87!important;
+}
+body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-gray-100,.text-gray-200){
+  color:#17191c!important;
+}
+body.theme-light :is(.text-white\/70,.text-white\/60,.text-slate-300,.text-slate-400,
+ .text-gray-300,.text-gray-400,.text-gray-500){
+  color:#737d87!important;
+}
+/* Mint hanya sebagai aksen kecil: ikon, badge, status, dan kicker. */
+body.theme-light :is(.admin-kicker,.admin-section-kicker,.role-page-kicker,.section-kicker){
+  color:#16845f!important;
+}
+body.theme-light :is(.admin-module-icon,.admin-stat-symbol,.role-menu-icon){
+  background:#f1f3f5!important;
+  border-color:#e8eaed!important;
+}
+/* Form dan tabel bergaya putih/abu-abu dingin. */
+body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
+  background:#ffffff!important;color:#17191c!important;
+  border:1px solid #dfe3e7!important;box-shadow:none!important;
+}
+body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#929aa3!important}
+body.theme-light :is(table,thead,tbody,tr,th,td){border-color:#e8eaed!important}
+body.theme-light table,body.theme-light tbody td{background:#ffffff!important;color:#343a40!important}
+body.theme-light thead,body.theme-light th{background:#f1f3f5!important;color:#343a40!important}
+body.theme-light tbody tr:nth-child(even){background:#fafbfc!important}
+/* Header/footer kaca tetap netral. */
+body.theme-light .glass-header{background:rgba(255,255,255,.94)!important;border-color:#eceff1!important}
+body.theme-light .glass-footer{background:#ffffff!important;border-color:#eceff1!important}
+/* Dock selalu mengikuti tema sistem HP, bukan tema BeeSmart. */
+.bs-shortcut-dock{background-image:none!important}
+@media(prefers-color-scheme:light){
+ body.theme-light .bs-shortcut-dock,body .bs-shortcut-dock{
+  background:#ffffff!important;background-color:#ffffff!important;
+  border-top:1px solid #eceff1!important;
+ }
+}
+@media(prefers-color-scheme:dark){
+ body.theme-light .bs-shortcut-dock,body .bs-shortcut-dock{
+  background:#000000!important;background-color:#000000!important;
+  border-top:1px solid #171717!important;
+ }
+}
+</style>
+
+
+<style id="bs-v37-remove-statistics-wrapper-surface">
+/* v37: .bs-public-stats is a layout grid, never a visible card/panel.
+   Keep the four child cards intact; remove only the large backing rectangle. */
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-stats,
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-stats::before,
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-stats::after{
+  display:grid!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+/* The individual statistic cards remain white and equally styled, including the upper-right card. */
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-stats > .bs-public-stat,
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-stats > .bs-public-stat.primary{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  color:#18251f!important;border:1px solid #e3e7e9!important;box-shadow:none!important;
+}
+</style>
+
+<style id="bs-v38-light-neutral-ranking-and-green-page-titles">
+/* Daftar siswa publik: netral seperti kartu mode terang, bukan mint. */
+body.theme-light #viewPublic .bs-public-rank-row{
+  background:#ffffff!important;
+  background-image:none!important;
+  border:1px solid #e5e7eb!important;
+  color:#26352d!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.025)!important;
+}
+body.theme-light #viewPublic .bs-public-rank-name,
+body.theme-light #viewPublic .bs-public-rank-value{color:#26352d!important}
+body.theme-light #viewPublic .bs-public-rank-gender{color:#64746b!important}
+body.theme-light #viewPublic .bs-public-rank-value.streak{color:#765b18!important}
+/* Warna judul utama seluruh halaman mengikuti hijau judul Admin. */
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) :is(.admin-hero-copy h1,.role-page-section-title h2,.bs-public-section-head h1,.bs-public-section-head h2,.admin-section-head h1,.admin-section-head h2){
+  color:#173d2c!important;
+}
+/* Pertahankan judul modul Admin yang sudah memiliki gaya khususnya. */
+</style>
+
+<style id="beesmart-v39-unified-choice-controls-and-streak-hero">
+/* Semua kontrol pilihan sejenis: wadah menyatu dengan tombol netral; pilihan aktif hijau tua BeeSmart. */
+:root{--bs-choice-neutral:#f1f5f4;--bs-choice-neutral-border:#e1e8e5;--bs-choice-active:#075b3c;--bs-choice-active-text:#ffffff;}
+/* Wadah rentang grafik D/W/M dibuat sama warna dengan tombol netral di dalamnya. */
+body.theme-light .bs-public-controls,
+body.theme-light .bs-public-chart-toolbar .bs-public-controls,
+body.theme-light [class*="chart-btn"],
+body.theme-light [class*="guru-btn"]{background:var(--bs-choice-neutral)!important;border-color:var(--bs-choice-neutral-border)!important;box-shadow:none!important;}
+body.theme-light .bs-public-controls{padding:4px!important;border:1px solid var(--bs-choice-neutral-border)!important;border-radius:14px!important;gap:4px!important;}
+body.theme-light .pub-btn-chart,
+body.theme-light .chart-btn-o,body.theme-light .chart-btn-s,
+body.theme-light .guru-btn-o,body.theme-light .guru-btn-s{
+ background:var(--bs-choice-neutral)!important;color:#40534b!important;border:1px solid transparent!important;
+ box-shadow:none!important;border-radius:10px!important;transition:background-color .16s ease,color .16s ease,border-color .16s ease!important;
+}
+body.theme-light .pub-btn-chart.active,
+body.theme-light .chart-btn-o.active,body.theme-light .chart-btn-s.active,
+body.theme-light .guru-btn-o.active,body.theme-light .guru-btn-s.active,
+body.theme-light .pub-btn-chart[aria-pressed="true"],
+body.theme-light .chart-btn-o[aria-pressed="true"],body.theme-light .chart-btn-s[aria-pressed="true"],
+body.theme-light .guru-btn-o[aria-pressed="true"],body.theme-light .guru-btn-s[aria-pressed="true"]{
+ background:var(--bs-choice-active)!important;color:var(--bs-choice-active-text)!important;
+ border-color:var(--bs-choice-active)!important;box-shadow:0 2px 7px rgba(7,91,60,.16)!important;font-weight:800!important;
+}
+/* Tombol opsi habit dan kelompok pilihan sejenis. */
+body.theme-light .habit-option-btn,
+body.theme-light .habit-option-btn.bg-transparent{
+ background:var(--bs-choice-neutral)!important;color:#40534b!important;border:1px solid transparent!important;
+ box-shadow:none!important;
+}
+body.theme-light .habit-option-btn.bg-gradient-to-r,
+body.theme-light .habit-option-btn[aria-pressed="true"],
+body.theme-light .habit-option-btn[aria-checked="true"],
+body.theme-light .habit-option-btn.is-selected{
+ background:var(--bs-choice-active)!important;background-image:none!important;color:#fff!important;
+ border-color:var(--bs-choice-active)!important;box-shadow:0 2px 7px rgba(7,91,60,.16)!important;
+}
+/* Grup tombol pilihan lain yang memakai pola tombol di dalam satu track. */
+body.theme-light .bs-public-controls button:not(.active),
+body.theme-light [role="group"].bs-choice-group button:not(.active){background:var(--bs-choice-neutral)!important;color:#40534b!important;}
+body.theme-light .bs-public-controls button.active,
+body.theme-light [role="group"].bs-choice-group button.active{background:var(--bs-choice-active)!important;color:#fff!important;}
+/* Maskot streak di hero Siswa: pastikan kontainer dan gambar tampil, termasuk saat hero dirender ulang. */
+#viewSiswa #roleHeroMascotSiswa{display:flex!important;visibility:visible!important;opacity:1!important;}
+#viewSiswa #roleHeroMascotSiswaImg{display:block!important;visibility:visible!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;}
+</style>
+
+<!-- BeeSmart Tahap 81: Generic Puasa Monitoring (Wali Kelas/Admin + reports) -->
+<script src="beesmart-puasa-app.js?v=81"></script>
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
@@ -11140,4 +12445,235 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 @media(max-width:640px){
  #viewWaliKelas .wali-sedekah-summary-card strong{font-size:clamp(12px,3.45vw,15px)!important;letter-spacing:-.045em!important}
 }
+
+/* v10: seluruh shortcut menggunakan squircle; ikon diperbesar agar ruang kosong mengecil. */
+.bs-shortcut-dock button{
+  flex:0 0 50px!important;width:50px!important;min-width:50px!important;max-width:50px!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+  border-radius:15px!important;
+}
+.bs-shortcut-dock button svg{width:32px!important;height:32px!important}
+.bs-shortcut-dock button:nth-child(2){
+  flex:0 0 60px!important;width:60px!important;min-width:60px!important;max-width:60px!important;
+  height:60px!important;min-height:60px!important;max-height:60px!important;
+  border-radius:18px!important;
+}
+.bs-shortcut-dock button:nth-child(2) svg{width:39px!important;height:39px!important}
+@media(max-width:640px){
+  .bs-shortcut-dock button{
+    flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+    height:48px!important;min-height:48px!important;max-height:48px!important;
+    border-radius:14px!important;
+  }
+  .bs-shortcut-dock button svg{width:31px!important;height:31px!important}
+  .bs-shortcut-dock button:nth-child(2){
+    flex:0 0 56px!important;width:56px!important;min-width:56px!important;max-width:56px!important;
+    height:56px!important;min-height:56px!important;max-height:56px!important;
+    border-radius:17px!important;
+  }
+  .bs-shortcut-dock button:nth-child(2) svg{width:37px!important;height:37px!important}
+}
+</style>
+
+
+<style id="bs-v34-light-only-cold-flat-system">
+/* v34: mode terang saja. Mode gelap tidak disentuh. */
+body.theme-light{background:#f3f4f6!important;color:#17191c!important}
+/* Wrapper halaman dan grid statistik harus transparan: kartu langsung di atas global canvas. */
+body.theme-light :is(.role-admin-parity,.bs-wali-overview-block,.admin-shell,.role-workspace-page,.admin-workspace-page,.s7-stats-grid,.bs-public-stats,.admin-overview-grid,.admin-management-grid,.bs-public-data-grid){
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Surface utama, hero, kartu dan panel: putih datar, tanpa outline/bayangan. */
+body.theme-light :is(.admin-hero,.role-page-hero,.public-hero,.bs-public-hero,
+ .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
+ .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,.role-card,.role-menu-card,
+ .role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,.metric-card,
+ .content-card,.glass-panel,.glass-card,.bs-card,.bs-public-stats>.*,.bs-public-chart-card,
+ .bs-public-ranking-card,.bs-public-summary-module,.bs-sedekah-card,.wali-sedekah-summary-card,
+ .s7-stats-grid>.glass-panel,.admin-overview-grid>*,.admin-management-grid>*,
+ .role-workspace-page .rounded-2xl,.admin-workspace-page .rounded-2xl,
+ #viewSiswa .rounded-2xl,#viewOrangTua .rounded-2xl,#viewWaliKelas .rounded-2xl,
+ #viewAdmin .rounded-2xl,#viewPublic .rounded-2xl){
+ background:#fff!important;background-color:#fff!important;background-image:none!important;
+ color:#17191c!important;border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Bersihkan panel/kolom bernuansa mint dari utility class lama; biarkan warna hijau sebagai aksen teks/ikon. */
+body.theme-light :is(div,section,article,aside,li)[class*="bg-emerald-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-green-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-teal-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-gradient-to-"]{
+ background:#fff!important;background-color:#fff!important;background-image:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Empat kartu statistik tidak boleh memiliki bidang induk di belakangnya. */
+body.theme-light #viewSiswa .s7-stats-grid,
+body.theme-light #viewOrangTua .s7-stats-grid,
+body.theme-light #viewWaliKelas .s7-stats-grid,
+body.theme-light #viewPublic .bs-public-stats,
+body.theme-light #viewPublic .bs-public-data-grid,
+body.theme-light #viewAdmin .admin-overview-grid{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;outline:0!important;padding:0!important;
+}
+/* Teks: tidak ada teks putih/pastel yang tersisa pada permukaan terang. */
+body.theme-light :is(h1,h2,h3,h4,h5,h6,strong,b,.font-bold,.font-extrabold,.font-black){color:#17191c!important;text-shadow:none!important}
+body.theme-light :is(p,li,td,dd,dt,label,span){text-shadow:none!important}
+body.theme-light :is(p,li,td,dd,dt,label){color:#343a40!important}
+body.theme-light :is(small,.text-xs,.text-sm,.text-muted,.text-secondary,.text-dynamic-muted,.admin-muted,.admin-section-desc,.admin-footnote){color:#737d87!important}
+body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-gray-100,.text-gray-200){color:#17191c!important}
+body.theme-light :is(.text-white\/70,.text-white\/60,.text-slate-300,.text-slate-400,.text-gray-300,.text-gray-400,.text-gray-500){color:#737d87!important}
+body.theme-light :is(.admin-kicker,.admin-section-kicker,.role-page-kicker,.section-kicker){color:#16845f!important}
+/* Form fields: clean, no border and no shadow. */
+body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
+ background:#fff!important;color:#17191c!important;border:0!important;outline:0!important;box-shadow:none!important;
+}
+body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#737d87!important;opacity:1!important}
+/* Tables: white rows and cool-gray header, completely flat. */
+body.theme-light :is(table,thead,tbody,tr,th,td){border:0!important;border-color:transparent!important;box-shadow:none!important}
+body.theme-light table,body.theme-light tbody,body.theme-light tbody tr,body.theme-light tbody td{background:#fff!important;color:#343a40!important}
+body.theme-light thead,body.theme-light thead tr,body.theme-light th{background:#eef0f2!important;color:#343a40!important}
+/* Tombol tidak dinormalisasi secara global di sini. Setiap kelompok tombol
+   memiliki kelas/status aktif sendiri dan ditata pada blok spesifik di bawah. */
+/* Dock: monochrome system-following surface; icons are not enclosed by button tiles. */
+body.theme-light .bs-shortcut-dock,
+body.theme-light .bs-shortcut-dock button{
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+body.theme-light .bs-shortcut-dock button{
+ background:transparent!important;border-radius:0!important;color:#737d87!important;
+}
+body.theme-light .bs-shortcut-dock button[aria-current="page"],
+body.theme-light .bs-shortcut-dock button.active{background:transparent!important;color:#087f5b!important}
+@media(prefers-color-scheme:light){body.theme-light .bs-shortcut-dock{background:#fff!important;background-color:#fff!important}}
+@media(prefers-color-scheme:dark){body.theme-light .bs-shortcut-dock{background:#000!important;background-color:#000!important}}
+</style>
+
+
+<style id="bs-v36-light-universal-color-discipline">
+/* v36 — penertiban universal mode terang saja. Mode gelap tidak disentuh. */
+body.theme-light{
+  background:#f1f3f5!important;background-color:#f1f3f5!important;
+  background-image:none!important;color:#18251f!important;
+}
+body.theme-light::before,body.theme-light::after{background:none!important;box-shadow:none!important}
+/* Hapus bidang/shape dekoratif di belakang kelompok kartu dan area konten. */
+body.theme-light :is(.role-admin-parity,.bs-wali-overview-block,.admin-shell,.role-workspace-page,
+ .admin-workspace-page,.s7-stats-grid,.bs-public-stats,.admin-overview-grid,.admin-management-grid,
+ .bs-public-data-grid,.grid,.grid-cols-1,.grid-cols-2,.grid-cols-3,.grid-cols-4){
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border-color:transparent!important;outline:0!important;box-shadow:none!important;
+}
+/* Semua kartu/panel/submenu menggunakan satu permukaan putih netral, tanpa kotak warna dan bayangan. */
+body.theme-light :is(.glass-panel,.glass-card,.glass-footer,.glass-header,.admin-hero,.role-page-hero,
+ .public-hero,.bs-public-hero,.admin-stat-card,.admin-module-card,.admin-class-directory-card,
+ .admin-class-panel,.admin-card,.admin-panel,.admin-section-card,.admin-widget-card,.role-card,
+ .role-menu-card,.role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,
+ .metric-card,.content-card,.bs-card,.bs-public-chart-card,.bs-public-ranking-card,
+ .bs-public-summary-module,.bs-sedekah-card,.wali-sedekah-summary-card,.rounded-2xl,.rounded-xl,
+ .rounded-lg){
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  color:#18251f!important;border:1px solid #e3e7e9!important;outline:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+/* Normalisasi bidang hijau/mint/gradient lama di seluruh menu, sub-menu, kartu, dan baris data. */
+body.theme-light :is(div,section,article,aside,li)[class*="bg-emerald-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-green-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-teal-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-gradient-to-"]{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  border-color:#e3e7e9!important;box-shadow:none!important;
+}
+/* Kartu statistik kanan-atas dan kartu sejenis tidak boleh memiliki warna hijau khusus. */
+body.theme-light :is(.s7-stats-grid,.bs-public-stats,.bs-public-data-grid,.admin-overview-grid) > *,
+body.theme-light :is(.s7-stats-grid,.bs-public-stats,.bs-public-data-grid,.admin-overview-grid) > .glass-panel,
+body.theme-light :is(.admin-stat-card,.stat-card,.summary-card,.metric-card){
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  color:#18251f!important;border:1px solid #e3e7e9!important;box-shadow:none!important;
+}
+/* Hapus pseudo-element dekoratif yang membentuk kotak/shape di belakang kartu. */
+body.theme-light :is(.glass-panel,.glass-card,.admin-card,.admin-panel,.admin-module-card,
+ .role-card,.role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,
+ .metric-card,.content-card,.bs-card)::before,
+body.theme-light :is(.glass-panel,.glass-card,.admin-card,.admin-panel,.admin-module-card,
+ .role-card,.role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,
+ .metric-card,.content-card,.bs-card)::after{
+  background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;
+}
+/* Teks, ikon, dan label konsisten serta terbaca. Hijau hanya sebagai aksen. */
+body.theme-light :is(h1,h2,h3,h4,h5,h6,strong,b,.font-bold,.font-extrabold,.font-black){color:#183b2c!important;text-shadow:none!important}
+body.theme-light :is(p,li,td,dd,dt,label){color:#35443d!important;text-shadow:none!important}
+body.theme-light :is(small,.text-xs,.text-sm,.text-muted,.text-secondary,.text-dynamic-muted,
+ .admin-muted,.admin-section-desc,.admin-footnote){color:#69766f!important}
+body.theme-light :is(.admin-kicker,.admin-section-kicker,.role-page-kicker,.section-kicker){color:#16845f!important}
+/* Input tetap netral; aturan tombol dipisahkan per komponen agar status aktif
+   tidak tertimpa aturan universal. */
+body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
+ background:#fff!important;background-color:#fff!important;color:#18251f!important;
+ border:1px solid #dce3df!important;box-shadow:none!important;
+}
+body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#78847d!important;opacity:1!important}
+/* Status aktif masing-masing kelompok tombol. */
+body.theme-light .pub-btn-chart,
+body.theme-light .chart-btn-o,body.theme-light .chart-btn-s,
+body.theme-light .guru-btn-o,body.theme-light .guru-btn-s{
+ background:#eef1ef!important;background-image:none!important;color:#40534b!important;
+ border:1px solid #dce3df!important;box-shadow:none!important;border-radius:10px!important;
+}
+body.theme-light .pub-btn-chart.active,
+body.theme-light .chart-btn-o.active,body.theme-light .chart-btn-s.active,
+body.theme-light .guru-btn-o.active,body.theme-light .guru-btn-s.active,
+body.theme-light .pub-btn-chart[aria-pressed="true"],
+body.theme-light .chart-btn-o[aria-pressed="true"],body.theme-light .chart-btn-s[aria-pressed="true"],
+body.theme-light .guru-btn-o[aria-pressed="true"],body.theme-light .guru-btn-s[aria-pressed="true"]{
+ background:#087f5b!important;background-image:none!important;color:#fff!important;
+ border-color:#087f5b!important;box-shadow:0 2px 7px rgba(7,91,60,.16)!important;font-weight:800!important;
+}
+body.theme-light .habit-option-btn{
+ background:#eef1ef!important;background-image:none!important;color:#40534b!important;
+ border:1px solid transparent!important;box-shadow:none!important;
+}
+body.theme-light .habit-option-btn.bg-gradient-to-r,
+body.theme-light .habit-option-btn[aria-pressed="true"],
+body.theme-light .habit-option-btn[aria-checked="true"],
+body.theme-light .habit-option-btn.is-selected{
+ background:#087f5b!important;background-image:none!important;color:#fff!important;
+ border-color:#087f5b!important;box-shadow:0 2px 7px rgba(7,91,60,.16)!important;
+}
+body.theme-light .habit-option-btn:disabled,
+body.theme-light .habit-option-btn.is-history-locked{
+ opacity:.68!important;cursor:not-allowed!important;
+}
+body.theme-light .wali-report-submenu-btn{
+ background:#eef1ef!important;color:#40534b!important;border:1px solid #dce3df!important;
+}
+body.theme-light .wali-report-submenu-btn.is-active,
+body.theme-light .wali-report-submenu-btn[aria-selected="true"]{
+ background:#087f5b!important;color:#fff!important;border-color:#087f5b!important;
+}
+body.theme-light #btnPuasa_input,body.theme-light #btnPuasa_update,body.theme-light #btnPuasa_rekap{
+ background:#eef1ef!important;color:#40534b!important;border:1px solid #dce3df!important;
+}
+body.theme-light #btnPuasa_input[aria-selected="true"],
+body.theme-light #btnPuasa_update[aria-selected="true"],
+body.theme-light #btnPuasa_rekap[aria-selected="true"],
+body.theme-light #btnPuasa_input.active,body.theme-light #btnPuasa_update.active,
+body.theme-light #btnPuasa_rekap.active{
+ background:#087f5b!important;color:#fff!important;border-color:#087f5b!important;
+}
+body.theme-light .bs-shortcut-dock button{border:0!important;box-shadow:none!important}
+/* Dock: ketiga shortcut sama-sama netral. Tidak ada kotak/warna hijau permanen pada shortcut tengah. */
+body.theme-light .bs-shortcut-dock,
+body.theme-light .bs-shortcut-dock button{
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+body.theme-light .bs-shortcut-dock button,
+body.theme-light .bs-shortcut-dock button:nth-child(2),
+body.theme-light .bs-shortcut-dock button[aria-current="page"],
+body.theme-light .bs-shortcut-dock button.active{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ color:#68746e!important;border-radius:0!important;
+}
+body.theme-light .bs-shortcut-dock button svg{color:inherit!important;fill:currentColor!important}
+body.theme-light .bs-shortcut-dock button:focus-visible{outline:2px solid #9aa8a0!important;outline-offset:3px!important}
 </style>
