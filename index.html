@@ -11643,6 +11643,53 @@ body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAd
 }
 /* Pertahankan judul modul Admin yang sudah memiliki gaya khususnya. */
 </style>
+
+<style id="beesmart-v39-unified-choice-controls-and-streak-hero">
+/* Semua kontrol pilihan sejenis: wadah menyatu dengan tombol netral; pilihan aktif hijau tua BeeSmart. */
+:root{--bs-choice-neutral:#f1f5f4;--bs-choice-neutral-border:#e1e8e5;--bs-choice-active:#075b3c;--bs-choice-active-text:#ffffff;}
+/* Wadah rentang grafik D/W/M dibuat sama warna dengan tombol netral di dalamnya. */
+body.theme-light .bs-public-controls,
+body.theme-light .bs-public-chart-toolbar .bs-public-controls,
+body.theme-light [class*="chart-btn"],
+body.theme-light [class*="guru-btn"]{background:var(--bs-choice-neutral)!important;border-color:var(--bs-choice-neutral-border)!important;box-shadow:none!important;}
+body.theme-light .bs-public-controls{padding:4px!important;border:1px solid var(--bs-choice-neutral-border)!important;border-radius:14px!important;gap:4px!important;}
+body.theme-light .pub-btn-chart,
+body.theme-light .chart-btn-o,body.theme-light .chart-btn-s,
+body.theme-light .guru-btn-o,body.theme-light .guru-btn-s{
+ background:var(--bs-choice-neutral)!important;color:#40534b!important;border:1px solid transparent!important;
+ box-shadow:none!important;border-radius:10px!important;transition:background-color .16s ease,color .16s ease,border-color .16s ease!important;
+}
+body.theme-light .pub-btn-chart.active,
+body.theme-light .chart-btn-o.active,body.theme-light .chart-btn-s.active,
+body.theme-light .guru-btn-o.active,body.theme-light .guru-btn-s.active,
+body.theme-light .pub-btn-chart[aria-pressed="true"],
+body.theme-light .chart-btn-o[aria-pressed="true"],body.theme-light .chart-btn-s[aria-pressed="true"],
+body.theme-light .guru-btn-o[aria-pressed="true"],body.theme-light .guru-btn-s[aria-pressed="true"]{
+ background:var(--bs-choice-active)!important;color:var(--bs-choice-active-text)!important;
+ border-color:var(--bs-choice-active)!important;box-shadow:0 2px 7px rgba(7,91,60,.16)!important;font-weight:800!important;
+}
+/* Tombol opsi habit dan kelompok pilihan sejenis. */
+body.theme-light .habit-option-btn,
+body.theme-light .habit-option-btn.bg-transparent{
+ background:var(--bs-choice-neutral)!important;color:#40534b!important;border:1px solid transparent!important;
+ box-shadow:none!important;
+}
+body.theme-light .habit-option-btn.bg-gradient-to-r,
+body.theme-light .habit-option-btn[aria-pressed="true"],
+body.theme-light .habit-option-btn[aria-checked="true"],
+body.theme-light .habit-option-btn.is-selected{
+ background:var(--bs-choice-active)!important;background-image:none!important;color:#fff!important;
+ border-color:var(--bs-choice-active)!important;box-shadow:0 2px 7px rgba(7,91,60,.16)!important;
+}
+/* Grup tombol pilihan lain yang memakai pola tombol di dalam satu track. */
+body.theme-light .bs-public-controls button:not(.active),
+body.theme-light [role="group"].bs-choice-group button:not(.active){background:var(--bs-choice-neutral)!important;color:#40534b!important;}
+body.theme-light .bs-public-controls button.active,
+body.theme-light [role="group"].bs-choice-group button.active{background:var(--bs-choice-active)!important;color:#fff!important;}
+/* Maskot streak di hero Siswa: pastikan kontainer dan gambar tampil, termasuk saat hero dirender ulang. */
+#viewSiswa #roleHeroMascotSiswa{display:flex!important;visibility:visible!important;opacity:1!important;}
+#viewSiswa #roleHeroMascotSiswaImg{display:block!important;visibility:visible!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;}
+</style>
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
