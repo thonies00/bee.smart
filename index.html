@@ -11624,40 +11624,24 @@ body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-pu
 }
 </style>
 
-<style id="bs-v38-reference-ranking-row-colors">
-/* v38: warna baris daftar nama mengikuti referensi mode terang.
-   Tidak mengubah struktur, ukuran, tipografi, ikon, urutan, atau perilaku komponen. */
+<style id="bs-v38-light-neutral-ranking-and-green-page-titles">
+/* Daftar siswa publik: netral seperti kartu mode terang, bukan mint. */
 body.theme-light #viewPublic .bs-public-rank-row{
-  background:#f2faf5!important;
+  background:#ffffff!important;
   background-image:none!important;
-  border:1px solid #e1eee6!important;
-  color:#263b31!important;
+  border:1px solid #e5e7eb!important;
+  color:#26352d!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.025)!important;
 }
-body.theme-light #viewPublic .bs-public-rank-row .bs-public-rank-name{
-  color:#263b31!important;
+body.theme-light #viewPublic .bs-public-rank-name,
+body.theme-light #viewPublic .bs-public-rank-value{color:#26352d!important}
+body.theme-light #viewPublic .bs-public-rank-gender{color:#64746b!important}
+body.theme-light #viewPublic .bs-public-rank-value.streak{color:#765b18!important}
+/* Warna judul utama seluruh halaman mengikuti hijau judul Admin. */
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) :is(.admin-hero-copy h1,.role-page-section-title h2,.bs-public-section-head h1,.bs-public-section-head h2,.admin-section-head h1,.admin-section-head h2){
+  color:#173d2c!important;
 }
-body.theme-light #viewPublic .bs-public-rank-row .bs-public-rank-gender{
-  color:#687b70!important;
-}
-body.theme-light #viewPublic .bs-public-rank-row .bs-public-rank-value{
-  color:#263b31!important;
-}
-body.theme-light #viewPublic .bs-public-rank-row .bs-public-rank-value.streak{
-  color:#765b18!important;
-}
-/* Lencana posisi tetap punya identitas warna: emas, perak, perunggu, lalu mint. */
-body.theme-light #viewPublic .bs-public-rank-no.gold{
-  background:#fff0bd!important;color:#815b00!important;
-}
-body.theme-light #viewPublic .bs-public-rank-no.silver{
-  background:#e9eef1!important;color:#53636d!important;
-}
-body.theme-light #viewPublic .bs-public-rank-no.bronze{
-  background:#f8e7d8!important;color:#94521d!important;
-}
-body.theme-light #viewPublic .bs-public-rank-no:not(.gold):not(.silver):not(.bronze){
-  background:#dff5e8!important;color:#08764f!important;
-}
+/* Pertahankan judul modul Admin yang sudah memiliki gaya khususnya. */
 </style>
 </body>
 </html>
