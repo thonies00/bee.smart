@@ -1626,115 +1626,6 @@ body.theme-light .bs-shortcut-dock button:nth-child(2){
   .bs-shortcut-dock{min-height:38px!important;height:38px!important;padding-top:0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px))!important}
 }
 </style>
-<style id="beesmart-v35-light-ui-unification">
-/* V35 — penyelarasan universal mode terang. Mode gelap sengaja tidak disentuh. */
-body.theme-light{
-  --brand-accent:#087a57 !important;
-  --brand-on-accent:#ffffff !important;
-  --glass-bg:#ffffff !important;
-  --glass-border:transparent !important;
-  --text-main:#173b2e !important;
-  --text-muted:#526b5e !important;
-  --input-bg:#f5faf7 !important;
-  --input-border:transparent !important;
-}
-body.theme-light .glass-panel,
-body.theme-light .card,
-body.theme-light [class*="rounded-"][class*="shadow"]{
-  border-color:transparent !important;
-  box-shadow:none !important;
-}
-body.theme-light .glass-panel{
-  background:#ffffff !important;
-  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
-}
-/* Grid pembungkus empat kartu tidak boleh meninggalkan bidang/kotak di belakang kartu. */
-body.theme-light .grid-cols-2:has(> .glass-panel),
-body.theme-light .grid-cols-2:has(> .rounded-2xl),
-body.theme-light .grid-cols-2:has(> .rounded-3xl),
-body.theme-light .grid-cols-4:has(> .glass-panel){
-  background:transparent !important;border:0 !important;outline:0 !important;
-  box-shadow:none !important;padding:0 !important;
-}
-/* Keempat kartu ringkasan dibuat setara; tidak ada kartu kanan-atas yang hijau sendiri. */
-body.theme-light .s7-stats-grid > .glass-panel:not(.s7-streak-card),
-body.theme-light .grid-cols-2 > .glass-panel,
-body.theme-light .grid-cols-4 > .glass-panel{
-  background:#ffffff !important;color:#173b2e !important;
-  border:0 !important;box-shadow:none !important;
-}
-body.theme-light .s7-stats-grid > .glass-panel:not(.s7-streak-card) *{
-  color:#173b2e !important;
-}
-/* Warna teks utama, termasuk judul hero dan teks kecil yang sebelumnya redup/putih. */
-body.theme-light h1,body.theme-light h2,body.theme-light h3,
-body.theme-light .hero-title,body.theme-light [class*="hero"] h1,
-body.theme-light [class*="hero"] h2,body.theme-light [class*="hero"] .text-emerald-300,
-body.theme-light [class*="hero"] .text-emerald-400{
-  color:#123b2c !important;
-}
-body.theme-light p,body.theme-light label,body.theme-light small,
-body.theme-light .text-dynamic-muted,body.theme-light [class*="text-slate-"],
-body.theme-light [class*="text-gray-"]{color:#405d4e !important;}
-body.theme-light .text-emerald-300,body.theme-light .text-emerald-400,
-body.theme-light .text-emerald-500,body.theme-light .text-green-300,
-body.theme-light .text-green-400,body.theme-light .text-green-500,
-body.theme-light [class*="text-brand"]{color:#087a57 !important;}
-/* Bidang input dan tombol bersih: tanpa garis tepi maupun bayangan. */
-body.theme-light input,body.theme-light textarea,body.theme-light select,
-body.theme-light .pill-input,body.theme-light .wali-report-control,
-body.theme-light .wali-sedekah-control{
-  color:#173b2e !important;background:#f4f9f6 !important;
-  border:0 !important;box-shadow:none !important;outline-offset:2px;
-}
-body.theme-light input::placeholder,body.theme-light textarea::placeholder{color:#71877b !important;opacity:1 !important;}
-body.theme-light input:focus,body.theme-light textarea:focus,body.theme-light select:focus{
-  outline:2px solid rgba(8,122,87,.35) !important;outline-offset:1px !important;
-  border:0 !important;box-shadow:none !important;
-}
-body.theme-light button,body.theme-light .btn-modern{
-  border-color:transparent !important;box-shadow:none !important;
-}
-body.theme-light .btn-modern{
-  background:#087a57 !important;color:#ffffff !important;
-}
-body.theme-light .btn-modern *{color:#ffffff !important;}
-body.theme-light table,body.theme-light thead,body.theme-light th,
-body.theme-light td{border-color:transparent !important;box-shadow:none !important;}
-body.theme-light thead,body.theme-light th{background:#edf4f0 !important;color:#173b2e !important;}
-body.theme-light td{color:#294b3a !important;}
-/* Shortcut tengah: bidang aktif hanya sedikit lebih besar dari ikon, bukan kotak hijau besar. */
-body.theme-light .bs-shortcut-dock button:nth-child(2),
-body.theme-light .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
-  flex:0 0 42px !important;width:42px !important;min-width:42px !important;max-width:42px !important;
-  height:42px !important;min-height:42px !important;max-height:42px !important;
-  padding:3px !important;border-radius:12px !important;
-  background:rgba(8,122,87,.10) !important;border:0 !important;
-  color:#087a57 !important;box-shadow:none !important;
-}
-body.theme-light .bs-shortcut-dock button:nth-child(2) svg{width:32px !important;height:32px !important;}
-/* Maskot streak siswa tetap tampil; aturan hanya berlaku untuk mode terang. */
-body.theme-light #viewSiswa .s7-streak-mascot-box,
-body.theme-light #viewSiswa .s7-streak-art{
-  display:block !important;visibility:visible !important;opacity:1 !important;
-}
-body.theme-light #viewSiswa .s7-streak-mascot-box{display:flex !important;align-items:center !important;}
-body.theme-light #viewSiswa .s7-streak-art{object-fit:contain !important;filter:drop-shadow(0 2px 4px rgba(8,122,87,.14)) !important;}
-</style>
-<style id="beesmart-v35-light-ui-final-pass">
-/* Final pass: hapus panel induk di belakang empat kartu dan ratakan teks hero bergradasi. */
-body.theme-light .glass-panel:has(> .s7-stats-grid),
-body.theme-light .glass-panel:has(> .grid-cols-2 > .glass-panel){
- background:transparent !important;border:0 !important;box-shadow:none !important;
- padding:0 !important;outline:0 !important;
-}
-body.theme-light .s7-stats-grid{background:transparent !important;border:0 !important;box-shadow:none !important;}
-body.theme-light .hero-title,body.theme-light [class*="hero"] h1,body.theme-light [class*="hero"] h2,
-body.theme-light h1.text-transparent,body.theme-light h2.text-transparent{
- background:none !important;background-image:none !important;-webkit-background-clip:border-box !important;
- background-clip:border-box !important;-webkit-text-fill-color:#123b2c !important;color:#123b2c !important;
-}
-</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div>
@@ -11260,350 +11151,89 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 body.theme-light #bsAppHeader .bs-login-text-button{background:rgba(16,185,129,.08)!important;border-color:rgba(5,150,105,.22)!important}
 </style>
 
-<style id="beesmart-dock-system-correction-v29">
-/* Dock kompak: warna mengikuti mode tampilan sistem perangkat, bukan tema BeeSmart. */
-.bs-shortcut-dock{
-  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
-  width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
-  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-evenly!important;
-  gap:0!important;padding:0 max(16px,env(safe-area-inset-left,0px))!important;
-  border:0!important;border-radius:0!important;box-shadow:none!important;
-  background:#fff!important;background-color:#fff!important;background-image:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;
-}
-.bs-shortcut-dock button,
-.bs-shortcut-dock button:nth-child(2),
-.bs-shortcut-dock button[aria-current="page"],
-.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
-  flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
-  height:44px!important;min-height:44px!important;max-height:44px!important;
-  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
-  border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;
-  background-image:none!important;box-shadow:none!important;color:#929292!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:translateY(7px)!important;
-}
-.bs-shortcut-dock button svg{display:block!important;width:34px!important;height:34px!important;fill:currentColor!important;stroke:none!important;stroke-width:0!important}
-.bs-shortcut-dock button:nth-child(2) svg{width:40px!important;height:40px!important}
-.bs-shortcut-dock button:active{background:transparent!important;transform:translateY(7px) scale(.94)!important;box-shadow:none!important}
-@media(prefers-color-scheme:dark){
- .bs-shortcut-dock{background:#000!important;background-color:#000!important;background-image:none!important}
- .bs-shortcut-dock button{color:#929292!important}
- .bs-shortcut-dock button[aria-current="page"]{color:#fff!important}
-}
-@media(prefers-color-scheme:light){
- .bs-shortcut-dock{background:#fff!important;background-color:#fff!important;background-image:none!important}
- .bs-shortcut-dock button{color:#929292!important}
- .bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
-}
-@media(max-width:640px){
- .bs-shortcut-dock{height:48px!important;min-height:48px!important;max-height:48px!important;padding-top:0!important;padding-bottom:0!important}
- .bs-shortcut-dock button,.bs-shortcut-dock button:nth-child(2),
- .bs-shortcut-dock button[aria-current="page"],.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
-  flex-basis:48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
-  height:44px!important;min-height:44px!important;max-height:44px!important;
- }
-}
-/* Footer tetap normal-flow dan dirapatkan ke area navigasi bawah. */
-#bsAppFooter{margin:8px 0 0!important;padding:4px 12px 8px!important}
-/* Halaman publik: hapus garis tepi tombol Login tanpa mengubah ikon atau bentuknya. */
-#bsAppHeader .bs-login-text-button,
-#bsAppHeader .bs-login-text-button:hover,
-#bsAppHeader .bs-login-text-button:focus,
-#bsAppHeader .bs-login-text-button:active{
-  border:0!important;outline:0!important;box-shadow:none!important;
-}
-</style>
-<style id="bs-light-theme-health-reference-v31">
-
-/* BEESMART LIGHT THEME — reference: clean health dashboard */
+<style id="beesmart-light-reference-palette-v26">
+/* Mode terang BeeSmart — acuan permukaan netral: kanvas abu muda, kartu putih,
+   dan bidang bertingkat abu sangat muda. Aksen hanya untuk ikon/status penting. */
 body.theme-light{
-  --base-1:#f4f6f8!important;--base-2:#ffffff!important;--base-3:#eef1f4!important;
-  --text-main:#17191c!important;--text-muted:#68717b!important;
-  --glass-border:#edf0f2!important;--input-bg:#ffffff!important;--input-border:#dfe4e8!important;
-  background:#f4f6f8!important;color:#17191c!important;
+  --bs-light-bg:#f5f6f8!important;
+  --bs-light-surface:#ffffff!important;
+  --bs-light-surface-soft:#f5f6f8!important;
+  --bs-light-ink:#17191c!important;
+  --bs-light-muted:#777d84!important;
+  --bs-light-line:#edf0f2!important;
+  --bs-light-accent:#16845f!important;
+  --base-1:#f5f6f8!important;--base-2:#ffffff!important;--base-3:#f5f6f8!important;
+  --glass-bg:#ffffff!important;--glass-border:#edf0f2!important;
+  --text-main:#17191c!important;--text-muted:#777d84!important;
+  background:#f5f6f8!important;background-image:none!important;color:#17191c!important;
 }
-body.theme-light,
-body.theme-light #app,
-body.theme-light main,
-body.theme-light .app-shell,
-body.theme-light .main-content,
-body.theme-light .page-content{
-  background-color:#f4f6f8!important;color:#17191c!important;
+body.theme-light::before{display:none!important;background:none!important}
+body.theme-light main,body.theme-light #viewPublic,body.theme-light #viewSiswa,
+body.theme-light #viewOrangTua,body.theme-light #viewWaliKelas,body.theme-light #viewAdmin{
+  background:transparent!important;background-image:none!important;
 }
-body.theme-light::before{background:none!important;opacity:0!important}
-body.theme-light :is(.glass-panel,.role-workspace-page,.role-menu-card,.bs-public-stats,
-  .admin-workspace-page,.dashboard-card,.stat-card,.metric-card,.content-card,
-  .role-page-card,.bs-card,.panel-card){
-  background:#fff!important;background-image:none!important;
-  border:1px solid #f0f2f4!important;border-radius:22px!important;
-  box-shadow:0 2px 10px rgba(20,30,40,.025)!important;
-  color:#17191c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+body.theme-light .beesmart-role-modern,
+body.theme-light #viewPublic .bs-public{
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
 }
-body.theme-light :is(.role-workspace-page,.admin-workspace-page){background:#fff!important;color:#17191c!important}
-body.theme-light :is(h1,h2,h3,h4,h5,h6,.font-bold,.font-extrabold,.font-black,strong,b){
-  color:#17191c!important;
+body.theme-light .beesmart-role-modern :is(.glass-panel,.bg-slate-800,.bg-slate-900,.bg-gray-800,.bg-gray-900){
+  background:#fff!important;border-color:#edf0f2!important;box-shadow:0 1px 2px rgba(20,25,30,.025)!important;
 }
-body.theme-light :is(p,span,small,label,li,td,dd,dt,.text-dynamic-muted){
-  color:#343a40!important;
+/* Semua utilitas warna pastel pada permukaan konten dinetralkan agar tidak
+   menghasilkan panel hijau/biru/kuning yang berdiri sendiri. */
+body.theme-light :is(.bg-emerald-50,.bg-emerald-50\/60,.bg-green-50,.bg-lime-50,
+.bg-teal-50,.bg-cyan-50,.bg-sky-50,.bg-sky-50\/70,.bg-blue-50,.bg-indigo-50,
+.bg-violet-50,.bg-purple-50,.bg-rose-50,.bg-pink-50,.bg-amber-50,.bg-yellow-50){
+  background-color:#f5f6f8!important;background-image:none!important;
 }
-body.theme-light :is(.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400,
- .text-slate-500,.text-gray-300,.text-gray-400,.text-gray-500,.text-white){
-  color:#343a40!important;
+body.theme-light :is(.bg-emerald-100,.bg-green-100,.bg-lime-100,.bg-teal-100,
+.bg-cyan-100,.bg-sky-100,.bg-blue-100,.bg-indigo-100,.bg-violet-100,
+.bg-purple-100,.bg-rose-100,.bg-pink-100,.bg-amber-100,.bg-yellow-100){
+  background-color:#eef0f2!important;background-image:none!important;
 }
-body.theme-light :is(.text-xs,.text-sm,.text-muted,.text-secondary,.text-dynamic-muted){
-  color:#737d87!important;font-weight:500!important;
+/* Kartu utama tetap putih; lapisan dalam/row memakai abu muda netral. */
+body.theme-light :is(.bs-public-panel,.bs-public-stat,.bs-public-card,
+.bs-public-feature,.bs-public-chart-card,.bs-public-rank-card,
+.admin-school-report-tools,.admin-report-card,.admin-module-card){
+  background:#fff!important;background-image:none!important;border-color:#edf0f2!important;
 }
-body.theme-light :is(.admin-section-kicker,.role-page-kicker,.section-kicker){
-  color:#159568!important;
+body.theme-light #viewPublic .bs-public-rank-row{
+  background:#f5f6f8!important;background-image:none!important;
+  border:1px solid #eceff1!important;box-shadow:none!important;
 }
-body.theme-light :is(input,select,textarea,.pill-input){
-  background:#fff!important;color:#17191c!important;border:1px solid #dfe4e8!important;
-  box-shadow:none!important;
+body.theme-light #viewPublic .bs-public-tag{
+  background:#f0f2f4!important;color:#555d65!important;border:0!important;
 }
-body.theme-light :is(input,select,textarea)::placeholder{color:#8a939c!important;opacity:1!important}
-body.theme-light :is(table,thead,tbody,tr,th,td){
-  color:#252a30!important;
+body.theme-light #viewPublic .bs-public-rank-no:not(.gold):not(.silver):not(.bronze){
+  background:#e9edf0!important;color:#4f5962!important;
 }
-body.theme-light thead,body.theme-light th{background:#f1f3f5!important;color:#252a30!important}
-body.theme-light td{background:#fff!important;color:#343a40!important;border-color:#edf0f2!important}
-body.theme-light :is(.bg-slate-900,.bg-slate-800,.bg-slate-700,.bg-black\/30,.bg-black\/20){
-  background:#fff!important;color:#17191c!important;
+body.theme-light #viewPublic .bs-public-more-link{
+  background:#f0f2f4!important;color:#252a2f!important;border-color:#eceff1!important;
 }
-body.theme-light :is(button.btn-modern,.btn-modern,[type=submit].btn-modern){
-  color:#fff!important;
+/* Form dan kotak informasi mengikuti lapisan netral; tombol utama tetap aksen. */
+body.theme-light :is(.form-card,.info-card,.setting-card,.admin-card,.module-card,
+.data-card,.list-card,.summary-card,.stat-card,.metric-card){
+  border-color:#eceff1!important;
 }
-body.theme-light :is(button.bg-emerald-500,button.bg-emerald-600,button.bg-green-500,
- button.bg-green-600,button.bg-blue-500,button.bg-blue-600,[type=submit]){
-  color:#fff!important;
+body.theme-light :is(.form-card,.info-card,.setting-card,.admin-card,.module-card,
+.data-card,.list-card,.summary-card,.stat-card,.metric-card) :is(.inner-card,.sub-card,.list-item,.item-row){
+  background:#f5f6f8!important;border-color:#eceff1!important;
 }
-body.theme-light :is(.badge,.status-badge){font-weight:700!important}
-body.theme-light .glass-header{background:rgba(255,255,255,.92)!important;border-color:#edf0f2!important}
-body.theme-light .glass-footer{background:#fff!important;border-color:#edf0f2!important}
-
+/* Hilangkan kotak dekoratif/shape latar yang muncul di belakang kartu konten. */
+body.theme-light :is(.beesmart-role-modern,.bs-public) :is(.bg-decoration,.decorative-shape,.shape-bg,.card-backdrop,.panel-backdrop){
+  display:none!important;
+}
+/* Dock: ikon aktif dan nonaktif satu keluarga warna; tanpa pulau hijau khusus. */
+body.theme-light .bs-shortcut-dock button,
+body.theme-light .bs-shortcut-dock button[aria-current="page"],
+body.theme-light .bs-shortcut-dock button.active{
+  color:#777d84!important;background:transparent!important;box-shadow:none!important;
+}
+body.theme-light .bs-shortcut-dock button[aria-current="page"] :is(svg,i,span),
+body.theme-light .bs-shortcut-dock button.active :is(svg,i,span){color:inherit!important;fill:currentColor!important}
+body.theme-light .bs-shortcut-dock button[aria-current="page"]::before,
+body.theme-light .bs-shortcut-dock button.active::before{display:none!important}
 </style>
-
-
-<!-- V32: tema terang netral universal + dock mengikuti appearance perangkat -->
-<style id="bs-v32-universal-light-neutral">
-/* Latar halaman tunggal: hilangkan panel pembungkus horizontal pada halaman peran. */
-body.theme-light,
-body.theme-light #app,
-body.theme-light main,
-body.theme-light .role-admin-parity,
-body.theme-light #viewSiswa,
-body.theme-light #viewOrangTua,
-body.theme-light #viewWaliKelas,
-body.theme-light #viewAdmin,
-body.theme-light #viewPublic{
-  background-color:#f3f4f6!important;
-  background-image:none!important;
-  color:#111827!important;
-}
-body.theme-light .role-admin-parity,
-body.theme-light #viewSiswa,
-body.theme-light #viewOrangTua,
-body.theme-light #viewWaliKelas{
-  border:0!important;outline:0!important;box-shadow:none!important;
-}
-/* Semua hero ikut mode terang: permukaan netral, bukan blok hijau permanen. */
-body.theme-light .admin-hero,
-body.theme-light .role-page-hero,
-body.theme-light #viewPublic .public-hero,
-body.theme-light #viewPublic .bs-public-hero{
-  color:#111827!important;
-  background:linear-gradient(145deg,#ffffff 0%,#f8fafc 100%)!important;
-  border:1px solid #e5e7eb!important;
-  box-shadow:0 8px 28px rgba(15,23,42,.055)!important;
-}
-body.theme-light .admin-hero :is(h1,h2,h3,p,span,small,strong,div),
-body.theme-light .role-page-hero :is(h1,h2,h3,p,span,small,strong){color:#111827!important}
-body.theme-light .admin-hero .admin-kicker,
-body.theme-light .role-page-hero .admin-kicker{color:#0f9f72!important}
-body.theme-light .admin-hero .admin-live{background:#f3f4f6!important;border-color:#e5e7eb!important;color:#374151!important}
-body.theme-light .admin-hero:after,
-body.theme-light .role-page-hero:after{color:rgba(15,23,42,.025)!important}
-body.theme-light .admin-hero-glow{opacity:.06!important}
-/* Kartu, panel, modul, statistik, tabel, dan kolom: putih bersih dengan teks gelap. */
-body.theme-light :is(.glass-panel,.admin-card,.admin-class-panel,.admin-class-directory-card,
- .admin-module-card,.admin-stat-card,.role-card,.dashboard-card,.summary-card,
- .bs-public-chart-card,.bs-public-ranking-card,.s7-stats-grid>.glass-panel,
- #viewSiswa .rounded-2xl,#viewOrangTua .rounded-2xl,#viewWaliKelas .rounded-2xl,
- #viewAdmin .rounded-2xl,#viewPublic .rounded-2xl){
-  background:#ffffff!important;background-image:none!important;
-  color:#111827!important;border:1px solid #e5e7eb!important;
-  box-shadow:0 5px 20px rgba(15,23,42,.045)!important;
-}
-body.theme-light :is(.glass-panel,.admin-card,.admin-class-panel,.admin-class-directory-card,
- .admin-module-card,.admin-stat-card,.role-card,.dashboard-card,.summary-card,
- .bs-public-chart-card,.bs-public-ranking-card) :is(h1,h2,h3,h4,h5,p,span,label,small,strong,td,th,div){
-  color:inherit;
-}
-body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-gray-100,.text-gray-200){color:#111827!important}
-body.theme-light :is(.text-white\/70,.text-white\/60,.text-slate-300,.text-gray-300,.text-gray-400){color:#6b7280!important}
-body.theme-light :is(.text-dynamic-muted,.admin-muted,.admin-section-desc,.admin-footnote){color:#6b7280!important}
-body.theme-light :is(table,thead,tbody,tr,th,td){border-color:#e5e7eb!important}
-body.theme-light table{background:#fff!important;color:#111827!important}
-body.theme-light thead{background:#f3f4f6!important;color:#374151!important}
-body.theme-light tbody tr:nth-child(even){background:#f9fafb!important}
-body.theme-light :is(input,select,textarea,.pill-input){background:#fff!important;color:#111827!important;border-color:#d1d5db!important}
-body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#9ca3af!important}
-body.theme-light :is(.bg-emerald-50,.bg-green-50,.bg-teal-50,.bg-lime-50){background:#f9fafb!important}
-body.theme-light :is(.bg-emerald-100,.bg-green-100,.bg-teal-100,.bg-lime-100){background:#f3f4f6!important}
-body.theme-light :is(.border-emerald-100,.border-green-100,.border-teal-100,.border-lime-100){border-color:#e5e7eb!important}
-/* Warna mint hanya untuk aksen/icon/status, bukan bidang kartu atau latar halaman. */
-body.theme-light :is(.admin-kicker,.admin-section-kicker,.text-emerald-600,.text-green-600){color:#0f9f72!important}
-/* Dock tidak mengikuti pilihan tema aplikasi. Selalu mengikuti mode terang/gelap sistem HP. */
-.bs-shortcut-dock{height:48px!important;min-height:48px!important;background-image:none!important;box-shadow:none!important}
-@media(prefers-color-scheme:light){
- .bs-shortcut-dock{background:#fff!important;background-color:#fff!important;border-top:1px solid #f1f1f1!important}
- .bs-shortcut-dock button{background:transparent!important;border-color:transparent!important;color:#9ca3af!important;box-shadow:none!important}
- .bs-shortcut-dock button[aria-current="page"]{background:transparent!important;border-color:transparent!important;color:#111827!important;box-shadow:none!important}
-}
-@media(prefers-color-scheme:dark){
- .bs-shortcut-dock{background:#000!important;background-color:#000!important;border-top:1px solid #171717!important}
- .bs-shortcut-dock button{background:transparent!important;border-color:transparent!important;color:#777!important;box-shadow:none!important}
- .bs-shortcut-dock button[aria-current="page"]{background:transparent!important;border-color:transparent!important;color:#fff!important;box-shadow:none!important}
-}
-</style>
-
-
-<style id="bs-v33-light-theme-global-surface-correction">
-/* v33 — mode terang netral dingin, mengikuti referensi Health. */
-body.theme-light{
-  background:#f4f5f7!important;
-  color:#17191c!important;
-}
-body.theme-light #app,
-body.theme-light main,
-body.theme-light .app-shell,
-body.theme-light .main-content,
-body.theme-light .page-content,
-body.theme-light .admin-console,
-body.theme-light .role-admin-parity,
-body.theme-light #viewSiswa,
-body.theme-light #viewOrangTua,
-body.theme-light #viewWaliKelas,
-body.theme-light #viewAdmin,
-body.theme-light #viewPublic,
-body.theme-light .admin-shell,
-body.theme-light .bs-wali-overview-block,
-body.theme-light .role-workspace-page,
-body.theme-light .admin-workspace-page{
-  background:transparent!important;
-  background-image:none!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-}
-/* Hilangkan bidang pembungkus horizontal; jangan menghapus struktur layout. */
-body.theme-light .role-admin-parity,
-body.theme-light .bs-wali-overview-block,
-body.theme-light .admin-shell,
-body.theme-light .role-workspace-page,
-body.theme-light .admin-workspace-page{
-  background-color:transparent!important;
-  background-image:none!important;
-}
-/* Hero dalam mode terang tidak lagi hijau permanen. */
-body.theme-light :is(.admin-hero,.role-page-hero,.admin-hero.admin-hero-public,
-  #viewPublic .public-hero,#viewPublic .bs-public-hero){
-  background:#ffffff!important;
-  background-image:none!important;
-  color:#17191c!important;
-  border:1px solid #e8eaed!important;
-  box-shadow:0 3px 14px rgba(20,28,38,.035)!important;
-}
-body.theme-light :is(.admin-hero,.role-page-hero,.public-hero,.bs-public-hero) :is(h1,h2,h3,p,span,small,strong,div){
-  color:#17191c!important;
-}
-body.theme-light :is(.admin-hero,.role-page-hero,.public-hero,.bs-public-hero) :is(.admin-kicker,.admin-eyebrow){
-  color:#69737d!important;
-}
-body.theme-light .admin-hero-glow{opacity:0!important}
-/* Semua permukaan kartu/panel menjadi putih dingin, tanpa mint. */
-body.theme-light :is(
- .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
- .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,
- .role-card,.role-menu-card,.role-page-card,.role-workspace-card,
- .dashboard-card,.summary-card,.stat-card,.metric-card,.content-card,
- .glass-panel,.glass-card,.bs-card,.bs-public-stats,.bs-public-chart-card,
- .bs-public-ranking-card,.bs-public-summary-module,.bs-sedekah-card,
- .wali-sedekah-summary-card,.s7-stats-grid>.glass-panel,
- .role-workspace-page .rounded-2xl,.admin-workspace-page .rounded-2xl,
- #viewSiswa .rounded-2xl,#viewOrangTua .rounded-2xl,
- #viewWaliKelas .rounded-2xl,#viewAdmin .rounded-2xl,#viewPublic .rounded-2xl
-){
-  background:#ffffff!important;
-  background-image:none!important;
-  color:#17191c!important;
-  border-color:#e8eaed!important;
-  box-shadow:0 2px 12px rgba(20,28,38,.035)!important;
-}
-/* Utilitas warna mint tidak boleh mewarnai permukaan panel/kartu. */
-body.theme-light :is(
- .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
- .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,
- .role-card,.role-menu-card,.role-page-card,.role-workspace-card,
- .dashboard-card,.summary-card,.stat-card,.metric-card,.content-card,
- .glass-panel,.glass-card,.bs-card,.bs-public-stats,.bs-public-chart-card,
- .bs-public-ranking-card,.bs-public-summary-module
-) :is(h1,h2,h3,h4,h5,h6,p,span,small,strong,label,div){
-  text-shadow:none!important;
-}
-/* Teks gelap e inclusivo; keterangan in secondary gray. */
-body.theme-light :is(h1,h2,h3,h4,h5,h6,.font-bold,.font-extrabold,.font-black,strong,b){
-  color:#17191c!important;
-}
-body.theme-light :is(p,li,td,dd,dt,label){
-  color:#343a40!important;
-}
-body.theme-light :is(small,.text-xs,.text-sm,.text-muted,.text-secondary,
- .text-dynamic-muted,.admin-muted,.admin-section-desc,.admin-footnote){
-  color:#737d87!important;
-}
-body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-gray-100,.text-gray-200){
-  color:#17191c!important;
-}
-body.theme-light :is(.text-white\/70,.text-white\/60,.text-slate-300,.text-slate-400,
- .text-gray-300,.text-gray-400,.text-gray-500){
-  color:#737d87!important;
-}
-/* Mint hanya sebagai aksen kecil: ikon, badge, status, dan kicker. */
-body.theme-light :is(.admin-kicker,.admin-section-kicker,.role-page-kicker,.section-kicker){
-  color:#16845f!important;
-}
-body.theme-light :is(.admin-module-icon,.admin-stat-symbol,.role-menu-icon){
-  background:#f1f3f5!important;
-  border-color:#e8eaed!important;
-}
-/* Form dan tabel bergaya putih/abu-abu dingin. */
-body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
-  background:#ffffff!important;color:#17191c!important;
-  border:1px solid #dfe3e7!important;box-shadow:none!important;
-}
-body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#929aa3!important}
-body.theme-light :is(table,thead,tbody,tr,th,td){border-color:#e8eaed!important}
-body.theme-light table,body.theme-light tbody td{background:#ffffff!important;color:#343a40!important}
-body.theme-light thead,body.theme-light th{background:#f1f3f5!important;color:#343a40!important}
-body.theme-light tbody tr:nth-child(even){background:#fafbfc!important}
-/* Header/footer kaca tetap netral. */
-body.theme-light .glass-header{background:rgba(255,255,255,.94)!important;border-color:#eceff1!important}
-body.theme-light .glass-footer{background:#ffffff!important;border-color:#eceff1!important}
-/* Dock selalu mengikuti tema sistem HP, bukan tema BeeSmart. */
-.bs-shortcut-dock{background-image:none!important}
-@media(prefers-color-scheme:light){
- body.theme-light .bs-shortcut-dock,body .bs-shortcut-dock{
-  background:#ffffff!important;background-color:#ffffff!important;
-  border-top:1px solid #eceff1!important;
- }
-}
-@media(prefers-color-scheme:dark){
- body.theme-light .bs-shortcut-dock,body .bs-shortcut-dock{
-  background:#000000!important;background-color:#000000!important;
-  border-top:1px solid #171717!important;
- }
-}
-</style>
-
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
@@ -12345,176 +11975,4 @@ body.theme-light .glass-footer{background:#ffffff!important;border-color:#eceff1
   }
   .bs-shortcut-dock button:nth-child(2) svg{width:37px!important;height:37px!important}
 }
-</style>
-
-
-<style id="bs-v34-light-only-cold-flat-system">
-/* v34: mode terang saja. Mode gelap tidak disentuh. */
-body.theme-light{background:#f3f4f6!important;color:#17191c!important}
-/* Wrapper halaman dan grid statistik harus transparan: kartu langsung di atas global canvas. */
-body.theme-light :is(.role-admin-parity,.bs-wali-overview-block,.admin-shell,.role-workspace-page,.admin-workspace-page,.s7-stats-grid,.bs-public-stats,.admin-overview-grid,.admin-management-grid,.bs-public-data-grid){
- background:transparent!important;background-color:transparent!important;background-image:none!important;
- border:0!important;outline:0!important;box-shadow:none!important;
-}
-/* Surface utama, hero, kartu dan panel: putih datar, tanpa outline/bayangan. */
-body.theme-light :is(.admin-hero,.role-page-hero,.public-hero,.bs-public-hero,
- .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
- .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,.role-card,.role-menu-card,
- .role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,.metric-card,
- .content-card,.glass-panel,.glass-card,.bs-card,.bs-public-stats>.*,.bs-public-chart-card,
- .bs-public-ranking-card,.bs-public-summary-module,.bs-sedekah-card,.wali-sedekah-summary-card,
- .s7-stats-grid>.glass-panel,.admin-overview-grid>*,.admin-management-grid>*,
- .role-workspace-page .rounded-2xl,.admin-workspace-page .rounded-2xl,
- #viewSiswa .rounded-2xl,#viewOrangTua .rounded-2xl,#viewWaliKelas .rounded-2xl,
- #viewAdmin .rounded-2xl,#viewPublic .rounded-2xl){
- background:#fff!important;background-color:#fff!important;background-image:none!important;
- color:#17191c!important;border:0!important;outline:0!important;box-shadow:none!important;
-}
-/* Bersihkan panel/kolom bernuansa mint dari utility class lama; biarkan warna hijau sebagai aksen teks/ikon. */
-body.theme-light :is(div,section,article,aside,li)[class*="bg-emerald-"],
-body.theme-light :is(div,section,article,aside,li)[class*="bg-green-"],
-body.theme-light :is(div,section,article,aside,li)[class*="bg-teal-"],
-body.theme-light :is(div,section,article,aside,li)[class*="bg-gradient-to-"]{
- background:#fff!important;background-color:#fff!important;background-image:none!important;
- border:0!important;outline:0!important;box-shadow:none!important;
-}
-/* Empat kartu statistik tidak boleh memiliki bidang induk di belakangnya. */
-body.theme-light #viewSiswa .s7-stats-grid,
-body.theme-light #viewOrangTua .s7-stats-grid,
-body.theme-light #viewWaliKelas .s7-stats-grid,
-body.theme-light #viewPublic .bs-public-stats,
-body.theme-light #viewPublic .bs-public-data-grid,
-body.theme-light #viewAdmin .admin-overview-grid{
- background:transparent!important;background-color:transparent!important;background-image:none!important;
- border:0!important;box-shadow:none!important;outline:0!important;padding:0!important;
-}
-/* Teks: tidak ada teks putih/pastel yang tersisa pada permukaan terang. */
-body.theme-light :is(h1,h2,h3,h4,h5,h6,strong,b,.font-bold,.font-extrabold,.font-black){color:#17191c!important;text-shadow:none!important}
-body.theme-light :is(p,li,td,dd,dt,label,span){text-shadow:none!important}
-body.theme-light :is(p,li,td,dd,dt,label){color:#343a40!important}
-body.theme-light :is(small,.text-xs,.text-sm,.text-muted,.text-secondary,.text-dynamic-muted,.admin-muted,.admin-section-desc,.admin-footnote){color:#737d87!important}
-body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-gray-100,.text-gray-200){color:#17191c!important}
-body.theme-light :is(.text-white\/70,.text-white\/60,.text-slate-300,.text-slate-400,.text-gray-300,.text-gray-400,.text-gray-500){color:#737d87!important}
-body.theme-light :is(.admin-kicker,.admin-section-kicker,.role-page-kicker,.section-kicker){color:#16845f!important}
-/* Form fields: clean, no border and no shadow. */
-body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
- background:#fff!important;color:#17191c!important;border:0!important;outline:0!important;box-shadow:none!important;
-}
-body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#737d87!important;opacity:1!important}
-/* Tables: white rows and cool-gray header, completely flat. */
-body.theme-light :is(table,thead,tbody,tr,th,td){border:0!important;border-color:transparent!important;box-shadow:none!important}
-body.theme-light table,body.theme-light tbody,body.theme-light tbody tr,body.theme-light tbody td{background:#fff!important;color:#343a40!important}
-body.theme-light thead,body.theme-light thead tr,body.theme-light th{background:#eef0f2!important;color:#343a40!important}
-/* Buttons: no border or shadow; neutral buttons gray, primary actions BeeSmart green. */
-body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]){border:0!important;outline:0!important;box-shadow:none!important}
-body.theme-light :is(button,.btn,[role="button"]):not(.bs-shortcut-dock button):not([class*="bg-emerald-"]):not([class*="bg-green-"]):not([class*="bg-teal-"]){
- background:#eef0f2!important;color:#252a30!important;
-}
-body.theme-light :is(button,.btn,[role="button"])[class*="bg-emerald-"],
-body.theme-light :is(button,.btn,[role="button"])[class*="bg-green-"],
-body.theme-light :is(button,.btn,[role="button"])[class*="bg-teal-"]{
- background:#087f5b!important;color:#fff!important;
-}
-/* Dock: monochrome system-following surface; icons are not enclosed by button tiles. */
-body.theme-light .bs-shortcut-dock,
-body.theme-light .bs-shortcut-dock button{
- border:0!important;outline:0!important;box-shadow:none!important;
-}
-body.theme-light .bs-shortcut-dock button{
- background:transparent!important;border-radius:0!important;color:#737d87!important;
-}
-body.theme-light .bs-shortcut-dock button[aria-current="page"],
-body.theme-light .bs-shortcut-dock button.active{background:transparent!important;color:#087f5b!important}
-@media(prefers-color-scheme:light){body.theme-light .bs-shortcut-dock{background:#fff!important;background-color:#fff!important}}
-@media(prefers-color-scheme:dark){body.theme-light .bs-shortcut-dock{background:#000!important;background-color:#000!important}}
-</style>
-
-
-<style id="bs-v36-light-universal-color-discipline">
-/* v36 — penertiban universal mode terang saja. Mode gelap tidak disentuh. */
-body.theme-light{
-  background:#f1f3f5!important;background-color:#f1f3f5!important;
-  background-image:none!important;color:#18251f!important;
-}
-body.theme-light::before,body.theme-light::after{background:none!important;box-shadow:none!important}
-/* Hapus bidang/shape dekoratif di belakang kelompok kartu dan area konten. */
-body.theme-light :is(.role-admin-parity,.bs-wali-overview-block,.admin-shell,.role-workspace-page,
- .admin-workspace-page,.s7-stats-grid,.bs-public-stats,.admin-overview-grid,.admin-management-grid,
- .bs-public-data-grid,.grid,.grid-cols-1,.grid-cols-2,.grid-cols-3,.grid-cols-4){
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-  border-color:transparent!important;outline:0!important;box-shadow:none!important;
-}
-/* Semua kartu/panel/submenu menggunakan satu permukaan putih netral, tanpa kotak warna dan bayangan. */
-body.theme-light :is(.glass-panel,.glass-card,.glass-footer,.glass-header,.admin-hero,.role-page-hero,
- .public-hero,.bs-public-hero,.admin-stat-card,.admin-module-card,.admin-class-directory-card,
- .admin-class-panel,.admin-card,.admin-panel,.admin-section-card,.admin-widget-card,.role-card,
- .role-menu-card,.role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,
- .metric-card,.content-card,.bs-card,.bs-public-chart-card,.bs-public-ranking-card,
- .bs-public-summary-module,.bs-sedekah-card,.wali-sedekah-summary-card,.rounded-2xl,.rounded-xl,
- .rounded-lg){
-  background:#fff!important;background-color:#fff!important;background-image:none!important;
-  color:#18251f!important;border:1px solid #e3e7e9!important;outline:0!important;box-shadow:none!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-/* Normalisasi bidang hijau/mint/gradient lama di seluruh menu, sub-menu, kartu, dan baris data. */
-body.theme-light :is(div,section,article,aside,li)[class*="bg-emerald-"],
-body.theme-light :is(div,section,article,aside,li)[class*="bg-green-"],
-body.theme-light :is(div,section,article,aside,li)[class*="bg-teal-"],
-body.theme-light :is(div,section,article,aside,li)[class*="bg-gradient-to-"]{
-  background:#fff!important;background-color:#fff!important;background-image:none!important;
-  border-color:#e3e7e9!important;box-shadow:none!important;
-}
-/* Kartu statistik kanan-atas dan kartu sejenis tidak boleh memiliki warna hijau khusus. */
-body.theme-light :is(.s7-stats-grid,.bs-public-stats,.bs-public-data-grid,.admin-overview-grid) > *,
-body.theme-light :is(.s7-stats-grid,.bs-public-stats,.bs-public-data-grid,.admin-overview-grid) > .glass-panel,
-body.theme-light :is(.admin-stat-card,.stat-card,.summary-card,.metric-card){
-  background:#fff!important;background-color:#fff!important;background-image:none!important;
-  color:#18251f!important;border:1px solid #e3e7e9!important;box-shadow:none!important;
-}
-/* Hapus pseudo-element dekoratif yang membentuk kotak/shape di belakang kartu. */
-body.theme-light :is(.glass-panel,.glass-card,.admin-card,.admin-panel,.admin-module-card,
- .role-card,.role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,
- .metric-card,.content-card,.bs-card)::before,
-body.theme-light :is(.glass-panel,.glass-card,.admin-card,.admin-panel,.admin-module-card,
- .role-card,.role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,
- .metric-card,.content-card,.bs-card)::after{
-  background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;
-}
-/* Teks, ikon, dan label konsisten serta terbaca. Hijau hanya sebagai aksen. */
-body.theme-light :is(h1,h2,h3,h4,h5,h6,strong,b,.font-bold,.font-extrabold,.font-black){color:#183b2c!important;text-shadow:none!important}
-body.theme-light :is(p,li,td,dd,dt,label){color:#35443d!important;text-shadow:none!important}
-body.theme-light :is(small,.text-xs,.text-sm,.text-muted,.text-secondary,.text-dynamic-muted,
- .admin-muted,.admin-section-desc,.admin-footnote){color:#69766f!important}
-body.theme-light :is(.admin-kicker,.admin-section-kicker,.role-page-kicker,.section-kicker){color:#16845f!important}
-/* Kontrol input netral putih; tombol utama tetap hijau tua, tombol sekunder abu-abu. */
-body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
- background:#fff!important;background-color:#fff!important;color:#18251f!important;
- border:1px solid #dce3df!important;box-shadow:none!important;
-}
-body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#78847d!important;opacity:1!important}
-body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]){
- border:1px solid #e0e5e2!important;outline:0!important;box-shadow:none!important;
-}
-body.theme-light :is(button,.btn,[role="button"]):not(.bs-shortcut-dock button):not([class*="bg-emerald-"]):not([class*="bg-green-"]):not([class*="bg-teal-"]){
- background:#eef1ef!important;background-color:#eef1ef!important;color:#25332c!important;
-}
-body.theme-light :is(button,.btn,[role="button"])[class*="bg-emerald-"],
-body.theme-light :is(button,.btn,[role="button"])[class*="bg-green-"],
-body.theme-light :is(button,.btn,[role="button"])[class*="bg-teal-"]{
- background:#087f5b!important;background-color:#087f5b!important;color:#fff!important;
-}
-/* Dock: ketiga shortcut sama-sama netral. Tidak ada kotak/warna hijau permanen pada shortcut tengah. */
-body.theme-light .bs-shortcut-dock,
-body.theme-light .bs-shortcut-dock button{
- border:0!important;outline:0!important;box-shadow:none!important;
-}
-body.theme-light .bs-shortcut-dock button,
-body.theme-light .bs-shortcut-dock button:nth-child(2),
-body.theme-light .bs-shortcut-dock button[aria-current="page"],
-body.theme-light .bs-shortcut-dock button.active{
- background:transparent!important;background-color:transparent!important;background-image:none!important;
- color:#68746e!important;border-radius:0!important;
-}
-body.theme-light .bs-shortcut-dock button svg{color:inherit!important;fill:currentColor!important}
-body.theme-light .bs-shortcut-dock button:focus-visible{outline:2px solid #9aa8a0!important;outline-offset:3px!important}
 </style>
