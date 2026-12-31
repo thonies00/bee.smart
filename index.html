@@ -6111,7 +6111,82 @@ function exportSedekahExcel() {
   google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success' || !res.data) {if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();return alert(res?.message || 'Excel gagal dibuat.');} const d=downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',downloadWindow); if(d.started) showToastS7_('Unduhan dimulai: '+(res.filename||'laporan Excel'),'success'); }).withFailureHandler(err=>{if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();alert('Gagal membuat Excel: '+(err?.message||'periksa koneksi.'));}).generateSedekahRekapExcel(month);
 }
 function s7BeginDownloadWindow_(){
-  try{const w=window.open('about:blank','_blank');if(w&&!w.closed){w.document.open();w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeeSmart</title></head><body style="font:600 15px system-ui,sans-serif;background:#f3fbf6;color:#174632;display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center"><div>Menyiapkan unduhan BeeSmart…<br><small style="font-weight:400;color:#5d7868">File akan langsung diunduh setelah siap.</small></div></body></html>');w.document.close();}return w;}catch(e){return null;}
+  try{const w=window.open('about:blank','_blank');if(w&&!w.closed){w.document.open();w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeeSmart</title></head><body style="font:600 15px system-ui,sans-serif;background:#f3fbf6;color:#174632;display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center"><div>Menyiapkan unduhan BeeSmart…<br><small style="font-weight:400;color:#5d7868">File akan langsung diunduh setelah siap.</small></div>
+<style id="beesmart-dock-social-reference-v16">
+/* v16: dock mengikuti referensi visual: bidang putih/hitam, ikon solid besar, tanpa tombol/kotak individual. */
+.bs-shortcut-dock{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;height:76px!important;min-height:76px!important;
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+  gap:0!important;
+  padding:0 max(18px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(18px,env(safe-area-inset-right,0px))!important;
+  background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;
+  border:0!important;border-top:0!important;border-radius:0!important;
+  box-shadow:0 -1px 0 rgba(0,0,0,.035)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  overflow:visible!important;
+}
+.bs-shortcut-dock button,
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button[aria-current="page"],
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex:0 0 56px!important;width:56px!important;min-width:56px!important;max-width:56px!important;
+  height:56px!important;min-height:56px!important;max-height:56px!important;
+  margin:0!important;padding:0!important;
+  display:grid!important;place-items:center!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+  color:#929292!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transform:none!important;
+  transition:color .16s ease,opacity .16s ease,transform .16s ease!important;
+}
+.bs-shortcut-dock button svg{
+  display:block!important;width:42px!important;height:42px!important;
+  fill:currentColor!important;stroke:none!important;stroke-width:0!important;
+}
+.bs-shortcut-dock button[aria-current="page"]{
+  color:#080808!important;
+}
+.bs-shortcut-dock button:nth-child(2) svg{
+  width:48px!important;height:48px!important;
+}
+.bs-shortcut-dock button:active{
+  background:transparent!important;transform:scale(.94)!important;box-shadow:none!important;
+}
+body.theme-light .bs-shortcut-dock{
+  background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;
+  box-shadow:0 -1px 0 rgba(0,0,0,.035)!important;
+}
+body.theme-light .bs-shortcut-dock button{color:#929292!important}
+body.theme-light .bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
+body:not(.theme-light) .bs-shortcut-dock{
+  background:#000000!important;background-color:#000000!important;background-image:none!important;
+  box-shadow:0 -1px 0 rgba(255,255,255,.04)!important;
+}
+body:not(.theme-light) .bs-shortcut-dock button{color:#929292!important}
+body:not(.theme-light) .bs-shortcut-dock button[aria-current="page"]{color:#ffffff!important}
+@media(max-width:640px){
+  .bs-shortcut-dock{
+    height:78px!important;min-height:78px!important;
+    padding-left:max(12px,env(safe-area-inset-left,0px))!important;
+    padding-right:max(12px,env(safe-area-inset-right,0px))!important;
+  }
+  .bs-shortcut-dock button,
+  .bs-shortcut-dock button:nth-child(2),
+  .bs-shortcut-dock button[aria-current="page"],
+  .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+    flex-basis:58px!important;width:58px!important;min-width:58px!important;max-width:58px!important;
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+  }
+  .bs-shortcut-dock button svg{width:42px!important;height:42px!important}
+  .bs-shortcut-dock button:nth-child(2) svg{width:48px!important;height:48px!important}
+}
+</style>
+
+</body></html>');w.document.close();}return w;}catch(e){return null;}
 }
 function downloadBase64Guru(base64, filename, mime, downloadWindow) {
   let url='';
@@ -11076,6 +11151,81 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   },{passive:true});
 })();
 </script>
+
+<style id="beesmart-dock-social-reference-v16">
+/* v16: dock mengikuti referensi visual: bidang putih/hitam, ikon solid besar, tanpa tombol/kotak individual. */
+.bs-shortcut-dock{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;height:76px!important;min-height:76px!important;
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+  gap:0!important;
+  padding:0 max(18px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(18px,env(safe-area-inset-right,0px))!important;
+  background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;
+  border:0!important;border-top:0!important;border-radius:0!important;
+  box-shadow:0 -1px 0 rgba(0,0,0,.035)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  overflow:visible!important;
+}
+.bs-shortcut-dock button,
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button[aria-current="page"],
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex:0 0 56px!important;width:56px!important;min-width:56px!important;max-width:56px!important;
+  height:56px!important;min-height:56px!important;max-height:56px!important;
+  margin:0!important;padding:0!important;
+  display:grid!important;place-items:center!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+  color:#929292!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transform:none!important;
+  transition:color .16s ease,opacity .16s ease,transform .16s ease!important;
+}
+.bs-shortcut-dock button svg{
+  display:block!important;width:42px!important;height:42px!important;
+  fill:currentColor!important;stroke:none!important;stroke-width:0!important;
+}
+.bs-shortcut-dock button[aria-current="page"]{
+  color:#080808!important;
+}
+.bs-shortcut-dock button:nth-child(2) svg{
+  width:48px!important;height:48px!important;
+}
+.bs-shortcut-dock button:active{
+  background:transparent!important;transform:scale(.94)!important;box-shadow:none!important;
+}
+body.theme-light .bs-shortcut-dock{
+  background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;
+  box-shadow:0 -1px 0 rgba(0,0,0,.035)!important;
+}
+body.theme-light .bs-shortcut-dock button{color:#929292!important}
+body.theme-light .bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
+body:not(.theme-light) .bs-shortcut-dock{
+  background:#000000!important;background-color:#000000!important;background-image:none!important;
+  box-shadow:0 -1px 0 rgba(255,255,255,.04)!important;
+}
+body:not(.theme-light) .bs-shortcut-dock button{color:#929292!important}
+body:not(.theme-light) .bs-shortcut-dock button[aria-current="page"]{color:#ffffff!important}
+@media(max-width:640px){
+  .bs-shortcut-dock{
+    height:78px!important;min-height:78px!important;
+    padding-left:max(12px,env(safe-area-inset-left,0px))!important;
+    padding-right:max(12px,env(safe-area-inset-right,0px))!important;
+  }
+  .bs-shortcut-dock button,
+  .bs-shortcut-dock button:nth-child(2),
+  .bs-shortcut-dock button[aria-current="page"],
+  .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+    flex-basis:58px!important;width:58px!important;min-width:58px!important;max-width:58px!important;
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+  }
+  .bs-shortcut-dock button svg{width:42px!important;height:42px!important}
+  .bs-shortcut-dock button:nth-child(2) svg{width:48px!important;height:48px!important}
+}
+</style>
+
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
