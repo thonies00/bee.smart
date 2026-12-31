@@ -6111,59 +6111,7 @@ function exportSedekahExcel() {
   google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success' || !res.data) {if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();return alert(res?.message || 'Excel gagal dibuat.');} const d=downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',downloadWindow); if(d.started) showToastS7_('Unduhan dimulai: '+(res.filename||'laporan Excel'),'success'); }).withFailureHandler(err=>{if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();alert('Gagal membuat Excel: '+(err?.message||'periksa koneksi.'));}).generateSedekahRekapExcel(month);
 }
 function s7BeginDownloadWindow_(){
-  try{const w=window.open('about:blank','_blank');if(w&&!w.closed){w.document.open();w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeeSmart</title></head><body style="font:600 15px system-ui,sans-serif;background:#f3fbf6;color:#174632;display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center"><div>Menyiapkan unduhan BeeSmart…<br><small style="font-weight:400;color:#5d7868">File akan langsung diunduh setelah siap.</small></div>
-
-<style id="beesmart-dock-system-nav-v17">
-/* v17: warna dock mengikuti preferensi tampilan sistem perangkat, bukan tema BeeSmart. */
-.bs-shortcut-dock{
-  position:fixed!important;left:0!important;right:0!important;
-  bottom:env(safe-area-inset-bottom,0px)!important;
-  width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
-  box-sizing:border-box!important;display:flex!important;align-items:flex-end!important;justify-content:space-evenly!important;
-  gap:0!important;padding:0 max(16px,env(safe-area-inset-left,0px)) 1px max(16px,env(safe-area-inset-right,0px))!important;
-  background:#fff!important;background-color:#fff!important;background-image:none!important;
-  border:0!important;border-top:0!important;border-radius:0!important;box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;
-}
-.bs-shortcut-dock button,
-.bs-shortcut-dock button:nth-child(2),
-.bs-shortcut-dock button[aria-current="page"],
-.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
-  flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
-  height:44px!important;min-height:44px!important;max-height:44px!important;
-  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
-  border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;
-  background-image:none!important;box-shadow:none!important;color:#929292!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;
-}
-.bs-shortcut-dock button svg{display:block!important;width:34px!important;height:34px!important;fill:currentColor!important;stroke:none!important;stroke-width:0!important}
-.bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
-.bs-shortcut-dock button:nth-child(2) svg{width:40px!important;height:40px!important}
-.bs-shortcut-dock button:active{background:transparent!important;transform:scale(.94)!important;box-shadow:none!important}
-/* Android/iOS system appearance: white in light mode, black in dark mode. */
-@media(prefers-color-scheme:dark){
- .bs-shortcut-dock{background:#000!important;background-color:#000!important;box-shadow:none!important}
- .bs-shortcut-dock button{color:#929292!important}
- .bs-shortcut-dock button[aria-current="page"]{color:#fff!important}
-}
-@media(prefers-color-scheme:light){
- .bs-shortcut-dock{background:#fff!important;background-color:#fff!important;box-shadow:none!important}
- .bs-shortcut-dock button{color:#929292!important}
- .bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
-}
-@media(max-width:640px){
- .bs-shortcut-dock{height:46px!important;min-height:46px!important;max-height:46px!important;padding-bottom:0!important}
- .bs-shortcut-dock button,.bs-shortcut-dock button:nth-child(2),
- .bs-shortcut-dock button[aria-current="page"],.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
-  flex-basis:46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;
-  height:42px!important;min-height:42px!important;max-height:42px!important;
- }
- .bs-shortcut-dock button svg{width:33px!important;height:33px!important}
- .bs-shortcut-dock button:nth-child(2) svg{width:39px!important;height:39px!important}
-}
-</style>
-
-</body></html>');w.document.close();}return w;}catch(e){return null;}
+  try{const w=window.open('about:blank','_blank');if(w&&!w.closed){w.document.open();w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeeSmart</title></head><body style="font:600 15px system-ui,sans-serif;background:#f3fbf6;color:#174632;display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center"><div>Menyiapkan unduhan BeeSmart…<br><small style="font-weight:400;color:#5d7868">File akan langsung diunduh setelah siap.</small></div></body></html>');w.document.close();}return w;}catch(e){return null;}
 }
 function downloadBase64Guru(base64, filename, mime, downloadWindow) {
   let url='';
@@ -11006,7 +10954,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
       if(svg){
         const paths={
           home:'<path d="M12 3 2.8 10.4a1 1 0 0 0 1.2 1.6l.8-.6V20a1 1 0 0 0 1 1h5v-6h2.4v6h5a1 1 0 0 0 1-1v-8.6l.8.6a1 1 0 1 0 1.2-1.6L12 3z"/>',
-          rank:'<path d="M7.1 2.2h4.1l.8 6.1-3.7 3.2-4.1-3.1L7.1 2.2zm9.8 0h-4.1L12 8.3l3.7 3.2 4.1-3.1-2.9-6.2z"/><path d="M12 8.1a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 0 0 0-14.4zm0 2.1 1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4L12 10.2z"/>,
+          rank:'<path d="M7.1 2.2h4.1l.8 6.1-3.7 3.2-4.1-3.1L7.1 2.2zm9.8 0h-4.1L12 8.3l3.7 3.2 4.1-3.1-2.9-6.2z"/><path d="M12 8.1a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 0 0 0-14.4zm0 2.1 1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4L12 10.2z"/>' ,
           trend:'<path d="M4 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4zm2 13.5 3.4-4.1a1 1 0 0 1 1.5-.1l2.2 2 3.7-5a1 1 0 0 1 1.6 1.2l-4.4 6a1 1 0 0 1-1.5.2l-2.3-2.1-2.7 3.2a1 1 0 0 1-1.5-1.3z"/>',
           habit:'<path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.1 9.1 2.5 2.5 5.4-5.4-1.4-1.4-4 4-1.1-1.1-1.4 1.4z"/>',
           progress:'<path d="M4 20a1 1 0 0 1-1-1v-2.2a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4zm5.9 0a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1H12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9.9zm5.9 0a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2.1z"/>',
@@ -11130,6 +11078,9 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 </script>
 
 
+
+
+
 <style id="beesmart-dock-system-nav-v17">
 /* v17: warna dock mengikuti preferensi tampilan sistem perangkat, bukan tema BeeSmart. */
 .bs-shortcut-dock{
@@ -11179,7 +11130,6 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  .bs-shortcut-dock button:nth-child(2) svg{width:39px!important;height:39px!important}
 }
 </style>
-
 </body>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
