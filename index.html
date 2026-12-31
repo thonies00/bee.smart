@@ -6286,33 +6286,7 @@ function exportSedekahExcel() {
   google.script.run.withSuccessHandler(res => { if(!res || res.status!=='success' || !res.data) {if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();return alert(res?.message || 'Excel gagal dibuat.');} const d=downloadBase64Guru(res.data,res.filename,res.mimeType||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',downloadWindow); if(d.started) showToastS7_('Unduhan dimulai: '+(res.filename||'laporan Excel'),'success'); }).withFailureHandler(err=>{if(downloadWindow&&!downloadWindow.closed)downloadWindow.close();alert('Gagal membuat Excel: '+(err?.message||'periksa koneksi.'));}).generateSedekahRekapExcel(month);
 }
 function s7BeginDownloadWindow_(){
-  try{const w=window.open('about:blank','_blank');if(w&&!w.closed){w.document.open();w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeeSmart</title>
-<style id="bs-v44-wali-student-filter-native-select-fix">
-/* v44: Android native select popup + duplicate focus rings; Wali filter only. */
-body.theme-light #viewWaliKelas,
-body.theme-light #viewWaliKelas .bs-wali-overview-filters,
-body.theme-light #viewWaliKelas #guruSelectSiswa{color-scheme:light!important}
-body.theme-light #viewWaliKelas .bs-wali-overview-filters{
- background:transparent!important;background-color:transparent!important;background-image:none!important;
- border:0!important;outline:0!important;box-shadow:none!important
-}
-body.theme-light #viewWaliKelas select#guruSelectSiswa{
- appearance:none!important;-webkit-appearance:none!important;color-scheme:light!important;
- background:#fff!important;color:#173e2e!important;border:1px solid #dce5df!important;
- outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent
-}
-body.theme-light #viewWaliKelas select#guruSelectSiswa:focus,
-body.theme-light #viewWaliKelas select#guruSelectSiswa:focus-visible,
-body.theme-light #viewWaliKelas select#guruSelectSiswa:active{
- color-scheme:light!important;background:#fff!important;border-color:#cbd8d0!important;
- outline:0!important;box-shadow:none!important
-}
-body.theme-light #viewWaliKelas select#guruSelectSiswa option{
- color-scheme:light!important;background:#fff!important;color:#173e2e!important
-}
-</style>
-
-</head><body style="font:600 15px system-ui,sans-serif;background:#f3fbf6;color:#174632;display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center"><div>Menyiapkan unduhan BeeSmart…<br><small style="font-weight:400;color:#5d7868">File akan langsung diunduh setelah siap.</small></div></body></html>');w.document.close();}return w;}catch(e){return null;}
+  try{const w=window.open('about:blank','_blank');if(w&&!w.closed){w.document.open();w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeeSmart</title></head><body style="font:600 15px system-ui,sans-serif;background:#f3fbf6;color:#174632;display:grid;place-items:center;min-height:90vh;padding:24px;text-align:center"><div>Menyiapkan unduhan BeeSmart…<br><small style="font-weight:400;color:#5d7868">File akan langsung diunduh setelah siap.</small></div></body></html>');w.document.close();}return w;}catch(e){return null;}
 }
 function downloadBase64Guru(base64, filename, mime, downloadWindow) {
   let url='';
