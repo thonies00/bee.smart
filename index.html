@@ -1414,54 +1414,45 @@ body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
   clear:both!important;
 }
 #bsAppFooter p{margin:0!important;font-size:9px!important;line-height:1.45!important;font-weight:700!important;opacity:.72}
-/* Reserve enough room so the fixed dock never covers the last content/footer. */
-#appBody{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+/* Keep the fixed dock clear of the final content and footer. */
+#appBody{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
 .bs-shortcut-dock{
   position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;
-  z-index:90!important;width:100%!important;min-height:72px!important;
-  display:flex!important;align-items:stretch!important;justify-content:space-around!important;
-  gap:0!important;padding:7px max(10px,env(safe-area-inset-left,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px))!important;
-  border:0!important;border-top:1px solid rgba(125,145,135,.12)!important;border-radius:0!important;
-  background:rgba(20,35,28,.68)!important;
-  -webkit-backdrop-filter:blur(20px) saturate(1.45)!important;
-  backdrop-filter:blur(20px) saturate(1.45)!important;
-  box-shadow:0 -5px 22px rgba(0,0,0,.055)!important;
+  z-index:90!important;width:100%!important;min-height:68px!important;
+  display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+  gap:0!important;padding:5px max(12px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px))!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.2)!important;
+  backdrop-filter:blur(16px) saturate(1.2)!important;
 }
 .bs-shortcut-dock[hidden]{display:none!important}
 .bs-shortcut-dock button{
-  flex:1 1 0!important;min-width:0!important;min-height:56px!important;height:auto!important;
-  padding:3px 4px!important;display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:center!important;gap:4px!important;
-  border:0!important;border-radius:13px!important;background:transparent!important;
-  color:rgba(232,244,237,.72)!important;cursor:pointer!important;touch-action:manipulation!important;
-  -webkit-tap-highlight-color:transparent!important;transition:color .18s ease,background-color .18s ease,transform .18s ease!important;
+  flex:1 1 0!important;max-width:112px!important;min-width:0!important;
+  width:64px!important;height:58px!important;min-height:58px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  color:rgba(145,158,151,.72)!important;cursor:pointer!important;
+  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+  transition:color .18s ease,transform .18s ease,filter .18s ease!important;
 }
 .bs-shortcut-dock button svg{
-  display:block!important;flex:0 0 auto!important;width:23px!important;height:23px!important;
+  display:block!important;width:31px!important;height:31px!important;
   fill:none!important;stroke:currentColor!important;stroke-width:1.85!important;
   stroke-linecap:round!important;stroke-linejoin:round!important;
 }
-.bs-shortcut-dock button span{
-  display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;
-  white-space:nowrap!important;font-size:10px!important;line-height:1.25!important;font-weight:650!important;
-  letter-spacing:.01em!important;
-}
 .bs-shortcut-dock button[aria-current="page"]{
-  color:#6ee7b7!important;background:rgba(110,231,183,.10)!important;
+  color:#18b981!important;filter:drop-shadow(0 2px 5px rgba(16,185,129,.18))!important;
 }
-.bs-shortcut-dock button:active{background:rgba(110,231,183,.16)!important;transform:scale(.97)!important}
-body.theme-light .bs-shortcut-dock{
-  background:rgba(255,255,255,.78)!important;border-top-color:rgba(30,70,48,.10)!important;
-  box-shadow:0 -5px 22px rgba(30,70,48,.045)!important;
-}
-body.theme-light .bs-shortcut-dock button{color:rgba(55,76,65,.68)!important}
-body.theme-light .bs-shortcut-dock button[aria-current="page"]{color:#0b9665!important;background:rgba(16,185,129,.09)!important}
+.bs-shortcut-dock button:active{transform:scale(.91)!important}
+body.theme-light .bs-shortcut-dock button{color:rgba(93,108,99,.68)!important}
+body.theme-light .bs-shortcut-dock button[aria-current="page"]{color:#0b9c68!important}
 @media(max-width:640px){
   #bsAppFooter p{font-size:8px!important}
-  .bs-shortcut-dock{min-height:68px!important;padding-top:5px!important;padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
-  .bs-shortcut-dock button{min-height:54px!important;gap:3px!important}
-  .bs-shortcut-dock button svg{width:22px!important;height:22px!important}
-  .bs-shortcut-dock button span{font-size:9px!important}
+  .bs-shortcut-dock{min-height:64px!important;padding-top:3px!important;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))!important}
+  .bs-shortcut-dock button{height:56px!important;min-height:56px!important}
+  .bs-shortcut-dock button svg{width:30px!important;height:30px!important}
 }
 @media(prefers-reduced-motion:reduce){#bsAppHeader{transition:none!important}}
 </style>
@@ -6655,13 +6646,13 @@ function loadSpecificChartOrtu() {
 
 <nav id="bsShortcutDock" aria-label="Shortcut navigasi BeeSmart" class="bs-shortcut-dock" hidden>
   <button type="button" data-bs-dock="home" aria-label="Beranda" title="Beranda">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
   </button>
   <button type="button" data-bs-dock="middle" aria-label="Shortcut kedua" title="Shortcut kedua">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><span>Shortcut kedua</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
   </button>
   <button type="button" data-bs-dock="right" aria-label="Shortcut ketiga" title="Shortcut ketiga">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/></svg><span>Shortcut ketiga</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/></svg>
   </button>
 </nav>
 <footer id="bsAppFooter" class="w-full text-center select-none">
@@ -10784,23 +10775,20 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
       btn.dataset.bsDock=action;
       btn.setAttribute('aria-label',label);
       btn.title=label;
-      let caption=btn.querySelector('span');
-      if(!caption){caption=document.createElement('span');btn.appendChild(caption);}
-      caption.textContent=label;
       const svg=btn.querySelector('svg');
       if(svg){
         const paths={
-          home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-          rank:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4"/>',
-          trend:'<path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/>',
-          habit:'<path d="m5 12 4 4L19 6"/>',
-          progress:'<path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/>',
-          validasi:'<path d="m5 12 4 4L19 6"/>',
-          report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',
-          monitor:'<path d="M3 4h18v13H3zM8 21h8M12 17v4M7 9h10M7 13h6"/>',
-          presensi:'<path d="M8 3h8M7 6h10v15H7zM9 11l2 2 4-4M9 17h6"/>',
-          classes:'<path d="M3 20V8l9-5 9 5v12M3 20h18M8 20v-6h8v6M7 9h.01M12 9h.01M17 9h.01"/>',
-          students:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M17 11h6"/>'
+          home:'<path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9.5V20h5v-6h3v6h5V9.5"/>',
+          rank:'<path d="M12 3.2 14.5 8l5.3.8-3.8 3.7.9 5.3-4.9-2.5-4.9 2.5.9-5.3-3.8-3.7L9.5 8z"/><path d="M8 21h8"/>',
+          trend:'<path d="M4 19.5h16"/><path d="M6.5 16 10 12.5l2.7 2.2 5.3-6"/><path d="M14.5 8.7H18v3.5"/>',
+          habit:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12.2 2.6 2.6 5.6-5.7"/>',
+          progress:'<path d="M4 19.5h16"/><path d="M6.5 16 10 12.5l2.7 2.2 5.3-6"/><path d="M14.5 8.7H18v3.5"/>',
+          validasi:'<path d="M7 3.8h10a2 2 0 0 1 2 2v12.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2z"/><path d="m8.5 12.3 2.2 2.2 4.8-5"/>',
+          report:'<path d="M6 3.8h8l4 4V20H6z"/><path d="M14 3.8v4h4M9 12h6M9 15.5h6"/>',
+          monitor:'<rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8 21h8M12 17.5V21M7.5 9h9M7.5 12.5h5"/>',
+          presensi:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 12l2.2 2.2 4.8-5M8.5 17h7"/>',
+          classes:'<path d="M3.5 20V8.5L12 4l8.5 4.5V20z"/><path d="M8 20v-6h8v6M7.5 10h.01M12 10h.01M16.5 10h.01"/>',
+          students:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20z"/><path d="M16 5.5a3 3 0 0 1 0 5.8M17 15a4.5 4.5 0 0 1 3.5 4.4V20"/>'
         };
         svg.innerHTML=paths[action]||paths.home;
       }
