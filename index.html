@@ -10933,7 +10933,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
       authButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Login</span>';
       authButton.setAttribute('aria-label','Login');
       authButton.title='Login';
-      authButton.classList.add('bs-login-text-button');
+      authButton.classList.remove('bs-login-text-button');
     }else if(authButton){
       authButton.classList.remove('bs-login-text-button');
     }
@@ -11150,7 +11150,20 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 #bsAppHeader .bs-login-text-button:active{transform:scale(.96)!important;background:rgba(16,185,129,.16)!important}
 body.theme-light #bsAppHeader .bs-login-text-button{background:rgba(16,185,129,.08)!important;border-color:rgba(5,150,105,.22)!important}
 </style>
+
+<style id="beesmart-footer-lower-v27">
+/* v27: footer diturunkan agar lebih dekat dengan latar belakang shortcut dock. */
+#bsAppFooter{transform:translateY(12px)!important}
+</style>
 </body>
+
+<style id="beesmart-dock-login-refine-v26">
+/* v26: dock sedikit naik agar jarak dari tepi bawah bertambah. */
+#bsShortcutDock{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}
+/* Login tetap berupa ikon dan label, tanpa kapsul/latar/bingkai. */
+#bsAppHeader #btnLoginLogout:not(.bs-login-text-button){width:auto!important;min-width:0!important;max-width:none!important;height:38px!important;padding:0 2px!important;gap:5px!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:13px!important;font-weight:800!important;color:inherit!important}
+#bsAppHeader #btnLoginLogout:not(.bs-login-text-button) svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+</style>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
 /* Nama siswa: semi-bold, tetap satu baris dan tidak mengubah tinggi baris. */
