@@ -10933,7 +10933,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
       authButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Login</span>';
       authButton.setAttribute('aria-label','Login');
       authButton.title='Login';
-      authButton.classList.remove('bs-login-text-button');
+      authButton.classList.add('bs-login-text-button');
     }else if(authButton){
       authButton.classList.remove('bs-login-text-button');
     }
@@ -11151,19 +11151,60 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 body.theme-light #bsAppHeader .bs-login-text-button{background:rgba(16,185,129,.08)!important;border-color:rgba(5,150,105,.22)!important}
 </style>
 
-<style id="beesmart-footer-lower-v27">
-/* v27: footer diturunkan agar lebih dekat dengan latar belakang shortcut dock. */
-#bsAppFooter{transform:translateY(12px)!important}
+<style id="beesmart-dock-system-correction-v29">
+/* Dock kompak: warna mengikuti mode tampilan sistem perangkat, bukan tema BeeSmart. */
+.bs-shortcut-dock{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+  gap:0!important;padding:0 max(16px,env(safe-area-inset-left,0px))!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;
+}
+.bs-shortcut-dock button,
+.bs-shortcut-dock button:nth-child(2),
+.bs-shortcut-dock button[aria-current="page"],
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;
+  background-image:none!important;box-shadow:none!important;color:#929292!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:translateY(7px)!important;
+}
+.bs-shortcut-dock button svg{display:block!important;width:34px!important;height:34px!important;fill:currentColor!important;stroke:none!important;stroke-width:0!important}
+.bs-shortcut-dock button:nth-child(2) svg{width:40px!important;height:40px!important}
+.bs-shortcut-dock button:active{background:transparent!important;transform:translateY(7px) scale(.94)!important;box-shadow:none!important}
+@media(prefers-color-scheme:dark){
+ .bs-shortcut-dock{background:#000!important;background-color:#000!important;background-image:none!important}
+ .bs-shortcut-dock button{color:#929292!important}
+ .bs-shortcut-dock button[aria-current="page"]{color:#fff!important}
+}
+@media(prefers-color-scheme:light){
+ .bs-shortcut-dock{background:#fff!important;background-color:#fff!important;background-image:none!important}
+ .bs-shortcut-dock button{color:#929292!important}
+ .bs-shortcut-dock button[aria-current="page"]{color:#080808!important}
+}
+@media(max-width:640px){
+ .bs-shortcut-dock{height:48px!important;min-height:48px!important;max-height:48px!important;padding-top:0!important;padding-bottom:0!important}
+ .bs-shortcut-dock button,.bs-shortcut-dock button:nth-child(2),
+ .bs-shortcut-dock button[aria-current="page"],.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  flex-basis:48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+ }
+}
+/* Footer tetap normal-flow dan dirapatkan ke area navigasi bawah. */
+#bsAppFooter{margin:8px 0 0!important;padding:4px 12px 8px!important}
+/* Halaman publik: hapus garis tepi tombol Login tanpa mengubah ikon atau bentuknya. */
+#bsAppHeader .bs-login-text-button,
+#bsAppHeader .bs-login-text-button:hover,
+#bsAppHeader .bs-login-text-button:focus,
+#bsAppHeader .bs-login-text-button:active{
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
 </style>
 </body>
-
-<style id="beesmart-dock-login-refine-v26">
-/* v26: dock sedikit naik agar jarak dari tepi bawah bertambah. */
-#bsShortcutDock{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}
-/* Login tetap berupa ikon dan label, tanpa kapsul/latar/bingkai. */
-#bsAppHeader #btnLoginLogout:not(.bs-login-text-button){width:auto!important;min-width:0!important;max-width:none!important;height:38px!important;padding:0 2px!important;gap:5px!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:13px!important;font-weight:800!important;color:inherit!important}
-#bsAppHeader #btnLoginLogout:not(.bs-login-text-button) svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-</style>
 </html>
 <style id="beesmart-public-ranking-semi-bold-v4">
 /* Nama siswa: semi-bold, tetap satu baris dan tidak mengubah tinggi baris. */
@@ -11904,33 +11945,4 @@ body.theme-light #bsAppHeader .bs-login-text-button{background:rgba(16,185,129,.
   }
   .bs-shortcut-dock button:nth-child(2) svg{width:37px!important;height:37px!important}
 }
-</style>
-
-<style id="beesmart-dock-full-bottom-v28">
-/* v28: permukaan dock menyatu hingga tepi bawah layar; ikon sedikit diturunkan di dalam permukaan. */
-#bsShortcutDock{
-  bottom:0!important;
-  min-height:76px!important;
-  padding-top:10px!important;
-  padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;
-  background:linear-gradient(180deg,rgba(9,35,27,.90) 0%,rgba(5,25,19,.97) 100%)!important;
-  background-color:rgba(5,25,19,.96)!important;
-  border-top:1px solid rgba(110,231,183,.13)!important;
-  box-shadow:0 -7px 24px rgba(0,0,0,.12)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.2)!important;
-  backdrop-filter:blur(18px) saturate(1.2)!important;
-}
-body.theme-light #bsShortcutDock{
-  background:linear-gradient(180deg,rgba(247,252,248,.94) 0%,rgba(235,246,239,.99) 100%)!important;
-  background-color:rgba(235,246,239,.98)!important;
-  border-top:1px solid rgba(5,150,105,.12)!important;
-  box-shadow:0 -7px 24px rgba(20,70,45,.08)!important;
-}
-#bsShortcutDock button{transform:translateY(10px)!important}
-#bsShortcutDock button:active{transform:translateY(10px) scale(.93)!important}
-/* Public header: notification hidden, Login label remains beside its icon without a capsule. */
-#bsAppHeader #btnNotifications{display:none!important}
-#bsAppHeader #btnLoginLogout{width:auto!important;min-width:0!important;height:38px!important;padding:0 2px!important;gap:5px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:13px!important;font-weight:800!important;color:inherit!important}
-#bsAppHeader #btnLoginLogout svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-#bsAppHeader #btnLoginLogout span{display:inline!important;visibility:visible!important}
 </style>
