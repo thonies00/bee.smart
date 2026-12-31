@@ -11150,6 +11150,11 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
 #bsAppHeader .bs-login-text-button:active{transform:scale(.96)!important;background:rgba(16,185,129,.16)!important}
 body.theme-light #bsAppHeader .bs-login-text-button{background:rgba(16,185,129,.08)!important;border-color:rgba(5,150,105,.22)!important}
 </style>
+
+<style id="beesmart-footer-lower-v27">
+/* v27: footer diturunkan agar lebih dekat dengan latar belakang shortcut dock. */
+#bsAppFooter{transform:translateY(12px)!important}
+</style>
 </body>
 
 <style id="beesmart-dock-login-refine-v26">
@@ -11899,4 +11904,33 @@ body.theme-light #bsAppHeader .bs-login-text-button{background:rgba(16,185,129,.
   }
   .bs-shortcut-dock button:nth-child(2) svg{width:37px!important;height:37px!important}
 }
+</style>
+
+<style id="beesmart-dock-full-bottom-v28">
+/* v28: permukaan dock menyatu hingga tepi bawah layar; ikon sedikit diturunkan di dalam permukaan. */
+#bsShortcutDock{
+  bottom:0!important;
+  min-height:76px!important;
+  padding-top:10px!important;
+  padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;
+  background:linear-gradient(180deg,rgba(9,35,27,.90) 0%,rgba(5,25,19,.97) 100%)!important;
+  background-color:rgba(5,25,19,.96)!important;
+  border-top:1px solid rgba(110,231,183,.13)!important;
+  box-shadow:0 -7px 24px rgba(0,0,0,.12)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.2)!important;
+  backdrop-filter:blur(18px) saturate(1.2)!important;
+}
+body.theme-light #bsShortcutDock{
+  background:linear-gradient(180deg,rgba(247,252,248,.94) 0%,rgba(235,246,239,.99) 100%)!important;
+  background-color:rgba(235,246,239,.98)!important;
+  border-top:1px solid rgba(5,150,105,.12)!important;
+  box-shadow:0 -7px 24px rgba(20,70,45,.08)!important;
+}
+#bsShortcutDock button{transform:translateY(10px)!important}
+#bsShortcutDock button:active{transform:translateY(10px) scale(.93)!important}
+/* Public header: notification hidden, Login label remains beside its icon without a capsule. */
+#bsAppHeader #btnNotifications{display:none!important}
+#bsAppHeader #btnLoginLogout{width:auto!important;min-width:0!important;height:38px!important;padding:0 2px!important;gap:5px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:13px!important;font-weight:800!important;color:inherit!important}
+#bsAppHeader #btnLoginLogout svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#bsAppHeader #btnLoginLogout span{display:inline!important;visibility:visible!important}
 </style>
