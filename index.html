@@ -5810,9 +5810,12 @@ function fetchGuruDashboardData() {
     setPresensiAutoStatus(message, true);
     return;
   }
-  const adminClassId = (s7IsAdminSession_() && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null;
-  const selectedPeriodId = getAdminSelectedPeriodId_();
-  Promise.resolve(teacherReader.getDashboard(dateVal, filterNisn, adminClassId, selectedPeriodId)).then(res => {
+  const isAdminDashboard = s7IsAdminSession_();
+  const adminClassId = (isAdminDashboard && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null;
+  // Pilihan periode milik Admin tidak boleh bocor ke sesi Wali Kelas.
+  const selectedPeriodId = isAdminDashboard ? getAdminSelectedPeriodId_() : null;
+  // Kirim seluruh filter tanggal sesuai kontrak reader tujuh parameter.
+  Promise.resolve(teacherReader.getDashboard(dateVal, filterNisn, adminClassId, selectedPeriodId, presensiDate, jurnalDate, validasiDate)).then(res => {
     if (requestSeq !== guruDashboardRequestSeq) return;
     if (!res || res.status !== 'success' || !Array.isArray(res.siswaList)) {
       throw new Error('Format data dashboard Wali Kelas tidak sesuai.');
