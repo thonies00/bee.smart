@@ -1435,6 +1435,8 @@ body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
   margin:0 auto!important;padding:0!important;display:grid!important;place-items:center!important;
   border:1px solid rgba(145,158,151,.075)!important;border-radius:50%!important;
   background:rgba(145,158,151,.055)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.25)!important;
+  backdrop-filter:blur(12px) saturate(1.25)!important;
   color:rgba(145,158,151,.82)!important;cursor:pointer!important;
   transform:translateY(5px)!important;
   touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
@@ -1448,6 +1450,8 @@ body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
 .bs-shortcut-dock button[aria-current="page"]{
   color:#18b981!important;
   background:rgba(16,185,129,.13)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.3)!important;
+  backdrop-filter:blur(12px) saturate(1.3)!important;
   border-color:rgba(16,185,129,.12)!important;
   box-shadow:0 2px 9px rgba(16,185,129,.10)!important;
 }
@@ -1473,6 +1477,31 @@ body.theme-light .bs-shortcut-dock button[aria-current="page"]{
   }
   .bs-shortcut-dock button svg{width:26px!important;height:26px!important}
 }
+
+/* Header action controls: icon-only, same header surface, no separate panel. */
+#bsAppHeader .bs-header-icon-btn{
+  flex:0 0 38px!important;width:38px!important;height:38px!important;
+  min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;
+  display:grid!important;place-items:center!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  color:inherit!important;box-shadow:none!important;cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+  transition:background-color .16s ease,color .16s ease,transform .16s ease!important;
+}
+#bsAppHeader .bs-header-icon-btn svg{
+  width:21px!important;height:21px!important;display:block!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.85!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#bsAppHeader .bs-header-icon-btn:active{transform:scale(.92)!important}
+#bsAppHeader .bs-header-icon-btn:hover{background:rgba(125,145,135,.10)!important}
+#bsAppHeader #btnLoginLogout{color:inherit!important}
+#bsAppHeader #btnNotifications{color:inherit!important;opacity:.88!important}
+@media(max-width:640px){
+  #bsAppHeader .bs-header-icon-btn{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important}
+  #bsAppHeader .bs-header-icon-btn svg{width:20px!important;height:20px!important}
+}
+
 @media(prefers-reduced-motion:reduce){#bsAppHeader{transition:none!important}}
 </style>
 </head>
@@ -1530,7 +1559,12 @@ body.theme-light .bs-shortcut-dock button[aria-current="page"]{
 <p class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider" id="txtUserRole">Role</p>
 </div>
 <button class="hidden rounded-xl border border-emerald-300/30 bg-emerald-500/15 px-3 py-2 text-[10px] md:text-xs font-bold text-emerald-100 whitespace-nowrap" id="beeSmartInstallBtn" onclick="BeeSmartInstallPWA()" type="button">＋ Instal</button>
-<button class="btn-modern px-3 md:px-5 py-1.5 md:py-2 text-[10px] md:text-xs font-bold whitespace-nowrap shadow-lg transition-all" id="btnLoginLogout" onclick="handleAuthAction()">Login</button>
+<button type="button" id="btnNotifications" class="bs-header-icon-btn" aria-label="Notifikasi" title="Notifikasi">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+</button>
+<button class="bs-header-icon-btn" id="btnLoginLogout" onclick="handleAuthAction()" type="button" aria-label="Login" title="Login">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+</button>
 </div>
 </div>
 </header>
@@ -7296,11 +7330,11 @@ function checkSession() {
     if(document.getElementById('txtUserNama')) document.getElementById('txtUserNama').innerText = user.nama.split(' ')[0];
     if(document.getElementById('txtUserRole')) document.getElementById('txtUserRole').innerText = user.role;
     if(document.getElementById('userDetail')) document.getElementById('userDetail').classList.remove('hidden');
-    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Keluar'; btn.className = 'bg-pink-500/10 text-pink-400 hover:bg-pink-500 hover:text-white px-5 py-2 rounded-xl text-xs font-bold border border-pink-500/20 transition-colors shadow-sm'; }
+    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.setAttribute('aria-label','Keluar'); btn.title='Keluar'; btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17l5-5-5-5"/><path d="M19 12H8"/><path d="M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/></svg>'; }
     navigateByRole(user.role);
   } else {
     if(document.getElementById('userDetail')) document.getElementById('userDetail').classList.add('hidden');
-    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.innerText = 'Login Area'; btn.className = 'btn-modern px-6 py-2 text-xs font-bold shadow-lg transition-all'; }
+    if(document.getElementById('btnLoginLogout')) { let btn = document.getElementById('btnLoginLogout'); btn.setAttribute('aria-label','Login Area'); btn.title='Login Area'; btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>'; }
     switchView('viewPublic');
   }
 }
