@@ -1549,6 +1549,50 @@ body.theme-light .bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
 /* Notifikasi dan login/logout kembali ke gaya outline. */
 #bsAppHeader .bs-header-icon-btn svg{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 </style>
+
+<style id="beesmart-dock-background-match-home-v14">
+/* Dock mengikuti warna/gradient halaman utama sesuai tema aktif. */
+.bs-shortcut-dock{
+  background-color:var(--base-2)!important;
+  background-image:linear-gradient(135deg,var(--base-1) 0%,var(--base-2) 50%,var(--base-3) 100%)!important;
+  background-attachment:fixed!important;
+  border-top:1px solid rgba(110,231,183,.16)!important;
+  box-shadow:0 -8px 24px rgba(2,35,22,.12)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Tombol samping tetap tanpa bidang; hanya ikon yang tampil. */
+.bs-shortcut-dock button:not(:nth-child(2)),
+.bs-shortcut-dock button:not(:nth-child(2))[aria-current="page"]{
+  background:transparent!important;background-color:transparent!important;
+  border-color:transparent!important;box-shadow:none!important;
+}
+/* Shortcut tengah menjadi aksen warna berbeda ala dock modern. */
+.bs-shortcut-dock button:nth-child(2){
+  background:linear-gradient(145deg,#10b981 0%,#087b53 100%)!important;
+  background-color:#0b9c68!important;
+  border:1px solid rgba(167,243,208,.48)!important;
+  color:#ffffff!important;
+  box-shadow:0 5px 16px rgba(5,120,78,.30),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.bs-shortcut-dock button:nth-child(2)[aria-current="page"]{
+  background:linear-gradient(145deg,#34d399 0%,#059669 100%)!important;
+  color:#ffffff!important;
+  border-color:rgba(209,250,229,.68)!important;
+  box-shadow:0 6px 18px rgba(5,150,105,.38),inset 0 1px 0 rgba(255,255,255,.25)!important;
+}
+.bs-shortcut-dock button:nth-child(2):active{filter:brightness(.94)!important;transform:translateY(5px) scale(.95)!important}
+body.theme-light .bs-shortcut-dock{
+  background-color:var(--base-2)!important;
+  background-image:linear-gradient(135deg,#f5fbf7 0%,#f8fcf9 52%,#e8f6ed 100%)!important;
+  border-top-color:rgba(15,90,61,.12)!important;
+  box-shadow:0 -8px 24px rgba(15,65,45,.08)!important;
+}
+body.theme-light .bs-shortcut-dock button:nth-child(2){
+  background:linear-gradient(145deg,#10b981 0%,#087b53 100%)!important;
+  color:#fff!important;
+}
+</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div>
