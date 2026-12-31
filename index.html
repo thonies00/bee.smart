@@ -12237,3 +12237,85 @@ body.theme-light .glass-footer{background:#ffffff!important;border-color:#eceff1
   .bs-shortcut-dock button:nth-child(2) svg{width:37px!important;height:37px!important}
 }
 </style>
+
+
+<style id="bs-v34-light-only-cold-flat-system">
+/* v34: mode terang saja. Mode gelap tidak disentuh. */
+body.theme-light{background:#f3f4f6!important;color:#17191c!important}
+/* Wrapper halaman dan grid statistik harus transparan: kartu langsung di atas global canvas. */
+body.theme-light :is(.role-admin-parity,.bs-wali-overview-block,.admin-shell,.role-workspace-page,.admin-workspace-page,.s7-stats-grid,.bs-public-stats,.admin-overview-grid,.admin-management-grid,.bs-public-data-grid){
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Surface utama, hero, kartu dan panel: putih datar, tanpa outline/bayangan. */
+body.theme-light :is(.admin-hero,.role-page-hero,.public-hero,.bs-public-hero,
+ .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
+ .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,.role-card,.role-menu-card,
+ .role-page-card,.role-workspace-card,.dashboard-card,.summary-card,.stat-card,.metric-card,
+ .content-card,.glass-panel,.glass-card,.bs-card,.bs-public-stats>.*,.bs-public-chart-card,
+ .bs-public-ranking-card,.bs-public-summary-module,.bs-sedekah-card,.wali-sedekah-summary-card,
+ .s7-stats-grid>.glass-panel,.admin-overview-grid>*,.admin-management-grid>*,
+ .role-workspace-page .rounded-2xl,.admin-workspace-page .rounded-2xl,
+ #viewSiswa .rounded-2xl,#viewOrangTua .rounded-2xl,#viewWaliKelas .rounded-2xl,
+ #viewAdmin .rounded-2xl,#viewPublic .rounded-2xl){
+ background:#fff!important;background-color:#fff!important;background-image:none!important;
+ color:#17191c!important;border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Bersihkan panel/kolom bernuansa mint dari utility class lama; biarkan warna hijau sebagai aksen teks/ikon. */
+body.theme-light :is(div,section,article,aside,li)[class*="bg-emerald-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-green-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-teal-"],
+body.theme-light :is(div,section,article,aside,li)[class*="bg-gradient-to-"]{
+ background:#fff!important;background-color:#fff!important;background-image:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Empat kartu statistik tidak boleh memiliki bidang induk di belakangnya. */
+body.theme-light #viewSiswa .s7-stats-grid,
+body.theme-light #viewOrangTua .s7-stats-grid,
+body.theme-light #viewWaliKelas .s7-stats-grid,
+body.theme-light #viewPublic .bs-public-stats,
+body.theme-light #viewPublic .bs-public-data-grid,
+body.theme-light #viewAdmin .admin-overview-grid{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;outline:0!important;padding:0!important;
+}
+/* Teks: tidak ada teks putih/pastel yang tersisa pada permukaan terang. */
+body.theme-light :is(h1,h2,h3,h4,h5,h6,strong,b,.font-bold,.font-extrabold,.font-black){color:#17191c!important;text-shadow:none!important}
+body.theme-light :is(p,li,td,dd,dt,label,span){text-shadow:none!important}
+body.theme-light :is(p,li,td,dd,dt,label){color:#343a40!important}
+body.theme-light :is(small,.text-xs,.text-sm,.text-muted,.text-secondary,.text-dynamic-muted,.admin-muted,.admin-section-desc,.admin-footnote){color:#737d87!important}
+body.theme-light :is(.text-white,.text-slate-100,.text-slate-200,.text-gray-100,.text-gray-200){color:#17191c!important}
+body.theme-light :is(.text-white\/70,.text-white\/60,.text-slate-300,.text-slate-400,.text-gray-300,.text-gray-400,.text-gray-500){color:#737d87!important}
+body.theme-light :is(.admin-kicker,.admin-section-kicker,.role-page-kicker,.section-kicker){color:#16845f!important}
+/* Form fields: clean, no border and no shadow. */
+body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
+ background:#fff!important;color:#17191c!important;border:0!important;outline:0!important;box-shadow:none!important;
+}
+body.theme-light :is(input,select,textarea,.pill-input)::placeholder{color:#737d87!important;opacity:1!important}
+/* Tables: white rows and cool-gray header, completely flat. */
+body.theme-light :is(table,thead,tbody,tr,th,td){border:0!important;border-color:transparent!important;box-shadow:none!important}
+body.theme-light table,body.theme-light tbody,body.theme-light tbody tr,body.theme-light tbody td{background:#fff!important;color:#343a40!important}
+body.theme-light thead,body.theme-light thead tr,body.theme-light th{background:#eef0f2!important;color:#343a40!important}
+/* Buttons: no border or shadow; neutral buttons gray, primary actions BeeSmart green. */
+body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]){border:0!important;outline:0!important;box-shadow:none!important}
+body.theme-light :is(button,.btn,[role="button"]):not(.bs-shortcut-dock button):not([class*="bg-emerald-"]):not([class*="bg-green-"]):not([class*="bg-teal-"]){
+ background:#eef0f2!important;color:#252a30!important;
+}
+body.theme-light :is(button,.btn,[role="button"])[class*="bg-emerald-"],
+body.theme-light :is(button,.btn,[role="button"])[class*="bg-green-"],
+body.theme-light :is(button,.btn,[role="button"])[class*="bg-teal-"]{
+ background:#087f5b!important;color:#fff!important;
+}
+/* Dock: monochrome system-following surface; icons are not enclosed by button tiles. */
+body.theme-light .bs-shortcut-dock,
+body.theme-light .bs-shortcut-dock button{
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+body.theme-light .bs-shortcut-dock button{
+ background:transparent!important;border-radius:0!important;color:#737d87!important;
+}
+body.theme-light .bs-shortcut-dock button[aria-current="page"],
+body.theme-light .bs-shortcut-dock button.active{background:transparent!important;color:#087f5b!important}
+@media(prefers-color-scheme:light){body.theme-light .bs-shortcut-dock{background:#fff!important;background-color:#fff!important}}
+@media(prefers-color-scheme:dark){body.theme-light .bs-shortcut-dock{background:#000!important;background-color:#000!important}}
+</style>
