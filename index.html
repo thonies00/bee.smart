@@ -1414,31 +1414,54 @@ body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
   clear:both!important;
 }
 #bsAppFooter p{margin:0!important;font-size:9px!important;line-height:1.45!important;font-weight:700!important;opacity:.72}
+/* Reserve enough room so the fixed dock never covers the last content/footer. */
+#appBody{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 .bs-shortcut-dock{
-  position:fixed!important;left:50%!important;bottom:29px!important;transform:translateX(-50%)!important;
-  z-index:90!important;display:flex!important;align-items:center!important;justify-content:center!important;
-  gap:8px!important;padding:4px!important;border:1px solid rgba(120,145,132,.20)!important;
-  border-radius:18px!important;background:rgba(20,35,28,.78)!important;
-  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.12)!important;
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;
+  z-index:90!important;width:100%!important;min-height:72px!important;
+  display:flex!important;align-items:stretch!important;justify-content:space-around!important;
+  gap:0!important;padding:7px max(10px,env(safe-area-inset-left,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px))!important;
+  border:0!important;border-top:1px solid rgba(125,145,135,.12)!important;border-radius:0!important;
+  background:rgba(20,35,28,.68)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.45)!important;
+  backdrop-filter:blur(20px) saturate(1.45)!important;
+  box-shadow:0 -5px 22px rgba(0,0,0,.055)!important;
 }
 .bs-shortcut-dock[hidden]{display:none!important}
 .bs-shortcut-dock button{
-  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  padding:0!important;display:grid!important;place-items:center!important;
+  flex:1 1 0!important;min-width:0!important;min-height:56px!important;height:auto!important;
+  padding:3px 4px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:4px!important;
   border:0!important;border-radius:13px!important;background:transparent!important;
-  color:#d9f7e7!important;cursor:pointer!important;touch-action:manipulation!important;
-  -webkit-tap-highlight-color:transparent!important;
+  color:rgba(232,244,237,.72)!important;cursor:pointer!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;transition:color .18s ease,background-color .18s ease,transform .18s ease!important;
 }
-.bs-shortcut-dock button:active{background:rgba(110,231,183,.20)!important}
 .bs-shortcut-dock button svg{
-  width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;
-  stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  display:block!important;flex:0 0 auto!important;width:23px!important;height:23px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.85!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
 }
-body.theme-light .bs-shortcut-dock{background:rgba(15,55,37,.88)!important;border-color:rgba(15,90,61,.18)!important}
+.bs-shortcut-dock button span{
+  display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;font-size:10px!important;line-height:1.25!important;font-weight:650!important;
+  letter-spacing:.01em!important;
+}
+.bs-shortcut-dock button[aria-current="page"]{
+  color:#6ee7b7!important;background:rgba(110,231,183,.10)!important;
+}
+.bs-shortcut-dock button:active{background:rgba(110,231,183,.16)!important;transform:scale(.97)!important}
+body.theme-light .bs-shortcut-dock{
+  background:rgba(255,255,255,.78)!important;border-top-color:rgba(30,70,48,.10)!important;
+  box-shadow:0 -5px 22px rgba(30,70,48,.045)!important;
+}
+body.theme-light .bs-shortcut-dock button{color:rgba(55,76,65,.68)!important}
+body.theme-light .bs-shortcut-dock button[aria-current="page"]{color:#0b9665!important;background:rgba(16,185,129,.09)!important}
 @media(max-width:640px){
   #bsAppFooter p{font-size:8px!important}
-  .bs-shortcut-dock{bottom:27px!important;gap:6px!important}
+  .bs-shortcut-dock{min-height:68px!important;padding-top:5px!important;padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
+  .bs-shortcut-dock button{min-height:54px!important;gap:3px!important}
+  .bs-shortcut-dock button svg{width:22px!important;height:22px!important}
+  .bs-shortcut-dock button span{font-size:9px!important}
 }
 @media(prefers-reduced-motion:reduce){#bsAppHeader{transition:none!important}}
 </style>
@@ -6632,13 +6655,13 @@ function loadSpecificChartOrtu() {
 
 <nav id="bsShortcutDock" aria-label="Shortcut navigasi BeeSmart" class="bs-shortcut-dock" hidden>
   <button type="button" data-bs-dock="home" aria-label="Beranda" title="Beranda">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span>
   </button>
   <button type="button" data-bs-dock="middle" aria-label="Shortcut kedua" title="Shortcut kedua">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><span>Shortcut kedua</span>
   </button>
   <button type="button" data-bs-dock="right" aria-label="Shortcut ketiga" title="Shortcut ketiga">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/></svg><span>Shortcut ketiga</span>
   </button>
 </nav>
 <footer id="bsAppFooter" class="w-full text-center select-none">
@@ -10761,6 +10784,9 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
       btn.dataset.bsDock=action;
       btn.setAttribute('aria-label',label);
       btn.title=label;
+      let caption=btn.querySelector('span');
+      if(!caption){caption=document.createElement('span');btn.appendChild(caption);}
+      caption.textContent=label;
       const svg=btn.querySelector('svg');
       if(svg){
         const paths={
@@ -10841,7 +10867,13 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   }
   dock.addEventListener('click',function(e){
     const btn=e.target.closest('button[data-bs-dock]');
-    if(btn)action_(btn.dataset.bsDock);
+    if(btn){
+      dock.querySelectorAll('button[data-bs-dock]').forEach(function(item){
+        item.removeAttribute('aria-current');
+      });
+      btn.setAttribute('aria-current','page');
+      action_(btn.dataset.bsDock);
+    }
   });
   configure_();
 
