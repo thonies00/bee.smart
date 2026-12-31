@@ -3740,6 +3740,7 @@ function renderDynamicHabitForm(configList) {
       button.textContent = opt;
       button.dataset.habitId = String(item.id);
       button.dataset.optionValue = opt;
+      button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => selectHabitOption(String(item.id), opt));
       optionsWrap.appendChild(button);
     });
@@ -3778,25 +3779,19 @@ function renderDynamicHabitForm(configList) {
 
 function selectHabitOption(habitId, selectedVal, restoring) {
   const targetInput = document.getElementById(`h_${habitId}`);
-  if (!targetInput) return;
-  const buttons = Array.from(document.querySelectorAll('.habit-option-btn')).filter(
-    btn => btn.dataset.habitId === String(habitId)
-  );
-  // Tanggal riwayat yang terkunci tidak boleh diubah melalui klik maupun pemanggilan fungsi.
   const form = document.getElementById('formSiswaHabit');
+  if (!targetInput || !form) return;
   const dateInput = document.getElementById('habitLogDate');
-  const today = getLocalYYYYMMDD(new Date());
-  const locked = !!(form && form.dataset.recordExists === '1' && dateInput && dateInput.value < today);
-  if (locked && !restoring) return;
+  const now = new Date();
+  const todayDate = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  if (form.dataset.recordExists === '1' && dateInput?.value && dateInput.value < todayDate) return;
+  if (window.S7_HABIT_SUBMIT_PENDING) return;
   targetInput.value = String(selectedVal);
-  buttons.forEach(btn => {
-    const active = btn.dataset.optionValue === String(selectedVal);
-    btn.classList.remove('bg-gradient-to-r','from-purple-500','to-indigo-500','text-white','shadow-md','border-purple-400/50','bg-transparent','text-slate-400','border-transparent');
-    btn.classList.toggle('is-selected', active);
-    btn.classList.toggle('bs-choice-active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.disabled = locked || !!window.S7_HABIT_SUBMIT_PENDING;
-    if (!active) btn.classList.add('bg-transparent','text-slate-400','border-transparent');
+  document.querySelectorAll('.habit-option-btn').forEach(btn => {
+    if (btn.dataset.habitId !== String(habitId)) return;
+    const chosen = btn.dataset.optionValue === String(selectedVal);
+    btn.classList.toggle('is-selected', chosen);
+    btn.setAttribute('aria-pressed', String(chosen));
   });
   checkReasonVisibility(habitId);
   updateSiswaHabitProgress_();
@@ -4065,9 +4060,8 @@ function applyHabitValuesToForm(targetDateStr) {
       document.getElementById(`h_${item.id}`).value = '';
       document.querySelectorAll('.habit-option-btn').forEach(btn => {
         if (btn.dataset.habitId === String(item.id)) {
-          btn.classList.remove('bg-gradient-to-r','from-purple-500','to-indigo-500','text-white','shadow-md','border-purple-400/50','bs-choice-active','is-selected');
-          btn.classList.add('bg-transparent','text-slate-400','border-transparent');
-          btn.setAttribute('aria-pressed','false');
+          btn.classList.remove('is-selected');
+          btn.setAttribute('aria-pressed', 'false');
         }
       });
       checkReasonVisibility(item.id);
@@ -4088,34 +4082,32 @@ function s7UpdateHabitEditLock_() {
   const form = document.getElementById('formSiswaHabit');
   const btn = document.getElementById('btnSubmitHabit');
   if (!dateInput || !form || !btn) return;
+
   const selectedDate = String(dateInput.value || '');
-  const todayDate = getLocalYYYYMMDD(new Date());
+  const now = new Date();
+  const todayDate = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+
   const isPreviouslySaved = form.dataset.recordExists === '1';
-  const isPastSavedRecord = !!(isPreviouslySaved && selectedDate && selectedDate < todayDate);
-  const pending = !!window.S7_HABIT_SUBMIT_PENDING;
-  const locked = isPastSavedRecord || pending;
-  btn.disabled = locked;
-  btn.classList.toggle('opacity-60', locked);
-  btn.classList.toggle('cursor-not-allowed', locked);
-  btn.innerText = isPastSavedRecord ? 'RIWAYAT SUDAH TERKUNCI' : (pending ? 'MENYIMPAN…' : 'SIMPAN HABIT HARI INI');
-  document.querySelectorAll('#dynamicHabitContainer .habit-option-btn').forEach(option => {
-    option.disabled = locked;
-    option.setAttribute('aria-disabled', locked ? 'true' : 'false');
-    option.classList.toggle('is-locked', isPastSavedRecord);
+  const isPastSavedRecord = isPreviouslySaved && selectedDate && selectedDate < todayDate;
+  btn.disabled = !!isPastSavedRecord || !!window.S7_HABIT_SUBMIT_PENDING;
+  btn.classList.toggle('opacity-60', !!isPastSavedRecord);
+  btn.classList.toggle('cursor-not-allowed', !!isPastSavedRecord);
+  btn.innerText = isPastSavedRecord ? 'RIWAYAT SUDAH TERKUNCI' : 'SIMPAN HABIT HARI INI';
+  // Riwayat yang sudah tersimpan hanya-baca: kunci setiap pilihan dan kolom keterangannya.
+  form.querySelectorAll('.habit-option-btn').forEach(option => {
+    option.disabled = !!isPastSavedRecord || !!window.S7_HABIT_SUBMIT_PENDING;
+    option.setAttribute('aria-disabled', String(option.disabled));
+    option.classList.toggle('is-locked', !!isPastSavedRecord);
   });
-  document.querySelectorAll('#dynamicHabitContainer .habit-reason-input').forEach(input => {
-    input.disabled = locked;
-    input.setAttribute('aria-disabled', locked ? 'true' : 'false');
+  form.querySelectorAll('.habit-reason-input').forEach(reason => {
+    reason.readOnly = !!isPastSavedRecord || !!window.S7_HABIT_SUBMIT_PENDING;
+    reason.setAttribute('aria-readonly', String(reason.readOnly));
   });
-  if (isPastSavedRecord) {
-    document.querySelectorAll('#dynamicHabitContainer .habit-option-btn').forEach(option => {
-      option.tabIndex = -1;
-    });
-  } else {
-    document.querySelectorAll('#dynamicHabitContainer .habit-option-btn').forEach(option => {
-      option.removeAttribute('tabindex');
-    });
-  }
+
   let note = document.getElementById('s7HabitHistoryLockNote');
   if (isPastSavedRecord) {
     if (!note) {
@@ -4125,7 +4117,9 @@ function s7UpdateHabitEditLock_() {
       btn.insertAdjacentElement('afterend', note);
     }
     note.textContent = 'Catatan hari sebelumnya sudah tersimpan dan hanya dapat dilihat, tidak dapat diperbarui.';
-  } else if (note) note.remove();
+  } else if (note) {
+    note.remove();
+  }
 }
 
 function submitFormSiswa(event) {
@@ -11712,22 +11706,27 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
 <!-- BeeSmart Tahap 81: Generic Puasa Monitoring (Wali Kelas/Admin + reports) -->
 <script src="beesmart-puasa-app.js?v=81"></script>
 
-<style id="beesmart-v41-final-button-and-choice-normalization">
-/* Final precedence layer: normalize controls after legacy theme overrides. */
-body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]){
-  border:1px solid #d9e2dd!important;border-radius:12px!important;transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .12s ease!important;
-}
-body.theme-light :is(button,.btn,[role="button"]):not(.bs-shortcut-dock button):not(.bs-choice-active):not(.is-selected):not(.active):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not([class*="bg-emerald-"]):not([class*="bg-green-"]):not([class*="bg-teal-"]){
-  background:#eef1ef!important;background-image:none!important;color:#25332c!important;
-}
-body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]):is(.bs-choice-active,.is-selected,.active,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){
-  background:#075b3c!important;background-color:#075b3c!important;background-image:none!important;color:#fff!important;
-  border-color:#075b3c!important;box-shadow:0 2px 8px rgba(7,91,60,.18)!important;font-weight:750!important;
-}
-body.theme-light .habit-option-btn{min-height:44px!important;border:1px solid #cbd8d1!important;border-radius:12px!important;background:#eef1ef!important;color:#40534b!important;opacity:1!important;}
-body.theme-light .habit-option-btn.bs-choice-active,body.theme-light .habit-option-btn.is-selected{background:#075b3c!important;color:#fff!important;border-color:#075b3c!important;}
-body.theme-light :is(button,.btn,[role="button"]):disabled,body.theme-light .habit-option-btn:disabled{opacity:.48!important;cursor:not-allowed!important;filter:grayscale(.15)!important;}
-body.theme-light :is(button,.btn,[role="button"]):focus-visible{outline:2px solid #16845f!important;outline-offset:2px!important;}
+<style id="bs-v41-manual-button-states">
+/* Grafik: pilihan periode aktif harus berupa fill hijau tua, bukan outline. */
+body.theme-light #viewPublic .pub-btn-chart.active,
+body.theme-light #viewPublic .pub-btn-chart[aria-pressed="true"],
+body.theme-light .chart-btn-o.active,body.theme-light .chart-btn-s.active,
+body.theme-light .guru-btn-o.active,body.theme-light .guru-btn-s.active{background:#075b3c!important;background-image:none!important;color:#fff!important;border:1px solid #075b3c!important;outline:0!important;box-shadow:0 2px 7px rgba(7,91,60,.18)!important}
+/* Form habit: satu jawaban terpilih berwarna hijau tua penuh. */
+body.theme-light #formSiswaHabit .habit-option-btn{background:#eef1ef!important;background-image:none!important;color:#52645b!important;border:1px solid #e0e7e3!important;box-shadow:none!important}
+body.theme-light #formSiswaHabit .habit-option-btn.is-selected{background:#075b3c!important;background-image:none!important;color:#fff!important;border:1px solid #075b3c!important;box-shadow:0 2px 7px rgba(7,91,60,.18)!important}
+body.theme-light #formSiswaHabit .habit-option-btn:disabled{opacity:.72!important;cursor:not-allowed!important}
+/* Tab submenu Wali Kelas dan Sedekah. */
+body.theme-light #viewWaliKelas .wali-report-submenu-btn{background:#eef1ef!important;color:#35443d!important;border:1px solid #e0e5e2!important}
+body.theme-light #viewWaliKelas .wali-report-submenu-btn.is-active{background:#075b3c!important;color:#fff!important;border-color:#075b3c!important;box-shadow:0 2px 7px rgba(7,91,60,.18)!important}
+/* Tab Monitoring Puasa dan pilihan jawaban kustom. */
+body.theme-light #bsPuasaManager .bs-puasa-tabs button{background:#eef1ef!important;color:#35443d!important;border:1px solid #e0e5e2!important}
+body.theme-light #bsPuasaManager .bs-puasa-tabs button.active{background:#075b3c!important;color:#fff!important;border-color:#075b3c!important}
+body.theme-light .bs-puasa-app .bs-puasa-btn{background:#075b3c!important;color:#fff!important;border:1px solid #075b3c!important}
+body.theme-light .bs-puasa-app .bs-puasa-btn.alt{background:#eef1ef!important;color:#35443d!important;border-color:#e0e5e2!important}
+/* Tab akun Admin: identifikasi tab aktif melalui aria-selected, bukan warna kelas Tailwind. */
+body.theme-light #adminAccountTabMain[aria-selected="true"],body.theme-light #adminAccountTabFamily[aria-selected="true"]{background:#075b3c!important;color:#fff!important;border-color:#075b3c!important}
+body.theme-light #adminAccountTabMain[aria-selected="false"],body.theme-light #adminAccountTabFamily[aria-selected="false"]{background:#eef1ef!important;color:#35443d!important;border-color:#e0e5e2!important}
 </style>
 </body>
 </html>
