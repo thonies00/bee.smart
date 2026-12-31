@@ -5800,8 +5800,23 @@ function fetchGuruDashboardData() {
   const validasiDate = document.getElementById('guruValidasiDate')?.value || dateVal;
   const filterNisn = document.getElementById('guruSelectSiswa').value;
   
-  google.script.run.withSuccessHandler(res => {
+  // Dashboard Wali Kelas membaca langsung melalui modul Supabase terlingkup.
+  // Jangan melewati google.script.run/compat untuk jalur baca utama ini: jalur
+  // tersebut merupakan adaptor warisan dan tidak diperlukan oleh pembaca baru.
+  const teacherReader = window.BeeSmartTeacherRead;
+  if (!teacherReader || typeof teacherReader.getDashboard !== 'function') {
+    const message = 'Modul pembaca dashboard Wali Kelas belum siap. Muat ulang halaman.';
+    console.error('[BeeSmart Wali]', message);
+    setPresensiAutoStatus(message, true);
+    return;
+  }
+  const adminClassId = (s7IsAdminSession_() && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null;
+  const selectedPeriodId = getAdminSelectedPeriodId_();
+  Promise.resolve(teacherReader.getDashboard(dateVal, filterNisn, adminClassId, selectedPeriodId)).then(res => {
     if (requestSeq !== guruDashboardRequestSeq) return;
+    if (!res || res.status !== 'success' || !Array.isArray(res.siswaList)) {
+      throw new Error('Format data dashboard Wali Kelas tidak sesuai.');
+    }
     // Konteks hero hanya dekorasi/identitas; jangan biarkan kegagalannya
     // menghentikan pembaruan angka dan isi dashboard yang sudah berhasil dibaca.
     try {
@@ -5905,15 +5920,15 @@ function fetchGuruDashboardData() {
     }
     let hOpts = '<option value="all">Keseluruhan Habit</option>'; (res.habitsConfig || []).forEach(h => hOpts += `<option value="${h.id}">${h.label}</option>`); document.getElementById('selectHabitForChartGuru').innerHTML = hOpts;
     loadGuruChartsIfNeeded(false);
-  }).withFailureHandler(err => {
+  }).catch(err => {
     if (requestSeq === guruDashboardRequestSeq) {
       const detail = String(err && err.message ? err.message : (err || 'Kesalahan tidak diketahui'));
-      console.error('fetchGuruDashboardData:', err);
+      console.error('[BeeSmart Wali] fetchGuruDashboardData:', err);
       // Tampilkan sebab kegagalan yang sebenarnya. Pesan disisipkan sebagai
       // textContent oleh setPresensiAutoStatus, bukan HTML dari server.
       setPresensiAutoStatus('Gagal memuat data kelas: ' + detail.slice(0, 260), true);
     }
-  }).getGuruDashboardData(dateVal, filterNisn, (JSON.parse(localStorage.getItem('ehs_user_session')||'{}').sessionToken||''), ((s7IsAdminSession_() && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null), getAdminSelectedPeriodId_(), presensiDate, jurnalDate, validasiDate);
+  });
 }
 function renderGuruAnalitik() {
   if(!globalGuruTables) return;
