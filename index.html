@@ -12677,3 +12677,181 @@ body.theme-light .bs-shortcut-dock button.active{
 body.theme-light .bs-shortcut-dock button svg{color:inherit!important;fill:currentColor!important}
 body.theme-light .bs-shortcut-dock button:focus-visible{outline:2px solid #9aa8a0!important;outline-offset:3px!important}
 </style>
+
+<style id="bs-light-final-surface-and-color-fix">
+/*
+  BeeSmart mode terang — koreksi akhir sistem permukaan.
+  Akar masalah: aturan v34 menghapus border, tetapi aturan v36 yang dimuat
+  sesudahnya mengembalikan border 1px pada .rounded-2xl/.rounded-xl/.rounded-lg,
+  seluruh panel, kartu statistik, dan tombol. Beberapa aturan lama juga
+  mempertahankan utility background mint serta header tabel bernuansa hijau.
+  Blok ini sengaja menjadi aturan terakhir dan hanya aktif pada theme-light.
+*/
+body.theme-light{
+  background:#f1f3f5!important;
+  background-color:#f1f3f5!important;
+  color:#18251f!important;
+}
+
+/* Kartu, panel, hero, dan wadah utama: putih bersih tanpa garis tepi. */
+body.theme-light :is(
+  .glass-panel,.glass-card,.glass-footer,.glass-header,
+  .admin-hero,.role-page-hero,.public-hero,.bs-public-hero,
+  .admin-stat-card,.admin-module-card,.admin-class-directory-card,.admin-class-panel,
+  .admin-card,.admin-panel,.admin-section-card,.admin-widget-card,
+  .role-card,.role-menu-card,.role-page-card,.role-workspace-card,
+  .dashboard-card,.summary-card,.stat-card,.metric-card,.content-card,.bs-card,
+  .bs-public-chart-card,.bs-public-ranking-card,.bs-public-summary-module,
+  .bs-sedekah-card,.wali-sedekah-summary-card,
+  .s7-stats-grid>*,.bs-public-stats>*,.bs-public-data-grid>*,
+  .admin-overview-grid>*,.admin-management-grid>*,
+  .rounded-2xl,.rounded-xl,.rounded-lg
+){
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Grid dan wrapper bukan kartu: jangan membentuk kotak induk. */
+body.theme-light :is(
+  .role-admin-parity,.bs-wali-overview-block,.admin-shell,
+  .role-workspace-page,.admin-workspace-page,
+  .s7-stats-grid,.bs-public-stats,.bs-public-data-grid,
+  .admin-overview-grid,.admin-management-grid
+){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+/* Hilangkan bidang mint/gradient dari utility class lama pada elemen konten. */
+body.theme-light :is(div,section,article,aside,li,span,a)[class*="bg-emerald-"],
+body.theme-light :is(div,section,article,aside,li,span,a)[class*="bg-green-"],
+body.theme-light :is(div,section,article,aside,li,span,a)[class*="bg-teal-"],
+body.theme-light :is(div,section,article,aside,li,span,a)[class*="bg-gradient-to-"]{
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+
+/* Tabel: header abu-abu netral, isi putih, tanpa garis kisi. */
+body.theme-light table,
+body.theme-light thead,
+body.theme-light tbody,
+body.theme-light tr,
+body.theme-light th,
+body.theme-light td{
+  border:0!important;
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+body.theme-light table,
+body.theme-light tbody,
+body.theme-light tbody tr,
+body.theme-light tbody td{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#35443d!important;
+}
+body.theme-light thead,
+body.theme-light thead tr,
+body.theme-light thead th,
+body.theme-light th{
+  background:#eef0f2!important;
+  background-color:#eef0f2!important;
+  background-image:none!important;
+  color:#35443d!important;
+}
+
+/* Tombol biasa netral; tombol aksi/terpilih tetap hijau BeeSmart yang tegas. */
+body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]){
+  border:0!important;
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+body.theme-light :is(button,.btn,[role="button"]):not(.bs-shortcut-dock button):not([class*="bg-emerald-"]):not([class*="bg-green-"]):not([class*="bg-teal-"]):not(.active):not([aria-pressed="true"]):not([aria-current="page"]){
+  background:#eef0f2!important;
+  background-color:#eef0f2!important;
+  color:#25332c!important;
+}
+body.theme-light :is(button,.btn,[role="button"])[class*="bg-emerald-"],
+body.theme-light :is(button,.btn,[role="button"])[class*="bg-green-"],
+body.theme-light :is(button,.btn,[role="button"])[class*="bg-teal-"],
+body.theme-light :is(button,.btn,[role="button"]).active,
+body.theme-light :is(button,.btn,[role="button"])[aria-pressed="true"],
+body.theme-light :is(button,.btn,[role="button"])[aria-current="page"]{
+  background:#087f5b!important;
+  background-color:#087f5b!important;
+  color:#fff!important;
+}
+
+/* Pilihan chart yang aktif harus hijau tegas; pilihan lain abu-abu netral. */
+body.theme-light .bs-public-controls button:not(.active),
+body.theme-light [role="group"].bs-choice-group button:not(.active),
+body.theme-light .chart-btn-o:not(.active),
+body.theme-light .chart-btn-s:not(.active),
+body.theme-light .guru-btn-o:not(.active),
+body.theme-light .guru-btn-s:not(.active){
+  background:#eef0f2!important;
+  background-color:#eef0f2!important;
+  color:#35443d!important;
+}
+body.theme-light .bs-public-controls button.active,
+body.theme-light [role="group"].bs-choice-group button.active,
+body.theme-light .chart-btn-o.active,
+body.theme-light .chart-btn-s.active,
+body.theme-light .guru-btn-o.active,
+body.theme-light .guru-btn-s.active,
+body.theme-light .pub-btn-chart[aria-pressed="true"],
+body.theme-light .chart-btn-o[aria-pressed="true"],
+body.theme-light .chart-btn-s[aria-pressed="true"],
+body.theme-light .guru-btn-o[aria-pressed="true"],
+body.theme-light .guru-btn-s[aria-pressed="true"]{
+  background:#087f5b!important;
+  background-color:#087f5b!important;
+  color:#fff!important;
+}
+
+/* Input tetap punya pembeda bidang, tetapi tanpa bingkai keras. */
+body.theme-light :is(input,select,textarea,.pill-input,.bs-public-habit-select){
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#18251f!important;
+  border:1px solid #dce3df!important;
+  box-shadow:none!important;
+}
+
+/* Dock tidak diberi kotak/ubin. */
+body.theme-light .bs-shortcut-dock,
+body.theme-light .bs-shortcut-dock button{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+body.theme-light .bs-shortcut-dock button{
+  background:transparent!important;
+  background-color:transparent!important;
+  color:#68746e!important;
+}
+body.theme-light .bs-shortcut-dock button[aria-current="page"],
+body.theme-light .bs-shortcut-dock button.active{
+  background:transparent!important;
+  background-color:transparent!important;
+  color:#087f5b!important;
+}
+</style>
+
