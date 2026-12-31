@@ -137,11 +137,12 @@
    if(!ids.length) return {rows:[],source:'beesmart.profile_classes (Admin class scope)',diagnostic:{classCode:cls[0].code,membershipCount:0}};
    const out=[];
    for(let i=0;i<ids.length;i+=500){
-     const batch=await rows('Profil anggota kelas gagal dibaca',client.from('profiles').select('nisn,nama,role,status_siswa').in('id',ids.slice(i,i+500)));
+     const batch=await rows('Profil anggota kelas gagal dibaca',client.from('profiles').select('id,nisn,nama,role,status_siswa').in('id',ids.slice(i,i+500)));
      out.push(...batch);
    }
-   const clean=out.map(normalizeStudent).filter(x=>x.nisn&&x.nama&&/siswa|student/i.test(x.role));
-   return {rows:clean,source:'beesmart.profile_classes + profiles (Admin class scope)',diagnostic:{classCode:cls[0].code,membershipCount:ids.length}};
+   const clean=out.map(normalizeStudent).filter(x=>x.nama&&/siswa|student/i.test(x.role)&&!/nonaktif|inactive|deleted|keluar/i.test(String(x.status_siswa||'')));
+   const unique=[...new Map(clean.map((p,i)=>[p.id ? ('id:'+p.id) : (p.nisn ? ('nisn:'+p.nisn) : ('row:'+i)),p])).values()];
+   return {rows:unique,source:'beesmart.profile_classes + profiles (Admin class scope)',diagnostic:{classCode:cls[0].code,membershipCount:ids.length}};
  }
  async function getDashboard(dateFilter,nisnFilter,classId,selectedPeriodId,presensiDateFilter,journalDateFilter,validationDateFilter){
   const auth=await w.BeeSmartDB.getCurrentSession();
@@ -156,7 +157,7 @@
   const directoryPromise=isAdmin?getDirectoryForAdmin(c,classId):getDirectory(c);
   const [periods,directory]=await Promise.all([rows('Periode gagal dibaca',c.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false})),directoryPromise]);
   const profiles=directory.rows,scopeNisns=new Set(profiles.map(p=>String(p.nisn||'').trim()).filter(Boolean)),activePeriods=periods.filter(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
-  if(!isAdmin&&!scopeNisns.size) throw new Error('Akun Wali Kelas ini belum memiliki penugasan kelas aktif atau kelas tersebut belum memiliki siswa. Hubungi Admin untuk memeriksa menu Manajemen Guru.');
+  if(!isAdmin&&!profiles.length) throw new Error('Akun Wali Kelas ini belum memiliki penugasan kelas aktif atau kelas tersebut belum memiliki siswa aktif. Hubungi Admin untuk memeriksa menu Manajemen Guru.');
   if(activePeriods.length>1)throw new Error('Terdapat lebih dari satu periode aktif. Dashboard dihentikan agar data tidak tercampur.');
   let period=activePeriods[0]||null;
   if(isAdmin&&selectedPeriodId){
