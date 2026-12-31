@@ -6073,15 +6073,31 @@ function guruChartRowsFromTables_(tf) {
   return rows.map(r => ({label:String(r.label || ''), value:Number(r.rataSkor) || 0}));
 }
 function guruRenderChartData_(canvasId, trendId, rows) {
-  const labels = rows.map(r => r.label);
+  const labels = rows.map(r => String(r.label || ''));
   const data = rows.map(r => Number(r.value) || 0);
   const first = data.length ? data[0] : 0;
   const last = data.length ? data[data.length - 1] : 0;
   const isUp = last >= first;
   const delta = first ? Math.round(Math.abs((last-first)/first)*100) : (last ? 100 : 0);
-  const trend = document.getElementById(trendId);
-  if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isUp?'text-emerald-600':'text-amber-600'}">${isUp?'▲':'▼'} ${delta}%</span>`;
-  if (typeof renderStockbitLineChart === 'function') renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706');
+  const render = () => {
+    const panelId = canvasId === 'chartGuruOverall' ? 'panel_guru_grafik' : 'panel_guru_grafik';
+    const panel = document.getElementById(panelId);
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || (panel && panel.classList.contains('hidden'))) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 80 || rect.height < 80) return;
+    const trend = document.getElementById(trendId);
+    if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isUp?'text-emerald-600':'text-amber-600'}">${isUp?'▲':'▼'} ${delta}%</span>`;
+    if (typeof renderStockbitLineChart === 'function') {
+      renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706');
+      requestAnimationFrame(() => { if (canvas.chartInstance) canvas.chartInstance.resize(); });
+    }
+  };
+  if (typeof Chart === 'undefined' && typeof ensureS7Chart_ === 'function') {
+    ensureS7Chart_().then(() => requestAnimationFrame(render)).catch(err => console.warn('[BeeSmart Wali] Grafik gagal dimuat:', err));
+  } else {
+    requestAnimationFrame(render);
+  }
 }
 function loadOverallChartGuru() {
   const rows = guruChartRowsFromTables_(guruTfOverall);
