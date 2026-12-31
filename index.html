@@ -1367,25 +1367,53 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 @media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none}}
 </style>
 
-<style id="bs-header-footer-dock-v1">
-/* Header/footer/dock only. No role-view, panel, menu, or business-logic selectors. */
-#bsAppHeader{
+<style id="bs-header-footer-dock-v2">
+/* Header/footer/dock only. Keep all page and module layouts untouched. */
+/* Header at the top: no box, no background layer; it blends into the page. */
+#bsAppHeader,
+body #bsAppHeader,
+body:has(#viewAdmin:not(.hidden)) #bsAppHeader,
+body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader{
   position:sticky!important;top:0!important;z-index:80!important;
-  transition:transform .18s ease,background-color .18s ease,backdrop-filter .18s ease!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:transform .18s ease,background .18s ease,background-color .18s ease,
+             border-color .18s ease,box-shadow .18s ease,backdrop-filter .18s ease!important;
   will-change:transform;
 }
+/* The upward-scroll glass state uses the Admin header treatment on every role. */
+#bsAppHeader.bs-header-scroll-up,
+body #bsAppHeader.bs-header-scroll-up,
+body:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
+  background:linear-gradient(110deg,rgba(4,39,28,.98),rgba(7,67,47,.97))!important;
+  background-image:linear-gradient(110deg,rgba(4,39,28,.98),rgba(7,67,47,.97))!important;
+  border:0!important;border-bottom:1px solid rgba(110,231,183,.22)!important;
+  box-shadow:0 8px 24px rgba(0,25,16,.16)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+body.theme-light #bsAppHeader.bs-header-scroll-up,
+body.theme-light:has(#viewAdmin:not(.hidden)) #bsAppHeader.bs-header-scroll-up{
+  background:linear-gradient(110deg,#ffffff 0%,#f2fbf5 100%)!important;
+  background-image:linear-gradient(110deg,#ffffff 0%,#f2fbf5 100%)!important;
+  border-bottom:1px solid #d9eee1!important;
+  box-shadow:0 5px 20px rgba(20,70,45,.07)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
 #bsAppHeader.bs-header-hidden{transform:translateY(-110%)!important;pointer-events:none!important}
-#bsAppHeader.bs-header-scroll-up{
-  background:rgba(255,255,255,.10)!important;
-  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
-}
+
+/* Footer is normal document flow, after the page content—not fixed to the viewport. */
 #bsAppFooter{
-  min-height:24px!important;height:24px!important;padding:3px 10px!important;
+  position:relative!important;inset:auto!important;bottom:auto!important;top:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  margin:28px 0 0!important;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  clear:both!important;
 }
-#bsAppFooter p{margin:0!important;font-size:9px!important;line-height:1.35!important;font-weight:700!important;opacity:.72}
+#bsAppFooter p{margin:0!important;font-size:9px!important;line-height:1.45!important;font-weight:700!important;opacity:.72}
 .bs-shortcut-dock{
   position:fixed!important;left:50%!important;bottom:29px!important;transform:translateX(-50%)!important;
   z-index:90!important;display:flex!important;align-items:center!important;justify-content:center!important;
@@ -6613,7 +6641,7 @@ function loadSpecificChartOrtu() {
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/></svg>
   </button>
 </nav>
-<footer id="bsAppFooter" class="fixed bottom-0 w-full px-3 z-50 text-center select-none">
+<footer id="bsAppFooter" class="w-full text-center select-none">
 <p class="text-[10px] font-bold text-dynamic-muted leading-relaxed">Sistem Mandiri Anak Rajin &amp; Takwa | SMP Birrul Walidain Muhammadiyah Sragen</p>
 </footer>
 <!-- BEGIN JavaScript -->
