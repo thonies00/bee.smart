@@ -3779,17 +3779,24 @@ function renderDynamicHabitForm(configList) {
 function selectHabitOption(habitId, selectedVal, restoring) {
   const targetInput = document.getElementById(`h_${habitId}`);
   if (!targetInput) return;
+  const buttons = Array.from(document.querySelectorAll('.habit-option-btn')).filter(
+    btn => btn.dataset.habitId === String(habitId)
+  );
+  // Tanggal riwayat yang terkunci tidak boleh diubah melalui klik maupun pemanggilan fungsi.
+  const form = document.getElementById('formSiswaHabit');
+  const dateInput = document.getElementById('habitLogDate');
+  const today = getLocalYYYYMMDD(new Date());
+  const locked = !!(form && form.dataset.recordExists === '1' && dateInput && dateInput.value < today);
+  if (locked && !restoring) return;
   targetInput.value = String(selectedVal);
-
-  // Hindari selector CSS yang dibentuk dari ID konfigurasi; ID bisa berisi karakter khusus.
-  document.querySelectorAll('.habit-option-btn').forEach(btn => {
-    if (btn.dataset.habitId !== String(habitId)) return;
-    btn.classList.remove('bg-gradient-to-r', 'from-purple-500', 'to-indigo-500', 'text-white', 'shadow-md', 'border-purple-400/50');
-    btn.classList.add('bg-transparent', 'text-slate-400', 'border-transparent');
-    if (btn.dataset.optionValue === String(selectedVal)) {
-      btn.classList.remove('bg-transparent', 'text-slate-400', 'border-transparent');
-      btn.classList.add('is-selected', 'text-white');
-    }
+  buttons.forEach(btn => {
+    const active = btn.dataset.optionValue === String(selectedVal);
+    btn.classList.remove('bg-gradient-to-r','from-purple-500','to-indigo-500','text-white','shadow-md','border-purple-400/50','bg-transparent','text-slate-400','border-transparent');
+    btn.classList.toggle('is-selected', active);
+    btn.classList.toggle('bs-choice-active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.disabled = locked || !!window.S7_HABIT_SUBMIT_PENDING;
+    if (!active) btn.classList.add('bg-transparent','text-slate-400','border-transparent');
   });
   checkReasonVisibility(habitId);
   updateSiswaHabitProgress_();
@@ -4058,8 +4065,9 @@ function applyHabitValuesToForm(targetDateStr) {
       document.getElementById(`h_${item.id}`).value = '';
       document.querySelectorAll('.habit-option-btn').forEach(btn => {
         if (btn.dataset.habitId === String(item.id)) {
-          btn.classList.remove('bg-gradient-to-r', 'from-purple-500', 'to-indigo-500', 'text-white', 'shadow-md', 'border-purple-400/50');
-          btn.classList.add('bg-transparent', 'text-slate-400', 'border-transparent');
+          btn.classList.remove('bg-gradient-to-r','from-purple-500','to-indigo-500','text-white','shadow-md','border-purple-400/50','bs-choice-active','is-selected');
+          btn.classList.add('bg-transparent','text-slate-400','border-transparent');
+          btn.setAttribute('aria-pressed','false');
         }
       });
       checkReasonVisibility(item.id);
@@ -4080,22 +4088,34 @@ function s7UpdateHabitEditLock_() {
   const form = document.getElementById('formSiswaHabit');
   const btn = document.getElementById('btnSubmitHabit');
   if (!dateInput || !form || !btn) return;
-
   const selectedDate = String(dateInput.value || '');
-  const now = new Date();
-  const todayDate = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0')
-  ].join('-');
-
+  const todayDate = getLocalYYYYMMDD(new Date());
   const isPreviouslySaved = form.dataset.recordExists === '1';
-  const isPastSavedRecord = isPreviouslySaved && selectedDate && selectedDate < todayDate;
-  btn.disabled = !!isPastSavedRecord || !!window.S7_HABIT_SUBMIT_PENDING;
-  btn.classList.toggle('opacity-60', !!isPastSavedRecord);
-  btn.classList.toggle('cursor-not-allowed', !!isPastSavedRecord);
-  btn.innerText = isPastSavedRecord ? 'RIWAYAT SUDAH TERKUNCI' : 'SIMPAN HABIT HARI INI';
-
+  const isPastSavedRecord = !!(isPreviouslySaved && selectedDate && selectedDate < todayDate);
+  const pending = !!window.S7_HABIT_SUBMIT_PENDING;
+  const locked = isPastSavedRecord || pending;
+  btn.disabled = locked;
+  btn.classList.toggle('opacity-60', locked);
+  btn.classList.toggle('cursor-not-allowed', locked);
+  btn.innerText = isPastSavedRecord ? 'RIWAYAT SUDAH TERKUNCI' : (pending ? 'MENYIMPAN…' : 'SIMPAN HABIT HARI INI');
+  document.querySelectorAll('#dynamicHabitContainer .habit-option-btn').forEach(option => {
+    option.disabled = locked;
+    option.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    option.classList.toggle('is-locked', isPastSavedRecord);
+  });
+  document.querySelectorAll('#dynamicHabitContainer .habit-reason-input').forEach(input => {
+    input.disabled = locked;
+    input.setAttribute('aria-disabled', locked ? 'true' : 'false');
+  });
+  if (isPastSavedRecord) {
+    document.querySelectorAll('#dynamicHabitContainer .habit-option-btn').forEach(option => {
+      option.tabIndex = -1;
+    });
+  } else {
+    document.querySelectorAll('#dynamicHabitContainer .habit-option-btn').forEach(option => {
+      option.removeAttribute('tabindex');
+    });
+  }
   let note = document.getElementById('s7HabitHistoryLockNote');
   if (isPastSavedRecord) {
     if (!note) {
@@ -4105,9 +4125,7 @@ function s7UpdateHabitEditLock_() {
       btn.insertAdjacentElement('afterend', note);
     }
     note.textContent = 'Catatan hari sebelumnya sudah tersimpan dan hanya dapat dilihat, tidak dapat diperbarui.';
-  } else if (note) {
-    note.remove();
-  }
+  } else if (note) note.remove();
 }
 
 function submitFormSiswa(event) {
@@ -11694,55 +11712,22 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
 <!-- BeeSmart Tahap 81: Generic Puasa Monitoring (Wali Kelas/Admin + reports) -->
 <script src="beesmart-puasa-app.js?v=81"></script>
 
-<style id="bs-universal-selected-control-v42">
-
-/* BeeSmart universal selected-control standard — light mode */
-body.theme-light{
-  --bs-choice-active:#087c56;
-  --bs-choice-active-text:#ffffff;
-  --bs-choice-neutral:#f0f2f1;
-  --bs-choice-neutral-text:#52645c;
-  --bs-choice-track:#edf8f2;
+<style id="beesmart-v41-final-button-and-choice-normalization">
+/* Final precedence layer: normalize controls after legacy theme overrides. */
+body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]){
+  border:1px solid #d9e2dd!important;border-radius:12px!important;transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .12s ease!important;
 }
-body.theme-light :is(button,[role="button"],input[type="button"],input[type="submit"],.btn,.btn-modern,.bs-puasa-btn,.pub-btn-chart,.chart-btn-o,.chart-btn-s,.guru-btn-o,.guru-btn-s){
-  -webkit-tap-highlight-color:transparent;
+body.theme-light :is(button,.btn,[role="button"]):not(.bs-shortcut-dock button):not(.bs-choice-active):not(.is-selected):not(.active):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not([class*="bg-emerald-"]):not([class*="bg-green-"]):not([class*="bg-teal-"]){
+  background:#eef1ef!important;background-image:none!important;color:#25332c!important;
 }
-body.theme-light :is(button,[role="button"],input[type="button"],input[type="submit"]):is(.active,.selected,.is-active,.is-selected,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"],[data-state="active"],[data-active="true"]){
-  background-color:var(--bs-choice-active)!important;
-  background-image:none!important;
-  color:var(--bs-choice-active-text)!important;
-  border-color:var(--bs-choice-active)!important;
-  box-shadow:0 3px 9px rgba(8,124,86,.18)!important;
-  font-weight:800!important;
+body.theme-light :is(button,.btn,[role="button"],input[type="button"],input[type="submit"]):is(.bs-choice-active,.is-selected,.active,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){
+  background:#075b3c!important;background-color:#075b3c!important;background-image:none!important;color:#fff!important;
+  border-color:#075b3c!important;box-shadow:0 2px 8px rgba(7,91,60,.18)!important;font-weight:750!important;
 }
-body.theme-light :is(button,[role="button"],input[type="button"],input[type="submit"]):is(.active,.selected,.is-active,.is-selected,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"],[data-state="active"],[data-active="true"]) :is(svg,i){
-  color:inherit!important;stroke:currentColor!important;
-}
-body.theme-light :is(.bs-public-controls,.bs-public-modal-period,[role="group"],.bs-choice-group,.chart-controls,.chart-period-controls,.period-controls,.range-controls,.tab-controls,.segmented-control,.bs-puasa-tabs) > button:not(.active):not(.selected):not(.is-active):not(.is-selected):not([aria-pressed="true"]):not([aria-selected="true"]){
-  background-color:var(--bs-choice-neutral)!important;
-  background-image:none!important;
-  color:var(--bs-choice-neutral-text)!important;
-  border-color:#e1e7e3!important;
-  box-shadow:none!important;
-}
-body.theme-light :is(.bs-public-controls,.bs-public-modal-period,[role="group"],.bs-choice-group,.chart-controls,.chart-period-controls,.period-controls,.range-controls,.tab-controls,.segmented-control,.bs-puasa-tabs){
-  background:var(--bs-choice-track)!important;
-  border-color:#dcefe4!important;
-}
-body.theme-light .habit-option-btn:is(.bg-gradient-to-r,.active,.selected,.is-selected,[aria-pressed="true"],[aria-checked="true"]){
-  background:var(--bs-choice-active)!important;background-image:none!important;color:#fff!important;border-color:var(--bs-choice-active)!important;
-}
-body.theme-light .bs-puasa-btn:not(.alt):not(:disabled),
-body.theme-light button.bs-puasa-btn:not(.alt):not(:disabled),
-body.theme-light .bs-public-controls button.active,
-body.theme-light .bs-public-modal-period button.active,
-body.theme-light .pub-btn-chart.active{
-  background:var(--bs-choice-active)!important;background-image:none!important;color:#fff!important;border-color:var(--bs-choice-active)!important;
-}
-body.theme-light :is(button,[role="button"],input[type="button"],input[type="submit"]):focus-visible{
-  outline:3px solid rgba(8,124,86,.28)!important;outline-offset:2px!important;
-}
-
+body.theme-light .habit-option-btn{min-height:44px!important;border:1px solid #cbd8d1!important;border-radius:12px!important;background:#eef1ef!important;color:#40534b!important;opacity:1!important;}
+body.theme-light .habit-option-btn.bs-choice-active,body.theme-light .habit-option-btn.is-selected{background:#075b3c!important;color:#fff!important;border-color:#075b3c!important;}
+body.theme-light :is(button,.btn,[role="button"]):disabled,body.theme-light .habit-option-btn:disabled{opacity:.48!important;cursor:not-allowed!important;filter:grayscale(.15)!important;}
+body.theme-light :is(button,.btn,[role="button"]):focus-visible{outline:2px solid #16845f!important;outline-offset:2px!important;}
 </style>
 </body>
 </html>
