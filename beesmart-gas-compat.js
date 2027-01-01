@@ -351,7 +351,7 @@ async function bsRunReset(){
           'tanggal'
         ),
         needProfiles
-          ? fetchPaged('profiles', 'id,nisn,nama,role', q => q, 'nama')
+          ? fetchPaged('profiles', 'id,nisn,nama,role,status_siswa', q => q, 'nama')
           : Promise.resolve([])
       ]);
 
@@ -397,12 +397,17 @@ async function bsRunReset(){
       }
 
       const studentProfiles = (profileRows || []).filter(x =>
-        roleIs({ role: x.role }, 'siswa') && String(x.nisn || '').trim()
+        roleIs({ role: x.role }, 'siswa') &&
+        ['aktif','active','1','true'].includes(String(x.status_siswa || 'aktif').trim().toLowerCase())
       );
-      const studentSet = new Set(studentProfiles.map(x => String(x.nisn).trim()));
+      // All active profiles belong to the denominator, including test accounts
+      // without NISN. Only records with a valid NISN can contribute entry scores.
+      const studentSet = new Set(studentProfiles.map(x => String(x.nisn || '').trim() || ('__profile__' + String(x.id || ''))));
+      const studentByNisn = new Map(studentProfiles.filter(x => String(x.nisn || '').trim()).map(x => [String(x.nisn).trim(), x]));
       const normalizedNisn = nisnFilter.toLowerCase();
       const filteredRows = (entryRows || []).filter(row => {
         const nisn = String(row.nisn || '').trim();
+        if (!nisn || !studentByNisn.has(nisn)) return false;
         if (nisnFilter && normalizedNisn !== 'all' && nisn.toLowerCase() !== normalizedNisn) return false;
         if (namaFilter) {
           const profile = studentProfiles.find(x => String(x.nisn || '').trim() === nisn);
@@ -412,7 +417,7 @@ async function bsRunReset(){
       });
 
       const isIndividual = (!!nisnFilter && normalizedNisn !== 'all') || !!namaFilter;
-      const studentDenominator = isIndividual ? 1 : Math.max(1, studentSet.size);
+      const studentDenominator = isIndividual ? 1 : Math.max(1, studentProfiles.length);
       const habitById = new Map(habits.map(h => [h.id.toLowerCase(), h]));
       const perDate = Object.create(null);
 
