@@ -2034,44 +2034,29 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 
 </style>
 <style id="bs-public-khgt-prayer-style">
-#viewPublic .bs-public-prayer{display:flex;flex-direction:column;gap:14px;min-width:0;padding:clamp(15px,2vw,21px);border:1px solid #cfe6d8;border-radius:22px;background:linear-gradient(145deg,#f9fffb,#edf8f1);color:#173d2c;box-shadow:0 10px 28px rgba(15,65,45,.06)}
-#viewPublic .bs-public-prayer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#viewPublic .bs-public-prayer-title{margin:0;color:#173d2c;font-size:clamp(16px,2vw,20px);font-weight:900;letter-spacing:-.03em}
-#viewPublic .bs-public-prayer-meta{margin-top:4px;color:#648276;font-size:10px;line-height:1.6}
-#viewPublic .bs-public-prayer-source{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #cce9d8;border-radius:10px;background:#e3f7eb;color:#08764f;font-size:8px;font-weight:900;letter-spacing:.07em;white-space:nowrap}
-#viewPublic .bs-public-prayer-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 11px;border:1px solid #c5dfd0;border-radius:10px;background:#fff;color:#08764f;font-size:10px;font-weight:800;cursor:pointer}
-#viewPublic .bs-public-prayer-refresh:disabled{opacity:.6;cursor:wait}
-#viewPublic .bs-public-prayer-next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid #b9e5cb;border-radius:15px;background:linear-gradient(110deg,#e2f7ea,#f4fcf6)}
-#viewPublic .bs-public-prayer-next-label{display:block;color:#527665;font-size:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
-#viewPublic .bs-public-prayer-next strong{display:block;margin-top:3px;color:#075b3c;font-size:clamp(17px,2.4vw,23px);font-weight:900}
-#viewPublic .bs-public-prayer-countdown{flex:0 0 auto;color:#087c56;font-size:clamp(11px,1.5vw,14px);font-weight:900;text-align:right}
-#viewPublic .bs-public-prayer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-#viewPublic .bs-public-prayer-time{min-width:0;padding:12px 8px;border:1px solid #dcece2;border-radius:13px;background:#fff;text-align:center}
-#viewPublic .bs-public-prayer-time.is-next{border-color:#72c99a;background:#e5f8ed;box-shadow:inset 0 0 0 1px #b6e8ca}
-#viewPublic .bs-public-prayer-time span{display:block;color:#698578;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-#viewPublic .bs-public-prayer-time strong{display:block;margin-top:5px;color:#173d2c;font-size:clamp(16px,2vw,21px);font-weight:900;font-variant-numeric:tabular-nums}
-#viewPublic .bs-public-prayer-time small{display:block;min-height:12px;margin-top:3px;color:#168253;font-size:8px;font-weight:800}
-#viewPublic .bs-public-prayer-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#71877c;font-size:9px;line-height:1.6}
-#viewPublic .bs-public-prayer-foot a{color:#087c56;font-weight:800;text-decoration:underline;text-underline-offset:2px}
-#viewPublic .bs-public-prayer-error{padding:14px;border:1px dashed #d6a77a;border-radius:12px;background:#fff8ef;color:#8a4b12;font-size:10px;line-height:1.6}
-body:not(.theme-light) #viewPublic .bs-public-prayer{border-color:rgba(167,243,208,.18);background:linear-gradient(145deg,#0b3829,#0a3024);color:#e9fff1}
-body:not(.theme-light) #viewPublic .bs-public-prayer-title{color:#ecfff3}
-body:not(.theme-light) #viewPublic .bs-public-prayer-meta,body:not(.theme-light) #viewPublic .bs-public-prayer-foot{color:#b5d4c2}
-body:not(.theme-light) #viewPublic .bs-public-prayer-source{border-color:#28654b;background:#104b36;color:#c9f7db}
-body:not(.theme-light) #viewPublic .bs-public-prayer-refresh{border-color:#347456;background:#124630;color:#e8fff1}
-body:not(.theme-light) #viewPublic .bs-public-prayer-next{border-color:#347456;background:linear-gradient(110deg,#124b36,#194b39)}
-body:not(.theme-light) #viewPublic .bs-public-prayer-next-label{color:#b6d9c4}
-body:not(.theme-light) #viewPublic .bs-public-prayer-next strong,body:not(.theme-light) #viewPublic .bs-public-prayer-countdown{color:#a7f3c6}
-body:not(.theme-light) #viewPublic .bs-public-prayer-time{border-color:#326249;background:#123b2b}
-body:not(.theme-light) #viewPublic .bs-public-prayer-time.is-next{border-color:#54b982;background:#18543a}
-body:not(.theme-light) #viewPublic .bs-public-prayer-time span{color:#b6d9c4}
-body:not(.theme-light) #viewPublic .bs-public-prayer-time strong{color:#f0fff5}
-body:not(.theme-light) #viewPublic .bs-public-prayer-time small,body:not(.theme-light) #viewPublic .bs-public-prayer-foot a{color:#8fe5b2}
-body:not(.theme-light) #viewPublic .bs-public-prayer-error{border-color:#8d633b;background:#3c2b1c;color:#ffdfb8}
-@media(max-width:600px){#viewPublic .bs-public-prayer-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#viewPublic .bs-public-prayer-time{padding:10px 5px}#viewPublic .bs-public-prayer-next{align-items:flex-start;padding:11px 12px}#viewPublic .bs-public-prayer-countdown{max-width:42%;line-height:1.5}}
+/* Kotak countdown mengambang di tepi atas hero; tidak menambah tinggi layout. */
+#viewPublic .bs-public-shell{position:relative}
+#viewPublic .bs-public-prayer{position:absolute;z-index:30;top:0;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100% - 28px);min-height:36px;padding:6px 13px;border:1px solid #cfe6d8;border-radius:11px;background:rgba(248,255,251,.98);color:#075b3c;box-shadow:0 7px 18px rgba(15,65,45,.12);text-align:center;pointer-events:none;box-sizing:border-box}
+#viewPublic .bs-public-prayer-message{display:block;max-width:100%;overflow:hidden;color:#075b3c;font-size:clamp(11px,1.35vw,13px);font-weight:900;line-height:1.2;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+#viewPublic .bs-public-prayer-source{display:block;color:#698578;font-size:8px;font-weight:650;line-height:1.15;white-space:nowrap}
+#viewPublic .bs-public-prayer-source a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#viewPublic .bs-public-prayer-error{display:block;color:#8a4b12;font-size:10px;line-height:1.3}
+body:not(.theme-light) #viewPublic .bs-public-prayer{border-color:rgba(167,243,208,.24);background:rgba(11,56,41,.98);color:#e9fff1}
+body:not(.theme-light) #viewPublic .bs-public-prayer-message{color:#a7f3c6}
+body:not(.theme-light) #viewPublic .bs-public-prayer-source{color:#b5d4c2}
+body:not(.theme-light) #viewPublic .bs-public-prayer-error{color:#ffdfb8}
+@media(max-width:600px){
+ #viewPublic .bs-public-prayer{max-width:calc(100% - 22px);min-height:34px;padding:5px 10px;border-radius:10px}
+ #viewPublic .bs-public-prayer-message{font-size:11px}
+ #viewPublic .bs-public-prayer-source{font-size:7px}
+}
 </style>
 <div class="bs-public">
 <div class="bs-public-shell">
+<section class="bs-public-prayer" id="bsPublicPrayerCard" aria-label="Hitung mundur waktu salat">
+  <div id="bsPublicPrayerNext" class="bs-public-prayer-message" aria-live="polite">Memuat jadwal salat...</div>
+  <small class="bs-public-prayer-source">Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></small>
+</section>
 <header class="bs-public-hero">
 <div class="bs-public-hero-top"><span class="bs-public-kicker">BEESMART · DASHBOARD SEKOLAH</span><span class="bs-public-live">DASHBOARD SEKOLAH</span></div>
 <div class="bs-public-hero-copy"><h1>Dashboard <em>Capaian</em> Sekolah</h1><p>Ringkasan perkembangan pembiasaan baik seluruh siswa. Data disajikan pada tingkat sekolah untuk melihat konsistensi, capaian, dan perkembangan habit bersama.</p></div>
@@ -2082,34 +2067,7 @@ body:not(.theme-light) #viewPublic .bs-public-prayer-error{border-color:#8d633b;
 <article class="bs-public-stat"><div class="bs-public-stat-label">Belum Lengkap <span class="bs-public-stat-icon">◷</span></div><strong id="pubBelumMengisi">0</strong><small>Belum menyelesaikan seluruh habit wajib hari ini</small></article>
 <article class="bs-public-stat"><div class="bs-public-stat-label" id="lblPubBulanSedekah">Sedekah Bulan Ini <span class="bs-public-stat-icon">♡</span></div><strong id="pubTotalSedekah">Rp 0</strong><small>Akumulasi sedekah pada bulan acuan</small></article>
 </section>
-<section class="bs-public-prayer" id="bsPublicPrayerCard" aria-label="Jadwal salat KHGT Muhammadiyah">
-  <div class="bs-public-prayer-head">
-    <div>
-      <div class="bs-public-prayer-title">🕌 Jadwal Salat Hari Ini</div>
-      <div class="bs-public-prayer-meta" id="bsPublicPrayerDate">Memuat tanggal...</div>
-      <div class="bs-public-prayer-meta" id="bsPublicPrayerLocation">SMP Birrul Walidain Muhammadiyah Sragen</div>
-    </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span class="bs-public-prayer-source">DIGITAL FALAK · KHGT MUHAMMADIYAH</span>
-      <button class="bs-public-prayer-refresh" id="bsPublicPrayerRefresh" type="button" onclick="loadPublicPrayerSchedule_(true)">↻ Perbarui</button>
-    </div>
-  </div>
-  <div id="bsPublicPrayerNext" class="bs-public-prayer-next" aria-live="polite">
-    <div><span class="bs-public-prayer-next-label">Salat berikutnya</span><strong>Memuat jadwal...</strong></div>
-    <span class="bs-public-prayer-countdown">—</span>
-  </div>
-  <div class="bs-public-prayer-grid" id="bsPublicPrayerTimes" aria-live="polite">
-    <div class="bs-public-prayer-time"><span>Subuh</span><strong>--:--</strong><small>&nbsp;</small></div>
-    <div class="bs-public-prayer-time"><span>Zuhur</span><strong>--:--</strong><small>&nbsp;</small></div>
-    <div class="bs-public-prayer-time"><span>Asar</span><strong>--:--</strong><small>&nbsp;</small></div>
-    <div class="bs-public-prayer-time"><span>Magrib</span><strong>--:--</strong><small>&nbsp;</small></div>
-    <div class="bs-public-prayer-time"><span>Isya</span><strong>--:--</strong><small>&nbsp;</small></div>
-  </div>
-  <div class="bs-public-prayer-foot">
-    <span id="bsPublicPrayerUpdated">Jadwal diperbarui otomatis dari server.</span>
-    <span>Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></span>
-  </div>
-</section>
+
 <div id="bsPublicRankSection" class="bs-public-section-head"><div><div class="bs-public-kicker">PENCAPAIAN SISWA</div><h2>Peringkat &amp; Konsistensi</h2><p>Apresiasi untuk capaian skor bulanan dan kebiasaan yang terjaga.</p></div><span class="bs-public-section-index">01</span></div>
 <section aria-label="Peringkat dan konsistensi" class="bs-public-rank-grid bs-public-rank-grid-v12">
 <article class="bs-public-panel">
@@ -7491,9 +7449,8 @@ function bsPublicPrayerTargetMs_(dateKey, timeValue) {
 }
 function bsPublicPrayerRenderCountdown_() {
   const data = BS_PUBLIC_PRAYER_DATA_;
-  const nextHost = document.getElementById('bsPublicPrayerNext');
-  const timesHost = document.getElementById('bsPublicPrayerTimes');
-  if (!data || !nextHost || !timesHost) return;
+  const messageHost = document.getElementById('bsPublicPrayerNext');
+  if (!data || !messageHost) return;
   const prayers = [
     {key:'subuh',label:'Subuh'},
     {key:'zuhur',label:'Zuhur'},
@@ -7513,20 +7470,12 @@ function bsPublicPrayerRenderCountdown_() {
     const target = bsPublicPrayerTargetMs_(data.tomorrow.date, time);
     if (Number.isFinite(target)) next = {key:'subuh',label:'Subuh besok',time,target,tomorrow:true};
   }
-  const delta = next ? Math.max(0, next.target - now) : 0;
-  const totalMinutes = Math.floor(delta / 60000);
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
-  const countdown = !next ? '—' : (days ? days + ' hari ' : '') + (hours ? hours + ' jam ' : '') + minutes + ' menit lagi';
-  nextHost.innerHTML = next
-    ? `<div><span class="bs-public-prayer-next-label">Salat berikutnya</span><strong>${next.label} · ${next.time}</strong></div><span class="bs-public-prayer-countdown">${countdown}</span>`
-    : '<div><span class="bs-public-prayer-next-label">Salat berikutnya</span><strong>Jadwal hari ini selesai</strong></div><span class="bs-public-prayer-countdown">—</span>';
-  timesHost.innerHTML = prayers.map(p => {
-    const time = data.times && data.times[p.key] || '--:--';
-    const isNext = !!(next && !next.tomorrow && next.key === p.key);
-    return `<div class="bs-public-prayer-time${isNext ? ' is-next' : ''}"><span>${p.label}</span><strong>${time}</strong><small>${isNext ? 'Berikutnya' : '&nbsp;'}</small></div>`;
-  }).join('');
+  if (!next) {
+    messageHost.textContent = 'Jadwal salat berikutnya belum tersedia.';
+    return;
+  }
+  const remainingMinutes = Math.max(1, Math.ceil((next.target - now) / 60000));
+  messageHost.textContent = remainingMinutes + ' menit lagi menuju salat ' + next.label;
 }
 async function loadPublicPrayerSchedule_(force) {
   const card = document.getElementById('bsPublicPrayerCard');
@@ -7562,7 +7511,7 @@ async function loadPublicPrayerSchedule_(force) {
     bsPublicPrayerRenderCountdown_();
   } catch (error) {
     console.warn('[BeeSmart Publik] Jadwal KHGT gagal dimuat:', error);
-    if (!BS_PUBLIC_PRAYER_DATA_ && nextHost) nextHost.innerHTML = `<div class="bs-public-prayer-error">${escapePublicHtml(error && error.message || 'Jadwal salat belum tersedia.')} Tekan tombol Perbarui untuk mencoba lagi.</div>`;
+    if (!BS_PUBLIC_PRAYER_DATA_ && nextHost) nextHost.innerHTML = `<span class="bs-public-prayer-error">${escapePublicHtml(error && error.message || 'Jadwal salat belum tersedia.')}</span>`;
     if (updated) updated.textContent = 'Jadwal belum berhasil diperbarui.';
   } finally {
     BS_PUBLIC_PRAYER_LOADING_ = false;
