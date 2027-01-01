@@ -2286,7 +2286,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <article class="admin-stat-card"><div class="admin-stat-top"><span>PEMANTAUAN</span><span class="admin-stat-symbol">◷</span></div><strong>Aktif</strong><small>Periode berjalan</small></article>
 <article class="admin-stat-card"><div class="admin-stat-top"><span>OTORITAS</span><span class="admin-stat-symbol">⬡</span></div><strong>Admin</strong><small>Akses administrasi sekolah</small></article>
 </section>
-<section class="admin-section-head"><div><div class="admin-section-kicker">01 / CLASS MONITORING</div><h2>Pantau sebagai Wali Kelas</h2><p>Identitas Admin tetap aktif saat membuka pemantauan kelas.</p></div></section>
+<section class="admin-section-head admin-class-monitoring-heading"><div><div class="admin-section-kicker">01 / CLASS MONITORING</div><h2>Pantau sebagai Wali Kelas</h2><p>Identitas Admin tetap aktif saat membuka pemantauan kelas.</p></div><span class="admin-section-index">01</span></section>
 <button class="admin-module-card admin-class-directory-card text-left" onclick="openAdminModule('classes')" type="button"><span class="admin-module-icon">▦</span><div><h3>Daftar Kelas</h3><p>Buka daftar seluruh kelas yang terdaftar di sekolah dan pilih kelas untuk dipantau.</p></div><span class="admin-module-state">LIHAT SELURUH KELAS →</span></button>
 <section class="admin-section-head admin-management-heading"><div><div class="admin-section-kicker">02 / SCHOOL MANAGEMENT</div><h2>Administrasi sekolah</h2><p>Ruang kerja pengelolaan data dan pengaturan tingkat sekolah.</p></div><span class="admin-section-index">02</span></section>
 <section aria-label="Modul administrasi sekolah" class="admin-management-grid">
@@ -14095,5 +14095,37 @@ body#appBody.theme-light #viewSiswa .role-page-section-title h2 {
 #badgeCelebrationOverlay #s7StreakDownConfirm:focus-visible {
   outline:3px solid #374151!important;
   outline-offset:3px!important;
+}
+</style>
+
+
+<style id="beesmart-global-section-number-watermark-v1">
+/* Semua angka watermark nomor section/menu: konsisten seperti angka 03 pada Laporan Sekolah. */
+body#appBody :is(
+  #viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin
+) :is(.admin-section-index,.bs-public-section-index) {
+  color:rgba(16,120,75,.20)!important;
+  -webkit-text-fill-color:rgba(16,120,75,.20)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+/* Pada tema gelap, gunakan mint transparan dengan kadar yang tetap lembut. */
+body#appBody:not(.theme-light) :is(
+  #viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin
+) :is(.admin-section-index,.bs-public-section-index) {
+  color:rgba(94,220,174,.24)!important;
+  -webkit-text-fill-color:rgba(94,220,174,.24)!important;
+}
+/* Judul khusus pemantauan Wali Kelas harus hitam pada tema terang. */
+body#appBody.theme-light #viewAdmin .admin-class-monitoring-heading h2 {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  opacity:1!important;
+}
+/* Tetap menjaga kontras judul pada tema gelap. */
+body#appBody:not(.theme-light) #viewAdmin .admin-class-monitoring-heading h2 {
+  color:#f3fff7!important;
+  -webkit-text-fill-color:#f3fff7!important;
+  opacity:1!important;
 }
 </style>
