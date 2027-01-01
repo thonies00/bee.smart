@@ -57,9 +57,26 @@
     const loadJsPdf = async () => { if(w.jspdf&&w.jspdf.jsPDF)return w.jspdf.jsPDF; await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';s.onload=resolve;s.onerror=()=>reject(fail('Pustaka PDF gagal dimuat. Periksa koneksi internet.'));document.head.appendChild(s);});if(!w.jspdf||!w.jspdf.jsPDF)throw fail('Pustaka PDF tidak tersedia.');return w.jspdf.jsPDF; };
     const pdfBase64 = async (title, subtitle, headers, rows, filename, orientation='landscape') => { const JsPDF=await loadJsPdf();const doc=new JsPDF({orientation,unit:'mm',format:'a4'});const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();let y=16;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(title,pageW/2,y,{align:'center'});y+=7;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(subtitle,pageW/2,y,{align:'center'});y+=10;const margin=10,usable=pageW-2*margin,colW=usable/Math.max(1,headers.length);const drawRow=(cells,isHead)=>{let x=margin;const h=8; if(y+h>pageH-12){doc.addPage();y=14;}cells.forEach((v,i)=>{if(isHead){doc.setFillColor(20,125,62);doc.setTextColor(255,255,255);doc.rect(x,y,colW,h,'F');}else{doc.setTextColor(30,41,59);doc.setDrawColor(203,213,225);doc.rect(x,y,colW,h);}doc.setFont('helvetica',isHead?'bold':'normal');doc.setFontSize(headers.length>7?6:8);const txt=String(v==null?'':v);doc.text(doc.splitTextToSize(txt,Math.max(5,colW-2))[0]||'',x+1,y+5);x+=colW;});y+=h;};drawRow(headers,true);(rows||[]).forEach(r=>{if(r&&r[0]==='__PAGE__'){doc.addPage();y=14;return;}drawRow(r,false);});const b=doc.output('datauristring').split(',')[1];return {status:'success',data:b,filename,mimeType:'application/pdf'}; };
     const monthKey = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).slice(0,7);
+    const getGenericPuasaRows = async (period, nisnScope) => {
+      const listed=await db.schema('public').rpc('beesmart_puasa_list_monitorings',{p_class_id:null});
+      if(listed.error)throw fail('Daftar monitoring puasa gagal dibaca: '+listed.error.message);
+      let monitorings=listed.data;
+      if(typeof monitorings==='string'){try{monitorings=JSON.parse(monitorings)}catch(_){monitorings=[]}}
+      if(!Array.isArray(monitorings))monitorings=monitorings&&Array.isArray(monitorings.rows)?monitorings.rows:[];
+      const active=monitorings.filter(m=>m&&m.is_active!==false&&String(m.period_id||'')===String(period.period_id));
+      if(!active.length)return [];
+      const wanted=nisnScope===null?null:new Set((nisnScope||[]).map(x=>String(x||'').trim()).filter(Boolean));
+      const results=await Promise.all(active.map(async m=>{
+        const recap=await db.schema('public').rpc('beesmart_puasa_recap',{p_monitoring_id:m.id,p_month:null,p_year:null,p_status:null,p_name:null});
+        if(recap.error)throw fail('Rekap monitoring puasa gagal dibaca: '+recap.error.message);
+        const rows=recap.data&&Array.isArray(recap.data.rows)?recap.data.rows:[];
+        return rows.filter(r=>!wanted||wanted.has(String(r.nisn||'').trim())).map(r=>({...r,monitoring_id:m.id,monitoring_name:m.name||m.monitoring_type||'Monitoring Puasa'}));
+      }));
+      return results.flat();
+    };
     const getReportData = async (period, nisnScope=null) => {
       const [profiles,habits,entries,sedekah,puasa,presensi,streaks,journals,validations,puasaAnswers]=await Promise.all([
-        scopedRows('profiles',nisnScope,'nama'),allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal'),allRows('puasa_monitoring_answers','tanggal')
+        scopedRows('profiles',nisnScope,'nama'),allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal'),getGenericPuasaRows(period,nisnScope)
       ]);
       const students=profiles.filter(x=>roleIs({role:x.role},'siswa')&&['aktif','active','1','true'].includes(String(x.status_siswa||'aktif').trim().toLowerCase())).map(x=>({profileId:String(x.id||''),nisn:String(x.nisn||'').trim(),_reportKey:String(x.nisn||'').trim()||('__profile__'+String(x.id||'')),nama:String(x.nama||'Tanpa Nama'),status:String(x.status_siswa||'')})).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
       const periodFilter=(rows)=>rows.filter(r=>r.period_id?String(r.period_id)===String(period.period_id):inPeriod(r.tanggal||r.last_update,period));
