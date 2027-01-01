@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style id="s7-header-fredoka-font">#appHeaderTitle,#appHeaderSub{font-family:"Fredoka",sans-serif!important;}</style>
 <title>BeeSmart</title>
 <script id="bs-early-refresh-history-guard-v31">
 (function(){
@@ -9133,7 +9134,7 @@ window.s7BadgePreparationCache = window.s7BadgePreparationCache || new Map();
   const warm = () => {
     try {
       if (document.fonts && document.fonts.load) {
-        document.fonts.load('600 42px "Fredoka"').catch(()=>{});
+        Promise.all([document.fonts.load('400 38px "Fredoka"'),document.fonts.load('600 48px "Fredoka"'),document.fonts.load('600 168px "Fredoka"'),document.fonts.load('600 46px "Fredoka"'),document.fonts.load('700 28px "Fredoka"')]).catch(()=>{});
       }
       // Maskot lengkap dimuat saat dibutuhkan oleh lencana/animasi, bukan saat boot.
     } catch(e) { console.warn('Badge font preload skipped:', e); }
@@ -9143,19 +9144,16 @@ window.s7BadgePreparationCache = window.s7BadgePreparationCache || new Map();
 })();
 
 function s7PrepareBadgeAssets_(streakCount, level) {
-  const key = `${Math.max(0,Number(streakCount)||0)}_${Math.max(0,Math.min(15,Number(level)||0))}`;
+  const key = String(Math.max(0,Number(streakCount)||0)) + '_' + String(Math.max(0,Math.min(15,Number(level)||0)));
   if (window.s7BadgePreparationCache.has(key)) return window.s7BadgePreparationCache.get(key);
   const promise = (async () => {
     if ((!window.S7_STREAK_MASCOTS || window.S7_STREAK_MASCOTS.length !== 16) && typeof ensureStreakMascotsLoaded_ === 'function') {
       await new Promise(resolve => ensureStreakMascotsLoaded_(resolve));
     }
     const canvas = await s7RenderBadgeCanvas_(Number(streakCount)||0, Number(level)||0);
-    // Lencana memakai JPEG berkualitas tinggi: teks tetap tajam, ukuran dan waktu encode jauh lebih kecil.
-    let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.84));
-    let mimeType = 'image/jpeg';
-    if (!blob) { blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); mimeType = 'image/png'; }
-    if (!blob) throw new Error('Gagal menyiapkan gambar lencana.');
-    return {canvas, blob, mimeType};
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob || blob.type !== 'image/png') throw new Error('Gagal menyiapkan PNG lencana.');
+    return {canvas, blob, mimeType:'image/png'};
   })();
   window.s7BadgePreparationCache.set(key, promise);
   // Simpan paling banyak tiga hasil siap pakai agar memori perangkat seluler tetap terjaga.
@@ -9168,131 +9166,133 @@ function s7PrepareBadgeAssets_(streakCount, level) {
   return promise;
 }
 
+
 async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type, nisnStr, preparedPromise, notifToken) {
   const isUp = !String(type || '').includes('TURUN');
   const streak = Math.max(0, Number(streakCount) || 0);
   const level = (typeof getS7MascotLevel === 'function')
     ? getS7MascotLevel(streak)
     : Math.max(0, Math.min(15, Number(levelName) || 0));
+  const previousLevel = Math.max(0, (typeof getS7MascotLevel === 'function') ? getS7MascotLevel(Math.max(0, streak - 1)) : level - 1);
+  const previousName = S7_STREAK_LEVEL_NAMES[previousLevel] || ('Level ' + previousLevel);
+  const currentName = S7_STREAK_LEVEL_NAMES[level] || ('Level ' + level);
 
-  // TAMPILKAN PERAYAAN TERLEBIH DAHULU. Jangan menunggu canvas/JPEG selesai.
   document.getElementById('badgeCelebrationOverlay')?.remove();
   window.s7BadgeShowing = true;
   s7SetBadgeBackgroundControls_(true);
   window.s7ActiveBadgeCanvas = null;
   window.s7ActiveBadgeBlob = null;
   window.s7ActiveBadgeFile = null;
-  window.s7ActiveBadgeMeta = { streak, level, isUp, nisnStr: String(nisnStr || '') };
+  window.s7ActiveBadgeMeta = { streak, level, isUp, nisnStr:String(nisnStr || '') };
 
   const titleNode = document.getElementById('appHeaderTitle');
   const liveTitle = String(titleNode && titleNode.textContent || 'BeeSmart').trim() || 'BeeSmart';
-  const rawName = (typeof getSiswaNama === 'function' ? getSiswaNama() : '') || 'Siswa BeeSmart';
-  const assets = window.S7_STREAK_MASCOTS || [];
-  const mascotFile = S7_STREAK_MASCOT_FILES[level] || S7_STREAK_MASCOT_FILES[0];
-  const mascotSrc = mascotFile ? new URL('/MascotAssets/' + mascotFile, window.location.origin).toString() : '';
-  const palette = s7BadgePalette_(level);
-
   const overlay = document.createElement('div');
   overlay.id = 'badgeCelebrationOverlay';
-  overlay.style.cssText = [
-    'position:fixed','inset:0','z-index:2147483000','display:flex','flex-direction:column',
-    'align-items:center','justify-content:center','gap:12px','padding:12px 12px max(12px, env(safe-area-inset-bottom))',
-    'background:rgba(8,18,13,.94)','animation:s7BadgeOverlayIn .16s ease-out'
-  ].join(';');
+  overlay.setAttribute('role', 'alertdialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 's7StreakUpTitle');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;padding-bottom:max(18px,env(safe-area-inset-bottom));background:rgba(8,18,13,.94);animation:s7BadgeOverlayIn .16s ease-out;';
 
-  // Ledakan pita khusus lencana: muncul bersamaan dengan overlay, tanpa CDN,
-  // tanpa menunggu canvas/JPEG, dan tidak menghalangi tombol interaksi.
-  if (!document.getElementById('s7BadgeRibbonStyle')) {
-    const ribbonStyle = document.createElement('style');
-    ribbonStyle.id = 's7BadgeRibbonStyle';
-    ribbonStyle.textContent = '@keyframes s7BadgeRibbonFly{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:1}100%{transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot));opacity:0}}.s7-badge-ribbon{position:absolute;top:-8vh;width:8px;height:18px;border-radius:2px;animation:s7BadgeRibbonFly 1.65s cubic-bezier(.15,.65,.25,1) forwards;will-change:transform,opacity}';
-    document.head.appendChild(ribbonStyle);
-  }
-  const ribbonLayer = document.createElement('div');
-  ribbonLayer.setAttribute('aria-hidden','true');
-  ribbonLayer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;';
-  const ribbonPalette = ['#facc15','#22c55e','#06b6d4','#3b82f6','#a855f7','#ec4899','#ffffff','#fb923c'];
-  for (let i=0;i<64;i++) {
-    const ribbon = document.createElement('i');
-    ribbon.className = 's7-badge-ribbon';
-    ribbon.style.left = `${Math.random()*100}%`;
-    ribbon.style.background = ribbonPalette[i % ribbonPalette.length];
-    ribbon.style.setProperty('--dx', `${(Math.random()-.5)*260}px`);
-    ribbon.style.setProperty('--dy', `${55+Math.random()*Math.max(220,window.innerHeight*.78)}px`);
-    ribbon.style.setProperty('--rot', `${(Math.random()-.5)*1080}deg`);
-    ribbon.style.animationDelay = `${Math.random()*220}ms`;
-    ribbon.style.height = `${12+Math.random()*15}px`;
-    ribbonLayer.appendChild(ribbon);
-  }
-  overlay.appendChild(ribbonLayer);
+  const panel = document.createElement('section');
+  panel.style.cssText = 'width:min(100%,390px);box-sizing:border-box;padding:25px 22px 22px;border:1px solid rgba(34,197,94,.30);border-radius:26px;background:radial-gradient(circle at 50% 0%,rgba(34,197,94,.17),transparent 54%),linear-gradient(155deg,#17231f,#101915);box-shadow:0 22px 65px rgba(0,0,0,.42);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;gap:13px;';
 
-  // Preview HTML sangat ringan dan langsung terlihat. Gambar final untuk dibagikan
-  // dirender terpisah di belakang layar setelah overlay sudah tampil.
-  const card = document.createElement('div');
-  card.id = 's7BadgeInstantPreview';
-  card.style.position = 'relative'; card.style.zIndex = '1';
-  card.style.cssText = `width:min( min( calc(100vw - 28px), 430px), calc((100dvh - 116px) * .5625));height:auto;aspect-ratio:9/16;max-height:calc(100dvh - 112px);overflow:hidden;box-sizing:border-box;border-radius:22px;padding:7% 6%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:#fff;background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.20),transparent 42%),linear-gradient(155deg,${palette.dark},${palette.bg2} 58%,${palette.bg});box-shadow:0 18px 50px rgba(0,0,0,.30);`;
-  const appTitle = document.createElement('div');
-  appTitle.textContent = liveTitle;
-  appTitle.style.cssText = 'font:700 clamp(20px,5vw,29px) "Fredoka",Arial,sans-serif;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.15);';
+  const icon = document.createElement('div');
+  icon.textContent = '🏆';
+  icon.setAttribute('aria-hidden','true');
+  icon.style.cssText = 'width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:rgba(34,197,94,.15);font-size:29px;';
+
   const mascot = document.createElement('img');
-  mascot.alt = 'Maskot BeeSmart'; mascot.draggable = false;
-  mascot.src = mascotSrc;
+  mascot.alt = 'Maskot streak level yang baru dicapai';
+  mascot.draggable = false;
   mascot.loading = 'eager';
   mascot.decoding = 'async';
-  mascot.style.cssText = 'display:block;width:58%;height:34%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.20));';
+  mascot.style.cssText = 'width:112px;height:104px;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(34,197,94,.22));';
+  const mascotFile = S7_STREAK_MASCOT_FILES[level] || S7_STREAK_MASCOT_FILES[0];
+  mascot.src = new URL('/MascotAssets/' + mascotFile, window.location.origin).toString();
   mascot.onerror = () => {
-    if (mascot.dataset.s7FallbackRequested === '1') { mascot.style.visibility = 'hidden'; return; }
-    mascot.dataset.s7FallbackRequested = '1';
-    const currentAssets = window.S7_STREAK_MASCOTS || [];
-    const fallback = currentAssets[level] || currentAssets.find(Boolean) || '';
-    if (fallback && mascot.src !== fallback) { mascot.src = fallback; return; }
+    if (mascot.dataset.fallbackRequested === '1') { mascot.style.display = 'none'; return; }
+    mascot.dataset.fallbackRequested = '1';
     if (typeof ensureStreakMascotsLoaded_ === 'function') {
       ensureStreakMascotsLoaded_(() => {
-        const loadedAssets = window.S7_STREAK_MASCOTS || [];
-        const loadedFallback = loadedAssets[level] || loadedAssets.find(Boolean) || '';
-        if (loadedFallback) mascot.src = loadedFallback;
-        else mascot.style.visibility = 'hidden';
+        const assets = window.S7_STREAK_MASCOTS || [];
+        const fallback = assets[level] || assets.find(Boolean) || '';
+        if (fallback) mascot.src = fallback;
+        else mascot.style.display = 'none';
       });
-    } else mascot.style.visibility = 'hidden';
+    } else mascot.style.display = 'none';
   };
-  const streakNode = document.createElement('div');
-  streakNode.textContent = `${streak} Hari`;
-  streakNode.style.cssText = 'font:700 clamp(36px,10vw,58px) "Fredoka",Arial,sans-serif;line-height:1.05;text-shadow:0 3px 10px rgba(0,0,0,.18);';
-  const studentNode = document.createElement('div');
-  studentNode.textContent = rawName;
-  studentNode.style.cssText = 'font:700 clamp(18px,5vw,27px) "Fredoka",Arial,sans-serif;line-height:1.15;overflow-wrap:anywhere;max-width:100%;';
-  const phraseNode = document.createElement('div');
-  phraseNode.textContent = 'Konsisten dalam kebaikan itu keren!';
-  phraseNode.style.cssText = 'font:500 clamp(12px,3.4vw,17px) "Fredoka",Arial,sans-serif;opacity:.96;';
-  const footerEl = document.querySelector('.glass-footer p') || document.querySelector('.glass-footer');
-  const footerNode = document.createElement('div');
-  footerNode.textContent = String(footerEl && footerEl.textContent || '').replace(/\s+/g,' ').trim();
-  footerNode.style.cssText = 'font:400 clamp(9px,2.5vw,12px) "Fredoka",Arial,sans-serif;opacity:.78;line-height:1.25;max-width:100%;';
-  card.append(appTitle, mascot, streakNode, studentNode, phraseNode, footerNode);
 
-  const actions = document.createElement('div');
-  actions.style.cssText = 'position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,390px);flex:0 0 auto;';
+  const title = document.createElement('h2');
+  title.id = 's7StreakUpTitle';
+  title.textContent = 'Level Streak Meningkat!';
+  title.style.cssText = 'margin:0;color:#fff;font:800 24px/1.2 "Fredoka",system-ui,sans-serif;';
+
+  const description = document.createElement('p');
+  description.textContent = 'Konsistensimu membuahkan hasil. Kamu berhasil mencapai level baru. Pertahankan kebiasaan baikmu!';
+  description.style.cssText = 'margin:0;color:rgba(255,255,255,.78);font:500 14px/1.55 system-ui,sans-serif;max-width:310px;';
+
+  const levelCard = document.createElement('div');
+  levelCard.style.cssText = 'width:100%;box-sizing:border-box;padding:14px 10px;border-radius:17px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;';
+
+  const from = document.createElement('div');
+  from.innerHTML = '<div style="font:700 10px system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.55);margin-bottom:5px">SEBELUMNYA</div>';
+  const fromName = document.createElement('div');
+  fromName.textContent = previousName;
+  fromName.style.cssText = 'font:800 13px/1.25 "Fredoka",system-ui,sans-serif;color:#fff;overflow-wrap:anywhere;';
+  from.appendChild(fromName);
+
+  const arrow = document.createElement('div');
+  arrow.textContent = '→';
+  arrow.style.cssText = 'font:800 24px system-ui,sans-serif;color:#4ade80;';
+
+  const to = document.createElement('div');
+  to.innerHTML = '<div style="font:700 10px system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.55);margin-bottom:5px">SEKARANG</div>';
+  const toName = document.createElement('div');
+  toName.textContent = currentName;
+  toName.style.cssText = 'font:800 13px/1.25 "Fredoka",system-ui,sans-serif;color:#86efac;overflow-wrap:anywhere;';
+  to.appendChild(toName);
+  levelCard.append(from, arrow, to);
+
+  const streakLabel = document.createElement('div');
+  streakLabel.style.cssText = 'display:flex;align-items:baseline;justify-content:center;gap:7px;';
+  const streakNumber = document.createElement('strong');
+  streakNumber.textContent = String(streak);
+  streakNumber.style.cssText = 'font:800 46px/1 "Fredoka",system-ui,sans-serif;color:#fff;';
+  const streakDays = document.createElement('span');
+  streakDays.textContent = 'hari streak saat ini';
+  streakDays.style.cssText = 'font:600 12px system-ui,sans-serif;color:rgba(255,255,255,.65);';
+  streakLabel.append(streakNumber, streakDays);
+
+  const encouragement = document.createElement('p');
+  encouragement.textContent = 'Keren! Level ' + currentName + ' berhasil kamu raih. Bagikan pencapaianmu!';
+  encouragement.style.cssText = 'margin:0;color:#86efac;font:700 13px/1.5 system-ui,sans-serif;';
+
   const shareBtn = document.createElement('button');
-  shareBtn.id = 'btnShareRealtime'; shareBtn.type = 'button';
-  // Tombol berbagi tampil aktif bersamaan dengan kartu perayaan; tidak menunggu JPEG.
-  // Jika gambar belum selesai dirender, satu ketukan membuka lembar iOS ringan yang
-  // memberi status persiapan dan meminta ketukan kedua setelah file siap (user gesture).
-  shareBtn.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13.5v5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bagikan</span>`;
-  shareBtn.disabled = false;
-  shareBtn.style.cssText = 'height:54px;flex:1;border:0;border-radius:17px;background:#fff;color:#167C45;font:700 15px "Fredoka",sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;opacity:1;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 16px rgba(0,0,0,.16);';
-  shareBtn.onclick = () => {
-    if (window.s7ActiveBadgeFile && window.s7ActiveBadgeBlob) bagikanLencana(levelName, streak, isUp, '');
-    else s7OpenBadgePreparingSheet_(window.s7PendingBadgePreparation || preparedPromise, levelName, streak, isUp);
-  };
+  shareBtn.type = 'button';
+  shareBtn.id = 'btnShareRealtime';
+  shareBtn.innerHTML = '<span>Bagikan Lencana</span>';
+  shareBtn.style.cssText = 'width:100%;min-height:50px;border:1px solid #22c55e;border-radius:15px;background:#16a34a;color:#fff;font:800 15px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,.18);text-shadow:none;';
+  shareBtn.addEventListener('click', () => {
+    if (window.s7ActiveBadgeFile && window.s7ActiveBadgeBlob) {
+      bagikanLencana(level, streak, isUp, '');
+    } else {
+      s7OpenBadgePreparingSheet_(window.s7PendingBadgePreparation || preparedPromise, level, streak, isUp);
+    }
+  });
 
   const closeBtn = document.createElement('button');
-  closeBtn.type = 'button'; closeBtn.setAttribute('aria-label','Tutup dan tandai lencana telah dilihat');
-  closeBtn.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`;
-  closeBtn.style.cssText = 'width:54px;height:54px;flex:0 0 54px;border:0;border-radius:17px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;';
-  closeBtn.onclick = () => s7AcknowledgeStreakNotice_(closeBtn, nisnStr, notifToken, () => tutupLencana(nisnStr));
-  actions.append(shareBtn, closeBtn);
-  overlay.append(card, actions);
+  closeBtn.type = 'button';
+  closeBtn.id = 's7StreakUpClose';
+  closeBtn.textContent = 'Tutup';
+  closeBtn.style.cssText = 'width:100%;min-height:46px;border:1px solid rgba(255,255,255,.16);border-radius:15px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.88);font:700 14px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:-5px;text-shadow:none;';
+  closeBtn.addEventListener('click', () => {
+    if (closeBtn.disabled) return;
+    s7AcknowledgeStreakNotice_(closeBtn, nisnStr, notifToken, () => tutupLencana(nisnStr));
+  });
+
+  panel.append(icon, mascot, title, description, levelCard, streakLabel, encouragement, shareBtn, closeBtn);
+  overlay.appendChild(panel);
   if (!document.getElementById('s7BadgeUiMotionStyle')) {
     const style = document.createElement('style');
     style.id = 's7BadgeUiMotionStyle';
@@ -9300,30 +9300,33 @@ async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type
     document.head.appendChild(style);
   }
   document.body.appendChild(overlay);
-  // Siapkan file share setelah perayaan terlihat. Ukuran output dibuat 1080x1920,
-  // JPEG kualitas 0.84: cukup tajam untuk media sosial tetapi jauh lebih ringan.
+
+  // Siapkan file PNG setelah popup terlihat. Berbagi tetap dipanggil dari klik pengguna.
   const work = preparedPromise || s7PrepareBadgeAssets_(streak, level);
   window.s7PendingBadgePreparation = work;
   try {
     const prepared = await work;
     if (!document.getElementById('badgeCelebrationOverlay')) return;
+    if (!prepared || !prepared.blob || prepared.mimeType !== 'image/png') {
+      throw new Error('PNG lencana tidak berhasil disiapkan.');
+    }
     window.s7ActiveBadgeCanvas = prepared.canvas;
     window.s7ActiveBadgeBlob = prepared.blob;
-    const ext = prepared.mimeType === 'image/jpeg' ? 'jpg' : 'png';
-    const fileName = `${liveTitle.replace(/[^a-zA-Z0-9_-]+/g, '_') || 'BeeSmart'}_Level_${level}_${streak}Hari.${ext}`;
-    window.s7ActiveBadgeFile = new File([prepared.blob], fileName, {type:prepared.mimeType || 'image/jpeg'});
+    const fileName = (liveTitle.replace(/[^a-zA-Z0-9_-]+/g, '_') || 'BeeSmart') + '_Level_' + level + '_' + streak + 'Hari.png';
+    window.s7ActiveBadgeFile = new File([prepared.blob], fileName, {type:'image/png'});
     shareBtn.disabled = false;
-    shareBtn.style.opacity = '1'; shareBtn.style.cursor = 'pointer';
-    shareBtn.querySelector('span').textContent = 'Bagikan';
+    shareBtn.style.opacity = '1';
+    shareBtn.style.cursor = 'pointer';
   } catch (err) {
-    console.error('Persiapan file lencana gagal:', err);
+    console.error('Persiapan PNG lencana gagal:', err);
     if (document.getElementById('badgeCelebrationOverlay')) {
       shareBtn.disabled = true;
-      shareBtn.querySelector('span').textContent = 'Gagal menyiapkan';
+      shareBtn.textContent = 'Gagal menyiapkan PNG';
       shareBtn.style.opacity = '.65';
     }
   }
 }
+
 
 function s7SetBadgeBackgroundControls_(hide) {
   document.querySelectorAll('button, a, [role=button]').forEach(el => {
@@ -9606,22 +9609,35 @@ function s7BadgeSparkle_(ctx, x, y, size, color, rotation) {
   ctx.restore();
 }
 
+function s7LoadBadgeLogo_() {
+  if (window.s7BadgeLogoPromise) return window.s7BadgeLogoPromise;
+  window.s7BadgeLogoPromise = new Promise(resolve => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img.naturalWidth && img.naturalHeight ? img : null);
+    img.onerror = () => resolve(null);
+    img.src = new URL('/beesmart-logo-white.svg', window.location.origin).toString();
+  });
+  return window.s7BadgeLogoPromise;
+}
+
 async function s7RenderBadgeCanvas_(streakCount, level) {
   if ((!window.S7_STREAK_MASCOTS || window.S7_STREAK_MASCOTS.length !== 16) && typeof ensureStreakMascotsLoaded_ === 'function') {
     await new Promise(resolve => ensureStreakMascotsLoaded_(resolve));
   }
-  // Resolusi ekspor 2x: komposisi 1080x1920, PNG 2160x3840.
-  const W = 1080, H = 1920, OUTPUT_SCALE = 1.0; // 1080 x 1920: standar story, lebih cepat dan ringan di HP
+
+  const W = 1080, H = 1920, OUTPUT_SCALE = 1.0;
   const canvas = document.createElement('canvas');
   canvas.width = W * OUTPUT_SCALE;
   canvas.height = H * OUTPUT_SCALE;
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha:false });
+  if (!ctx) throw new Error('Canvas lencana tidak tersedia pada perangkat ini.');
   ctx.scale(OUTPUT_SCALE, OUTPUT_SCALE);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   const lvl = Math.max(0, Math.min(15, Number(level) || 0));
 
-  // Palet tone-on-tone V30, mengikuti warna dominan SVG maskot pada tiap level.
+  // Palet latar tetap mengikuti ketentuan warna per level yang sudah ada.
   const badgePalette = s7BadgePalette_(lvl);
   const bg = ctx.createLinearGradient(0, 0, W * .75, H);
   bg.addColorStop(0, badgePalette.dark);
@@ -9630,7 +9646,6 @@ async function s7RenderBadgeCanvas_(streakCount, level) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Glow dibentangkan ke seluruh kanvas agar tidak meninggalkan batas persegi panjang.
   const glow = ctx.createRadialGradient(540, 650, 35, 540, 650, 760);
   glow.addColorStop(0, 'rgba(255,255,255,.17)');
   glow.addColorStop(.48, 'rgba(255,255,255,.065)');
@@ -9638,83 +9653,118 @@ async function s7RenderBadgeCanvas_(streakCount, level) {
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  const font = '"Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
-  try {
-    if (document.fonts && document.fonts.load) {
-      // Pastikan Fredoka benar-benar siap sebelum menggambar teks ke canvas.
-      // Canvas tidak memperbarui teks secara otomatis setelah font selesai dimuat.
-      await Promise.all([
-        document.fonts.load('600 48px "Fredoka"'),
-        document.fonts.load('600 168px "Fredoka"'),
-        document.fonts.load('600 62px "Fredoka"'),
-        document.fonts.load('400 38px "Fredoka"')
-      ]);
-      await document.fonts.ready;
-    }
-  } catch (e) {}
-
-  // Judul mengikuti teks header aplikasi, bukan teks yang ditulis permanen.
-  const appTitleEl = document.getElementById('appHeaderTitle');
-  const appTitle = String(appTitleEl && appTitleEl.textContent || 'BeeSmart').trim() || 'BeeSmart';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(255,255,255,.98)';
-  ctx.font = `600 48px ${font}`;
-  ctx.fillText(appTitle, W / 2, 145, 900); // Dinaikkan 35 px agar jarak dari maskot lebih lega, tetap aman dari tepi atas.
-
-  const assets = window.S7_STREAK_MASCOTS || (typeof S7_STREAK_MASCOTS !== 'undefined' ? S7_STREAK_MASCOTS : []);
-  const src = assets[lvl];
-  if (src) {
-    const mascot = new Image();
-    mascot.src = src;
-    await new Promise(resolve => {
-      if (mascot.complete) return resolve();
-      mascot.onload = resolve;
-      mascot.onerror = resolve;
-    });
-    if (mascot.naturalWidth) {
-      const crop = s7GetVisibleImageBounds_(mascot);
-      const scale = Math.min(400 / crop.w, 400 / crop.h);
-      const iw = crop.w * scale, ih = crop.h * scale;
-      const dx = W / 2 - iw / 2;
-      const dy = 610 - ih / 2;
-      // Gambar aset transparan tanpa bayangan canvas. Shadow pada bitmap
-      // dapat membentuk bidang/kotak di belakang maskot pada beberapa browser.
-      ctx.drawImage(mascot, crop.x, crop.y, crop.w, crop.h, dx, dy, iw, ih);
-    }
+  const font = '"Fredoka", sans-serif';
+  if (!document.fonts || !document.fonts.load) {
+    throw new Error('Peramban belum mendukung pemuatan font Fredoka untuk lencana.');
+  }
+  await Promise.all([
+    document.fonts.load('400 38px "Fredoka"'),
+    document.fonts.load('600 48px "Fredoka"'),
+    document.fonts.load('600 168px "Fredoka"'),
+    document.fonts.load('600 66px "Fredoka"'),
+    document.fonts.load('600 46px "Fredoka"'),
+    document.fonts.load('700 28px "Fredoka"')
+  ]);
+  await document.fonts.ready;
+  if (!document.fonts.check('400 38px "Fredoka"') ||
+      !document.fonts.check('600 48px "Fredoka"') ||
+      !document.fonts.check('600 168px "Fredoka"') ||
+      !document.fonts.check('700 28px "Fredoka"')) {
+    throw new Error('Font Fredoka belum berhasil dimuat. PNG tidak dibuat dengan font pengganti.');
   }
 
-  // Jumlah hari dinaikkan sedikit menuju pusat komposisi.
-  const streakText = `${Math.max(0, Number(streakCount) || 0)} Hari`;
+  // Logo dan dua baris teks dihitung sebagai satu grup horizontal, lalu grupnya
+  // dipusatkan ke halaman. Kedua baris teks rata kiri; sisi kanan tidak dipaksa rata.
+  const appTitleEl = document.getElementById('appHeaderTitle');
+  const appSubEl = document.getElementById('appHeaderSub');
+  const appTitle = String(appTitleEl && appTitleEl.textContent || 'BeeSmart').trim() || 'BeeSmart';
+  const appSub = String(appSubEl && appSubEl.textContent || 'Be Consistent, Be Better!').trim() || 'Be Consistent, Be Better!';
+  const logo = await s7LoadBadgeLogo_();
+  if (!logo) throw new Error('Logo vector BeeSmart putih tidak dapat dimuat.');
+
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255,255,255,.98)';
+  ctx.font = '600 48px ' + font;
+  const titleWidth = ctx.measureText(appTitle).width;
+  ctx.font = '700 28px ' + font;
+  const sloganWidth = ctx.measureText(appSub).width;
+  const textBlockWidth = Math.max(titleWidth, sloganWidth);
+  const logoSize = 116;
+  const logoGap = 26;
+  const groupWidth = logoSize + logoGap + textBlockWidth;
+  const groupLeft = (W - groupWidth) / 2;
+  const textLeft = groupLeft + logoSize + logoGap;
+  const titleY = 119;
+  const sloganY = 168;
+  const groupCenterY = 143;
+
+  ctx.drawImage(logo, groupLeft, groupCenterY - logoSize / 2, logoSize, logoSize);
+  ctx.font = '600 48px ' + font;
+  ctx.fillText(appTitle, textLeft, titleY, textBlockWidth);
+  ctx.font = '700 28px ' + font;
+  ctx.fillText(appSub, textLeft, sloganY, textBlockWidth);
+
+  const assets = window.S7_STREAK_MASCOTS || [];
+  const mascotFile = S7_STREAK_MASCOT_FILES[lvl] || S7_STREAK_MASCOT_FILES[0];
+  const mascotSrc = assets[lvl] || new URL('/MascotAssets/' + mascotFile, window.location.origin).toString();
+  const mascot = new Image();
+  mascot.decoding = 'async';
+  mascot.loading = 'eager';
+  mascot.src = mascotSrc;
+  await new Promise(resolve => {
+    if (mascot.complete) return resolve();
+    mascot.onload = resolve;
+    mascot.onerror = resolve;
+  });
+  if (!mascot.naturalWidth) throw new Error('Maskot resmi untuk level ini belum berhasil dimuat.');
+  const crop = s7GetVisibleImageBounds_(mascot);
+  // Ukuran terlihat dikecilkan 10% dan posisi diturunkan agar jarak ke jumlah hari nyaman.
+  const mascotScale = Math.min(360 / crop.w, 360 / crop.h);
+  const mascotWidth = crop.w * mascotScale;
+  const mascotHeight = crop.h * mascotScale;
+  const mascotX = W / 2 - mascotWidth / 2;
+  const mascotY = 662 - mascotHeight / 2;
+  ctx.drawImage(mascot, crop.x, crop.y, crop.w, crop.h, mascotX, mascotY, mascotWidth, mascotHeight);
+
+  const streakText = String(Math.max(0, Number(streakCount) || 0)) + ' Hari';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   let numberSize = 168;
-  ctx.font = `600 ${numberSize}px ${font}`;
+  ctx.font = '600 ' + numberSize + 'px ' + font;
   while (ctx.measureText(streakText).width > 850 && numberSize > 108) {
     numberSize -= 6;
-    ctx.font = `600 ${numberSize}px ${font}`;
+    ctx.font = '600 ' + numberSize + 'px ' + font;
   }
   ctx.fillStyle = '#FFFFFF';
   ctx.fillText(streakText, W / 2, 940, 880);
 
   const rawName = (typeof getSiswaNama === 'function' ? getSiswaNama() : '') || 'Siswa BeeSmart';
   const nameInfo = s7BadgeFitName_(ctx, rawName, 920);
-  ctx.font = `600 ${Math.min(nameInfo.size, 62)}px ${font}`;
-  ctx.fillText(nameInfo.text, W / 2, 1085);
+  const fittedName = nameInfo && typeof nameInfo === 'object' ? nameInfo : {text:String(nameInfo || rawName),size:66};
+  ctx.font = '600 ' + Math.min(fittedName.size || 66, 62) + 'px ' + font;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(fittedName.text, W / 2, 1085, 940);
 
-  ctx.font = `400 38px ${font}`;
+  ctx.font = '400 38px ' + font;
   ctx.fillStyle = 'rgba(255,255,255,.97)';
   ctx.fillText('Konsisten dalam kebaikan itu keren!', W / 2, 1145, 980);
 
-  // Footer mengikuti isi footer aplikasi secara dinamis.
+  // Nama level bergaya flat tanpa bidang atau ornamen tambahan, sedikit diperbesar.
+  const levelName = String((S7_STREAK_LEVEL_NAMES || [])[lvl] || ('Level ' + lvl)).toUpperCase();
+  ctx.font = '600 46px ' + font;
+  ctx.fillStyle = 'rgba(255,255,255,.97)';
+  ctx.fillText('LEVEL ' + lvl + ' · ' + levelName, W / 2, 1240, 960);
+
+  // Footer memakai teks aktif aplikasi, bukan salinan redaksional.
   const footerEl = document.querySelector('.glass-footer p') || document.querySelector('.glass-footer');
-  const footerText = String(footerEl && footerEl.textContent || '').replace(/\s+/g, ' ').trim();
+  const footerText = String(footerEl && footerEl.textContent || '').replace(/\s+/g,' ').trim();
   if (footerText) {
     let footerSize = 22;
-    ctx.font = `400 ${footerSize}px ${font}`;
+    ctx.font = '400 ' + footerSize + 'px ' + font;
     while (ctx.measureText(footerText).width > 940 && footerSize > 14) {
       footerSize -= 1;
-      ctx.font = `400 ${footerSize}px ${font}`;
+      ctx.font = '400 ' + footerSize + 'px ' + font;
     }
     ctx.fillStyle = 'rgba(255,255,255,.82)';
     ctx.fillText(footerText, W / 2, 1840, 950);
@@ -9722,6 +9772,7 @@ async function s7RenderBadgeCanvas_(streakCount, level) {
 
   return canvas;
 }
+
 
 function s7OpenBadgePreparingSheet_(pendingPromise, levelName, streakCount, isUp) {
   document.getElementById('s7BadgePreparingSheet')?.remove();
