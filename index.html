@@ -3570,19 +3570,62 @@ const S7_STREAK_THRESHOLDS = [0,1,3,6,10,15,21,28,36,45,55,67,81,98,120,180];
 const S7_STREAK_LEVEL_NAMES = ['Padam','Percikan','Bara Awal','Api Kecil','Pijar Dinamis','Melesat Cepat','Guntur Elektrik','Petir Badai','Zamrud Hebat','Amethyst Magis','Supernova','Bintang Emas','Safir Es','Berlian Abadi','Mahkota Raja','Legenda Dewa'];
 let S7_STREAK_MASCOTS = [];
 window.S7_STREAK_MASCOTS = S7_STREAK_MASCOTS;
+const S7_STREAK_MASCOT_FILES = [
+  'streak_00_abu_padam.webp','streak_01_kuning_awal.webp',
+  'streak_02_emas_muda.webp','streak_03_oranye_streak.webp',
+  'streak_04_bara_jingga.webp','streak_05_api_merah_kardinal.webp',
+  'streak_06_bara_merah_pekat.webp','streak_07_bara_emas_panas.webp',
+  'streak_08_hijau_duolingo.webp','streak_09_hijau_bara_pekat.webp',
+  'streak_10_biru_macaw.webp','streak_11_biru_bara_dalam.webp',
+  'streak_12_ungu_beetle.webp','streak_13_ungu_bara_pekat.webp',
+  'streak_14_merah_muda_duo.webp','streak_15_bara_merah_emas.webp'
+];
+window.S7_STREAK_MASCOT_FILES = S7_STREAK_MASCOT_FILES;
 function getS7MascotLevel(streak){let level=0;for(let i=0;i<S7_STREAK_THRESHOLDS.length;i++){if(Number(streak||0)>=S7_STREAK_THRESHOLDS[i])level=i;}return level;}
 function renderSiswaStreakMascot_(streak, isDimmed) {
   const level = getS7MascotLevel(streak);
   const assets = window.S7_STREAK_MASCOTS || S7_STREAK_MASCOTS || [];
-  const src = assets[level] || assets[0];
+  const file = S7_STREAK_MASCOT_FILES[level] || S7_STREAK_MASCOT_FILES[0];
+  const directSrc = file ? new URL('/MascotAssets/' + file, window.location.origin).toString() : '';
+  const fallbackSrc = assets[level] || assets[0] || '';
   const heroMascot = document.getElementById('roleHeroMascotSiswaImg');
   if (heroMascot) {
+    const levelKey = String(level);
+    if (heroMascot.dataset.s7MascotLevel !== levelKey) {
+      heroMascot.dataset.s7MascotLevel = levelKey;
+      delete heroMascot.dataset.s7MascotUseFallback;
+    }
+    const src = heroMascot.dataset.s7MascotUseFallback === 'true' && fallbackSrc ? fallbackSrc : directSrc;
     if (src) {
-      if (heroMascot.getAttribute('src') !== src) heroMascot.setAttribute('src', src);
       heroMascot.classList.toggle('s7-streak-dim', !!isDimmed);
-      heroMascot.style.opacity = '1';
+      heroMascot.loading = 'eager';
+      heroMascot.decoding = 'async';
+      heroMascot.fetchPriority = 'high';
+      heroMascot.onload = () => { heroMascot.style.opacity = '1'; };
+      heroMascot.onerror = () => {
+        const latestAssets = window.S7_STREAK_MASCOTS || [];
+        const fallback = latestAssets[level] || latestAssets[0] || '';
+        if (fallback && heroMascot.getAttribute('src') !== fallback) {
+          heroMascot.dataset.s7MascotUseFallback = 'true';
+          heroMascot.style.opacity = '0';
+          heroMascot.setAttribute('src', fallback);
+        } else {
+          heroMascot.style.opacity = '0';
+        }
+      };
+      if (heroMascot.getAttribute('src') !== src) {
+        heroMascot.style.opacity = '0';
+        heroMascot.setAttribute('src', src);
+      } else if (heroMascot.complete && heroMascot.naturalWidth > 0) {
+        heroMascot.style.opacity = '1';
+      } else if (heroMascot.complete && fallbackSrc && heroMascot.getAttribute('src') !== fallbackSrc) {
+        heroMascot.dataset.s7MascotUseFallback = 'true';
+        heroMascot.style.opacity = '0';
+        heroMascot.setAttribute('src', fallbackSrc);
+      } else {
+        heroMascot.style.opacity = '0';
+      }
     } else {
-      heroMascot.removeAttribute('src');
       heroMascot.style.opacity = '0';
     }
   }
@@ -7425,16 +7468,7 @@ function ensureStreakMascotsLoaded_(callback) {
   if (callback) window.S7_MASCOTS_WAITERS.push(callback);
   if (window.S7_MASCOTS_LOADING) return;
   window.S7_MASCOTS_LOADING = true;
-  const files = [
-    'streak_00_abu_padam.webp','streak_01_kuning_awal.webp',
-    'streak_02_emas_muda.webp','streak_03_oranye_streak.webp',
-    'streak_04_bara_jingga.webp','streak_05_api_merah_kardinal.webp',
-    'streak_06_bara_merah_pekat.webp','streak_07_bara_emas_panas.webp',
-    'streak_08_hijau_duolingo.webp','streak_09_hijau_bara_pekat.webp',
-    'streak_10_biru_macaw.webp','streak_11_biru_bara_dalam.webp',
-    'streak_12_ungu_beetle.webp','streak_13_ungu_bara_pekat.webp',
-    'streak_14_merah_muda_duo.webp','streak_15_bara_merah_emas.webp'
-  ];
+  const files = S7_STREAK_MASCOT_FILES;
   const base = new URL('/MascotAssets/', window.location.origin);
   const urls = files.map(name => new URL(name, base).toString());
   Promise.all(urls.map(url => fetch(url, {cache:'force-cache'}).then(r => {
@@ -13459,3 +13493,78 @@ body.theme-light .bs-shortcut-dock button.active{
 }
 </style>
 
+
+<style id="beesmart-student-light-contrast-mascot-tap-v1">
+/* Mode terang: ganti aksen mint pucat pada identitas dan label siswa dengan hijau BeeSmart yang lebih kontras. */
+body.theme-light #viewSiswa .role-hero-identity > .admin-kicker,
+body.theme-light #viewSiswa .role-page-section-title .admin-section-kicker,
+body.theme-light #viewSiswa .role-page-section-title .admin-eyebrow {
+  color:#087a57!important;
+  -webkit-text-fill-color:#087a57!important;
+  opacity:1!important;
+}
+body.theme-light #viewSiswa .role-hero-person-title,
+body.theme-light #viewSiswa #roleHeroPersonSiswa {
+  color:#173b2e!important;
+  -webkit-text-fill-color:#173b2e!important;
+  opacity:1!important;
+}
+
+/* Kontainer maskot bergerak hanya ketika disentuh; animasi nyala pada gambar tetap berjalan. */
+#viewSiswa #roleHeroMascotSiswa {
+  cursor:pointer!important;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+#viewSiswa #roleHeroMascotSiswa:focus-visible {
+  outline:2px solid rgba(8,122,87,.7);
+  outline-offset:3px;
+  border-radius:18px;
+}
+#viewSiswa #roleHeroMascotSiswa.s7-mascot-tap-hop {
+  animation:s7HeroMascotTapHopV1 1.12s cubic-bezier(.2,.78,.24,1) both!important;
+}
+@keyframes s7HeroMascotTapHopV1 {
+  0%   {translate:0 0; rotate:0deg; scale:1;}
+  13%  {translate:0 -8px; rotate:-9deg; scale:.95 1.05;}
+  27%  {translate:0 -34px; rotate:10deg; scale:1.04 .95;}
+  41%  {translate:0 -4px; rotate:-8deg; scale:.96 1.06;}
+  56%  {translate:0 -23px; rotate:7deg; scale:1.03 .97;}
+  71%  {translate:0 -2px; rotate:-4deg; scale:.98 1.03;}
+  85%  {translate:0 -8px; rotate:3deg; scale:1.01 .99;}
+  100% {translate:0 0; rotate:0deg; scale:1;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #viewSiswa #roleHeroMascotSiswa.s7-mascot-tap-hop {animation-duration:.01ms!important;}
+}
+</style>
+<script id="beesmart-student-mascot-tap-handler-v1">
+(function bindStudentMascotTapHop_(){
+  const bind = () => {
+    const mascot = document.getElementById('roleHeroMascotSiswa');
+    if (!mascot || mascot.dataset.s7TapHopBound === 'true') return;
+    mascot.dataset.s7TapHopBound = 'true';
+    mascot.setAttribute('role','button');
+    mascot.setAttribute('tabindex','0');
+    mascot.setAttribute('aria-label','Maskot streak. Ketuk untuk membuat maskot melompat.');
+    const hop = () => {
+      mascot.classList.remove('s7-mascot-tap-hop');
+      void mascot.offsetWidth;
+      mascot.classList.add('s7-mascot-tap-hop');
+    };
+    mascot.addEventListener('click', hop);
+    mascot.addEventListener('keydown', event => {
+      if (event.repeat) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        hop();
+      }
+    });
+    mascot.addEventListener('animationend', event => {
+      if (event.animationName === 's7HeroMascotTapHopV1') mascot.classList.remove('s7-mascot-tap-hop');
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, {once:true});
+  else bind();
+})();
+</script>
