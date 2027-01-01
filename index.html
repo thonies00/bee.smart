@@ -681,7 +681,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script src="beesmart-realtime.js?v=2"></script>
-<script src="beesmart-notifications.js?v=58.5"></script>
+<script src="beesmart-notifications.js?v=58.6"></script>
 <!-- Public KHGT schedule: v58.6 -->
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=75"></script>
@@ -7665,12 +7665,21 @@ function bsRolePrayerResolveDeviceLocation_() {
         else requestPosition();
       }).catch(requestPosition);
     } else requestPosition();
-  }).then(location => {
-    bsRolePrayerSyncPushLocation_(location);
+  }).then(async location => {
+    await bsRolePrayerSyncPushLocation_(location);
     return location;
   });
   return BS_ROLE_PRAYER_LOCATION_PROMISE_;
 }
+window.BeeSmartPrayerGetCachedLocation_ = function () {
+  if (!BS_ROLE_PRAYER_LOCATION_READY_ || !BS_ROLE_PRAYER_LOCATION_) return null;
+  return {
+    latitude:BS_ROLE_PRAYER_LOCATION_.latitude,
+    longitude:BS_ROLE_PRAYER_LOCATION_.longitude,
+    accuracy:BS_ROLE_PRAYER_LOCATION_.accuracy || null,
+    label:'Lokasi GPS perangkat'
+  };
+};
 async function loadRolePrayerSchedule_(force) {
   const cards = bsActiveRolePrayerCards_();
   if (!cards.length || BS_ROLE_PRAYER_LOADING_) return;
