@@ -11372,7 +11372,9 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   root.classList.add('role-module-open');n.home.style.display='none';n.workspace.style.display='block';const waliGlobalNameFilter=root.querySelector('.bs-wali-overview-filter-home');if(waliGlobalNameFilter)waliGlobalNameFilter.style.setProperty('display','none','important');n.dashboardHidden.forEach(x=>{x.el.style.setProperty('display','none','important');});
   // Wali Kelas: reveal workspace before switcher runs. Chart initialization
   // measures canvas dimensions; previously switcher ran while workspace was display:none.
-  if(id==='viewWaliKelas'){requestAnimationFrame(()=>{const fn=window[def.switcher];if(typeof fn==='function')fn(key);});}
+  if(key==='puasa_report'){
+   s7SaveNavigation_(id==='viewOrangTua'?{ortuTab:key}:{studentTab:key});
+  }else if(id==='viewWaliKelas'){requestAnimationFrame(()=>{const fn=window[def.switcher];if(typeof fn==='function')fn(key);});}
   else {const fn=window[def.switcher];if(typeof fn==='function')fn(key);}
   requestAnimationFrame(()=>{const top=n.workspace.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});});
   if(id==='viewWaliKelas'&&key!=='presensi'&&typeof flushPresensiAutoSave==='function')flushPresensiAutoSave();
