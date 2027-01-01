@@ -1,4 +1,4 @@
-/* BeeSmart v58 — Notification detail, recurring schedules, role targeting and retention.
+/* BeeSmart v58.3 — Reliable notification opening and three-surface synchronization.
  * This module is intentionally isolated from the v54 reader and v55 Realtime layer.
  */
 (function (w, d) {
@@ -184,25 +184,66 @@
     const bell = d.getElementById('btnNotifications');
     if (!bell) return null;
     bell.style.position = 'relative';
+    bell.style.overflow = 'visible';
     let badge = bell.querySelector('[data-bs-notif-badge]');
     if (!badge) {
       badge = d.createElement('span');
       badge.dataset.bsNotifBadge = '1';
-      badge.style.cssText = 'position:absolute;right:-3px;top:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font:800 10px/17px system-ui;text-align:center;display:none;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+      badge.setAttribute('aria-live', 'polite');
+      badge.setAttribute('aria-atomic', 'true');
+      badge.style.cssText = 'position:absolute;right:-2px;top:-2px;z-index:5;min-width:18px;height:18px;padding:0 4px;border:2px solid var(--bs-header-bg,#fff);border-radius:999px;background:#dc2626;color:#fff;font:800 10px/14px system-ui;text-align:center;display:none;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.2);pointer-events:none';
       bell.appendChild(badge);
     }
     return badge;
+  }
+  function setBellAuthenticated(isAuthenticated) {
+    const bell = d.getElementById('btnNotifications');
+    if (bell) bell.hidden = !isAuthenticated;
+  }
+  let inboxSnapshotSequence = 0;
+  let appliedInboxSnapshotSequence = 0;
+  async function fetchInboxSnapshot(limit) {
+    const sequence = ++inboxSnapshotSequence;
+    const result = await call('inbox_list', {limit:limit || 100});
+    return {sequence, result};
+  }
+  async function applyInboxSnapshot(snapshot) {
+    if (!snapshot || snapshot.sequence < appliedInboxSnapshotSequence) return null;
+    appliedInboxSnapshotSequence = snapshot.sequence;
+    const result = snapshot.result || {};
+    const count = Math.max(0, Number(result.unreadCount || 0));
+    const badge = ensureBellBadge();
+    if (badge) {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.style.display = count ? 'block' : 'none';
+      badge.setAttribute('aria-label', count ? count + ' notifikasi belum dibaca' : 'Tidak ada notifikasi belum dibaca');
+    }
+    await syncAppBadge(count);
+    syncSystemNotifications(result.unreadNotifications || result.unreadNotificationIds || []);
+    return count;
   }
   async function refreshUnreadCount() {
     const badge = ensureBellBadge();
     try {
       const session = await w.BeeSmartDB.getCurrentSession();
-      if (!session || !session.profile) { if (badge) badge.style.display = 'none'; return 0; }
-      const result = await call('inbox_list', {limit:1});
-      const count = Number(result.unreadCount || 0);
-      if (badge) { badge.textContent = count > 99 ? '99+' : String(count); badge.style.display = count ? 'block' : 'none'; }
-      return count;
-    } catch (_) { if (badge) badge.style.display = 'none'; return 0; }
+      const authenticated = !!(session && session.profile);
+      setBellAuthenticated(authenticated);
+      if (!authenticated) {
+        if (badge) { badge.textContent = ''; badge.style.display = 'none'; }
+        await syncAppBadge(0);
+        syncSystemNotifications([]);
+        return 0;
+      }
+      // Fetch all unread details, not only a count, so the Service Worker can restore
+      // a missing Android notification while its corresponding message is still unread.
+      const snapshot = await fetchInboxSnapshot(100);
+      const count = await applyInboxSnapshot(snapshot);
+      return count == null ? (badge && badge.textContent ? Number(String(badge.textContent).replace('+','')) || 0 : 0) : count;
+    } catch (error) {
+      // Keep the last known state during a transient network/session error.
+      console.warn('[BeeSmart Notifications] Gagal memperbarui status; mempertahankan nilai terakhir:', error);
+      return badge && badge.textContent ? Number(String(badge.textContent).replace('+','')) || 0 : 0;
+    }
   }
   function dismissSystemNotification(notificationId) {
     const id = String(notificationId || '');
@@ -211,6 +252,34 @@
       const worker = registration.active || navigator.serviceWorker.controller;
       if (worker) worker.postMessage({ type: 'BEESMART_NOTIFICATION_DISMISS', notificationId: id });
     }).catch(error => console.warn('[BeeSmart Notifications] Gagal menutup notifikasi perangkat:', error));
+  }
+  async function syncAppBadge(unreadCount) {
+    const count = Math.max(0, Number(unreadCount || 0));
+    try {
+      if (count > 0 && typeof navigator.setAppBadge === 'function') await navigator.setAppBadge(count);
+      else if (count === 0 && typeof navigator.clearAppBadge === 'function') await navigator.clearAppBadge();
+    } catch (error) {
+      // Badge launcher tidak didukung semua browser/launcher; badge dalam aplikasi tetap diperbarui.
+      console.warn('[BeeSmart Notifications] Badge ikon aplikasi tidak didukung/gagal diperbarui:', error);
+    }
+  }
+  function syncSystemNotifications(unreadNotifications) {
+    if (!navigator.serviceWorker) return;
+    const items = Array.isArray(unreadNotifications) ? unreadNotifications.map(value => {
+      if (typeof value === 'string') return {notificationId:value,title:'Notifikasi BeeSmart',body:''};
+      const id = String(value && (value.notification_id || value.notificationId) || '');
+      if (!id) return null;
+      return {
+        notificationId:id,
+        title:String(value.title || 'Notifikasi BeeSmart').slice(0,100),
+        body:String(value.body || '').slice(0,150),
+        category:String(value.category || 'Umum').slice(0,60)
+      };
+    }).filter(Boolean) : [];
+    navigator.serviceWorker.ready.then(registration => {
+      const worker = registration.active || navigator.serviceWorker.controller;
+      if (worker) worker.postMessage({ type: 'BEESMART_NOTIFICATION_SYNC', unreadNotifications: items });
+    }).catch(error => console.warn('[BeeSmart Notifications] Sinkronisasi notifikasi perangkat gagal:', error));
   }
   function previewMessage(value, maxLength) {
     const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
@@ -242,15 +311,19 @@
     openingInboxItems.add(lockKey);
     try {
       const result = await call('inbox_open', byNotificationId ? {notification_id:cleanId} : {inbox_id:cleanId});
-      const openedId = result && result.item && result.item.notification_id ? result.item.notification_id : (byNotificationId ? cleanId : null);
-      if (openedId) dismissSystemNotification(openedId);
-      // Refresh server-derived count and the visible list after every in-app open.
-      // Temporary items are hidden by the server; saved announcements are marked read.
-      await refreshUnreadCount();
+      if (!result || !result.item || !result.item.notification_id) throw new Error('Detail notifikasi tidak dikembalikan server. Periksa koneksi lalu coba lagi.');
+      const item = result.item;
+      // Close the OS notification only after the server has confirmed the read operation
+      // and returned the full message body.
+      dismissSystemNotification(item.notification_id);
+      if (!(options && options.showDetail === false)) showNotificationDetail(item);
+      // Refresh the bell, app icon, system notification shade and current list independently.
+      // A slow refresh must never prevent the user from seeing the detail already returned.
       const panel = d.getElementById('bsNotificationInboxOverlay');
-      if (panel) await refreshInboxPanel(panel);
-      if (result.item && !(options && options.showDetail === false)) showNotificationDetail(result.item);
-      return result.item || null;
+      const refreshes = [refreshUnreadCount()];
+      if (panel) refreshes.push(refreshInboxPanel(panel));
+      await Promise.allSettled(refreshes);
+      return item;
     } finally {
       openingInboxItems.delete(lockKey);
     }
@@ -259,21 +332,53 @@
     const list = overlay && overlay.querySelector('#bsNotifInboxList');
     if (!list) return;
     list.innerHTML = '<p style="padding:14px;opacity:.7">Memuat notifikasi…</p>';
+    const panelSequence = (overlay.__bsInboxSequence || 0) + 1;
+    overlay.__bsInboxSequence = panelSequence;
     try {
-      const result = await call('inbox_list', {limit:100});
+      const snapshot = await fetchInboxSnapshot(100);
+      if (overlay.__bsInboxSequence !== panelSequence) return;
+      const result = snapshot.result;
+      const appliedUnread = await applyInboxSnapshot(snapshot);
+      if (overlay.__bsInboxSequence !== panelSequence || snapshot.sequence < appliedInboxSnapshotSequence) return;
       overlay.__items = result.items || [];
       const unreadOnly = overlay.dataset.filter !== 'all';
       const items = overlay.__items.filter(x => !unreadOnly || !x.read_at);
       if (!items.length) {
         list.innerHTML = `<div style="padding:24px 12px;text-align:center;color:var(--bs-muted,#718477)"><div style="font-size:28px;margin-bottom:8px">✓</div><strong>${unreadOnly ? 'Tidak ada notifikasi baru' : 'Belum ada notifikasi'}</strong><p style="font-size:12px;margin-top:5px">Pengumuman dan pengingat BeeSmart akan tampil di sini.</p></div>`;
       } else {
-        list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" tabindex="0" aria-label="Buka notifikasi: ${esc(x.title)}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div class="bs-notif-card-head" style="display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div style="display:flex;align-items:center;gap:8px;background:transparent!important"><strong style="font-size:13px;flex:1;background:transparent!important">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55;background:transparent!important">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px;background:transparent!important">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></div><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer">${linkify(previewMessage(x.body,150))}</div><div style="font-size:10px;font-weight:900;color:#087f5b;margin-top:8px">BACA SELENGKAPNYA</div>${x.retention_type === 'announcement' ? '<div style="font-size:9px;opacity:.58;margin-top:6px">Pesan atau pengumuman ini akan dihapus otomatis setelah 2 hari.</div>' : ''}</article>`).join('');
+        list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" tabindex="0" aria-label="Buka notifikasi: ${esc(x.title)}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div class="bs-notif-card-head" style="display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div style="display:flex;align-items:center;gap:8px;background:transparent!important"><strong style="font-size:13px;flex:1;background:transparent!important">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55;background:transparent!important">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px;background:transparent!important">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></div><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer">${linkify(previewMessage(x.body,150))}</div><button type="button" data-open-inbox="${esc(x.id)}" style="display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:0;border:0;background:transparent;color:#087f5b;font-size:10px;font-weight:900;cursor:pointer;text-decoration:underline;text-underline-offset:3px">BACA SELENGKAPNYA <span aria-hidden="true">→</span></button>${x.retention_type === 'announcement' ? '<div style="font-size:9px;opacity:.58;margin-top:6px">Pesan atau pengumuman ini akan dihapus otomatis setelah 2 hari.</div>' : ''}</article>`).join('');
       }
-      const unread = Number(result.unreadCount || 0);
+      // Bind each visible action directly. This remains reliable even if the app shell
+      // has other delegated click handlers or a page-level navigation listener.
+      list.querySelectorAll('[data-open-inbox]').forEach(button => {
+        button.addEventListener('click', async event => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (button.dataset.opening === '1') return;
+          button.dataset.opening = '1';
+          button.disabled = true;
+          try {
+            const item = await openInboxItem(button.dataset.openInbox, false);
+            if (!item) throw new Error('Isi notifikasi belum berhasil dimuat. Silakan ketuk sekali lagi.');
+          } catch (error) { toast(error.message || String(error), 'error'); }
+          finally { if (button.isConnected) { button.disabled = false; button.dataset.opening = '0'; } }
+        }, {capture:true});
+      });
+      list.querySelectorAll('[data-inbox-card]').forEach(card => {
+        card.addEventListener('click', async event => {
+          const target = event.target instanceof Element ? event.target : (event.target && event.target.parentElement);
+          if (!target || target.closest('a,button,[data-filter],[data-close]')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          try {
+            const item = await openInboxItem(card.dataset.inboxCard, false);
+            if (!item) throw new Error('Isi notifikasi belum berhasil dimuat. Silakan ketuk sekali lagi.');
+          } catch (error) { toast(error.message || String(error), 'error'); }
+        }, {capture:true});
+      });
+      const visibleUnread = appliedUnread == null ? Number(result.unreadCount || 0) : appliedUnread;
       const summary = overlay.querySelector('#bsNotifInboxSummary');
-      if (summary) summary.textContent = unread + ' belum dibuka · ' + (result.totalCount || 0) + ' tersimpan';
-      const badge = ensureBellBadge();
-      if (badge) { badge.textContent = unread > 99 ? '99+' : String(unread); badge.style.display = unread ? 'block' : 'none'; }
+      if (summary) summary.textContent = visibleUnread + ' belum dibuka · ' + (result.totalCount || 0) + ' tersimpan';
     } catch (error) { list.innerHTML = `<p style="padding:14px;color:#be123c">${esc(error.message || error)}</p>`; }
   }
   async function openInbox() {
@@ -305,13 +410,6 @@
         }
         return;
       }
-      // Any non-link tap inside the notification card opens it. No nested button is
-      // used here: the global light-theme button rule must not paint a grey title block.
-      const card = target.closest('[data-inbox-card]');
-      if (card && card.dataset.inboxCard) {
-        try { await openInboxItem(card.dataset.inboxCard, false); }
-        catch (error) { toast(error.message || String(error), 'error'); }
-      }
     });
     overlay.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -334,7 +432,7 @@
       ...auth,
       login: async function () {
         const result = await originalLogin.apply(this, arguments);
-        setTimeout(() => { autoSetupDevice(); refreshUnreadCount(); }, 250);
+        setTimeout(() => { autoSetupDevice(); refreshUnreadCount(); if (typeof processPendingNotification === 'function') processPendingNotification(); }, 250);
         return result;
       },
       logout: async function () {
@@ -344,6 +442,8 @@
           console.warn('[BeeSmart Notifications] Gagal melepas perangkat saat logout; subscription lokal dinonaktifkan sebagai pengaman:', error);
           try { const sub = await getSubscription(); if (sub) await sub.unsubscribe(); } catch (_) {}
         }
+        await syncAppBadge(0);
+        syncSystemNotifications([]);
         return originalLogout.apply(this, arguments);
       },
     };
@@ -563,6 +663,39 @@
     await refreshAdmin(root);
   }
 
+  let pendingNotificationId = '';
+  let pendingNotificationBusy = false;
+  let pendingNotificationAttempts = 0;
+  async function processPendingNotification() {
+    if (!pendingNotificationId || pendingNotificationBusy) return;
+    pendingNotificationBusy = true;
+    let retryDelay = 0;
+    try {
+      const session = await w.BeeSmartDB.getCurrentSession().catch(() => null);
+      if (!session || !session.profile) {
+        pendingNotificationAttempts++;
+        retryDelay = pendingNotificationAttempts < 60 ? 500 : 0;
+        if (!retryDelay) console.warn('[BeeSmart Notifications] Push menunggu login; ID tetap disimpan di alamat halaman.');
+        return;
+      }
+      const item = await openInboxItem(pendingNotificationId, true);
+      if (!item) throw new Error('Detail pesan dari notifikasi belum berhasil dibuka.');
+      const url = new URL(w.location.href);
+      url.searchParams.delete('bs-notification');
+      w.history.replaceState(w.history.state, '', url.pathname + url.search + url.hash);
+      pendingNotificationId = '';
+      pendingNotificationAttempts = 0;
+    } catch (error) {
+      pendingNotificationAttempts++;
+      console.warn('[BeeSmart Notifications] Pembukaan push belum berhasil:', error);
+      if (pendingNotificationAttempts < 6) retryDelay = 1000;
+      else toast('Notifikasi belum berhasil dibuka. Pesannya tetap belum dibaca; ketuk notifikasi lagi atau buka dari lonceng.', 'error');
+    } finally {
+      pendingNotificationBusy = false;
+      if (pendingNotificationId && retryDelay) setTimeout(processPendingNotification, retryDelay);
+    }
+  }
+
   function init() {
     installAuthLifecycleHooks();
     const bell = d.getElementById('btnNotifications');
@@ -577,22 +710,23 @@
     refreshUnreadCount();
     autoSetupDevice();
     if (w.addEventListener) w.addEventListener('appinstalled', () => setTimeout(() => { armPermissionPromptOnNextInteraction(); autoSetupDevice(); }, 500));
+    if (w.addEventListener) {
+      w.addEventListener('pageshow', () => refreshUnreadCount().catch(() => {}));
+      w.addEventListener('focus', () => refreshUnreadCount().catch(() => {}));
+      d.addEventListener('visibilitychange', () => { if (!d.hidden) refreshUnreadCount().catch(() => {}); });
+      w.addEventListener('storage', event => { if (!event.key || event.key === 'ehs_user_session') refreshUnreadCount().catch(() => {}); });
+    }
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', event => {
       const data = event.data || {};
       if (data.type === 'BEESMART_NOTIFICATION_OPEN' && data.notificationId) {
         openInboxItem(String(data.notificationId), true).catch(error => toast(error.message || String(error), 'error'));
       } else if (data.type === 'BEESMART_NOTIFICATION_REFRESH') refreshUnreadCount();
     });
-    // Saat push dibuka ketika aplikasi belum berjalan, Service Worker meneruskan ID lewat query string.
-    const pendingId = new URLSearchParams(w.location.search).get('bs-notification');
-    if (pendingId) {
-      const openPending = async () => {
-        const session = await w.BeeSmartDB.getCurrentSession().catch(() => null);
-        if (!session || !session.profile) return;
-        try { await openInboxItem(pendingId, true); } catch (error) { console.warn('[BeeSmart Notifications] Push yang dibuka tidak ditemukan:', error); }
-        const url = new URL(w.location.href); url.searchParams.delete('bs-notification'); w.history.replaceState(w.history.state, '', url.pathname + url.search + url.hash);
-      };
-      setTimeout(openPending, 1200);
+    pendingNotificationId = new URLSearchParams(w.location.search).get('bs-notification') || '';
+    if (pendingNotificationId) {
+      setTimeout(processPendingNotification, 300);
+      w.addEventListener('focus', processPendingNotification);
+      w.addEventListener('pageshow', processPendingNotification);
     }
   }
 

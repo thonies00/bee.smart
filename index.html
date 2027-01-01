@@ -681,7 +681,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script src="beesmart-realtime.js?v=2"></script>
-<script src="beesmart-notifications.js?v=58"></script>
+<script src="beesmart-notifications.js?v=58.3"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=75"></script>
 <script>
@@ -11352,7 +11352,9 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
     const role=role_();
     const notification=document.getElementById('btnNotifications');
     const authButton=document.getElementById('btnLoginLogout');
-    if(notification) notification.hidden=(role==='public');
+    const stored=session_();
+    const hasAuthenticatedSession=!!(stored && (stored.nama || stored.auth_user_id || stored.user_id || stored.profile_id));
+    if(notification) notification.hidden=(role==='public' && !hasAuthenticatedSession);
     if(authButton && role==='public'){
       authButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Login</span>';
       authButton.setAttribute('aria-label','Login');
