@@ -2034,14 +2034,21 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 
 </style>
 <style id="bs-public-khgt-prayer-style">
-/* Countdown menyatu dengan bidang Hero: tanpa kartu, border, atau shadow. */
-#viewPublic .bs-public-prayer{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;width:100%;max-width:100%;min-width:0;margin:0 0 13px;padding:0;border:0;border-radius:0;background:transparent;color:#d1fae5;box-shadow:none;text-align:left;pointer-events:none;box-sizing:border-box}
-#viewPublic .bs-public-prayer-message{display:block;max-width:100%;overflow:hidden;color:#d1fae5;font-size:clamp(11px,1.35vw,13px);font-weight:850;line-height:1.25;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-#viewPublic .bs-public-prayer-source{display:block;color:rgba(209,250,229,.72);font-size:8px;font-weight:600;line-height:1.2;white-space:nowrap}
+/* Jam salat di kiri; keterangan dan sumber di kanan, rata tengah secara vertikal. */
+#viewPublic .bs-public-prayer{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;max-width:100%;min-width:0;margin:0 0 13px;padding:0;border:0;border-radius:0;background:transparent;color:#d1fae5;box-shadow:none;text-align:left;pointer-events:none;box-sizing:border-box}
+#viewPublic .bs-public-prayer-time-wrap{display:flex;flex:0 0 auto;align-items:center;gap:8px}
+#viewPublic .bs-public-prayer-time{display:block;color:#a7f3d0;font-size:clamp(18px,2vw,21px);font-weight:900;line-height:1.05;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#viewPublic .bs-public-prayer-divider{display:block;color:rgba(209,250,229,.68);font-size:18px;font-weight:500;line-height:1}
+#viewPublic .bs-public-prayer-details{display:flex;flex:0 1 auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
+#viewPublic .bs-public-prayer-message{display:block;max-width:100%;overflow:hidden;color:#d1fae5;font-size:clamp(11px,1.35vw,13px);font-weight:850;line-height:1.2;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+#viewPublic .bs-public-prayer-source{display:block;max-width:100%;overflow:hidden;color:rgba(209,250,229,.72);font-size:8px;font-weight:600;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
 #viewPublic .bs-public-prayer-source a{color:inherit;text-decoration:none}
 #viewPublic .bs-public-prayer-error{display:block;color:#ffdfb8;font-size:10px;line-height:1.3}
 @media(max-width:600px){
- #viewPublic .bs-public-prayer{gap:2px;margin-bottom:11px}
+ #viewPublic .bs-public-prayer{gap:7px;margin-bottom:11px}
+ #viewPublic .bs-public-prayer-time-wrap{gap:6px}
+ #viewPublic .bs-public-prayer-time{font-size:18px}
+ #viewPublic .bs-public-prayer-divider{font-size:16px}
  #viewPublic .bs-public-prayer-message{font-size:11px}
  #viewPublic .bs-public-prayer-source{font-size:7px}
 }
@@ -2051,8 +2058,14 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 
 <header class="bs-public-hero">
 <section class="bs-public-prayer" id="bsPublicPrayerCard" aria-label="Hitung mundur waktu salat">
-  <div id="bsPublicPrayerNext" class="bs-public-prayer-message" aria-live="polite">Memuat jadwal salat...</div>
-  <small class="bs-public-prayer-source">Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></small>
+  <div class="bs-public-prayer-time-wrap" aria-label="Waktu salat berikutnya">
+    <strong id="bsPublicPrayerTime" class="bs-public-prayer-time">--:--</strong>
+    <span class="bs-public-prayer-divider" aria-hidden="true">|</span>
+  </div>
+  <div class="bs-public-prayer-details">
+    <div id="bsPublicPrayerNext" class="bs-public-prayer-message" aria-live="polite">Memuat jadwal salat...</div>
+    <small class="bs-public-prayer-source">Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></small>
+  </div>
 </section>
 <div class="bs-public-hero-top"><span class="bs-public-kicker">BEESMART · DASHBOARD SEKOLAH</span><span class="bs-public-live">DASHBOARD SEKOLAH</span></div>
 <div class="bs-public-hero-copy"><h1>Dashboard <em>Capaian</em> Sekolah</h1><p>Ringkasan perkembangan pembiasaan baik seluruh siswa. Data disajikan pada tingkat sekolah untuk melihat konsistensi, capaian, dan perkembangan habit bersama.</p></div>
@@ -7446,7 +7459,8 @@ function bsPublicPrayerTargetMs_(dateKey, timeValue) {
 function bsPublicPrayerRenderCountdown_() {
   const data = BS_PUBLIC_PRAYER_DATA_;
   const messageHost = document.getElementById('bsPublicPrayerNext');
-  if (!data || !messageHost) return;
+  const timeHost = document.getElementById('bsPublicPrayerTime');
+  if (!data || !messageHost || !timeHost) return;
   const prayers = [
     {key:'subuh',label:'Subuh'},
     {key:'zuhur',label:'Zuhur'},
@@ -7467,9 +7481,11 @@ function bsPublicPrayerRenderCountdown_() {
     if (Number.isFinite(target)) next = {key:'subuh',label:'Subuh besok',time,target,tomorrow:true};
   }
   if (!next) {
+    timeHost.textContent = '--:--';
     messageHost.textContent = 'Jadwal salat berikutnya belum tersedia.';
     return;
   }
+  timeHost.textContent = next.time;
   const remainingMinutes = Math.max(1, Math.ceil((next.target - now) / 60000));
   messageHost.textContent = remainingMinutes + ' menit lagi menuju salat ' + next.label;
 }
