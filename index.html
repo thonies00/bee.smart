@@ -2035,22 +2035,22 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 </style>
 <style id="bs-public-khgt-prayer-style">
 /* Jam salat di kiri; keterangan dan sumber di kanan, rata tengah secara vertikal. */
-#viewPublic .bs-public-prayer{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;max-width:100%;min-width:0;margin:0 0 13px;padding:0;border:0;border-radius:0;background:transparent;color:#d1fae5;box-shadow:none;text-align:left;pointer-events:none;box-sizing:border-box}
-#viewPublic .bs-public-prayer-time-wrap{display:flex;flex:0 0 auto;align-items:center;gap:8px}
-#viewPublic .bs-public-prayer-time{display:block;color:#a7f3d0;font-size:clamp(18px,2vw,21px);font-weight:900;line-height:1.05;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-#viewPublic .bs-public-prayer-divider{display:block;color:rgba(209,250,229,.68);font-size:18px;font-weight:500;line-height:1}
-#viewPublic .bs-public-prayer-details{display:flex;flex:0 1 auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
-#viewPublic .bs-public-prayer-message{display:block;max-width:100%;overflow:hidden;color:#d1fae5;font-size:clamp(11px,1.35vw,13px);font-weight:850;line-height:1.2;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-#viewPublic .bs-public-prayer-source{display:block;max-width:100%;overflow:hidden;color:rgba(209,250,229,.72);font-size:8px;font-weight:600;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
-#viewPublic .bs-public-prayer-source a{color:inherit;text-decoration:none}
-#viewPublic .bs-public-prayer-error{display:block;color:#ffdfb8;font-size:10px;line-height:1.3}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer{position:relative;z-index:1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;max-width:100%;min-width:0;margin:0 0 13px;padding:0;border:0;border-radius:0;background:transparent;color:#d1fae5;box-shadow:none;text-align:left;pointer-events:none;box-sizing:border-box}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-time-wrap{display:flex;flex:0 0 auto;align-items:center;gap:8px}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-time{display:block;color:#a7f3d0;font-size:clamp(18px,2vw,21px);font-weight:900;line-height:1.05;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-divider{display:block;color:rgba(209,250,229,.68);font-size:18px;font-weight:500;line-height:1}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-details{display:flex;flex:0 1 auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-message{display:block;max-width:100%;overflow:hidden;color:#d1fae5;font-size:clamp(11px,1.35vw,13px);font-weight:850;line-height:1.2;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-source{display:block;max-width:100%;overflow:hidden;color:rgba(209,250,229,.72);font-size:8px;font-weight:600;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-source a{color:inherit;text-decoration:none}
+:is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-error{display:block;color:#ffdfb8;font-size:10px;line-height:1.3}
 @media(max-width:600px){
- #viewPublic .bs-public-prayer{gap:7px;margin-bottom:11px}
- #viewPublic .bs-public-prayer-time-wrap{gap:6px}
- #viewPublic .bs-public-prayer-time{font-size:18px}
- #viewPublic .bs-public-prayer-divider{font-size:16px}
- #viewPublic .bs-public-prayer-message{font-size:11px}
- #viewPublic .bs-public-prayer-source{font-size:7px}
+ :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer{gap:7px;margin-bottom:11px}
+ :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-time-wrap{gap:6px}
+ :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-time{font-size:18px}
+ :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-divider{font-size:16px}
+ :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-message{font-size:11px}
+ :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer-source{font-size:7px}
 }
 </style>
 <div class="bs-public">
@@ -2059,11 +2059,11 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <header class="bs-public-hero">
 <section class="bs-public-prayer" id="bsPublicPrayerCard" aria-label="Hitung mundur waktu salat">
   <div class="bs-public-prayer-time-wrap" aria-label="Waktu salat berikutnya">
-    <strong id="bsPublicPrayerTime" class="bs-public-prayer-time">--:--</strong>
+    <strong id="bsPublicPrayerTime" class="bs-public-prayer-time bs-prayer-time-value">--:--</strong>
     <span class="bs-public-prayer-divider" aria-hidden="true">|</span>
   </div>
   <div class="bs-public-prayer-details">
-    <div id="bsPublicPrayerNext" class="bs-public-prayer-message" aria-live="polite">Memuat jadwal salat...</div>
+    <div id="bsPublicPrayerNext" class="bs-public-prayer-message bs-prayer-message-value" aria-live="polite">Memuat jadwal salat...</div>
     <small class="bs-public-prayer-source">Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></small>
   </div>
 </section>
@@ -2327,6 +2327,16 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 </section>
 <section class="hidden admin-console role-admin-parity" id="viewSiswa">
 <section aria-label="Perjalanan Kebiasaan Baik" class="admin-hero role-page-hero" data-role-hero="viewSiswa">
+<section class="bs-public-prayer bs-role-prayer" id="bsSiswaPrayerCard" aria-label="Hitung mundur waktu salat siswa">
+  <div class="bs-public-prayer-time-wrap" aria-label="Waktu salat berikutnya">
+    <strong id="bsSiswaPrayerTime" class="bs-public-prayer-time bs-prayer-time-value">--:--</strong>
+    <span class="bs-public-prayer-divider" aria-hidden="true">|</span>
+  </div>
+  <div class="bs-public-prayer-details">
+    <div id="bsSiswaPrayerNext" class="bs-public-prayer-message bs-prayer-message-value" aria-live="polite">Memuat jadwal salat...</div>
+    <small class="bs-public-prayer-source">Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></small>
+  </div>
+</section>
 <div aria-hidden="true" class="admin-hero-glow"></div>
 <div class="admin-hero-top">
 <div class="role-hero-identity">
@@ -4432,6 +4442,16 @@ function simpanTargetSiswa(btn) {
 </section>
 <section class="hidden admin-console role-admin-parity" id="viewWaliKelas">
 <section aria-label="Ruang Pantau Kelas" class="admin-hero role-page-hero" data-role-hero="viewWaliKelas">
+<section class="bs-public-prayer bs-role-prayer" id="bsWaliPrayerCard" aria-label="Hitung mundur waktu salat kelas">
+  <div class="bs-public-prayer-time-wrap" aria-label="Waktu salat berikutnya">
+    <strong id="bsWaliPrayerTime" class="bs-public-prayer-time bs-prayer-time-value">--:--</strong>
+    <span class="bs-public-prayer-divider" aria-hidden="true">|</span>
+  </div>
+  <div class="bs-public-prayer-details">
+    <div id="bsWaliPrayerNext" class="bs-public-prayer-message bs-prayer-message-value" aria-live="polite">Memuat jadwal salat...</div>
+    <small class="bs-public-prayer-source">Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></small>
+  </div>
+</section>
 <div aria-hidden="true" class="admin-hero-glow"></div>
 <div class="admin-hero-top">
 <span class="admin-kicker">WALI KELAS / CLASS MONITORING</span>
@@ -6711,6 +6731,16 @@ function bsRunReset(){if(!bsBackupFileId)return alert('Buat dan verifikasi backu
 </section>
 <section class="hidden admin-console role-admin-parity" id="viewOrangTua">
 <section aria-label="Pendampingan Ananda" class="admin-hero role-page-hero" data-role-hero="viewOrangTua">
+<section class="bs-public-prayer bs-role-prayer" id="bsOrtuPrayerCard" aria-label="Hitung mundur waktu salat keluarga">
+  <div class="bs-public-prayer-time-wrap" aria-label="Waktu salat berikutnya">
+    <strong id="bsOrtuPrayerTime" class="bs-public-prayer-time bs-prayer-time-value">--:--</strong>
+    <span class="bs-public-prayer-divider" aria-hidden="true">|</span>
+  </div>
+  <div class="bs-public-prayer-details">
+    <div id="bsOrtuPrayerNext" class="bs-public-prayer-message bs-prayer-message-value" aria-live="polite">Memuat jadwal salat...</div>
+    <small class="bs-public-prayer-source">Sumber: <a href="https://api-khgt.muhammadiyah.or.id/docs?lang=id" target="_blank" rel="noopener noreferrer">Digital Falak KHGT Muhammadiyah</a></small>
+  </div>
+</section>
 <div aria-hidden="true" class="admin-hero-glow"></div>
 <div class="admin-hero-top">
 <div class="role-hero-identity">
@@ -7458,9 +7488,9 @@ function bsPublicPrayerTargetMs_(dateKey, timeValue) {
 }
 function bsPublicPrayerRenderCountdown_() {
   const data = BS_PUBLIC_PRAYER_DATA_;
-  const messageHost = document.getElementById('bsPublicPrayerNext');
-  const timeHost = document.getElementById('bsPublicPrayerTime');
-  if (!data || !messageHost || !timeHost) return;
+  if (!data) return;
+  const cards = document.querySelectorAll('#viewPublic .bs-public-prayer, #viewSiswa .bs-public-prayer, #viewOrangTua .bs-public-prayer, #viewWaliKelas .bs-public-prayer');
+  if (!cards.length) return;
   const prayers = [
     {key:'subuh',label:'Subuh'},
     {key:'zuhur',label:'Zuhur'},
@@ -7480,17 +7510,25 @@ function bsPublicPrayerRenderCountdown_() {
     const target = bsPublicPrayerTargetMs_(data.tomorrow.date, time);
     if (Number.isFinite(target)) next = {key:'subuh',label:'Subuh besok',time,target,tomorrow:true};
   }
-  if (!next) {
-    timeHost.textContent = '--:--';
-    messageHost.textContent = 'Jadwal salat berikutnya belum tersedia.';
-    return;
-  }
-  timeHost.textContent = next.time;
-  const remainingMinutes = Math.max(1, Math.ceil((next.target - now) / 60000));
-  messageHost.textContent = remainingMinutes + ' menit lagi menuju salat ' + next.label;
+  cards.forEach(card => {
+    const timeHost = card.querySelector('.bs-prayer-time-value');
+    const messageHost = card.querySelector('.bs-prayer-message-value');
+    if (!timeHost || !messageHost) return;
+    if (!next) {
+      timeHost.textContent = '--:--';
+      messageHost.textContent = 'Jadwal salat berikutnya belum tersedia.';
+      return;
+    }
+    timeHost.textContent = next.time;
+    const remainingMinutes = Math.max(1, Math.ceil((next.target - now) / 60000));
+    messageHost.textContent = remainingMinutes + ' menit lagi menuju salat ' + next.label;
+  });
+}
+function bsActivePrayerCard_() {
+  return document.querySelector('#viewPublic:not(.hidden) .bs-public-prayer, #viewSiswa:not(.hidden) .bs-public-prayer, #viewOrangTua:not(.hidden) .bs-public-prayer, #viewWaliKelas:not(.hidden) .bs-public-prayer');
 }
 async function loadPublicPrayerSchedule_(force) {
-  const card = document.getElementById('bsPublicPrayerCard');
+  const card = bsActivePrayerCard_();
   if (!card || BS_PUBLIC_PRAYER_LOADING_) return;
   const today = bsPublicPrayerDateKey_();
   if (!force && BS_PUBLIC_PRAYER_DATA_ && BS_PUBLIC_PRAYER_DATA_.date === today && Date.now() - BS_PUBLIC_PRAYER_LOADED_AT_ < 30 * 60 * 1000) {
@@ -7498,7 +7536,7 @@ async function loadPublicPrayerSchedule_(force) {
     return;
   }
   const refresh = document.getElementById('bsPublicPrayerRefresh');
-  const nextHost = document.getElementById('bsPublicPrayerNext');
+  const nextHost = card.querySelector('.bs-prayer-message-value');
   const updated = document.getElementById('bsPublicPrayerUpdated');
   BS_PUBLIC_PRAYER_LOADING_ = true;
   if (refresh) { refresh.disabled = true; refresh.textContent = 'Memuat...'; }
@@ -7542,7 +7580,7 @@ function ensurePublicPrayerScheduleLoaded_() {
   }
 }
 document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState === 'visible' && !document.getElementById('viewPublic')?.classList.contains('hidden')) ensurePublicPrayerScheduleLoaded_();
+  if (document.visibilityState === 'visible' && bsActivePrayerCard_()) ensurePublicPrayerScheduleLoaded_();
 });
 
 function ensurePublicDashboardLoaded_() {
@@ -8188,7 +8226,8 @@ function switchView(viewId) {
   });
   S7_ACTIVE_MAIN_VIEW = viewId;
   document.body.classList.toggle('s7-public-view-active', viewId === 'viewPublic');
-  if (viewId === 'viewPublic') { ensurePublicDashboardLoaded_(); ensurePublicPrayerScheduleLoaded_(); setTimeout(() => document.querySelectorAll('#viewPublic canvas').forEach(c => c.chartInstance && c.chartInstance.resize()), 100); }
+  if (viewId === 'viewPublic') { ensurePublicDashboardLoaded_(); setTimeout(() => document.querySelectorAll('#viewPublic canvas').forEach(c => c.chartInstance && c.chartInstance.resize()), 100); }
+  if (['viewPublic','viewSiswa','viewOrangTua','viewWaliKelas'].includes(viewId)) ensurePublicPrayerScheduleLoaded_();
 }
 
 function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions) {
