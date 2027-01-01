@@ -677,8 +677,9 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="beesmart-supabase.js?v=75"></script>
 <script src="beesmart-auth-bridge.js?v=75"></script>
 <script src="beesmart-student-read.js?v=75"></script>
-<script src="beesmart-teacher-read.js?v=79"></script>
-<script>window.__BEESMART_BUILD__="v52-wali-active-period";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
+<script src="beesmart-teacher-read.js?v=81"></script>
+<script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
+<script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script src="beesmart-realtime.js?v=1"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=75"></script>
@@ -6021,7 +6022,7 @@ function renderGuruAnalitik() {
   const tf=tfElement?.value||'harian';
   const averages=globalGuruTables.classAverages||{};
   const averageRows=Array.isArray(averages[tf])?averages[tf]:[];
-  const htmlClassAvg=averageRows.map(row=>`<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${escapeHtmlGuru(row.label)}</td><td class="p-3 text-center text-cyan-400 font-bold">${(Number(row.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`).join('');
+  const htmlClassAvg=averageRows.map(row=>`<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${escapeHtmlGuru(row.label)}</td><td class="p-3 text-center text-cyan-400 font-bold">${(Number(row.rataSkor)||0).toLocaleString('id-ID',{maximumFractionDigits:1})}%</td></tr>`).join('');
   const averageHost=document.getElementById('tblGuruClassAvg');
   if(averageHost)averageHost.innerHTML=htmlClassAvg||'<tr><td colspan="2" class="p-4 text-center text-slate-500">Belum ada data pada periode aktif.</td></tr>';
 
@@ -6149,7 +6150,7 @@ function renderGuruOverallChartWhenReady_(res, attempt = 0) {
   }
   const trend = document.getElementById('chartGuruOverall_trend');
   if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-emerald-600':'text-amber-600'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-  renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706');
+  renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706', {percentage:true});
   requestAnimationFrame(() => {
     const current = document.getElementById('chartGuruOverall');
     if (current && current.chartInstance) current.chartInstance.resize();
@@ -6178,7 +6179,7 @@ function guruRenderChartData_(canvasId, trendId, rows) {
     const trend = document.getElementById(trendId);
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isUp?'text-emerald-600':'text-amber-600'}">${isUp?'▲':'▼'} ${delta}%</span>`;
     if (typeof renderStockbitLineChart === 'function') {
-      renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706', {autoScale:true});
+      renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706', {percentage:true});
       requestAnimationFrame(() => { if (canvas.chartInstance) canvas.chartInstance.resize(); });
     }
   };
@@ -6197,10 +6198,10 @@ function loadSpecificChartGuru() {
   const habits = Array.isArray(globalGuruTables?.habitAverages) ? globalGuruTables.habitAverages : [];
   let rows = [];
   if (habitId === 'all') {
-    rows = habits.flatMap(h => (h.breakdown || []).map(x => ({label:String(h.label || '')+' · '+String(x.name || ''), value:Number(x.count) || 0})));
+    rows = habits.flatMap(h => (h.breakdown || []).map(x => ({label:String(h.label || '')+' · '+String(x.name || ''), value:Number(x.pct) || 0})));
   } else {
     const h = habits.find(x => String(x.id) === String(habitId));
-    rows = (h?.breakdown || []).map(x => ({label:String(x.name || ''), value:Number(x.count) || 0}));
+    rows = (h?.breakdown || []).map(x => ({label:String(x.name || ''), value:Number(x.pct) || 0}));
   }
   guruRenderChartData_('chartGuruSpecific', 'chartGuruSpecific_trend', rows);
 }
@@ -7968,6 +7969,7 @@ function switchView(viewId) {
 
 function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions) {
   const autoScale = !!(chartOptions && chartOptions.autoScale);
+  const percentageScale = !!(chartOptions && chartOptions.percentage);
   if (typeof Chart === 'undefined') {
     ensureS7Chart_().then(() => renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions))
       .catch(err => console.warn(err));
@@ -8018,7 +8020,7 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, char
       layout: { padding: { top: 4, right: 8, bottom: 14, left: 4 } },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: context => autoScale ? `Skor: ${Number(context.parsed.y).toLocaleString('id-ID',{maximumFractionDigits:2})} Pt` : `${Number(context.parsed.y).toLocaleString('id-ID')} Pt` } }
+        tooltip: { callbacks: { label: context => percentageScale ? `Capaian: ${Number(context.parsed.y).toLocaleString('id-ID',{maximumFractionDigits:1})}%` : (autoScale ? `Skor: ${Number(context.parsed.y).toLocaleString('id-ID',{maximumFractionDigits:2})} Pt` : `${Number(context.parsed.y).toLocaleString('id-ID')} Pt`) } }
       },
       scales: {
         y: {
@@ -8027,13 +8029,13 @@ function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, char
             color: tickColor,
             font: { size: 10, family: "'Plus Jakarta Sans', sans-serif" }
           },
-          max: autoScale ? autoYMax : 100,
+          max: percentageScale ? 100 : (autoScale ? autoYMax : 100),
           min: 0,
-          title: { display: autoScale, text: 'Skor (Pt)', color: tickColor, font: { size: 10, weight: '600' } }
+          title: { display: percentageScale || autoScale, text: percentageScale ? 'Persentase (%)' : 'Skor (Pt)', color: tickColor, font: { size: 10, weight: '600' } }
         },
         x: {
           grid: { display: false },
-          title: { display: autoScale, text: 'Periode', color: tickColor, font: { size: 10, weight: '600' } },
+          title: { display: percentageScale || autoScale, text: 'Periode', color: tickColor, font: { size: 10, weight: '600' } },
           ticks: {
             color: tickColor,
             autoSkip: true,

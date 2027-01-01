@@ -6,7 +6,13 @@
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const monthOf=d=>String(d||'').slice(0,7);
  const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
- async function rows(label,q){const r=await q;if(r.error)throw new Error(label+': '+r.error.message);return r.data||[];}
+ async function rows(label,q){
+   const r=await q;
+   if(Array.isArray(r))return r;
+   if(r&&r.error)throw new Error(label+': '+r.error.message);
+   if(r&&Array.isArray(r.data))return r.data;
+   return [];
+ }
  async function optional(label,q){try{return {data:await rows(label,q),error:null};}catch(e){return {data:[],error:label+' — '+e.message};}}
  async function periodEntries(client, periodId, startDate, endDate, nisns){
    const out=[],size=1000;
@@ -222,6 +228,8 @@
   const classPuasa={...puasa,data:puasa.data.filter(inSelectedClass)};
   const classBadges={...badges,data:badges.data.filter(inSelectedClass)};
   const cfg=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
+  if(!cfg.length)console.error('[BeeSmart Wali] Tidak ada konfigurasi Habit yang terbaca.',{habitRows:habits.length,periodId:pid});
+  if(!entries.length)console.warn('[BeeSmart Wali] Tidak ada baris Habit terbaca pada periode.',{periodId:pid,nisnScopeCount:nisnScope.length});
   const allProfiles=profiles.map(normalizeStudent).filter(p=>/siswa|student/i.test(p.role)&&p.nama&&!/nonaktif|inactive|deleted|keluar/i.test(String(p.status_siswa||''))).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
   if(!allProfiles.length)throw new Error('Direktori mengembalikan '+profiles.length+' baris, tetapi tidak ada profil siswa lengkap.');
   const selected=nisnFilter&&nisnFilter!=='all'?allProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):allProfiles;
@@ -319,17 +327,31 @@
   const siswaList=selected.map(p=>{
    const n=p.nisn,entry=entryMap[n],answered=entry?cfg.filter(h=>String(entry.habits[String(h.id)]??'').trim()!=='').length:0,total=cfg.length,complete=total>0&&answered===total,st=streakMap[n]||{},v=validationMap[n]||null,pr=presensiMap[n]||null;
    const previousDaysComplete=hasCompletedAllPreviousDays(n),completion=completionCountsForStudent(n);
+   let statusHariIni;
+   if(complete)statusHariIni='Sudah Mengisi';
+   else if(answered>0)statusHariIni='Belum Lengkap';
+   else if(!monitoringStartDate)statusHariIni='Belum Mulai Dipantau';
+   else if(date===today()&&previousDaysComplete&&today()>=periodStart&&today()<=periodEnd)statusHariIni='Menunggu Pengisian';
+   else statusHariIni='Belum Mengisi';
+
+   // Status pada menu Status Pengisian merangkum seluruh periode aktif,
+   // bukan hanya tanggal hari ini. Ringkasan "Isi Hari Ini" tetap memakai statusHariIni.
+   const hasAnyPeriodEntry=selectedEntries.some(e=>
+     String(e.nisn||'').trim()===String(n||'').trim() &&
+     iso(e.tanggal)>=monitoringStartDate && iso(e.tanggal)<=lastCompletedDate &&
+     e.jawaban!=null && String(e.jawaban).trim()!==''
+   );
    let status;
-   if(complete)status='Sudah Mengisi';
-   else if(answered>0)status='Belum Lengkap';
+   if(completion.total>0&&completion.missed===0)status='Sudah Mengisi';
+   else if(hasAnyPeriodEntry)status='Belum Lengkap';
    else if(!monitoringStartDate)status='Belum Mulai Dipantau';
-   else if(date===today()&&previousDaysComplete&&today()>=periodStart&&today()<=periodEnd)status='Menunggu Pengisian';
    else status='Belum Mengisi';
+
    const statusLain=`${completion.missed} hari belum mengisi • ${completion.complete} hari sudah terisi lengkap`;
-   return {nisn:n,nama:p.nama,status,statusSiswa:p.status_siswa,habitTerisi:answered,totalHabit:total,skorTotal:entry?entry.score:0,streak:num(st.streak_count),level:num(st.level),missedDaysOverall:completion.missed,completeDaysOverall:completion.complete,monitoringStartDate,statusLain,streakBadges:badgeMap[n]||[],streakBadgeCount:(badgeMap[n]||[]).length,nominalSedekah:sumMap[n]||0,preStatus:pr?pr.status:'',preKet:pr?pr.keterangan||'':'',validasiStatus:v?v.status:'Belum ada validasi',validasiCatatan:v?v.catatan||'':'',habits:entry?entry.habits:{}};
+   return {nisn:n,nama:p.nama,status,statusHariIni,statusSiswa:p.status_siswa,habitTerisi:answered,totalHabit:total,skorTotal:entry?entry.score:0,streak:num(st.streak_count),level:num(st.level),missedDaysOverall:completion.missed,completeDaysOverall:completion.complete,monitoringStartDate,statusLain,streakBadges:badgeMap[n]||[],streakBadgeCount:(badgeMap[n]||[]).length,nominalSedekah:sumMap[n]||0,preStatus:pr?pr.status:'',preKet:pr?pr.keterangan||'':'',validasiStatus:v?v.status:'Belum ada validasi',validasiCatatan:v?v.catatan||'':'',habits:entry?entry.habits:{}};
   });
-  const completeCount=siswaList.filter(s=>s.status==='Sudah Mengisi').length;
-  const belumMengisiCount=siswaList.filter(s=>s.status==='Belum Lengkap'||s.status==='Belum Mengisi').length;
+  const completeCount=siswaList.filter(s=>s.statusHariIni==='Sudah Mengisi').length;
+  const belumMengisiCount=siswaList.filter(s=>s.statusHariIni==='Belum Lengkap'||s.statusHariIni==='Belum Mengisi').length;
   // Nama properti mengikuti kontrak yang dibaca index.html: res.jurnalList.
   // Sebelumnya variabel journalList dideklarasikan, tetapi jurnalList yang dikembalikan tidak ada.
   const jurnalList=selectedJournals.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
