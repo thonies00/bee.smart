@@ -1,4 +1,4 @@
-/* BeeSmart v57.3 — Web Push/PWA notification client.
+/* BeeSmart v57.4 — Notification click behavior fix.
  * This module is intentionally isolated from the v54 reader and v55 Realtime layer.
  */
 (function (w, d) {
@@ -33,7 +33,7 @@
         if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname) safeHref = parsed.href;
       } catch (_) {}
       if (safeHref) {
-        result += `<a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer" style="color:#087f5b;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere">${esc(linkText)}</a>`;
+        result += `<a data-bs-external-link="1" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer" style="color:#087f5b;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere">${esc(linkText)}</a>`;
       } else {
         result += esc(linkText);
       }
@@ -273,7 +273,18 @@
         return;
       }
       const open = event.target.closest('[data-open-inbox]');
-      if (open) { try { await openInboxItem(open.dataset.openInbox, false); } catch (error) { toast(error.message || String(error), 'error'); } }
+      if (open) {
+        try { await openInboxItem(open.dataset.openInbox, false); }
+        catch (error) { toast(error.message || String(error), 'error'); }
+        return;
+      }
+      // Preserve the original full-card interaction: tapping the body or blank
+      // card area also counts as opening the notification. Links were handled above.
+      const card = event.target.closest('[data-inbox-card]');
+      if (card && card.dataset.inboxCard) {
+        try { await openInboxItem(card.dataset.inboxCard, false); }
+        catch (error) { toast(error.message || String(error), 'error'); }
+      }
     });
     d.body.appendChild(overlay);
     await refreshInboxPanel(overlay);
