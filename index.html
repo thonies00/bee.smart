@@ -9067,19 +9067,30 @@ function tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex
   closeButton.type = 'button';
   closeButton.id = 's7StreakDownConfirm';
   closeButton.textContent = 'Saya Mengerti';
-  closeButton.style.cssText = 'width:100%;min-height:50px;border:1px solid #FDBA74;border-radius:15px;background:linear-gradient(135deg,#FB923C,#F97316);color:#17231F;font:800 15px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:2px;box-shadow:0 6px 18px rgba(249,115,22,.24);text-shadow:none;';
-  closeButton.addEventListener('click', () => tutupLencana(nisnStr));
+  closeButton.style.cssText = 'width:100%;min-height:50px;border:1px solid #D1D5DB;border-radius:15px;background:#E5E7EB;color:#111827;font:800 15px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,.12);text-shadow:none;';
+  closeButton.addEventListener('click', () => {
+    if (closeButton.disabled) return;
+    if (!nisnStr || typeof google === 'undefined' || !google.script || !google.script.run) {
+      closeButton.textContent = 'Coba lagi';
+      return;
+    }
+    closeButton.disabled = true;
+    closeButton.textContent = 'Menyimpan...';
+    google.script.run
+      .withSuccessHandler(() => tutupLencana(nisnStr))
+      .withFailureHandler(err => {
+        console.warn('Konfirmasi peringatan streak belum tersimpan:', err);
+        closeButton.disabled = false;
+        closeButton.textContent = 'Coba lagi';
+      })
+      .clearStreakNotif(nisnStr);
+  });
 
   panel.append(icon, mascot, title, description, levelCard, streakLabel, encouragement, closeButton);
   overlay.appendChild(panel);
   document.body.appendChild(overlay);
 
   if (navigator.vibrate) { try { navigator.vibrate([120,55,120]); } catch (_) {} }
-  if (typeof google !== 'undefined' && google.script && google.script.run && nisnStr) {
-    google.script.run
-      .withFailureHandler(err => console.warn('Status notifikasi penurunan streak belum tersinkron:', err))
-      .clearStreakNotif(nisnStr);
-  }
 }
 
 window.s7BadgePreparationCache = window.s7BadgePreparationCache || new Map();
@@ -13952,6 +13963,41 @@ body#appBody.theme-light #viewSiswa .role-page-section-title h2 {
 }
 #badgeCelebrationOverlay #s7StreakDownConfirm:focus-visible {
   outline:3px solid #FED7AA!important;
+  outline-offset:3px!important;
+}
+</style>
+
+ 
+<style id="s7-streak-down-button-contrast-v2">
+/* Tombol konfirmasi tetap netral abu-abu; teks gelap dipisahkan tegas dari latarnya. */
+#badgeCelebrationOverlay #s7StreakDownConfirm {
+  background:#E5E7EB!important;
+  background-color:#E5E7EB!important;
+  background-image:none!important;
+  color:#111827!important;
+  -webkit-text-fill-color:#111827!important;
+  text-shadow:none!important;
+  border:1px solid #D1D5DB!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.12)!important;
+  font-weight:800!important;
+  opacity:1!important;
+}
+#badgeCelebrationOverlay #s7StreakDownConfirm:hover {
+  background:#D1D5DB!important;
+  background-color:#D1D5DB!important;
+}
+#badgeCelebrationOverlay #s7StreakDownConfirm:active {
+  background:#CBD5E1!important;
+  background-color:#CBD5E1!important;
+  transform:translateY(1px)!important;
+}
+#badgeCelebrationOverlay #s7StreakDownConfirm:disabled {
+  color:#111827!important;
+  -webkit-text-fill-color:#111827!important;
+  opacity:.72!important;
+}
+#badgeCelebrationOverlay #s7StreakDownConfirm:focus-visible {
+  outline:3px solid #374151!important;
   outline-offset:3px!important;
 }
 </style>
