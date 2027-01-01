@@ -131,11 +131,15 @@
     if (!sub) {
       sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:base64UrlToBytes(CONFIG.VAPID_PUBLIC_KEY)});
     }
-    // GPS diminta hanya dari tindakan aktivasi pengguna. Koordinat disimpan per-perangkat
-    // untuk penentuan wilayah jadwal shalat; tidak digunakan untuk pelacakan aktivitas.
-    // GPS is collected only when the user taps the dedicated location control.
-    // Enabling ordinary push notifications must not silently request location.
-    const location = options && options.requestLocation === true ? await requestDeviceLocation() : null;
+    // GPS tidak diwajibkan untuk mengaktifkan Push. Jika halaman peran sudah memperoleh
+    // lokasi secara opsional, gunakan koordinat cache itu untuk perangkat ini tanpa meminta izin ulang.
+    // Permintaan GPS eksplisit tetap tersedia melalui opsi requestLocation.
+    const cachedPrayerLocation = typeof w.BeeSmartPrayerGetCachedLocation_ === 'function'
+      ? w.BeeSmartPrayerGetCachedLocation_()
+      : null;
+    const location = options && options.requestLocation === true
+      ? await requestDeviceLocation()
+      : (cachedPrayerLocation || null);
     await call('subscribe', {subscription:sub.toJSON(), userAgent:navigator.userAgent.slice(0,500), location});
     return {success:true,locationSaved:!!location};
   }
