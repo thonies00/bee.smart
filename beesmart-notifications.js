@@ -423,7 +423,7 @@
           const location=await requestDeviceLocation();
           if(!location) throw new Error('Lokasi tidak diperoleh. Izinkan akses lokasi perangkat lalu coba lagi.');
           await call('save_location',{endpoint:subscription.endpoint,latitude:location.latitude,longitude:location.longitude,accuracy:location.accuracy,label:'Lokasi GPS perangkat'});
-          if(statusEl) statusEl.textContent='Lokasi GPS perangkat tersimpan. Jadwal resmi menunggu pemetaan wilayah SIHAT.';
+          if(statusEl) statusEl.textContent='Lokasi GPS perangkat tersimpan. Jadwal salat menggunakan Digital Falak KHGT Muhammadiyah.';
           toast('Lokasi perangkat tersimpan untuk pengaturan pengingat shalat.','success');
           gpsButton.textContent='Perbarui GPS';
         }catch(error){
@@ -655,7 +655,7 @@
         <section style="padding:16px;border:1px solid rgba(16,120,78,.16);border-radius:18px;background:rgba(255,255,255,.72)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px"><h3 style="font-weight:900">Daftar notifikasi khusus Admin</h3><span style="font-size:10px;opacity:.65">Riwayat dan status</span></div><div id="bsNotifAdminList">Memuat…</div></section>
         <section style="padding:16px;border:1px solid rgba(16,120,78,.16);border-radius:18px;background:rgba(16,130,82,.045)">
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px"><div><h3 style="font-weight:900">Pengingat bawaan BeeSmart</h3><p style="font-size:11px;opacity:.7;margin-top:3px">Admin dapat mengaktifkan/menonaktifkan, mengubah kalimat, dan mengatur waktu. Tipe mengambang tidak pernah menambah badge unread.</p></div><button type="button" data-builtin-refresh style="padding:8px 11px;border-radius:9px;background:#edf2ef;font-size:11px;font-weight:800">Muat ulang</button></div>
-          <div style="padding:10px 12px;border-radius:10px;background:#fff8e8;color:#805a12;font-size:11px;line-height:1.55;margin-bottom:12px"><b>Catatan jadwal shalat:</b> pengingat shalat sudah disiapkan sebagai pengingat untuk semua peran. Pengiriman berdasarkan GPS baru dapat diaktifkan setelah kode wilayah SIHAT dan token API resmi Kemenag tersedia di server. Sampai itu terkonfigurasi, sistem tidak akan mengirim jam shalat hasil tebakan.</div>
+          <div style="padding:10px 12px;border-radius:10px;background:#fff8e8;color:#805a12;font-size:11px;line-height:1.55;margin-bottom:12px"><b>Catatan jadwal shalat:</b> pengingat shalat sudah disiapkan sebagai pengingat untuk semua peran. Pengiriman mengikuti koordinat GPS setiap perangkat yang telah disetujui pengguna. Perangkat tanpa lokasi GPS tersimpan tidak akan menerima pengingat salat.</div>
           <div id="bsNotifBuiltinList" style="display:grid;gap:10px">Memuat pengingat bawaan…</div>
         </section>
       </div>`;
