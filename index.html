@@ -680,7 +680,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="beesmart-teacher-read.js?v=81"></script>
 <script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
-<script src="beesmart-realtime.js?v=1"></script>
+<script src="beesmart-realtime.js?v=2"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=75"></script>
 <script>
@@ -5969,7 +5969,12 @@ function fetchGuruDashboardData() {
     if(studentSelect&&studentSelect.options.length<=1) {
       let opts = '<option value="">-- Analisis Semua Siswa (Satu Kelas) --</option>'; globalGuruSiswaData.forEach(s => opts += `<option value="${escapeHtmlGuru(s.nisn||'')}">${escapeHtmlGuru(s.nama)}</option>`); setGuruPanelHTML_('guruSelectSiswa', opts);
     }
-    let hOpts = '<option value="all">Keseluruhan Habit</option>'; (res.habitsConfig || []).forEach(h => hOpts += `<option value="${h.id}">${h.label}</option>`); setGuruPanelHTML_('selectHabitForChartGuru', hOpts);
+    const habitSelectBefore=document.getElementById('selectHabitForChartGuru');
+    const selectedHabitBefore=habitSelectBefore?habitSelectBefore.value:'all';
+    let hOpts = '<option value="all">Keseluruhan Habit</option>'; (res.habitsConfig || []).forEach(h => hOpts += `<option value="${escapeHtmlGuru(h.id)}">${escapeHtmlGuru(h.label)}</option>`);
+    setGuruPanelHTML_('selectHabitForChartGuru', hOpts);
+    const habitSelectAfter=document.getElementById('selectHabitForChartGuru');
+    if(habitSelectAfter&&[...habitSelectAfter.options].some(o=>o.value===selectedHabitBefore))habitSelectAfter.value=selectedHabitBefore;
     loadGuruChartsIfNeeded(false);
   }).catch(err => {
     if (requestSeq === guruDashboardRequestSeq) {
@@ -5982,38 +5987,104 @@ function fetchGuruDashboardData() {
   });
 }
 
-/* Refresh dashboard Wali Kelas dari event Realtime.
-   Panel input ditunda agar ketikan/pilihan yang belum disimpan tidak tertimpa. */
+/* Konsumen Realtime Wali Kelas.
+ * Saat status/rekap/grafik terbuka, event data memicu satu pembacaan ulang ter-debounce.
+ * Bila WebSocket terputus, polling cadangan hanya berjalan selama halaman Wali terbuka.
+ */
 (function installBeeSmartWaliRealtimeConsumer_(){
   if(window.__bsWaliRealtimeConsumerInstalled)return;
   window.__bsWaliRealtimeConsumerInstalled=true;
-  let refreshTimer=null;
+
+  let trailingTimer=null,maxWaitTimer=null,fallbackTimer=null;
+  const DEBOUNCE_MS=800,MAX_WAIT_MS=2200,FALLBACK_MS=25000;
   const editPanels=['presensi','sedekah','puasa','interaksi','cetak','periode'];
+
+  function currentRole_(){
+    try{return String(JSON.parse(localStorage.getItem('ehs_user_session')||'{}').role||'').toLowerCase();}
+    catch(_){return '';}
+  }
+  function isWaliOrAdmin_(){
+    const role=currentRole_(),key=role.replace(/[\s_-]+/g,'');
+    return key.includes('admin')||role.includes('wali');
+  }
   function isEditingPanelOpen_(){
     return editPanels.some(key=>{
       const el=document.getElementById('panel_guru_'+key);
       return !!(el&&!el.classList.contains('hidden'));
     }) || !document.getElementById('waliStudentEditModal')?.classList.contains('hidden');
   }
-  function queueRefresh_(){
+  function isWaliViewVisible_(){
     const root=document.getElementById('viewWaliKelas');
-    if(!root||root.classList.contains('hidden'))return;
-    const user=(()=>{try{return JSON.parse(localStorage.getItem('ehs_user_session')||'{}')}catch(_){return {}}})();
-    const role=String(user.role||'').toLowerCase();
-    const isAdmin=role.replace(/[\s_-]+/g,'').includes('admin');
-    if(!isAdmin&&!role.includes('wali'))return;
-    window.__bsWaliRealtimeDirty=true;
-    if(isEditingPanelOpen_())return;
-    clearTimeout(refreshTimer);
-    refreshTimer=setTimeout(()=>{
-      if(isEditingPanelOpen_())return;
-      if(!root.classList.contains('hidden')&&typeof fetchGuruDashboardData==='function'){
-        window.__bsWaliRealtimeDirty=false;
-        fetchGuruDashboardData();
-      }
-    },650);
+    return !!(root&&!root.classList.contains('hidden'));
   }
-  window.addEventListener('beesmart:data-changed',queueRefresh_);
+  function clearRefreshTimers_(){
+    if(trailingTimer){clearTimeout(trailingTimer);trailingTimer=null;}
+    if(maxWaitTimer){clearTimeout(maxWaitTimer);maxWaitTimer=null;}
+  }
+  function runRefresh_(reason){
+    clearRefreshTimers_();
+    if(!isWaliOrAdmin_())return;
+    if(!isWaliViewVisible_()){window.__bsWaliRealtimeDirty=true;return;}
+    if(document.visibilityState==='hidden'||isEditingPanelOpen_()){
+      window.__bsWaliRealtimeDirty=true;
+      return;
+    }
+    window.__bsWaliRealtimeDirty=false;
+    window.__bsWaliRealtimeLastRefresh=Date.now();
+    window.__bsWaliRealtimeRefreshReason=reason||'database-change';
+    if(typeof fetchGuruDashboardData==='function')fetchGuruDashboardData();
+  }
+  function scheduleRefresh_(reason){
+    window.__bsWaliRealtimeDirty=true;
+    if(!isWaliOrAdmin_()||!isWaliViewVisible_()||isEditingPanelOpen_()||document.visibilityState==='hidden')return;
+    if(trailingTimer)clearTimeout(trailingTimer);
+    trailingTimer=setTimeout(()=>runRefresh_(reason),DEBOUNCE_MS);
+    if(!maxWaitTimer)maxWaitTimer=setTimeout(()=>runRefresh_(reason||'bulk-update'),MAX_WAIT_MS);
+  }
+  function stopFallback_(){
+    if(fallbackTimer){clearInterval(fallbackTimer);fallbackTimer=null;}
+  }
+  function startFallback_(){
+    if(fallbackTimer||!isWaliOrAdmin_())return;
+    fallbackTimer=setInterval(()=>{
+      if(!isWaliOrAdmin_()||!isWaliViewVisible_()||document.visibilityState==='hidden')return;
+      if(isEditingPanelOpen_()){window.__bsWaliRealtimeDirty=true;return;}
+      runRefresh_('realtime-fallback-poll');
+    },FALLBACK_MS);
+  }
+  function handleEvent_(event){
+    const detail=event&&event.detail||{};
+    if(detail.type==='connection'){
+      window.__BS_REALTIME_STATUS=String(detail.status||'UNKNOWN');
+      if(detail.status==='SUBSCRIBED'){
+        stopFallback_();
+        scheduleRefresh_('realtime-connected-resync');
+      }else if(detail.status==='CLOSED'&&detail.reason==='stopped'){
+        stopFallback_();
+      }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(detail.status)){
+        startFallback_();
+      }
+      return;
+    }
+    if(detail.type==='resync'){
+      scheduleRefresh_(detail.reason||'realtime-resync');
+      return;
+    }
+    if(detail.type==='data'){
+      // Semua perubahan database resmi hanya mengirim sinyal invalidasi.
+      // Data terbaru selalu diambil ulang melalui reader v54 dan kebijakan RLS.
+      scheduleRefresh_('realtime-'+String(detail.table||'change'));
+    }
+  }
+  window.addEventListener('beesmart:data-changed',handleEvent_);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState!=='visible')return;
+    if(window.__bsWaliRealtimeDirty)scheduleRefresh_('wali-view-visible');
+    if(window.BeeSmartRealtime&&window.BeeSmartRealtime.getStatus&&window.BeeSmartRealtime.getStatus()!=='SUBSCRIBED')startFallback_();
+  });
+  window.addEventListener('online',()=>{
+    if(window.__bsWaliRealtimeDirty)scheduleRefresh_('network-online');
+  });
 })();
 
 function renderGuruAnalitik() {
