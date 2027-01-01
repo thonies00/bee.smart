@@ -7468,6 +7468,13 @@ const BS_PUBLIC_PRAYER_FUNCTION_URL_ = 'https://wijuktbztiujpyqqtrqr.supabase.co
 let BS_PUBLIC_PRAYER_DATA_ = null;
 let BS_PUBLIC_PRAYER_LOADED_AT_ = 0;
 let BS_PUBLIC_PRAYER_LOADING_ = false;
+let BS_ROLE_PRAYER_DATA_ = null;
+let BS_ROLE_PRAYER_LOADED_AT_ = 0;
+let BS_ROLE_PRAYER_LOADING_ = false;
+let BS_ROLE_PRAYER_LOCATION_READY_ = false;
+let BS_ROLE_PRAYER_LOCATION_PROMISE_ = null;
+let BS_ROLE_PRAYER_LOCATION_ = null;
+
 function bsPublicPrayerDateKey_() {
   const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const values = {}; parts.forEach(p => { if (p.type !== 'literal') values[p.type] = p.value; });
@@ -7477,20 +7484,12 @@ function bsPublicPrayerDateLabel_(dateKey) {
   const date = new Date(String(dateKey) + 'T00:00:00+07:00');
   return new Intl.DateTimeFormat('id-ID', {weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}).format(date);
 }
-function bsPublicPrayerWibNow_() {
-  const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-  const values = {}; parts.forEach(p => { if (p.type !== 'literal') values[p.type] = Number(p.value); });
-  return values;
-}
 function bsPublicPrayerTargetMs_(dateKey, timeValue) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || '')) || !/^\d{2}:\d{2}$/.test(String(timeValue || ''))) return NaN;
   return new Date(dateKey + 'T' + timeValue + ':00+07:00').getTime();
 }
-function bsPublicPrayerRenderCountdown_() {
-  const data = BS_PUBLIC_PRAYER_DATA_;
-  if (!data) return;
-  const cards = document.querySelectorAll('#viewPublic .bs-public-prayer, #viewSiswa .bs-public-prayer, #viewOrangTua .bs-public-prayer, #viewWaliKelas .bs-public-prayer');
-  if (!cards.length) return;
+function bsPrayerNextState_(data) {
+  if (!data) return null;
   const prayers = [
     {key:'subuh',label:'Subuh'},
     {key:'zuhur',label:'Zuhur'},
@@ -7503,43 +7502,50 @@ function bsPublicPrayerRenderCountdown_() {
   prayers.forEach(p => {
     const time = data.times && data.times[p.key];
     const target = bsPublicPrayerTargetMs_(data.date, time);
-    if (!next && Number.isFinite(target) && target > now) next = Object.assign({}, p, {time, target, tomorrow:false});
+    if (!next && Number.isFinite(target) && target > now) next = Object.assign({}, p, {time, target});
   });
   if (!next && data.tomorrow && data.tomorrow.times) {
     const time = data.tomorrow.times.subuh;
     const target = bsPublicPrayerTargetMs_(data.tomorrow.date, time);
-    if (Number.isFinite(target)) next = {key:'subuh',label:'Subuh besok',time,target,tomorrow:true};
+    if (Number.isFinite(target)) next = {key:'subuh',label:'Subuh besok',time,target};
   }
-  cards.forEach(card => {
+  if (!next) return {time:'--:--',message:'Jadwal salat berikutnya belum tersedia.'};
+  const remainingMinutes = Math.max(1, Math.ceil((next.target - now) / 60000));
+  return {time:next.time,message:remainingMinutes + ' menit lagi menuju salat ' + next.label};
+}
+function bsPrayerRenderCards_(selector, data) {
+  const state = bsPrayerNextState_(data);
+  if (!state) return;
+  document.querySelectorAll(selector).forEach(card => {
     const timeHost = card.querySelector('.bs-prayer-time-value');
     const messageHost = card.querySelector('.bs-prayer-message-value');
     if (!timeHost || !messageHost) return;
-    if (!next) {
-      timeHost.textContent = '--:--';
-      messageHost.textContent = 'Jadwal salat berikutnya belum tersedia.';
-      return;
-    }
-    timeHost.textContent = next.time;
-    const remainingMinutes = Math.max(1, Math.ceil((next.target - now) / 60000));
-    messageHost.textContent = remainingMinutes + ' menit lagi menuju salat ' + next.label;
+    timeHost.textContent = state.time;
+    messageHost.textContent = state.message;
   });
 }
-function bsActivePrayerCard_() {
-  return document.querySelector('#viewPublic:not(.hidden) .bs-public-prayer, #viewSiswa:not(.hidden) .bs-public-prayer, #viewOrangTua:not(.hidden) .bs-public-prayer, #viewWaliKelas:not(.hidden) .bs-public-prayer');
+function bsPublicPrayerRenderCountdown_() {
+  bsPrayerRenderCards_('#viewPublic #bsPublicPrayerCard', BS_PUBLIC_PRAYER_DATA_);
+}
+function bsRolePrayerRenderCountdown_() {
+  bsPrayerRenderCards_('#viewSiswa .bs-role-prayer, #viewOrangTua .bs-role-prayer, #viewWaliKelas .bs-role-prayer', BS_ROLE_PRAYER_DATA_);
+}
+function bsActivePublicPrayerCard_() {
+  return document.querySelector('#viewPublic:not(.hidden) #bsPublicPrayerCard');
+}
+function bsActiveRolePrayerCards_() {
+  return document.querySelectorAll('#viewSiswa:not(.hidden) .bs-role-prayer, #viewOrangTua:not(.hidden) .bs-role-prayer, #viewWaliKelas:not(.hidden) .bs-role-prayer');
 }
 async function loadPublicPrayerSchedule_(force) {
-  const card = bsActivePrayerCard_();
+  const card = bsActivePublicPrayerCard_();
   if (!card || BS_PUBLIC_PRAYER_LOADING_) return;
   const today = bsPublicPrayerDateKey_();
   if (!force && BS_PUBLIC_PRAYER_DATA_ && BS_PUBLIC_PRAYER_DATA_.date === today && Date.now() - BS_PUBLIC_PRAYER_LOADED_AT_ < 30 * 60 * 1000) {
     bsPublicPrayerRenderCountdown_();
     return;
   }
-  const refresh = document.getElementById('bsPublicPrayerRefresh');
-  const nextHost = card.querySelector('.bs-prayer-message-value');
   const updated = document.getElementById('bsPublicPrayerUpdated');
   BS_PUBLIC_PRAYER_LOADING_ = true;
-  if (refresh) { refresh.disabled = true; refresh.textContent = 'Memuat...'; }
   try {
     const config = window.BeeSmartDB && window.BeeSmartDB.config;
     if (!config || !config.SUPABASE_ANON_KEY) throw new Error('Konfigurasi layanan publik belum siap.');
@@ -7553,34 +7559,162 @@ async function loadPublicPrayerSchedule_(force) {
     if (!response.ok || !result.success || !result.times) throw new Error(result.error || 'Jadwal salat belum dapat dimuat.');
     BS_PUBLIC_PRAYER_DATA_ = result;
     BS_PUBLIC_PRAYER_LOADED_AT_ = Date.now();
-    const dateEl = document.getElementById('bsPublicPrayerDate');
-    const locationEl = document.getElementById('bsPublicPrayerLocation');
-    if (dateEl) dateEl.textContent = bsPublicPrayerDateLabel_(result.date);
-    if (locationEl) locationEl.textContent = result.location || 'Lokasi sekolah';
-    if (updated) updated.textContent = 'Diperbarui ' + new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}).format(new Date(result.fetched_at || Date.now())) + ' WIB';
     bsPublicPrayerRenderCountdown_();
   } catch (error) {
     console.warn('[BeeSmart Publik] Jadwal KHGT gagal dimuat:', error);
-    if (!BS_PUBLIC_PRAYER_DATA_ && nextHost) nextHost.innerHTML = `<span class="bs-public-prayer-error">${escapePublicHtml(error && error.message || 'Jadwal salat belum tersedia.')}</span>`;
+    const host = card.querySelector('.bs-prayer-message-value');
+    if (!BS_PUBLIC_PRAYER_DATA_ && host) host.textContent = 'Jadwal salat belum tersedia.';
     if (updated) updated.textContent = 'Jadwal belum berhasil diperbarui.';
   } finally {
     BS_PUBLIC_PRAYER_LOADING_ = false;
-    if (refresh) { refresh.disabled = false; refresh.textContent = '↻ Perbarui'; }
   }
 }
 function ensurePublicPrayerScheduleLoaded_() {
   loadPublicPrayerSchedule_(false).catch(error => console.warn('[BeeSmart Publik] Jadwal KHGT:', error));
   if (!window.__bsPublicPrayerCountdownTimer) {
     window.__bsPublicPrayerCountdownTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        if (BS_PUBLIC_PRAYER_DATA_ && BS_PUBLIC_PRAYER_DATA_.date !== bsPublicPrayerDateKey_()) loadPublicPrayerSchedule_(true);
-        else bsPublicPrayerRenderCountdown_();
-      }
+      if (document.visibilityState !== 'visible' || !bsActivePublicPrayerCard_()) return;
+      if (BS_PUBLIC_PRAYER_DATA_ && BS_PUBLIC_PRAYER_DATA_.date !== bsPublicPrayerDateKey_()) loadPublicPrayerSchedule_(true);
+      else bsPublicPrayerRenderCountdown_();
+    }, 30000);
+  }
+}
+
+async function bsRolePrayerCall_(action, payload) {
+  const db = window.BeeSmartDB;
+  if (!db || typeof db.getClient !== 'function') throw new Error('Modul login BeeSmart belum siap.');
+  const sessionResult = await db.getClient().auth.getSession();
+  if (sessionResult.error) throw sessionResult.error;
+  const session = sessionResult.data && sessionResult.data.session;
+  if (!session || !session.access_token) throw new Error('Sesi login diperlukan untuk jadwal lokasi perangkat.');
+  const config = db.config || {};
+  if (!config.SUPABASE_ANON_KEY) throw new Error('Konfigurasi layanan BeeSmart belum siap.');
+  const response = await fetch(BS_PUBLIC_PRAYER_FUNCTION_URL_, {
+    method:'POST', cache:'no-store',
+    headers:{
+      'Content-Type':'application/json',
+      'apikey':config.SUPABASE_ANON_KEY,
+      'Authorization':'Bearer ' + session.access_token
+    },
+    body:JSON.stringify(Object.assign({action},payload || {}))
+  });
+  let result = {};
+  try { result = await response.json(); } catch (_) {}
+  if (!response.ok || result.error) throw new Error(result.error || ('Permintaan jadwal salat gagal (' + response.status + ').'));
+  return result;
+}
+async function bsRolePrayerSyncPushLocation_(location) {
+  try {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return;
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = registration && registration.pushManager
+      ? await registration.pushManager.getSubscription()
+      : null;
+    if (!subscription || !subscription.endpoint) return;
+    if (location) {
+      await bsRolePrayerCall_('save_location', {
+        endpoint:subscription.endpoint,
+        latitude:location.latitude,
+        longitude:location.longitude,
+        accuracy:location.accuracy || null,
+        label:'Lokasi GPS perangkat'
+      });
+    } else {
+      await bsRolePrayerCall_('clear_location', {endpoint:subscription.endpoint});
+    }
+  } catch (error) {
+    console.info('[BeeSmart Prayer] Sinkronisasi lokasi Push dilewati:', error && error.message || error);
+  }
+}
+function bsRolePrayerResolveDeviceLocation_() {
+  if (BS_ROLE_PRAYER_LOCATION_READY_) return Promise.resolve(BS_ROLE_PRAYER_LOCATION_);
+  if (BS_ROLE_PRAYER_LOCATION_PROMISE_) return BS_ROLE_PRAYER_LOCATION_PROMISE_;
+  BS_ROLE_PRAYER_LOCATION_PROMISE_ = new Promise(resolve => {
+    let settled = false;
+    const finish = location => {
+      if (settled) return;
+      settled = true;
+      BS_ROLE_PRAYER_LOCATION_ = location || null;
+      BS_ROLE_PRAYER_LOCATION_READY_ = true;
+      resolve(BS_ROLE_PRAYER_LOCATION_);
+    };
+    if (!window.isSecureContext || !navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+      finish(null);
+      return;
+    }
+    const requestPosition = () => {
+      navigator.geolocation.getCurrentPosition(position => {
+        const coords = position && position.coords;
+        if (!coords || !Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) {
+          finish(null);
+          return;
+        }
+        finish({
+          latitude:coords.latitude,
+          longitude:coords.longitude,
+          accuracy:Number.isFinite(coords.accuracy) ? coords.accuracy : null
+        });
+      }, error => {
+        console.info('[BeeSmart Prayer] GPS tidak diizinkan/tersedia; memakai lokasi sekolah:', error && error.code);
+        finish(null);
+      }, {enableHighAccuracy:false,timeout:8000,maximumAge:15*60*1000});
+    };
+    if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+      navigator.permissions.query({name:'geolocation'}).then(permission => {
+        if (permission && permission.state === 'denied') finish(null);
+        else requestPosition();
+      }).catch(requestPosition);
+    } else requestPosition();
+  }).then(location => {
+    bsRolePrayerSyncPushLocation_(location);
+    return location;
+  });
+  return BS_ROLE_PRAYER_LOCATION_PROMISE_;
+}
+async function loadRolePrayerSchedule_(force) {
+  const cards = bsActiveRolePrayerCards_();
+  if (!cards.length || BS_ROLE_PRAYER_LOADING_) return;
+  const today = bsPublicPrayerDateKey_();
+  if (!force && BS_ROLE_PRAYER_DATA_ && BS_ROLE_PRAYER_DATA_.date === today && Date.now() - BS_ROLE_PRAYER_LOADED_AT_ < 30 * 60 * 1000) {
+    bsRolePrayerRenderCountdown_();
+    return;
+  }
+  BS_ROLE_PRAYER_LOADING_ = true;
+  try {
+    const location = await bsRolePrayerResolveDeviceLocation_();
+    const result = await bsRolePrayerCall_('role_prayer_schedule', location ? {
+      latitude:location.latitude,longitude:location.longitude
+    } : {});
+    if (!result.success || !result.times) throw new Error('Jadwal salat belum tersedia.');
+    BS_ROLE_PRAYER_DATA_ = result;
+    BS_ROLE_PRAYER_LOADED_AT_ = Date.now();
+    bsRolePrayerRenderCountdown_();
+  } catch (error) {
+    console.warn('[BeeSmart Prayer] Jadwal peran gagal dimuat:', error);
+    if (!BS_ROLE_PRAYER_DATA_) {
+      cards.forEach(card => {
+        const host = card.querySelector('.bs-prayer-message-value');
+        if (host) host.textContent = 'Jadwal salat belum tersedia.';
+      });
+    }
+  } finally {
+    BS_ROLE_PRAYER_LOADING_ = false;
+  }
+}
+function ensureRolePrayerScheduleLoaded_() {
+  loadRolePrayerSchedule_(false).catch(error => console.warn('[BeeSmart Prayer] Jadwal KHGT:', error));
+  if (!window.__bsRolePrayerCountdownTimer) {
+    window.__bsRolePrayerCountdownTimer = setInterval(() => {
+      if (document.visibilityState !== 'visible' || !bsActiveRolePrayerCards_().length) return;
+      if (BS_ROLE_PRAYER_DATA_ && BS_ROLE_PRAYER_DATA_.date !== bsPublicPrayerDateKey_()) loadRolePrayerSchedule_(true);
+      else bsRolePrayerRenderCountdown_();
     }, 30000);
   }
 }
 document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState === 'visible' && bsActivePrayerCard_()) ensurePublicPrayerScheduleLoaded_();
+  if (document.visibilityState !== 'visible') return;
+  if (bsActivePublicPrayerCard_()) ensurePublicPrayerScheduleLoaded_();
+  else if (bsActiveRolePrayerCards_().length) ensureRolePrayerScheduleLoaded_();
 });
 
 function ensurePublicDashboardLoaded_() {
@@ -8226,8 +8360,8 @@ function switchView(viewId) {
   });
   S7_ACTIVE_MAIN_VIEW = viewId;
   document.body.classList.toggle('s7-public-view-active', viewId === 'viewPublic');
-  if (viewId === 'viewPublic') { ensurePublicDashboardLoaded_(); setTimeout(() => document.querySelectorAll('#viewPublic canvas').forEach(c => c.chartInstance && c.chartInstance.resize()), 100); }
-  if (['viewPublic','viewSiswa','viewOrangTua','viewWaliKelas'].includes(viewId)) ensurePublicPrayerScheduleLoaded_();
+  if (viewId === 'viewPublic') { ensurePublicDashboardLoaded_(); ensurePublicPrayerScheduleLoaded_(); setTimeout(() => document.querySelectorAll('#viewPublic canvas').forEach(c => c.chartInstance && c.chartInstance.resize()), 100); }
+  if (['viewSiswa','viewOrangTua','viewWaliKelas'].includes(viewId)) ensureRolePrayerScheduleLoaded_();
 }
 
 function renderStockbitLineChart(canvasId, labels, dataPoints, strokeColor, chartOptions) {
