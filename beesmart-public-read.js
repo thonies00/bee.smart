@@ -51,11 +51,11 @@
   }
   const missingMap=new Map();
   baseMissing.forEach(row=>{
-   const key=String(row.nisn||row.nama||'').trim().toLowerCase();
+   const key=String(row.nama||'').trim().toLowerCase();
    if(key) missingMap.set(key,{...row,missedDaysOverall:row.missedDaysOverall==null?null:Math.max(0,Number(row.missedDaysOverall)||0)});
   });
   missedRows.forEach(row=>{
-   const key=String(row.nisn||row.nama||'').trim().toLowerCase();
+   const key=String(row.nama||'').trim().toLowerCase();
    if(key) missingMap.set(key,{...(missingMap.get(key)||{}),...row,missedDaysOverall:row.missedDaysOverall==null?null:Math.max(0,Number(row.missedDaysOverall)||0)});
   });
   const missing=missedRpc.error?baseMissing:[...missingMap.values()].filter(row=>Number(row.missedDaysOverall)>0)
