@@ -1,4 +1,4 @@
-/* BeeSmart v57.4 — Notification click behavior fix.
+/* BeeSmart v57.5 — Notification inbox interaction and card styling fix.
  * This module is intentionally isolated from the v54 reader and v55 Realtime layer.
  */
 (function (w, d) {
@@ -212,13 +212,25 @@
     overlay.addEventListener('click', event => { if (event.target === overlay || event.target.closest('[data-close]')) overlay.remove(); });
     d.body.appendChild(overlay);
   }
-  async function openInboxItem(identifier, byNotificationId) {
-    const result = await call('inbox_open', byNotificationId ? {notification_id:identifier} : {inbox_id:identifier});
-    await refreshUnreadCount();
-    if (result.item) showNotificationDetail(result.item);
-    const panel = d.getElementById('bsNotificationInboxOverlay');
-    if (panel) await refreshInboxPanel(panel);
-    return result.item;
+  const openingInboxItems = new Set();
+  async function openInboxItem(identifier, byNotificationId, options) {
+    const cleanId = String(identifier || '');
+    if (!cleanId) return null;
+    const lockKey = (byNotificationId ? 'notification:' : 'inbox:') + cleanId;
+    if (openingInboxItems.has(lockKey)) return null;
+    openingInboxItems.add(lockKey);
+    try {
+      const result = await call('inbox_open', byNotificationId ? {notification_id:cleanId} : {inbox_id:cleanId});
+      // Refresh server-derived count and the visible list after every in-app open.
+      // Temporary items are hidden by the server; persistent announcements are marked read.
+      await refreshUnreadCount();
+      const panel = d.getElementById('bsNotificationInboxOverlay');
+      if (panel) await refreshInboxPanel(panel);
+      if (result.item && !(options && options.showDetail === false)) showNotificationDetail(result.item);
+      return result.item || null;
+    } finally {
+      openingInboxItems.delete(lockKey);
+    }
   }
   async function refreshInboxPanel(overlay) {
     const list = overlay && overlay.querySelector('#bsNotifInboxList');
@@ -232,7 +244,7 @@
       if (!items.length) {
         list.innerHTML = `<div style="padding:24px 12px;text-align:center;color:var(--bs-muted,#718477)"><div style="font-size:28px;margin-bottom:8px">✓</div><strong>${unreadOnly ? 'Tidak ada notifikasi baru' : 'Belum ada notifikasi'}</strong><p style="font-size:12px;margin-top:5px">Pengumuman dan pengingat BeeSmart akan tampil di sini.</p></div>`;
       } else {
-        list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit"><button type="button" data-open-inbox="${esc(x.id)}" style="display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit"><div style="display:flex;align-items:center;gap:8px"><strong style="font-size:13px;flex:1">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></button><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere">${linkify(x.body)}</div>${x.retention_type === 'announcement' ? '<div style="font-size:9px;font-weight:900;color:#087f5b;margin-top:7px">PENGUMUMAN TERSIMPAN</div>' : ''}</article>`).join('');
+        list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" tabindex="0" aria-label="Buka notifikasi: ${esc(x.title)}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div class="bs-notif-card-head" style="display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div style="display:flex;align-items:center;gap:8px;background:transparent!important"><strong style="font-size:13px;flex:1;background:transparent!important">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55;background:transparent!important">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px;background:transparent!important">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></div><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer">${linkify(x.body)}</div>${x.retention_type === 'announcement' ? '<div style="font-size:9px;font-weight:900;color:#087f5b;margin-top:7px">PENGUMUMAN TERSIMPAN</div>' : ''}</article>`).join('');
       }
       const unread = Number(result.unreadCount || 0);
       const summary = overlay.querySelector('#bsNotifInboxSummary');
@@ -249,42 +261,42 @@
     overlay.id = 'bsNotificationInboxOverlay';
     overlay.dataset.filter = 'unread';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10100;background:rgba(4,20,14,.58);display:flex;justify-content:flex-end;';
-    overlay.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="bsNotifInboxTitle" style="width:min(460px,100%);height:100%;overflow:hidden;display:flex;flex-direction:column;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);box-shadow:-18px 0 60px rgba(0,0,0,.2)"><header style="padding:20px 18px 14px;border-bottom:1px solid rgba(16,120,78,.13)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h2 id="bsNotifInboxTitle" style="font-size:19px;font-weight:900">Notifikasi</h2><p id="bsNotifInboxSummary" style="font-size:11px;opacity:.65;margin-top:3px">Memuat…</p></div><button type="button" data-close aria-label="Tutup" style="font-size:25px;padding:4px 9px">×</button></div><div style="display:flex;gap:7px;margin-top:14px"><button type="button" data-filter="unread" style="padding:8px 12px;border-radius:999px;background:#087f5b;color:#fff;font-size:11px;font-weight:900">Belum dibuka</button><button type="button" data-filter="all" style="padding:8px 12px;border-radius:999px;background:#eef3f0;color:#315b49;font-size:11px;font-weight:900">Semua</button></div></header><div id="bsNotifInboxList" style="padding:14px;overflow:auto;flex:1"></div></section>`;
+    overlay.innerHTML = `<style id="bs-notif-inbox-card-reset">#bsNotificationInboxOverlay .bs-notif-card-head,#bsNotificationInboxOverlay .bs-notif-card-head *{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}#bsNotificationInboxOverlay [data-inbox-card]:focus-visible{outline:2px solid rgba(8,127,91,.55);outline-offset:2px}</style><section role="dialog" aria-modal="true" aria-labelledby="bsNotifInboxTitle" style="width:min(460px,100%);height:100%;overflow:hidden;display:flex;flex-direction:column;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);box-shadow:-18px 0 60px rgba(0,0,0,.2)"><header style="padding:20px 18px 14px;border-bottom:1px solid rgba(16,120,78,.13)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h2 id="bsNotifInboxTitle" style="font-size:19px;font-weight:900">Notifikasi</h2><p id="bsNotifInboxSummary" style="font-size:11px;opacity:.65;margin-top:3px">Memuat…</p></div><button type="button" data-close aria-label="Tutup" style="font-size:25px;padding:4px 9px">×</button></div><div style="display:flex;gap:7px;margin-top:14px"><button type="button" data-filter="unread" style="padding:8px 12px;border-radius:999px;background:#087f5b;color:#fff;font-size:11px;font-weight:900">Belum dibuka</button><button type="button" data-filter="all" style="padding:8px 12px;border-radius:999px;background:#eef3f0;color:#315b49;font-size:11px;font-weight:900">Semua</button></div></header><div id="bsNotifInboxList" style="padding:14px;overflow:auto;flex:1"></div></section>`;
     overlay.addEventListener('click', async event => {
-      if (event.target === overlay || event.target.closest('[data-close]')) { closeInbox(); return; }
-      const filter = event.target.closest('[data-filter]');
+      const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+      if (!target) return;
+      if (event.target === overlay || target.closest('[data-close]')) { closeInbox(); return; }
+      const filter = target.closest('[data-filter]');
       if (filter) {
         overlay.dataset.filter = filter.dataset.filter;
         overlay.querySelectorAll('[data-filter]').forEach(btn => { const active = btn.dataset.filter === overlay.dataset.filter; btn.style.background = active ? '#087f5b' : '#eef3f0'; btn.style.color = active ? '#fff' : '#315b49'; });
         await refreshInboxPanel(overlay); return;
       }
-      const messageLink = event.target.closest('a[data-bs-external-link]');
+      const messageLink = target.closest('a[data-bs-external-link]');
       if (messageLink) {
         const card = messageLink.closest('[data-inbox-card]');
         if (card && card.dataset.inboxCard) {
-          // Following a URL in the message counts as opening the notification too.
-          // Start the request without preventing the browser's normal link navigation.
-          call('inbox_open', {inbox_id:card.dataset.inboxCard}).then(async () => {
-            await refreshUnreadCount();
-            const panel = d.getElementById('bsNotificationInboxOverlay');
-            if (panel) await refreshInboxPanel(panel);
-          }).catch(error => console.warn('[BeeSmart Notifications] Gagal menandai tautan sebagai dibuka:', error));
+          // Keep the URL's normal new-tab navigation; mark the parent item opened as well.
+          openInboxItem(card.dataset.inboxCard, false, {showDetail:false})
+            .catch(error => toast(error.message || String(error), 'error'));
         }
         return;
       }
-      const open = event.target.closest('[data-open-inbox]');
-      if (open) {
-        try { await openInboxItem(open.dataset.openInbox, false); }
-        catch (error) { toast(error.message || String(error), 'error'); }
-        return;
-      }
-      // Preserve the original full-card interaction: tapping the body or blank
-      // card area also counts as opening the notification. Links were handled above.
-      const card = event.target.closest('[data-inbox-card]');
+      // Any non-link tap inside the notification card opens it. No nested button is
+      // used here: the global light-theme button rule must not paint a grey title block.
+      const card = target.closest('[data-inbox-card]');
       if (card && card.dataset.inboxCard) {
         try { await openInboxItem(card.dataset.inboxCard, false); }
         catch (error) { toast(error.message || String(error), 'error'); }
       }
+    });
+    overlay.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+      const card = target && target.closest('[data-inbox-card]');
+      if (!card || target.closest('a,button,[data-filter],[data-close]')) return;
+      event.preventDefault();
+      openInboxItem(card.dataset.inboxCard, false).catch(error => toast(error.message || String(error), 'error'));
     });
     d.body.appendChild(overlay);
     await refreshInboxPanel(overlay);
