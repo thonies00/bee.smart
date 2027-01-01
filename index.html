@@ -6993,6 +6993,10 @@ function selectOrtuChild(nisn){
   localStorage.setItem('ehs_user_session',JSON.stringify(u));
   s7OrtuChartsLoaded=false;globalOrtuData=null;
   loadOrangTuaView();
+  // Refresh child-scoped Generic Puasa immediately after the active child changes.
+  if(window.BeeSmartPuasa81&&typeof window.BeeSmartPuasa81.loadReport==='function'){
+    window.BeeSmartPuasa81.loadReport('Parent');
+  }
 }
 function renderOrtuChildPicker_(){
   const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
