@@ -207,15 +207,31 @@
   const safeStreaks=nisnScope.length
     ? optional('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid).in('nisn',nisnScope))
     : Promise.resolve(noScope);
+  const genericPuasaRead=optional('Generic Puasa gagal dibaca',(async()=>{
+    const listed=await c.schema('public').rpc('beesmart_puasa_list_monitorings',{p_class_id:isAdmin?classId:null});
+    if(listed.error)throw new Error(listed.error.message);
+    let monitorings=listed.data;
+    if(typeof monitorings==='string'){try{monitorings=JSON.parse(monitorings)}catch(_){monitorings=[]}}
+    if(!Array.isArray(monitorings))monitorings=monitorings&&Array.isArray(monitorings.rows)?monitorings.rows:[];
+    const active=monitorings.filter(m=>m&&m.is_active!==false&&String(m.period_id||'')===String(pid));
+    if(!active.length)return [];
+    const recaps=await Promise.all(active.map(async m=>{
+      const recap=await c.schema('public').rpc('beesmart_puasa_recap',{p_monitoring_id:m.id,p_month:null,p_year:null,p_status:null,p_name:null});
+      if(recap.error)throw new Error(recap.error.message);
+      const payload=recap.data&&typeof recap.data==='object'?recap.data:{};
+      return (Array.isArray(payload.rows)?payload.rows:[]).map(row=>({...row,monitoring_name:m.name||m.monitoring_type||'Monitoring Puasa',monitoring_type:m.monitoring_type||''}));
+    }));
+    return recaps.flat();
+  })());
   const [habitsRead,entriesRead,streaksRead,sedekah,validations,journals,presensi,puasa,puasaGeneric,badges]=await Promise.all([
    safeHabits,safeEntries,safeStreaks,
    nisnScope.length?optional('Sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('period_id',pid).in('nisn',nisnScope)):Promise.resolve(noScope),
    effectiveValidationDate&&nisnScope.length?optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectiveValidationDate)):Promise.resolve(noScope),
    effectiveJournalDate&&nisnScope.length?optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectiveJournalDate)):Promise.resolve(noScope),
    effectivePresensiDate&&nisnScope.length?optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectivePresensiDate)):Promise.resolve(noScope),
-   nisnScope.length?optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true})):Promise.resolve(noScope),
-   profileScope.length?optional('Generic Puasa gagal dibaca',c.from('puasa_monitoring_answers').select('*').eq('period_id',pid).in('profile_id',profileScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true})):Promise.resolve(noScope),
-   nisnScope.length?optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('period_id',pid).in('nisn',nisnScope).order('level',{ascending:true})):Promise.resolve(noScope)
+   nisnScope.length?optional('Puasa lama gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true})):Promise.resolve(noScope),
+   genericPuasaRead,
+   nisnScope.length?optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award').eq('period_id',pid).in('nisn',nisnScope).order('level',{ascending:true})):Promise.resolve(noScope)
   ]);
   const habits=habitsRead.data||[], entries=entriesRead.data||[], streaks=streaksRead.data||[];
   // Admin hanya menampilkan data anggota kelas yang sedang dipilih, walaupun Admin
