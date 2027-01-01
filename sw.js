@@ -1,5 +1,5 @@
 /* BeeSmart Tahap 73 — network-first untuk aset aplikasi agar deployment baru benar-benar termuat. */
-const CACHE_NAME = 'beesmart-network-first-v83';
+const CACHE_NAME = 'beesmart-network-first-v84';
 const APP_SHELL = ['./','./index.html','./manifest.json','./beesmart-logo.png','./app-icon.png'];
 const STATIC_EXT = /\.(?:html?|js|css|json|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i;
 
@@ -40,5 +40,49 @@ self.addEventListener('fetch', event => {
       const cache = await caches.open(CACHE_NAME);
       return (await cache.match(isNavigation ? './index.html' : request)) || Response.error();
     }
+  })());
+});
+
+
+// BeeSmart v56 — display server-pushed notifications while the app is closed.
+self.addEventListener('push', event => {
+  event.waitUntil((async () => {
+    let data = {};
+    try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
+    const title = String(data.title || 'Notifikasi BeeSmart').slice(0, 100);
+    const body = String(data.body || data.message || '').slice(0, 500);
+    const target = String(data.url || './');
+    let safeUrl = './';
+    try {
+      const parsed = new URL(target, self.location.origin);
+      if (parsed.origin === self.location.origin) safeUrl = parsed.href;
+    } catch (_) {}
+    await self.registration.showNotification(title, {
+      body,
+      icon: './pwa-icon-192.png',
+      badge: './pwa-icon-192.png',
+      tag: data.tag ? String(data.tag).slice(0, 100) : 'beesmart-notification',
+      renotify: false,
+      data: { url: safeUrl, notificationId: data.notificationId || null }
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    let target = './';
+    try {
+      const parsed = new URL(event.notification.data && event.notification.data.url || './', self.location.origin);
+      if (parsed.origin === self.location.origin) target = parsed.href;
+    } catch (_) {}
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+        if ('navigate' in client && client.url !== target) await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
   })());
 });

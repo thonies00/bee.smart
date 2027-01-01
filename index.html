@@ -681,6 +681,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script src="beesmart-realtime.js?v=2"></script>
+<script src="beesmart-notifications.js?v=1"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=75"></script>
 <script>
@@ -2261,6 +2262,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <button class="admin-module-card text-left" onclick="openAdminModule('tema')" type="button"><span class="admin-module-icon">◐</span><div><h3>Tema &amp; identitas sekolah</h3><p>Logo, warna, dan tampilan global BeeSmart.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
 <button class="admin-module-card text-left" onclick="openAdminModule('periode')" type="button"><span class="admin-module-icon">◷</span><div><h3>Periode pemantauan</h3><p>Kelola periode aktif, arsip, dan ekspor laporan.</p></div><span class="admin-module-state">BUKA PENGATURAN →</span></button>
 <button class="admin-module-card text-left" onclick="openAdminModule('habit')" type="button"><span class="admin-module-icon">✓</span><div><h3>Konfigurasi Habit</h3><p>Lihat dan atur daftar habit yang digunakan sekolah.</p></div><span class="admin-module-state">BUKA KONFIGURASI →</span></button>
+<button class="admin-module-card text-left" onclick="openAdminModule('notifications')" type="button"><span class="admin-module-icon">♧</span><div><h3>Notifikasi</h3><p>Buat pengumuman, atur penerima, dan jadwalkan pengiriman ke perangkat Siswa/Orang Tua.</p></div><span class="admin-module-state">KELOLA NOTIFIKASI →</span></button>
 <button class="admin-module-card text-left" onclick="openAdminModule('diagnostics')" type="button"><span class="admin-module-icon">⌁</span><div><h3>Diagnostik Aplikasi</h3><p>Aktifkan perekaman untuk menelusuri masalah navigasi, refresh, PWA, dan error aplikasi.</p></div><span class="admin-module-state">BUKA DIAGNOSTIK →</span></button>
 </section>
 <section class="hidden admin-workspace-page" id="adminModulePage">
@@ -4969,7 +4971,7 @@ function openAdminModule(key){
   if(!page||!mount)return;
   consoleRoot?.classList.add('admin-module-open');
   page.classList.remove('hidden');
-  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',accounts:'Manajemen Akun',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit',diagnostics:'Diagnostik Aplikasi'};
+  const titles={classes:'Daftar Seluruh Kelas','manage-classes':'Manajemen Kelas',students:'Manajemen Siswa',teachers:'Manajemen Guru',accounts:'Manajemen Akun',tema:'Tema & Identitas Sekolah',periode:'Periode Pemantauan',habit:'Konfigurasi Habit',diagnostics:'Diagnostik Aplikasi',notifications:'Manajemen Notifikasi'};
   const titleEl=document.getElementById('adminModuleTitle');if(titleEl)titleEl.textContent=titles[key]||'Administrasi Sekolah';
   mount.innerHTML='<div class="admin-module-loading" role="status">Memuat halaman…</div>';
   if(key==='tema'||key==='periode'){
@@ -4996,6 +4998,12 @@ function openAdminModule(key){
       if(key==='periode')bsLoadPeriods();
     }
     else mount.textContent='Panel pengaturan tidak ditemukan.';
+    return;
+  }
+  if(key==='notifications'){
+    if(window.BeeSmartNotifications&&typeof window.BeeSmartNotifications.renderAdmin==='function'){
+      window.BeeSmartNotifications.renderAdmin(mount);
+    }else{mount.textContent='Modul notifikasi belum berhasil dimuat.';}
     return;
   }
   if(key==='diagnostics'){
