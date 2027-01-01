@@ -1,5 +1,5 @@
 /* BeeSmart Tahap 73 — network-first untuk aset aplikasi agar deployment baru benar-benar termuat. */
-const CACHE_NAME = 'beesmart-network-first-v84';
+const CACHE_NAME = 'beesmart-network-first-v85';
 const APP_SHELL = ['./','./index.html','./manifest.json','./beesmart-logo.png','./app-icon.png'];
 const STATIC_EXT = /\.(?:html?|js|css|json|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i;
 
@@ -65,6 +65,8 @@ self.addEventListener('push', event => {
       renotify: false,
       data: { url: safeUrl, notificationId: data.notificationId || null }
     });
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    windows.forEach(client => client.postMessage({ type: 'BEESMART_NOTIFICATION_REFRESH' }));
   })());
 });
 
@@ -72,15 +74,20 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil((async () => {
     let target = './';
+    const notificationId = event.notification.data && event.notification.data.notificationId || null;
     try {
       const parsed = new URL(event.notification.data && event.notification.data.url || './', self.location.origin);
-      if (parsed.origin === self.location.origin) target = parsed.href;
+      if (parsed.origin === self.location.origin) {
+        if (notificationId) parsed.searchParams.set('bs-notification', String(notificationId));
+        target = parsed.href;
+      }
     } catch (_) {}
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
       if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-        if ('navigate' in client && client.url !== target) await client.navigate(target);
-        return client.focus();
+        await client.focus();
+        if (notificationId && 'postMessage' in client) client.postMessage({ type: 'BEESMART_NOTIFICATION_OPEN', notificationId: String(notificationId) });
+        return;
       }
     }
     return self.clients.openWindow(target);
