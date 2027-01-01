@@ -8930,31 +8930,79 @@ if (typeof fetchSiswaLogsData === 'function') {
   };
 }
 
-// --- NOTIFIKASI LEVEL: penurunan diprioritaskan, kenaikan tetap memakai lencana asli ---
+// Konfirmasi notifikasi memakai token persis agar pengakuan peringatan lama
+// tidak pernah menghapus peringatan baru yang masuk bersamaan.
+function s7AcknowledgeStreakNotice_(button, nisnStr, expectedNotif, onAcknowledged) {
+  const token = String(expectedNotif || '').trim();
+  if (!token) {
+    console.warn('[BeeSmart Streak] Token peringatan tidak tersedia; status tetap tersimpan.');
+    if (typeof onAcknowledged === 'function') onAcknowledged();
+    return;
+  }
+  if (!nisnStr || typeof google === 'undefined' || !google.script || !google.script.run) {
+    if (button) {
+      button.disabled = false;
+      if (button.textContent.trim()) button.textContent = 'Coba lagi';
+      button.title = 'Belum terhubung. Ketuk kembali untuk mencoba.';
+    }
+    return;
+  }
+  if (button) {
+    button.disabled = true;
+    if (button.textContent.trim()) button.textContent = 'Menyimpan...';
+  }
+  google.script.run
+    .withSuccessHandler(result => {
+      if (typeof onAcknowledged === 'function') onAcknowledged();
+      if (result && result.cleared === false) {
+        setTimeout(() => {
+          if (!document.getElementById('badgeCelebrationOverlay') &&
+              typeof fetchSiswaLogsData === 'function') fetchSiswaLogsData();
+        }, 240);
+      }
+    })
+    .withFailureHandler(err => {
+      console.warn('Pengakuan peringatan streak belum tersimpan:', err);
+      if (button) {
+        button.disabled = false;
+        if (button.textContent.trim()) button.textContent = 'Coba lagi';
+        button.title = 'Gagal menyimpan. Ketuk kembali untuk mencoba.';
+        button.setAttribute('aria-label', 'Coba lagi untuk menutup peringatan streak');
+      }
+    })
+    .clearStreakNotif(nisnStr, token);
+}
+
+// --- NOTIFIKASI LEVEL: penurunan diprioritaskan, kenaikan memakai perayaan lencana ---
 window.cekNotifLencanaSiswa = function(res, nisnStr) {
   if (!res || !res.notifLevel) return;
-  // Simpan satu overlay saja: fetch dashboard berikutnya tidak boleh
-  // memunculkan ulang lencana yang sudah ditampilkan dari respons simpan.
   if (document.getElementById('badgeCelebrationOverlay') || window.s7BadgeShowing) return;
-  if (window.s7BadgeNotifyTimer) clearTimeout(window.s7BadgeNotifyTimer);
-  const parts = String(res.notifLevel).split('_');
+  const notifToken = String(res.notifLevel).trim();
+  const parts = notifToken.split('_');
   const type = parts[0] || '';
   const isDown = type === 'TURUN';
+  if (type !== 'NAIK' && !isDown) {
+    console.warn('[BeeSmart Streak] Format notifikasi level tidak dikenali:', type);
+    return;
+  }
   let levelName = '', streakCount = 0, previousLevelIndex = null, nextLevelIndex = null;
-  if (isDown && parts.length >= 4 && /^\d+$/.test(parts[1]) && /^\d+$/.test(parts[2])) {
+  if (isDown && parts.length >= 4 && /^\d+$/.test(parts[1]) && /^\d+$/.test(parts[2]) && /^\d+$/.test(parts[3])) {
     previousLevelIndex = Number(parts[1]);
     nextLevelIndex = Number(parts[2]);
-    streakCount = Number(parts[3]) || 0;
-  } else {
+    streakCount = Number(parts[3]);
+  } else if (isDown) {
     levelName = (parts[1] || '').replace(/-/g, ' ');
     streakCount = parseInt(parts[2] || res.streak || 0, 10) || 0;
-    if (isDown) {
-      nextLevelIndex = (typeof getS7MascotLevel === 'function') ? getS7MascotLevel(streakCount) : 0;
-      previousLevelIndex = Math.min(15, nextLevelIndex + 1);
+    nextLevelIndex = (typeof getS7MascotLevel === 'function') ? getS7MascotLevel(streakCount) : 0;
+    previousLevelIndex = Math.min(15, nextLevelIndex + 1);
+  } else {
+    if (parts.length < 3 || !/^\d+$/.test(parts[2]) || !parts[1]) {
+      console.warn('[BeeSmart Streak] Format kenaikan level tidak lengkap:', notifToken);
+      return;
     }
+    levelName = parts[1].replace(/-/g, ' ');
+    streakCount = Number(parts[2]);
   }
-  // Siapkan aset lencana sedini mungkin saat respons login/penyimpanan diterima.
-  // Dengan demikian proses render tidak baru dimulai setelah overlay diminta tampil.
   let preparedPromise = null;
   if (!isDown) {
     const targetLevel = (typeof getS7MascotLevel === 'function') ? getS7MascotLevel(streakCount) : 0;
@@ -8964,16 +9012,14 @@ window.cekNotifLencanaSiswa = function(res, nisnStr) {
   const show = () => {
     if (window.s7BadgeShowing || document.getElementById('badgeCelebrationOverlay')) return;
     window.s7BadgeShowing = true;
-    if (isDown) tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex, nextLevelIndex);
-    else tampilkanLencanaNaikLevel(levelName, streakCount, '', type, nisnStr, preparedPromise);
+    if (isDown) tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex, nextLevelIndex, notifToken);
+    else tampilkanLencanaNaikLevel(levelName, streakCount, '', type, nisnStr, preparedPromise, notifToken);
   };
-  // Notifikasi tidak lagi menunggu animationend atau timeout 650 ms.
-  // Respons server sudah memastikan penyimpanan dan evaluasi streak selesai.
   show();
 };
 
 /* Peringatan penurunan level hanya untuk akun Siswa; lencana permanen tetap utuh. */
-function tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex, nextLevelIndex) {
+function tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex, nextLevelIndex, notifToken) {
   if (document.getElementById('badgeCelebrationOverlay')) return;
   const previousLevel = Math.max(0, Math.min(15, Number(previousLevelIndex) || 0));
   const nextLevel = Math.max(0, Math.min(15, Number(nextLevelIndex) || 0));
@@ -9070,20 +9116,7 @@ function tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex
   closeButton.style.cssText = 'width:100%;min-height:50px;border:1px solid #D1D5DB;border-radius:15px;background:#E5E7EB;color:#111827;font:800 15px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,.12);text-shadow:none;';
   closeButton.addEventListener('click', () => {
     if (closeButton.disabled) return;
-    if (!nisnStr || typeof google === 'undefined' || !google.script || !google.script.run) {
-      closeButton.textContent = 'Coba lagi';
-      return;
-    }
-    closeButton.disabled = true;
-    closeButton.textContent = 'Menyimpan...';
-    google.script.run
-      .withSuccessHandler(() => tutupLencana(nisnStr))
-      .withFailureHandler(err => {
-        console.warn('Konfirmasi peringatan streak belum tersimpan:', err);
-        closeButton.disabled = false;
-        closeButton.textContent = 'Coba lagi';
-      })
-      .clearStreakNotif(nisnStr);
+    s7AcknowledgeStreakNotice_(closeButton, nisnStr, notifToken, () => tutupLencana(nisnStr));
   });
 
   panel.append(icon, mascot, title, description, levelCard, streakLabel, encouragement, closeButton);
@@ -9135,7 +9168,7 @@ function s7PrepareBadgeAssets_(streakCount, level) {
   return promise;
 }
 
-async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type, nisnStr, preparedPromise) {
+async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type, nisnStr, preparedPromise, notifToken) {
   const isUp = !String(type || '').includes('TURUN');
   const streak = Math.max(0, Number(streakCount) || 0);
   const level = (typeof getS7MascotLevel === 'function')
@@ -9155,7 +9188,8 @@ async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type
   const liveTitle = String(titleNode && titleNode.textContent || 'BeeSmart').trim() || 'BeeSmart';
   const rawName = (typeof getSiswaNama === 'function' ? getSiswaNama() : '') || 'Siswa BeeSmart';
   const assets = window.S7_STREAK_MASCOTS || [];
-  const mascotSrc = assets[level] || assets[0] || '';
+  const mascotFile = S7_STREAK_MASCOT_FILES[level] || S7_STREAK_MASCOT_FILES[0];
+  const mascotSrc = mascotFile ? new URL('/MascotAssets/' + mascotFile, window.location.origin).toString() : '';
   const palette = s7BadgePalette_(level);
 
   const overlay = document.createElement('div');
@@ -9204,7 +9238,24 @@ async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type
   const mascot = document.createElement('img');
   mascot.alt = 'Maskot BeeSmart'; mascot.draggable = false;
   mascot.src = mascotSrc;
+  mascot.loading = 'eager';
+  mascot.decoding = 'async';
   mascot.style.cssText = 'display:block;width:58%;height:34%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.20));';
+  mascot.onerror = () => {
+    if (mascot.dataset.s7FallbackRequested === '1') { mascot.style.visibility = 'hidden'; return; }
+    mascot.dataset.s7FallbackRequested = '1';
+    const currentAssets = window.S7_STREAK_MASCOTS || [];
+    const fallback = currentAssets[level] || currentAssets.find(Boolean) || '';
+    if (fallback && mascot.src !== fallback) { mascot.src = fallback; return; }
+    if (typeof ensureStreakMascotsLoaded_ === 'function') {
+      ensureStreakMascotsLoaded_(() => {
+        const loadedAssets = window.S7_STREAK_MASCOTS || [];
+        const loadedFallback = loadedAssets[level] || loadedAssets.find(Boolean) || '';
+        if (loadedFallback) mascot.src = loadedFallback;
+        else mascot.style.visibility = 'hidden';
+      });
+    } else mascot.style.visibility = 'hidden';
+  };
   const streakNode = document.createElement('div');
   streakNode.textContent = `${streak} Hari`;
   streakNode.style.cssText = 'font:700 clamp(36px,10vw,58px) "Fredoka",Arial,sans-serif;line-height:1.05;text-shadow:0 3px 10px rgba(0,0,0,.18);';
@@ -9236,10 +9287,10 @@ async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type
   };
 
   const closeBtn = document.createElement('button');
-  closeBtn.type = 'button'; closeBtn.setAttribute('aria-label','Tutup lencana');
+  closeBtn.type = 'button'; closeBtn.setAttribute('aria-label','Tutup dan tandai lencana telah dilihat');
   closeBtn.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`;
   closeBtn.style.cssText = 'width:54px;height:54px;flex:0 0 54px;border:0;border-radius:17px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;';
-  closeBtn.onclick = () => tutupLencana(nisnStr);
+  closeBtn.onclick = () => s7AcknowledgeStreakNotice_(closeBtn, nisnStr, notifToken, () => tutupLencana(nisnStr));
   actions.append(shareBtn, closeBtn);
   overlay.append(card, actions);
   if (!document.getElementById('s7BadgeUiMotionStyle')) {
@@ -9249,12 +9300,6 @@ async function tampilkanLencanaNaikLevel(levelName, streakCount, emojiPath, type
     document.head.appendChild(style);
   }
   document.body.appendChild(overlay);
-  // Tandai notifikasi sudah ditampilkan segera setelah overlay terpasang.
-  // Jangan menunggu render JPEG/canvas yang bisa lambat di perangkat siswa.
-  if (typeof google !== 'undefined' && google.script && google.script.run && nisnStr) {
-    google.script.run.withFailureHandler(err => console.warn('Status notifikasi lencana belum tersinkron:', err)).clearStreakNotif(nisnStr);
-  }
-
   // Siapkan file share setelah perayaan terlihat. Ukuran output dibuat 1080x1920,
   // JPEG kualitas 0.84: cukup tajam untuk media sosial tetapi jauh lebih ringan.
   const work = preparedPromise || s7PrepareBadgeAssets_(streak, level);
