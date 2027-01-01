@@ -13640,3 +13640,54 @@ body.theme-light :is(
   opacity:1!important;
 }
 </style>
+<style id="beesmart-light-text-contrast-v1">
+/* Mode terang: keterangan Hero dan seluruh elemen waktu salat harus hitam. */
+body.theme-light .admin-hero-copy p,
+body.theme-light #viewPublic .bs-public-hero p {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  opacity:1!important;
+}
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer,
+body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer :is(
+  .bs-public-prayer-time,.bs-public-prayer-divider,.bs-public-prayer-message,
+  .bs-public-prayer-source,.bs-public-prayer-source a,.bs-public-prayer-error
+) {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  opacity:1!important;
+}
+
+/* Kartu ringkasan utama, kartu submenu, dan kartu ringkasan publik: teks hitam. */
+body.theme-light :is(
+  .bs-public-stats .bs-public-stat,
+  .admin-overview-grid .admin-stat-card,
+  .admin-management-grid .admin-module-card,
+  .role-menu-home .role-menu-card,
+  .bs-public-summary-module
+),
+body.theme-light :is(
+  .bs-public-stats .bs-public-stat,
+  .admin-overview-grid .admin-stat-card,
+  .admin-management-grid .admin-module-card,
+  .role-menu-home .role-menu-card,
+  .bs-public-summary-module
+) :is(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,label,div,li,a,em) {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  opacity:1!important;
+}
+
+/* Judul bagian pertama di atas tetap hijau; judul berikutnya hitam. */
+body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-page-section-title h2 {
+  color:#087f5b!important;
+  -webkit-text-fill-color:#087f5b!important;
+}
+body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-page-section-title p,
+body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-menu-section .admin-section-head h2,
+body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-menu-section .admin-section-head p {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  opacity:1!important;
+}
+</style>
