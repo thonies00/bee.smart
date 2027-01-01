@@ -7665,8 +7665,8 @@ function bsRolePrayerResolveDeviceLocation_() {
         else requestPosition();
       }).catch(requestPosition);
     } else requestPosition();
-  }).then(async location => {
-    await bsRolePrayerSyncPushLocation_(location);
+  }).then(location => {
+    bsRolePrayerSyncPushLocation_(location);
     return location;
   });
   return BS_ROLE_PRAYER_LOCATION_PROMISE_;
