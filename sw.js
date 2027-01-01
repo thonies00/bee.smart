@@ -1,5 +1,5 @@
 /* BeeSmart Tahap 73 — network-first untuk aset aplikasi agar deployment baru benar-benar termuat. */
-const CACHE_NAME = 'beesmart-network-first-v89';
+const CACHE_NAME = 'beesmart-network-first-v92';
 const APP_SHELL = ['./','./index.html','./manifest.json?v=2','./beesmart-logo.png','./app-icon-v2-192.png','./app-icon-v2-512.png'];
 const STATIC_EXT = /\.(?:html?|js|css|json|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i;
 
@@ -44,13 +44,27 @@ self.addEventListener('fetch', event => {
 });
 
 
-// BeeSmart v56 — display server-pushed notifications while the app is closed.
+// Close the matching Android/browser notification when the same inbox item is read inside BeeSmart.
+self.addEventListener('message', event => {
+  const data = event.data || {};
+  if (data.type !== 'BEESMART_NOTIFICATION_DISMISS' || !data.notificationId) return;
+  const notificationId = String(data.notificationId);
+  event.waitUntil(self.registration.getNotifications().then(notifications => {
+    notifications.forEach(notification => {
+      const storedId = notification.data && notification.data.notificationId ? String(notification.data.notificationId) : '';
+      if (storedId === notificationId) notification.close();
+    });
+  }));
+});
+
+// BeeSmart v58 — compact Push preview, in-app dismiss sync and 48-hour expiry cleanup.
 self.addEventListener('push', event => {
   event.waitUntil((async () => {
     let data = {};
     try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
     const title = String(data.title || 'Notifikasi BeeSmart').slice(0, 100);
-    const body = String(data.body || data.message || '').slice(0, 500);
+    const rawBody = String(data.body || data.message || '');
+    const body = rawBody.length > 150 ? rawBody.slice(0, 147).trimEnd() + '...' : rawBody;
     const target = String(data.url || './');
     let safeUrl = './';
     try {

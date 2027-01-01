@@ -681,7 +681,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script src="beesmart-realtime.js?v=2"></script>
-<script src="beesmart-notifications.js?v=5"></script>
+<script src="beesmart-notifications.js?v=58"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=75"></script>
 <script>
@@ -1766,6 +1766,7 @@ body.theme-light #panel_guru_presensi tbody td{padding:.7rem!important;vertical-
 @media(min-width:640px){body.theme-light #panel_guru_presensi > .flex:first-child{grid-template-columns:minmax(0,1fr) auto;align-items:center!important}body.theme-light #panel_guru_presensi > .flex:first-child > .flex:first-child{grid-template-columns:minmax(0,1fr) minmax(190px,240px);align-items:end!important}body.theme-light #panel_guru_presensi > .flex:first-child > .flex:last-child{width:auto;min-width:190px}body.theme-light #panel_guru_presensi #btnSavePresensi{width:auto}}
 </style>
 
+<style id="bs-v58-public-notification-hide">#btnNotifications[hidden]{display:none!important}</style>
 </head>
 <body class="min-h-screen pb-16 relative text-sm preload" id="appBody">
 <div id="bsLogoSplash" aria-hidden="true"><img class="bs-splash-logo" src="/beesmart-logo.png" alt=""></div>
@@ -1821,7 +1822,7 @@ body.theme-light #panel_guru_presensi tbody td{padding:.7rem!important;vertical-
 <p class="text-[9px] md:text-[10px] text-cyan-400 font-semibold uppercase tracking-wider" id="txtUserRole">Role</p>
 </div>
 <button class="hidden rounded-xl border border-emerald-300/30 bg-emerald-500/15 px-3 py-2 text-[10px] md:text-xs font-bold text-emerald-100 whitespace-nowrap" id="beeSmartInstallBtn" onclick="BeeSmartInstallPWA()" type="button">＋ Instal</button>
-<button type="button" id="btnNotifications" class="bs-header-icon-btn" aria-label="Notifikasi" title="Notifikasi">
+<button type="button" id="btnNotifications" hidden class="bs-header-icon-btn" aria-label="Notifikasi" title="Notifikasi">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
 </button>
 <button class="bs-header-icon-btn" id="btnLoginLogout" onclick="handleAuthAction()" type="button" aria-label="Login" title="Login">
@@ -11344,7 +11345,8 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
     if(r.includes('siswa'))return 'siswa';
     if(r.includes('orang')||r.includes('ortu')||r.includes('tua'))return 'ortu';
     if(r.includes('wali')||r.includes('guru'))return 'wali';
-    return 'public';
+    if(r.includes('public')||r.includes('publik')||r.includes('guest'))return 'public';
+    return r ? 'other' : 'public';
   }
   function configure_(){
     const role=role_();

@@ -1,4 +1,4 @@
-/* BeeSmart v57.5 — Notification inbox interaction and card styling fix.
+/* BeeSmart v58 — Notification detail, recurring schedules, role targeting and retention.
  * This module is intentionally isolated from the v54 reader and v55 Realtime layer.
  */
 (function (w, d) {
@@ -135,8 +135,10 @@
     return !!((w.matchMedia && w.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
   }
   function canReceivePushRole(profile) {
-    const role = String(profile && profile.role || '').toLowerCase();
-    return role === 'siswa' || role === 'admin' || role.includes('orang tua') || role.includes('ortu');
+    const role = String(profile && profile.role || '').trim().toLowerCase();
+    // The server validates that this Auth user maps to a real BeeSmart profile.
+    // Do not hard-code only Siswa/Admin/Orang Tua: WaliKelas and future roles are eligible too.
+    return !!role && role !== 'public' && role !== 'publik' && role !== 'guest';
   }
   let permissionGestureArmed = false;
   function armPermissionPromptOnNextInteraction() {
@@ -202,13 +204,32 @@
       return count;
     } catch (_) { if (badge) badge.style.display = 'none'; return 0; }
   }
+  function dismissSystemNotification(notificationId) {
+    const id = String(notificationId || '');
+    if (!id || !navigator.serviceWorker) return;
+    navigator.serviceWorker.ready.then(registration => {
+      const worker = registration.active || navigator.serviceWorker.controller;
+      if (worker) worker.postMessage({ type: 'BEESMART_NOTIFICATION_DISMISS', notificationId: id });
+    }).catch(error => console.warn('[BeeSmart Notifications] Gagal menutup notifikasi perangkat:', error));
+  }
+  function previewMessage(value, maxLength) {
+    const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    const max = maxLength || 150;
+    if (text.length <= max) return text;
+    let cut = text.slice(0, max);
+    // Do not leave a broken half-URL visible in the preview.
+    const urlStart = cut.search(/https?:\/\/[^ ]*$/i);
+    if (urlStart >= 0) cut = cut.slice(0, urlStart).trimEnd();
+    return cut.replace(/[\s.,;:!?-]+$/, '') + '…';
+  }
   function closeInbox() { d.getElementById('bsNotificationInboxOverlay')?.remove(); }
   function showNotificationDetail(item) {
     d.getElementById('bsNotificationDetail')?.remove();
     const overlay = d.createElement('div');
     overlay.id = 'bsNotificationDetail';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10120;background:rgba(4,20,14,.66);display:grid;place-items:center;padding:18px;';
-    overlay.innerHTML = `<section role="dialog" aria-modal="true" style="width:min(460px,100%);max-height:80dvh;overflow:auto;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.25)"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#087f5b">${esc(item.category || 'Umum')}</div><h2 style="font-size:19px;font-weight:900;margin:8px 0">${esc(item.title)}</h2><p style="font-size:11px;opacity:.62;margin-bottom:14px">${esc(fmtDate(item.sent_at || item.created_at))}</p><div style="font-size:14px;line-height:1.75;white-space:pre-wrap">${linkify(item.body)}</div><div style="display:flex;justify-content:flex-end;margin-top:20px"><button type="button" data-close style="background:#087f5b;color:#fff;padding:10px 18px;border-radius:11px;font-weight:900">Tutup</button></div></section>`;
+    const expiryNote = item.retention_type === 'announcement' ? '<p style="font-size:10px;opacity:.58;margin-top:16px">Pesan atau pengumuman ini akan dihapus otomatis setelah 2 hari.</p>' : '';
+    overlay.innerHTML = `<section role="dialog" aria-modal="true" style="width:min(460px,100%);max-height:80dvh;overflow:auto;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.25)"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#087f5b">${esc(item.category || 'Umum')}</div><h2 style="font-size:19px;font-weight:900;margin:8px 0">${esc(item.title)}</h2><p style="font-size:11px;opacity:.62;margin-bottom:14px">${esc(fmtDate(item.sent_at || item.created_at))}</p><div style="font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere">${linkify(item.body)}</div>${expiryNote}<div style="display:flex;justify-content:flex-end;margin-top:20px"><button type="button" data-close style="background:#087f5b;color:#fff;padding:10px 18px;border-radius:11px;font-weight:900">Tutup</button></div></section>`;
     overlay.addEventListener('click', event => { if (event.target === overlay || event.target.closest('[data-close]')) overlay.remove(); });
     d.body.appendChild(overlay);
   }
@@ -221,8 +242,10 @@
     openingInboxItems.add(lockKey);
     try {
       const result = await call('inbox_open', byNotificationId ? {notification_id:cleanId} : {inbox_id:cleanId});
+      const openedId = result && result.item && result.item.notification_id ? result.item.notification_id : (byNotificationId ? cleanId : null);
+      if (openedId) dismissSystemNotification(openedId);
       // Refresh server-derived count and the visible list after every in-app open.
-      // Temporary items are hidden by the server; persistent announcements are marked read.
+      // Temporary items are hidden by the server; saved announcements are marked read.
       await refreshUnreadCount();
       const panel = d.getElementById('bsNotificationInboxOverlay');
       if (panel) await refreshInboxPanel(panel);
@@ -244,7 +267,7 @@
       if (!items.length) {
         list.innerHTML = `<div style="padding:24px 12px;text-align:center;color:var(--bs-muted,#718477)"><div style="font-size:28px;margin-bottom:8px">✓</div><strong>${unreadOnly ? 'Tidak ada notifikasi baru' : 'Belum ada notifikasi'}</strong><p style="font-size:12px;margin-top:5px">Pengumuman dan pengingat BeeSmart akan tampil di sini.</p></div>`;
       } else {
-        list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" tabindex="0" aria-label="Buka notifikasi: ${esc(x.title)}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div class="bs-notif-card-head" style="display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div style="display:flex;align-items:center;gap:8px;background:transparent!important"><strong style="font-size:13px;flex:1;background:transparent!important">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55;background:transparent!important">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px;background:transparent!important">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></div><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer">${linkify(x.body)}</div>${x.retention_type === 'announcement' ? '<div style="font-size:9px;font-weight:900;color:#087f5b;margin-top:7px">PENGUMUMAN TERSIMPAN</div>' : ''}</article>`).join('');
+        list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" tabindex="0" aria-label="Buka notifikasi: ${esc(x.title)}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div class="bs-notif-card-head" style="display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div style="display:flex;align-items:center;gap:8px;background:transparent!important"><strong style="font-size:13px;flex:1;background:transparent!important">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55;background:transparent!important">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px;background:transparent!important">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></div><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer">${linkify(previewMessage(x.body,150))}</div><div style="font-size:10px;font-weight:900;color:#087f5b;margin-top:8px">BACA SELENGKAPNYA</div>${x.retention_type === 'announcement' ? '<div style="font-size:9px;opacity:.58;margin-top:6px">Pesan atau pengumuman ini akan dihapus otomatis setelah 2 hari.</div>' : ''}</article>`).join('');
       }
       const unread = Number(result.unreadCount || 0);
       const summary = overlay.querySelector('#bsNotifInboxSummary');
@@ -328,6 +351,50 @@
     w.BeeSmartAuth = Object.freeze(wrapped);
   }
 
+  function renderRecipientRoleChecks(root, roles, selected) {
+    const host = root.querySelector('#bsNotifRoleChoices');
+    if (!host) return;
+    const chosen = new Set((selected && selected.length ? selected : ['Siswa','Orang Tua']).map(x => String(x).toLowerCase()));
+    host.innerHTML = (roles || []).map((role, index) => `<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #d6e7dd;border-radius:999px;background:#fff;font-size:11px;font-weight:800"><input type="checkbox" name="recipient_role" value="${esc(role)}" ${chosen.has(String(role).toLowerCase()) ? 'checked' : (index===0 && !chosen.size ? 'checked' : '')} style="width:15px;height:15px">${esc(role)}</label>`).join('');
+  }
+  function updateRecurrenceFields(root) {
+    const type = root.querySelector('[name="recurrence_type"]')?.value || 'once';
+    const weekly = root.querySelector('#bsNotifWeeklyDays');
+    const interval = root.querySelector('#bsNotifIntervalWrap');
+    const monthly = root.querySelector('#bsNotifMonthlyWrap');
+    const end = root.querySelector('#bsNotifEndWrap');
+    if (weekly) weekly.style.display = type === 'weekly' ? 'grid' : 'none';
+    if (interval) interval.style.display = type !== 'once' ? 'grid' : 'none';
+    if (monthly) monthly.style.display = type === 'monthly' ? 'grid' : 'none';
+    if (end) end.style.display = type !== 'once' ? 'grid' : 'none';
+    const unit = root.querySelector('#bsNotifIntervalUnit');
+    if (unit) unit.textContent = type === 'daily' ? 'hari' : (type === 'weekly' ? 'minggu' : 'bulan');
+    const mode = root.querySelector('[name="recurrence_month_mode"]')?.value || 'date';
+    const dateWrap = root.querySelector('#bsNotifMonthDateWrap');
+    const weekdayWrap = root.querySelector('#bsNotifMonthWeekdayWrap');
+    if (dateWrap) dateWrap.style.display = type === 'monthly' && mode === 'date' ? 'grid' : 'none';
+    if (weekdayWrap) weekdayWrap.style.display = type === 'monthly' && mode === 'weekday' ? 'grid' : 'none';
+  }
+  function recurrenceLabel(n) {
+    const type = n.recurrence_type || 'once';
+    if (type === 'once') return 'Satu kali · ' + fmtDate(n.scheduled_at);
+    const interval = Number(n.recurrence_interval || 1);
+    if (type === 'daily') return (interval === 1 ? 'Setiap hari' : 'Setiap ' + interval + ' hari') + ' · ' + fmtDate(n.next_run_at || n.scheduled_at);
+    if (type === 'weekly') {
+      const dayNames = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+      const days = (n.recurrence_days || []).map(x => dayNames[Number(x)-1]).filter(Boolean).join(', ');
+      return (interval === 1 ? 'Mingguan' : 'Setiap ' + interval + ' minggu') + ' · ' + days + ' · ' + fmtDate(n.next_run_at || n.scheduled_at);
+    }
+    if (n.recurrence_month_mode === 'weekday') {
+      const dayNames = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+      const ordinals = n.recurrence_week_ordinals && n.recurrence_week_ordinals.length ? n.recurrence_week_ordinals : [n.recurrence_week_ordinal || 1];
+      const ordinalNames = ordinals.map(x => Number(x) === -1 ? 'terakhir' : 'ke-' + x).join(' & ');
+      const days = (n.recurrence_days || []).map(x => dayNames[Number(x)-1]).filter(Boolean).join(', ');
+      return 'Bulanan · minggu ' + ordinalNames + ' · ' + days + ' · ' + fmtDate(n.next_run_at || n.scheduled_at);
+    }
+    return 'Bulanan · tanggal ' + (n.recurrence_month_day || '—') + ' · ' + fmtDate(n.next_run_at || n.scheduled_at);
+  }
+
   function targetFieldsChanged(root) {
     const target = root.querySelector('#bsNotifTargetType');
     const cls = root.querySelector('#bsNotifClassWrap');
@@ -349,7 +416,10 @@
     form.querySelector('[name="id"]').value = '';
     form.querySelector('[name="is_active"]').checked = true;
     root.querySelector('#bsNotifFormHeading').textContent = 'Buat notifikasi baru';
+    root.__selectedRecipientRoles = [];
+    renderRecipientRoleChecks(root, root.__availableRoles || [], []);
     targetFieldsChanged(root);
+    updateRecurrenceFields(root);
   }
   async function refreshAdmin(root) {
     const list = root.querySelector('#bsNotifAdminList');
@@ -358,11 +428,13 @@
       const result = await call('admin_list');
       const cls = root.querySelector('[name="class_id"]');
       const profile = root.querySelector('[name="student_profile_id"]');
+      renderRecipientRoleChecks(root, result.roles || [], root.__selectedRecipientRoles || []);
+      root.__availableRoles = result.roles || [];
       if (cls) cls.innerHTML = '<option value="">Pilih kelas</option>' + (result.classes || []).map(x => `<option value="${esc(x.id)}">${esc(x.name || x.code)}</option>`).join('');
       if (profile) profile.innerHTML = '<option value="">Pilih siswa</option>' + (result.students || []).map(x => `<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');
       if (list) {
         if (!result.notifications || !result.notifications.length) list.innerHTML = '<div style="padding:16px;border:1px dashed #b9d8c6;border-radius:14px;color:#668071">Belum ada notifikasi.</div>';
-        else list.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:680px;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Notifikasi</th><th style="text-align:left;padding:10px">Penerima</th><th style="text-align:left;padding:10px">Jadwal</th><th style="text-align:left;padding:10px">Status</th><th style="text-align:right;padding:10px">Aksi</th></tr></thead><tbody>${result.notifications.map(n => `<tr style="border-top:1px solid #e1eee6"><td style="padding:10px"><strong>${esc(n.title)}</strong><div style="opacity:.7;margin-top:3px">${esc(n.category)} · ${n.retention_type === 'announcement' ? 'Pengumuman tersimpan' : 'Sementara'} · ${esc(n.body)}</div></td><td style="padding:10px">${esc(n.target_label || n.recipient_scope)}</td><td style="padding:10px">${esc(fmtDate(n.scheduled_at))}</td><td style="padding:10px">${esc(n.status)}${n.is_active ? ' · Aktif' : ' · Nonaktif'}</td><td style="padding:10px;text-align:right;white-space:nowrap"><button type="button" data-edit="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#e8f5ec;margin:2px">Edit</button><button type="button" data-toggle="${esc(n.id)}" data-active="${n.is_active ? '1':'0'}" style="padding:6px 9px;border-radius:8px;background:#edf2ef;margin:2px">${n.is_active ? 'Jeda':'Aktifkan'}</button><button type="button" data-delete="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#fff0f1;color:#b4233d;margin:2px">Hapus</button></td></tr>`).join('')}</tbody></table></div>`;
+        else list.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:680px;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Notifikasi</th><th style="text-align:left;padding:10px">Penerima</th><th style="text-align:left;padding:10px">Jadwal</th><th style="text-align:left;padding:10px">Status</th><th style="text-align:right;padding:10px">Aksi</th></tr></thead><tbody>${result.notifications.map(n => `<tr style="border-top:1px solid #e1eee6"><td style="padding:10px"><strong>${esc(n.title)}</strong><div style="opacity:.7;margin-top:3px">${esc(n.category)} · ${n.retention_type === 'announcement' ? 'Pengumuman tersimpan' : 'Sementara'} · ${esc(n.body)}</div></td><td style="padding:10px">${esc(n.recipient_label || n.target_label || n.recipient_scope)}</td><td style="padding:10px">${esc(recurrenceLabel(n))}</td><td style="padding:10px">${esc(n.status)}${n.is_active ? ' · Aktif' : ' · Nonaktif'}</td><td style="padding:10px;text-align:right;white-space:nowrap"><button type="button" data-edit="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#e8f5ec;margin:2px">Edit</button><button type="button" data-toggle="${esc(n.id)}" data-active="${n.is_active ? '1':'0'}" style="padding:6px 9px;border-radius:8px;background:#edf2ef;margin:2px">${n.is_active ? 'Jeda':'Aktifkan'}</button><button type="button" data-delete="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#fff0f1;color:#b4233d;margin:2px">Hapus</button></td></tr>`).join('')}</tbody></table></div>`;
       }
       root.__notifications = result.notifications || [];
     } catch (error) {
@@ -380,15 +452,19 @@
             <input type="hidden" name="id">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
               <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Kategori<select name="category" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option>Umum</option><option>Pengingat</option><option>Apresiasi</option><option>Kegiatan</option><option>Penting</option></select></label>
-              <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Jenis penyimpanan<select name="retention_type" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="temporary">Sementara — hilang setelah dibuka</option><option value="announcement">Pengumuman — tersimpan sampai dihapus Admin</option></select><small style="font-weight:500;opacity:.7">Pengumuman tetap ada di kotak masuk setelah dibaca.</small></label>
-              <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Penerima<select name="recipient_scope" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="both">Siswa dan Orang Tua</option><option value="students">Siswa</option><option value="parents">Orang Tua</option></select></label>
+              <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Jenis penyimpanan<select name="retention_type" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="temporary">Sementara — hilang setelah dibuka</option><option value="announcement">Pengumuman — tersimpan 2 hari</option></select><small style="font-weight:500;opacity:.7">Pengumuman tetap tersimpan setelah dibaca dan dihapus otomatis setelah 2 hari.</small></label>
+              <fieldset style="display:grid;gap:7px;font-size:12px;font-weight:800;grid-column:1/-1"><legend>Peran penerima <small style="font-weight:500;opacity:.7">(pilih satu atau beberapa peran yang tersedia di Supabase)</small></legend><div id="bsNotifRoleChoices" style="display:flex;flex-wrap:wrap;gap:7px">Memuat peran…</div></fieldset>
               <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Jangkauan<select id="bsNotifTargetType" name="target_type" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="all">Semua</option><option value="class">Kelas tertentu</option><option value="individual">Satu siswa dan/atau orang tuanya</option></select></label>
             </div>
             <label id="bsNotifClassWrap" style="display:none;gap:5px;font-size:12px;font-weight:800">Pilih kelas<select name="class_id" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="">Memuat…</option></select></label>
             <label id="bsNotifPersonWrap" style="display:none;gap:5px;font-size:12px;font-weight:800">Pilih siswa<select name="student_profile_id" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="">Memuat…</option></select></label>
             <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Judul<input name="title" required maxlength="100" placeholder="Contoh: Pengingat pengisian Habit" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"></label>
             <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Isi pesan<textarea name="body" required maxlength="500" rows="3" placeholder="Tuliskan isi pengumuman…" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d;resize:vertical"></textarea></label>
-            <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Jadwal pengiriman (WIB)<input name="scheduled_at" type="datetime-local" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><small style="font-weight:500;opacity:.7">Kosongkan untuk diproses segera setelah notifikasi diaktifkan.</small></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><label style="display:grid;gap:5px;font-size:12px;font-weight:800">Pola pengiriman<select name="recurrence_type" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="once">Satu kali</option><option value="daily">Setiap hari</option><option value="weekly">Hari tertentu setiap minggu</option><option value="monthly">Bulanan</option></select></label><label style="display:grid;gap:5px;font-size:12px;font-weight:800">Mulai pada (WIB)<input name="scheduled_at" type="datetime-local" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><small style="font-weight:500;opacity:.7">Tanggal dan jam pengiriman pertama.</small></label></div>
+            <div id="bsNotifIntervalWrap" style="display:none;gap:5px;font-size:12px;font-weight:800"><label>Ulangi setiap <input name="recurrence_interval" type="number" min="1" max="52" value="1" style="width:84px;padding:8px;border:1px solid #cde3d5;border-radius:9px;background:white;color:#173d2d"> <span id="bsNotifIntervalUnit">hari</span></label><small style="font-weight:500;opacity:.7">Contoh: 2 berarti setiap 2 hari/minggu/bulan sesuai pola.</small></div>
+            <fieldset id="bsNotifWeeklyDays" style="display:none;gap:7px;font-size:12px;font-weight:800"><legend>Hari pengiriman</legend><div style="display:flex;flex-wrap:wrap;gap:8px">${['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map((day,i)=>`<label style="display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #d6e7dd;border-radius:999px;background:white"><input type="checkbox" name="recurrence_day" value="${i+1}">${day}</label>`).join('')}</div></fieldset>
+            <div id="bsNotifMonthlyWrap" style="display:none;gap:9px"><label style="display:grid;gap:5px;font-size:12px;font-weight:800">Pola bulanan<select name="recurrence_month_mode" style="padding:10px;border:1px solid #cde3d5;border-radius:9px;background:white;color:#173d2d"><option value="date">Berdasarkan tanggal</option><option value="weekday">Minggu ke- dan hari</option></select></label><div id="bsNotifMonthDateWrap" style="display:grid;gap:5px;font-size:12px;font-weight:800">Tanggal dalam bulan<input name="recurrence_month_day" type="number" min="1" max="31" value="1" style="width:100px;padding:9px;border:1px solid #cde3d5;border-radius:9px;background:white;color:#173d2d"><small style="font-weight:500;opacity:.7">Tanggal 29–31 mengikuti hari terakhir pada bulan yang lebih pendek.</small></div><div id="bsNotifMonthWeekdayWrap" style="display:none;gap:10px"><fieldset style="display:grid;gap:6px;font-size:12px;font-weight:800"><legend>Minggu ke- (boleh beberapa)</legend><div style="display:flex;flex-wrap:wrap;gap:8px">${[[1,'Pertama'],[2,'Kedua'],[3,'Ketiga'],[4,'Keempat'],[-1,'Terakhir']].map(([value,label])=>`<label style="display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #d6e7dd;border-radius:999px;background:white"><input type="checkbox" name="recurrence_week_ordinal" value="${value}">${label}</label>`).join('')}</div></fieldset><fieldset style="display:grid;gap:6px;font-size:12px;font-weight:800"><legend>Hari (boleh beberapa)</legend><div style="display:flex;flex-wrap:wrap;gap:8px">${['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map((day,i)=>`<label style="display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #d6e7dd;border-radius:999px;background:white"><input type="checkbox" name="recurrence_month_weekday" value="${i+1}">${day}</label>`).join('')}</div></fieldset></div></div>
+            <label id="bsNotifEndWrap" style="display:none;gap:5px;font-size:12px;font-weight:800">Berakhir pada (WIB) — kosongkan jika terus berjalan<input name="recurrence_end_at" type="datetime-local" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><small style="font-weight:500;opacity:.7">Jadwal otomatis berhenti setelah tanggal dan jam ini.</small></label>
             <label style="display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800"><input type="checkbox" name="is_active" checked style="width:18px;height:18px">Aktifkan notifikasi</label>
             <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="submit" style="background:#087f5b;color:#fff;padding:11px 16px;border-radius:11px;font-weight:900">Simpan notifikasi</button><button type="button" data-reset style="background:#edf2ef;padding:11px 15px;border-radius:11px;font-weight:800">Bersihkan</button><button type="button" data-test style="background:#e9f2ff;color:#245a93;padding:11px 15px;border-radius:11px;font-weight:800">Kirim uji ke perangkat Admin</button><button type="button" data-refresh style="background:#edf2ef;padding:11px 15px;border-radius:11px;font-weight:800">Muat ulang</button></div>
             <p id="bsNotifAdminMessage" aria-live="polite" style="font-size:12px;min-height:18px"></p>
@@ -398,6 +474,8 @@
       </div>`;
     const root = mount.querySelector('#bsNotifAdmin');
     root.querySelector('#bsNotifTargetType').addEventListener('change', () => targetFieldsChanged(root));
+    root.querySelector('[name="recurrence_type"]').addEventListener('change', () => updateRecurrenceFields(root));
+    root.querySelector('[name="recurrence_month_mode"]').addEventListener('change', () => updateRecurrenceFields(root));
     root.querySelector('[data-reset]').addEventListener('click', () => resetForm(root));
     root.querySelector('[data-refresh]').addEventListener('click', () => refreshAdmin(root));
     root.querySelector('[data-test]').addEventListener('click', async () => {
@@ -410,7 +488,21 @@
       const form = event.currentTarget;
       const raw = Object.fromEntries(new FormData(form).entries());
       raw.is_active = form.elements.is_active.checked;
+      raw.recipient_roles = [...form.querySelectorAll('[name="recipient_role"]:checked')].map(el => el.value);
+      raw.recurrence_days = [...form.querySelectorAll('[name="recurrence_day"]:checked')].map(el => Number(el.value));
+      raw.recurrence_week_ordinals = [...form.querySelectorAll('[name="recurrence_week_ordinal"]:checked')].map(el => Number(el.value));
+      if (raw.recurrence_type === 'monthly' && raw.recurrence_month_mode === 'weekday') {
+        raw.recurrence_days = [...form.querySelectorAll('[name="recurrence_month_weekday"]:checked')].map(el => Number(el.value));
+        raw.recurrence_week_ordinal = raw.recurrence_week_ordinals[0] || null;
+      } else {
+        raw.recurrence_week_ordinals = [];
+        raw.recurrence_week_ordinal = null;
+      }
       raw.scheduled_at = raw.scheduled_at ? new Date(raw.scheduled_at).toISOString() : null;
+      raw.recurrence_end_at = raw.recurrence_end_at ? new Date(raw.recurrence_end_at).toISOString() : null;
+      raw.recurrence_interval = Number(raw.recurrence_interval || 1);
+      raw.recurrence_month_day = raw.recurrence_month_day ? Number(raw.recurrence_month_day) : null;
+      raw.recurrence_week_ordinal = raw.recurrence_week_ordinal ? Number(raw.recurrence_week_ordinal) : null;
       setAdminMessage(root, 'Menyimpan…');
       const submit = form.querySelector('[type="submit"]'); if (submit) submit.disabled = true;
       try {
@@ -433,7 +525,9 @@
           form.elements.id.value = n.id;
           form.elements.category.value = n.category;
           form.elements.retention_type.value = n.retention_type || 'temporary';
-          form.elements.recipient_scope.value = n.recipient_scope;
+          root.__selectedRecipientRoles = n.recipient_roles || [];
+          renderRecipientRoleChecks(root, root.__availableRoles || [], root.__selectedRecipientRoles);
+          form.querySelectorAll('[name="recipient_role"]').forEach(el => { el.checked = root.__selectedRecipientRoles.some(r => String(r).toLowerCase() === el.value.toLowerCase()); });
           form.elements.target_type.value = n.target_type;
           targetFieldsChanged(root);
           form.elements.class_id.value = n.class_id || '';
@@ -441,6 +535,16 @@
           form.elements.title.value = n.title;
           form.elements.body.value = n.body;
           form.elements.scheduled_at.value = localDateTimeValue(n.scheduled_at);
+          form.elements.recurrence_type.value = n.recurrence_type || 'once';
+          form.elements.recurrence_interval.value = n.recurrence_interval || 1;
+          form.elements.recurrence_month_mode.value = n.recurrence_month_mode || 'date';
+          form.elements.recurrence_month_day.value = n.recurrence_month_day || 1;
+          const selectedOrdinals = n.recurrence_week_ordinals && n.recurrence_week_ordinals.length ? n.recurrence_week_ordinals : [n.recurrence_week_ordinal || 1];
+          form.querySelectorAll('[name="recurrence_week_ordinal"]').forEach(el => { el.checked = selectedOrdinals.map(Number).includes(Number(el.value)); });
+          form.querySelectorAll('[name="recurrence_month_weekday"]').forEach(el => { el.checked = (n.recurrence_days || [1]).map(Number).includes(Number(el.value)); });
+          form.elements.recurrence_end_at.value = localDateTimeValue(n.recurrence_end_at);
+          form.querySelectorAll('[name="recurrence_day"]').forEach(el => { el.checked = (n.recurrence_type === 'weekly' ? (n.recurrence_days || []) : []).map(Number).includes(Number(el.value)); });
+          updateRecurrenceFields(root);
           form.elements.is_active.checked = !!n.is_active;
           root.querySelector('#bsNotifFormHeading').textContent = 'Ubah notifikasi';
           form.scrollIntoView({behavior:'smooth',block:'start'});
