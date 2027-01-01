@@ -7046,13 +7046,6 @@ function loadOrangTuaView() {
   google.script.run.withSuccessHandler(res => {
     globalOrtuData = res;
     
-    // PEMANGGILAN NOTIFIKASI LEVEL (JIKA ADA)
-    if(res.notifLevel && res.notifLevel !== '') {
-        let parts = res.notifLevel.split('_'); // Format: NAIK/TURUN _ Nama Level _ Angka Hari
-        let type = parts[0]; let lvlName = parts[1]; let hariCount = parts[2];
-        tampilkanLencanaNaikLevel(lvlName.replace(/-/g,' '), hariCount, type === 'NAIK' ? '🏆' : '💔', type, getOrtuNisn());
-    }
-
     // PERINGATAN BOLONG HABIT 
     if (res.missedDates && res.missedDates.length > 0) {
         document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-pink-900/40 border border-pink-500/30 p-4 rounded-xl shadow-lg flex gap-4 items-center mb-5"><span class="text-3xl">⚠️</span><span class="text-white text-sm">Anak Anda memiliki <b class="text-pink-300">${res.missedDates.length} hari kosong</b> tanpa kebiasaan yang terekam. Harap ingatkan segera sebelum Level Streak diturunkan!</span></div>`;
@@ -8978,6 +8971,115 @@ window.cekNotifLencanaSiswa = function(res, nisnStr) {
   // Respons server sudah memastikan penyimpanan dan evaluasi streak selesai.
   show();
 };
+
+/* Peringatan penurunan level hanya untuk akun Siswa; lencana permanen tetap utuh. */
+function tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex, nextLevelIndex) {
+  if (document.getElementById('badgeCelebrationOverlay')) return;
+  const previousLevel = Math.max(0, Math.min(15, Number(previousLevelIndex) || 0));
+  const nextLevel = Math.max(0, Math.min(15, Number(nextLevelIndex) || 0));
+  const streak = Math.max(0, Number(streakCount) || 0);
+  const previousName = S7_STREAK_LEVEL_NAMES[previousLevel] || ('Level ' + previousLevel);
+  const nextName = S7_STREAK_LEVEL_NAMES[nextLevel] || ('Level ' + nextLevel);
+
+  window.s7BadgeShowing = true;
+  s7SetBadgeBackgroundControls_(true);
+
+  const overlay = document.createElement('div');
+  overlay.id = 'badgeCelebrationOverlay';
+  overlay.setAttribute('role', 'alertdialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 's7StreakDownTitle');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;padding-bottom:max(18px,env(safe-area-inset-bottom));background:rgba(8,18,13,.94);animation:s7BadgeOverlayIn .16s ease-out;';
+
+  const panel = document.createElement('section');
+  panel.style.cssText = 'width:min(100%,390px);box-sizing:border-box;padding:25px 22px 22px;border:1px solid rgba(251,146,60,.28);border-radius:26px;background:radial-gradient(circle at 50% 0%,rgba(249,115,22,.18),transparent 54%),linear-gradient(155deg,#17231f,#101915);box-shadow:0 22px 65px rgba(0,0,0,.42);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;gap:13px;';
+
+  const icon = document.createElement('div');
+  icon.textContent = '💔';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.style.cssText = 'width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:rgba(251,146,60,.14);font-size:29px;';
+
+  const mascot = document.createElement('img');
+  mascot.alt = 'Maskot streak level saat ini';
+  mascot.draggable = false;
+  mascot.style.cssText = 'width:112px;height:104px;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(249,115,22,.25));';
+  const mascotFile = S7_STREAK_MASCOT_FILES[nextLevel] || S7_STREAK_MASCOT_FILES[0];
+  mascot.src = new URL('/MascotAssets/' + mascotFile, window.location.origin).toString();
+  mascot.onerror = () => {
+    if (mascot.dataset.fallbackRequested === '1') { mascot.style.display = 'none'; return; }
+    mascot.dataset.fallbackRequested = '1';
+    if (typeof ensureStreakMascotsLoaded_ === 'function') {
+      ensureStreakMascotsLoaded_(() => {
+        const assets = window.S7_STREAK_MASCOTS || [];
+        const fallback = assets[nextLevel] || assets.find(Boolean) || '';
+        if (fallback) mascot.src = fallback;
+        else mascot.style.display = 'none';
+      });
+    } else mascot.style.display = 'none';
+  };
+
+  const title = document.createElement('h2');
+  title.id = 's7StreakDownTitle';
+  title.textContent = 'Level Streak Menurun';
+  title.style.cssText = 'margin:0;color:#fff;font:800 24px/1.2 "Fredoka",system-ui,sans-serif;';
+
+  const description = document.createElement('p');
+  description.textContent = 'Ada hari ketika seluruh Habit belum lengkap. Tidak apa-apa, kamu masih bisa membangun konsistensi kembali.';
+  description.style.cssText = 'margin:0;color:rgba(255,255,255,.78);font:500 14px/1.55 system-ui,sans-serif;max-width:310px;';
+
+  const levelCard = document.createElement('div');
+  levelCard.style.cssText = 'width:100%;box-sizing:border-box;padding:14px 10px;border-radius:17px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;';
+
+  const from = document.createElement('div');
+  from.innerHTML = '<div style="font:700 10px system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.55);margin-bottom:5px">SEBELUMNYA</div>';
+  const fromName = document.createElement('div');
+  fromName.textContent = previousName;
+  fromName.style.cssText = 'font:800 13px/1.25 "Fredoka",system-ui,sans-serif;color:#fff;overflow-wrap:anywhere;';
+  from.appendChild(fromName);
+
+  const arrow = document.createElement('div');
+  arrow.textContent = '→';
+  arrow.style.cssText = 'font:800 24px system-ui,sans-serif;color:#fb923c;';
+
+  const to = document.createElement('div');
+  to.innerHTML = '<div style="font:700 10px system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.55);margin-bottom:5px">SEKARANG</div>';
+  const toName = document.createElement('div');
+  toName.textContent = nextName;
+  toName.style.cssText = 'font:800 13px/1.25 "Fredoka",system-ui,sans-serif;color:#fdba74;overflow-wrap:anywhere;';
+  to.appendChild(toName);
+  levelCard.append(from, arrow, to);
+
+  const streakLabel = document.createElement('div');
+  streakLabel.style.cssText = 'display:flex;align-items:baseline;justify-content:center;gap:7px;';
+  const streakNumber = document.createElement('strong');
+  streakNumber.textContent = String(streak);
+  streakNumber.style.cssText = 'font:800 46px/1 "Fredoka",system-ui,sans-serif;color:#fff;';
+  const streakDays = document.createElement('span');
+  streakDays.textContent = 'hari streak saat ini';
+  streakDays.style.cssText = 'font:600 12px system-ui,sans-serif;color:rgba(255,255,255,.65);';
+  streakLabel.append(streakNumber, streakDays);
+
+  const encouragement = document.createElement('p');
+  encouragement.textContent = 'Lengkapi semua Habit setiap hari. Pelan-pelan, levelmu bisa naik kembali!';
+  encouragement.style.cssText = 'margin:0;color:#fdba74;font:700 13px/1.5 system-ui,sans-serif;';
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = 'Saya Mengerti';
+  closeButton.style.cssText = 'width:100%;min-height:50px;border:0;border-radius:15px;background:linear-gradient(135deg,#f97316,#c2410c);color:#fff;font:800 15px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:2px;';
+  closeButton.addEventListener('click', () => tutupLencana(nisnStr));
+
+  panel.append(icon, mascot, title, description, levelCard, streakLabel, encouragement, closeButton);
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+
+  if (navigator.vibrate) { try { navigator.vibrate([120,55,120]); } catch (_) {} }
+  if (typeof google !== 'undefined' && google.script && google.script.run && nisnStr) {
+    google.script.run
+      .withFailureHandler(err => console.warn('Status notifikasi penurunan streak belum tersinkron:', err))
+      .clearStreakNotif(nisnStr);
+  }
+}
 
 window.s7BadgePreparationCache = window.s7BadgePreparationCache || new Map();
 // Pemanasan aset dilakukan sejak halaman mulai dibuka, sebelum respons penyimpanan/login
