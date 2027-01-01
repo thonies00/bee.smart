@@ -198,6 +198,7 @@
   // (misalnya RLS streak/kolom tabel) menggagalkan seluruh Promise.all sehingga
   // seluruh dashboard Wali Kelas kosong, termasuk data habit yang sebenarnya berhasil dibaca.
   const nisnScope=[...scopeNisns];
+  const profileScope=[...new Set(profiles.map(p=>String(p.id||'')).filter(Boolean))];
   const noScope={data:[],error:null};
   const safeEntries=nisnScope.length
     ? optional('Habit gagal dibaca',periodEntries(c,pid,periodStart,periodEnd<today()?periodEnd:today(),nisnScope))
@@ -206,13 +207,14 @@
   const safeStreaks=nisnScope.length
     ? optional('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid).in('nisn',nisnScope))
     : Promise.resolve(noScope);
-  const [habitsRead,entriesRead,streaksRead,sedekah,validations,journals,presensi,puasa,badges]=await Promise.all([
+  const [habitsRead,entriesRead,streaksRead,sedekah,validations,journals,presensi,puasa,puasaGeneric,badges]=await Promise.all([
    safeHabits,safeEntries,safeStreaks,
    nisnScope.length?optional('Sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('period_id',pid).in('nisn',nisnScope)):Promise.resolve(noScope),
    effectiveValidationDate&&nisnScope.length?optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectiveValidationDate)):Promise.resolve(noScope),
    effectiveJournalDate&&nisnScope.length?optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectiveJournalDate)):Promise.resolve(noScope),
    effectivePresensiDate&&nisnScope.length?optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectivePresensiDate)):Promise.resolve(noScope),
    nisnScope.length?optional('Puasa gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true})):Promise.resolve(noScope),
+   profileScope.length?optional('Generic Puasa gagal dibaca',c.from('puasa_monitoring_answers').select('*').eq('period_id',pid).in('profile_id',profileScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true})):Promise.resolve(noScope),
    nisnScope.length?optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('period_id',pid).in('nisn',nisnScope).order('level',{ascending:true})):Promise.resolve(noScope)
   ]);
   const habits=habitsRead.data||[], entries=entriesRead.data||[], streaks=streaksRead.data||[];
@@ -234,6 +236,8 @@
   if(!allProfiles.length)throw new Error('Direktori mengembalikan '+profiles.length+' baris, tetapi tidak ada profil siswa lengkap.');
   const selected=nisnFilter&&nisnFilter!=='all'?allProfiles.filter(p=>String(p.nisn)===String(nisnFilter)):allProfiles;
   const selectedNisns=new Set(selected.map(p=>String(p.nisn)));
+  const selectedProfileIds=new Set(selected.map(p=>String(p.id||'')).filter(Boolean));
+  const selectedGenericPuasa=(puasaGeneric.data||[]).filter(r=>selectedProfileIds.has(String(r.profile_id||'')));
   const selectedEntries=classEntries.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
   const selectedStreaks=classStreaks.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
   const selectedSedekah=classSedekah.data.filter(r=>selectedNisns.has(String(r.nisn||'').trim()));
@@ -309,7 +313,10 @@
   const validationMap={};selectedValidations.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};selectedPresensi.forEach(r=>{presensiMap[String(r.nisn)]=r;});
   // Riwayat puasa harus dibaca sepanjang periode, bukan hanya tanggal dashboard.
   // Rekap dibentuk per tanggal agar data historis tidak hilang dari tampilan Wali Kelas.
-  const puasaRows=selectedPuasa.map(r=>({nisn:String(r.nisn||''),nama:r.nama||selected.find(p=>String(p.nisn)===String(r.nisn))?.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''}));
+  const genericPuasaProfiles=new Set(selectedGenericPuasa.map(r=>String(r.profile_id||'')));
+  const legacyPuasaRows=selectedPuasa.filter(r=>!genericPuasaProfiles.has(String(selected.find(p=>String(p.nisn)===String(r.nisn||''))?.id||'')));
+  const genericPuasaRows=selectedGenericPuasa.map(r=>{const student=selected.find(p=>String(p.id||'')===String(r.profile_id||''));return {nisn:String(student?.nisn||''),nama:student?.nama||'',tanggal:iso(r.tanggal),jenis:'Monitoring Puasa',status:String(r.status||'Belum Mengisi'),answer:String(r.answer||''),replacement_date:r.replacement_date||null};});
+  const puasaRows=[...legacyPuasaRows.map(r=>({nisn:String(r.nisn||''),nama:r.nama||selected.find(p=>String(p.nisn)===String(r.nisn))?.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''})),...genericPuasaRows].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
   const puasaDates=[...new Set(puasaRows.map(r=>r.tanggal).filter(Boolean))].sort();
   const puasaByStudentDate=new Map();
   puasaRows.forEach(r=>puasaByStudentDate.set(String(r.nisn)+'|'+r.tanggal,String(r.status||'')));
@@ -355,7 +362,7 @@
   // Nama properti mengikuti kontrak yang dibaca index.html: res.jurnalList.
   // Sebelumnya variabel journalList dideklarasikan, tetapi jurnalList yang dikembalikan tidak ada.
   const jurnalList=selectedJournals.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
-  const errors=[habitsRead,entriesRead,streaksRead,classSedekah,classValidations,classJournals,classPresensi,classPuasa,classBadges].filter(x=>x.error).map(x=>x.error);
+  const errors=[habitsRead,entriesRead,streaksRead,classSedekah,classValidations,classJournals,classPresensi,classPuasa,puasaGeneric,classBadges].filter(x=>x.error).map(x=>x.error);
   const tables=buildClassTables(selected,cfg,selectedEntries,period,today());
   const readDiagnostics={
     directoryStudents:profiles.length,selectedStudents:selected.length,nisnScopeCount:nisnScope.length,
