@@ -209,6 +209,8 @@
       if (!authenticated) { if (badge) { badge.textContent = ''; badge.style.display = 'none'; } return 0; }
       const result = await call('inbox_list', {limit:1});
       const count = Math.max(0, Number(result.unreadCount || 0));
+      syncAppBadge(count);
+      syncSystemNotifications(result.unreadNotificationIds || []);
       if (badge) {
         badge.textContent = count > 99 ? '99+' : String(count);
         badge.style.display = count ? 'block' : 'none';
@@ -229,6 +231,24 @@
       const worker = registration.active || navigator.serviceWorker.controller;
       if (worker) worker.postMessage({ type: 'BEESMART_NOTIFICATION_DISMISS', notificationId: id });
     }).catch(error => console.warn('[BeeSmart Notifications] Gagal menutup notifikasi perangkat:', error));
+  }
+  async function syncAppBadge(unreadCount) {
+    const count = Math.max(0, Number(unreadCount || 0));
+    try {
+      if (count > 0 && typeof navigator.setAppBadge === 'function') await navigator.setAppBadge(count);
+      else if (count === 0 && typeof navigator.clearAppBadge === 'function') await navigator.clearAppBadge();
+    } catch (error) {
+      // Badge launcher tidak didukung semua browser/launcher; badge dalam aplikasi tetap diperbarui.
+      console.warn('[BeeSmart Notifications] Badge ikon aplikasi tidak didukung/gagal diperbarui:', error);
+    }
+  }
+  function syncSystemNotifications(unreadNotificationIds) {
+    if (!navigator.serviceWorker) return;
+    const ids = Array.isArray(unreadNotificationIds) ? [...new Set(unreadNotificationIds.map(String).filter(Boolean))] : [];
+    navigator.serviceWorker.ready.then(registration => {
+      const worker = registration.active || navigator.serviceWorker.controller;
+      if (worker) worker.postMessage({ type: 'BEESMART_NOTIFICATION_SYNC', unreadNotificationIds: ids });
+    }).catch(error => console.warn('[BeeSmart Notifications] Sinkronisasi notifikasi perangkat gagal:', error));
   }
   function previewMessage(value, maxLength) {
     const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
@@ -260,6 +280,7 @@
     openingInboxItems.add(lockKey);
     try {
       const result = await call('inbox_open', byNotificationId ? {notification_id:cleanId} : {inbox_id:cleanId});
+      if (!result || !result.item) throw new Error('Detail notifikasi tidak dikembalikan server. Periksa koneksi lalu coba lagi.');
       const openedId = result && result.item && result.item.notification_id ? result.item.notification_id : (byNotificationId ? cleanId : null);
       if (openedId) dismissSystemNotification(openedId);
       // Refresh server-derived count and the visible list after every in-app open.
@@ -287,7 +308,37 @@
       } else {
         list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" tabindex="0" aria-label="Buka notifikasi: ${esc(x.title)}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div class="bs-notif-card-head" style="display:block;width:100%;margin:0 0 8px;padding:0;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent"><div style="display:flex;align-items:center;gap:8px;background:transparent!important"><strong style="font-size:13px;flex:1;background:transparent!important">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55;background:transparent!important">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px;background:transparent!important">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></div><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer">${linkify(previewMessage(x.body,150))}</div><button type="button" data-open-inbox="${esc(x.id)}" style="display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:0;border:0;background:transparent;color:#087f5b;font-size:10px;font-weight:900;cursor:pointer;text-decoration:underline;text-underline-offset:3px">BACA SELENGKAPNYA <span aria-hidden="true">→</span></button>${x.retention_type === 'announcement' ? '<div style="font-size:9px;opacity:.58;margin-top:6px">Pesan atau pengumuman ini akan dihapus otomatis setelah 2 hari.</div>' : ''}</article>`).join('');
       }
+      // Bind each visible action directly. This remains reliable even if the app shell
+      // has other delegated click handlers or a page-level navigation listener.
+      list.querySelectorAll('[data-open-inbox]').forEach(button => {
+        button.addEventListener('click', async event => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (button.dataset.opening === '1') return;
+          button.dataset.opening = '1';
+          button.disabled = true;
+          try {
+            const item = await openInboxItem(button.dataset.openInbox, false);
+            if (!item) throw new Error('Isi notifikasi belum berhasil dimuat. Silakan ketuk sekali lagi.');
+          } catch (error) { toast(error.message || String(error), 'error'); }
+          finally { if (button.isConnected) { button.disabled = false; button.dataset.opening = '0'; } }
+        }, {capture:true});
+      });
+      list.querySelectorAll('[data-inbox-card]').forEach(card => {
+        card.addEventListener('click', async event => {
+          const target = event.target instanceof Element ? event.target : (event.target && event.target.parentElement);
+          if (!target || target.closest('a,button,[data-filter],[data-close]')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          try {
+            const item = await openInboxItem(card.dataset.inboxCard, false);
+            if (!item) throw new Error('Isi notifikasi belum berhasil dimuat. Silakan ketuk sekali lagi.');
+          } catch (error) { toast(error.message || String(error), 'error'); }
+        }, {capture:true});
+      });
       const unread = Number(result.unreadCount || 0);
+      syncAppBadge(unread);
+      syncSystemNotifications(result.unreadNotificationIds || []);
       const summary = overlay.querySelector('#bsNotifInboxSummary');
       if (summary) summary.textContent = unread + ' belum dibuka · ' + (result.totalCount || 0) + ' tersimpan';
       const badge = ensureBellBadge();
@@ -307,14 +358,6 @@
       const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
       if (!target) return;
       if (event.target === overlay || target.closest('[data-close]')) { closeInbox(); return; }
-      const openButton = target.closest('[data-open-inbox]');
-      if (openButton) {
-        event.preventDefault();
-        event.stopPropagation();
-        try { await openInboxItem(openButton.dataset.openInbox, false); }
-        catch (error) { toast(error.message || String(error), 'error'); }
-        return;
-      }
       const filter = target.closest('[data-filter]');
       if (filter) {
         overlay.dataset.filter = filter.dataset.filter;
@@ -330,13 +373,6 @@
             .catch(error => toast(error.message || String(error), 'error'));
         }
         return;
-      }
-      // Any non-link tap inside the notification card opens it. No nested button is
-      // used here: the global light-theme button rule must not paint a grey title block.
-      const card = target.closest('[data-inbox-card]');
-      if (card && card.dataset.inboxCard) {
-        try { await openInboxItem(card.dataset.inboxCard, false); }
-        catch (error) { toast(error.message || String(error), 'error'); }
       }
     });
     overlay.addEventListener('keydown', event => {
@@ -370,6 +406,8 @@
           console.warn('[BeeSmart Notifications] Gagal melepas perangkat saat logout; subscription lokal dinonaktifkan sebagai pengaman:', error);
           try { const sub = await getSubscription(); if (sub) await sub.unsubscribe(); } catch (_) {}
         }
+        await syncAppBadge(0);
+        syncSystemNotifications([]);
         return originalLogout.apply(this, arguments);
       },
     };
