@@ -2034,9 +2034,9 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 
 </style>
 <style id="bs-public-khgt-prayer-style">
-/* Kotak countdown mengambang di tepi atas hero; tidak menambah tinggi layout. */
+/* Kotak countdown rata kiri tepat di bawah header/logo dan menempel di atas hero; tidak menggeser hero. */
 #viewPublic .bs-public-shell{position:relative}
-#viewPublic .bs-public-prayer{position:absolute;z-index:30;top:0;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100% - 28px);min-height:36px;padding:6px 13px;border:1px solid #cfe6d8;border-radius:11px;background:rgba(248,255,251,.98);color:#075b3c;box-shadow:0 7px 18px rgba(15,65,45,.12);text-align:center;pointer-events:none;box-sizing:border-box}
+#viewPublic .bs-public-prayer{position:absolute;z-index:30;top:auto;bottom:100%;left:clamp(-20px,-2vw,-10px);transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100% - 28px);min-height:36px;padding:6px 13px;border:1px solid #cfe6d8;border-radius:11px;background:rgba(248,255,251,.98);color:#075b3c;box-shadow:0 7px 18px rgba(15,65,45,.12);text-align:center;pointer-events:none;box-sizing:border-box}
 #viewPublic .bs-public-prayer-message{display:block;max-width:100%;overflow:hidden;color:#075b3c;font-size:clamp(11px,1.35vw,13px);font-weight:900;line-height:1.2;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
 #viewPublic .bs-public-prayer-source{display:block;color:#698578;font-size:8px;font-weight:650;line-height:1.15;white-space:nowrap}
 #viewPublic .bs-public-prayer-source a{color:inherit;text-decoration:underline;text-underline-offset:2px}
