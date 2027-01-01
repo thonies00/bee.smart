@@ -13568,3 +13568,75 @@ body.theme-light #viewSiswa #roleHeroPersonSiswa {
   else bind();
 })();
 </script>
+
+
+<style id="beesmart-all-pages-light-green-text-v1">
+/*
+ * Mode terang lintas halaman:
+ * - Aksen teks hijau soft/mint diperdalam menjadi hijau BeeSmart.
+ * - Tidak mengubah warna bidang, border, ikon dekoratif, tombol, atau mode gelap.
+ */
+body.theme-light :is(
+  [class*="text-emerald-"],[class*="text-green-"],[class*="text-brand"],
+  .admin-kicker,.admin-hero-foot,.admin-eyebrow,.admin-section-kicker,
+  .admin-panel-label,.admin-role-pill small,.admin-role-icon,
+  .admin-stat-top,.admin-footnote p,.admin-footnote span,
+  .admin-module-heading .admin-section-kicker,
+  .admin-hero-copy h1 em,.admin-hero-copy p,
+  .admin-report-banner .admin-report-mark,
+  .role-hero-person-title,.role-hero-person-parent,
+  .bs-public-kicker,.bs-public-hero h1 em,.bs-public-hero p,
+  .bs-public-hero-foot,.bs-public-section-head p,
+  .bs-public-section-head .bs-public-kicker,
+  .bs-public-prayer-time,.bs-public-prayer-message,
+  .bs-public-stat-label,.bs-public-stat small,
+  .s7-streak-level-label,.s7-streak-level-name,
+  #appHeaderSub,#txtUserRole
+):not(button):not(button *):not([role="button"]):not([role="button"] *) {
+  color:#087a57!important;
+  -webkit-text-fill-color:#087a57!important;
+  opacity:1!important;
+}
+
+/* Inline styles dari ringkasan atau render dinamis ikut mengikuti palet yang sama. */
+body.theme-light [style*="color:#a7f3d0"],
+body.theme-light [style*="color: #a7f3d0"],
+body.theme-light [style*="color:#d1fae5"],
+body.theme-light [style*="color: #d1fae5"],
+body.theme-light [style*="color:#b9f5d8"],
+body.theme-light [style*="color: #b9f5d8"],
+body.theme-light [style*="color:#c7f9df"],
+body.theme-light [style*="color: #c7f9df"],
+body.theme-light [style*="color:#c5e7d4"],
+body.theme-light [style*="color: #c5e7d4"],
+body.theme-light [style*="color:#d8f5e4"],
+body.theme-light [style*="color: #d8f5e4"],
+body.theme-light [style*="color:#c0dfce"],
+body.theme-light [style*="color: #c0dfce"],
+body.theme-light [style*="color:#648276"],
+body.theme-light [style*="color: #648276"],
+body.theme-light [style*="color:#70877d"],
+body.theme-light [style*="color: #70877d"],
+body.theme-light [style*="color:#587365"],
+body.theme-light [style*="color: #587365"] {
+  color:#087a57!important;
+  -webkit-text-fill-color:#087a57!important;
+  opacity:1!important;
+}
+
+/* Label hijau kecil pada kartu dan bagian halaman juga dibuat terbaca. */
+body.theme-light :is(
+  .admin-overview-grid .admin-stat-top,
+  .admin-workspace-page .admin-section-kicker,
+  .role-page-section-title .admin-section-kicker,
+  .role-page-section-title p,
+  .bs-public-stat-label,
+  .bs-public-stat small,
+  #viewSiswa .s7-streak-level-label,
+  #viewSiswa .s7-streak-level-name
+) {
+  color:#087a57!important;
+  -webkit-text-fill-color:#087a57!important;
+  opacity:1!important;
+}
+</style>
