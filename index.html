@@ -13640,52 +13640,76 @@ body.theme-light :is(
   opacity:1!important;
 }
 </style>
-<style id="beesmart-light-text-contrast-v1">
-/* Mode terang: keterangan Hero dan seluruh elemen waktu salat harus hitam. */
-body.theme-light .admin-hero-copy p,
-body.theme-light #viewPublic .bs-public-hero p {
+<style id="beesmart-light-text-contrast-v2">
+/*
+ * Kontras mode terang lintas halaman.
+ * appBody ID dipakai untuk mengalahkan aturan aksen hijau lama yang lebih spesifik.
+ * Hanya warna teks; tidak mengubah layout, permukaan, kontrol, atau logika aplikasi.
+ */
+
+/* Keterangan panjang di Hero: hitam pada Dashboard Publik dan semua ruang peran. */
+body#appBody.theme-light .admin-hero-copy p,
+body#appBody.theme-light #viewPublic .bs-public-hero-copy p {
   color:#111111!important;
   -webkit-text-fill-color:#111111!important;
   opacity:1!important;
 }
-body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer,
-body.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer :is(
-  .bs-public-prayer-time,.bs-public-prayer-divider,.bs-public-prayer-message,
-  .bs-public-prayer-source,.bs-public-prayer-source a,.bs-public-prayer-error
+
+/* Jam, hitung mundur, pemisah, sumber, dan keterangan error jadwal salat. */
+body#appBody.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer,
+body#appBody.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas) .bs-public-prayer :is(
+  .bs-public-prayer-time,
+  .bs-public-prayer-divider,
+  .bs-public-prayer-message,
+  .bs-public-prayer-source,
+  .bs-public-prayer-source a,
+  .bs-public-prayer-error
 ) {
   color:#111111!important;
   -webkit-text-fill-color:#111111!important;
   opacity:1!important;
 }
 
-/* Kartu ringkasan utama, kartu submenu, dan kartu ringkasan publik: teks hitam. */
-body.theme-light :is(
-  .bs-public-stats .bs-public-stat,
-  .admin-overview-grid .admin-stat-card,
-  .admin-management-grid .admin-module-card,
-  .role-menu-home .role-menu-card,
-  .bs-public-summary-module
-),
-body.theme-light :is(
-  .bs-public-stats .bs-public-stat,
-  .admin-overview-grid .admin-stat-card,
-  .admin-management-grid .admin-module-card,
-  .role-menu-home .role-menu-card,
-  .bs-public-summary-module
+/* Semua teks isi kartu utama dan kartu submenu pada seluruh halaman. */
+body#appBody.theme-light :is(#viewPublic,#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin)
+:is(
+  .bs-public-stat,
+  .admin-stat-card,
+  .admin-module-card,
+  .admin-class-directory-card,
+  .role-menu-card,
+  .bs-public-summary-module,
+  .bs-public-panel
 ) :is(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,label,div,li,a,em) {
   color:#111111!important;
   -webkit-text-fill-color:#111111!important;
   opacity:1!important;
 }
 
-/* Judul bagian pertama di atas tetap hijau; judul berikutnya hitam. */
-body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-page-section-title h2 {
+/* Judul section pertama di bagian paling atas tetap hijau BeeSmart. */
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-page-section-title h2,
+body#appBody.theme-light #viewPublic #bsPublicRankSection h2,
+body#appBody.theme-light #viewAdmin .admin-shell > .admin-section-head:not(.admin-management-heading):not(.admin-report-heading) h2 {
   color:#087f5b!important;
   -webkit-text-fill-color:#087f5b!important;
+  opacity:1!important;
 }
-body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-page-section-title p,
-body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-menu-section .admin-section-head h2,
-body.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-menu-section .admin-section-head p {
+
+/* Judul section/menu kedua dan seterusnya hitam. */
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-menu-section .admin-section-head h2,
+body#appBody.theme-light #viewPublic .bs-public-section-head:not(#bsPublicRankSection) h2,
+body#appBody.theme-light #viewAdmin .admin-management-heading h2,
+body#appBody.theme-light #viewAdmin .admin-report-heading h2 {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  opacity:1!important;
+}
+
+/* Keterangan pendek tepat di bawah seluruh judul section/menu harus hitam. */
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-page-section-title p,
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas) .role-menu-section .admin-section-head p,
+body#appBody.theme-light #viewPublic .bs-public-section-head p,
+body#appBody.theme-light #viewAdmin .admin-section-head p {
   color:#111111!important;
   -webkit-text-fill-color:#111111!important;
   opacity:1!important;
