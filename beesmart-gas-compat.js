@@ -363,7 +363,7 @@ async function bsRunReset(){
         return out;
       };
 
-      const needProfiles = (!nisnFilter || nisnFilter.toLowerCase() === 'all' || !!namaFilter);
+      const needProfiles = true; // Always validate the denominator against active profiles, including individual charts.
       const [habitRows, entryRows, profileRows] = await Promise.all([
         fetchPaged('habit_config', '*', q => q, 'created_at'),
         fetchPaged(
