@@ -1,4 +1,4 @@
-/* BeeSmart v56 — Web Push/PWA notification client.
+/* BeeSmart v57.3 — Web Push/PWA notification client.
  * This module is intentionally isolated from the v54 reader and v55 Realtime layer.
  */
 (function (w, d) {
@@ -11,6 +11,38 @@
   });
 
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  // Turn only explicit HTTP(S) URLs into safe, tappable links. All other content is escaped.
+  function linkify(value) {
+    const source = String(value == null ? '' : value);
+    const pattern = /https?:\/\/[^\s<>\"'`]+/gi;
+    let result = '';
+    let cursor = 0;
+    let match;
+    while ((match = pattern.exec(source)) !== null) {
+      const raw = match[0];
+      let linkText = raw;
+      let trailing = '';
+      while (/[.,!?;:)\]}]$/.test(linkText)) {
+        trailing = linkText.slice(-1) + trailing;
+        linkText = linkText.slice(0, -1);
+      }
+      result += esc(source.slice(cursor, match.index));
+      let safeHref = '';
+      try {
+        const parsed = new URL(linkText);
+        if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname) safeHref = parsed.href;
+      } catch (_) {}
+      if (safeHref) {
+        result += `<a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer" style="color:#087f5b;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere">${esc(linkText)}</a>`;
+      } else {
+        result += esc(linkText);
+      }
+      result += esc(trailing);
+      cursor = match.index + raw.length;
+    }
+    result += esc(source.slice(cursor));
+    return result;
+  }
   const fmtDate = value => {
     if (!value) return '—';
     const date = new Date(value);
@@ -45,6 +77,7 @@
     if (!session || !session.access_token) throw new Error('Sesi login berakhir. Silakan login kembali.');
     const response = await fetch(CONFIG.FUNCTION_URL, {
       method: 'POST',
+      cache: 'no-store',
       headers: {
         'Content-Type': 'application/json',
         'apikey': db.config.SUPABASE_ANON_KEY,
@@ -175,7 +208,7 @@
     const overlay = d.createElement('div');
     overlay.id = 'bsNotificationDetail';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10120;background:rgba(4,20,14,.66);display:grid;place-items:center;padding:18px;';
-    overlay.innerHTML = `<section role="dialog" aria-modal="true" style="width:min(460px,100%);max-height:80dvh;overflow:auto;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.25)"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#087f5b">${esc(item.category || 'Umum')}</div><h2 style="font-size:19px;font-weight:900;margin:8px 0">${esc(item.title)}</h2><p style="font-size:11px;opacity:.62;margin-bottom:14px">${esc(fmtDate(item.sent_at || item.created_at))}</p><div style="font-size:14px;line-height:1.75;white-space:pre-wrap">${esc(item.body)}</div><div style="display:flex;justify-content:flex-end;margin-top:20px"><button type="button" data-close style="background:#087f5b;color:#fff;padding:10px 18px;border-radius:11px;font-weight:900">Tutup</button></div></section>`;
+    overlay.innerHTML = `<section role="dialog" aria-modal="true" style="width:min(460px,100%);max-height:80dvh;overflow:auto;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.25)"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#087f5b">${esc(item.category || 'Umum')}</div><h2 style="font-size:19px;font-weight:900;margin:8px 0">${esc(item.title)}</h2><p style="font-size:11px;opacity:.62;margin-bottom:14px">${esc(fmtDate(item.sent_at || item.created_at))}</p><div style="font-size:14px;line-height:1.75;white-space:pre-wrap">${linkify(item.body)}</div><div style="display:flex;justify-content:flex-end;margin-top:20px"><button type="button" data-close style="background:#087f5b;color:#fff;padding:10px 18px;border-radius:11px;font-weight:900">Tutup</button></div></section>`;
     overlay.addEventListener('click', event => { if (event.target === overlay || event.target.closest('[data-close]')) overlay.remove(); });
     d.body.appendChild(overlay);
   }
@@ -199,7 +232,7 @@
       if (!items.length) {
         list.innerHTML = `<div style="padding:24px 12px;text-align:center;color:var(--bs-muted,#718477)"><div style="font-size:28px;margin-bottom:8px">✓</div><strong>${unreadOnly ? 'Tidak ada notifikasi baru' : 'Belum ada notifikasi'}</strong><p style="font-size:12px;margin-top:5px">Pengumuman dan pengingat BeeSmart akan tampil di sini.</p></div>`;
       } else {
-        list.innerHTML = items.map(x => `<button type="button" data-open-inbox="${esc(x.id)}" style="display:block;width:100%;text-align:left;padding:13px 14px;border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;color:inherit"><div style="display:flex;align-items:center;gap:8px"><strong style="font-size:13px;flex:1">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div><div style="font-size:12px;line-height:1.5;opacity:.82">${esc(x.body)}</div>${x.retention_type === 'announcement' ? '<div style="font-size:9px;font-weight:900;color:#087f5b;margin-top:7px">PENGUMUMAN TERSIMPAN</div>' : ''}</button>`).join('');
+        list.innerHTML = items.map(x => `<article data-inbox-card="${esc(x.id)}" data-retention="${esc(x.retention_type || 'temporary')}" style="border:1px solid rgba(16,120,78,.13);border-radius:14px;background:${x.read_at ? 'rgba(130,150,140,.06)' : 'rgba(16,130,82,.08)'};margin:0 0 9px;padding:13px 14px;color:inherit"><button type="button" data-open-inbox="${esc(x.id)}" style="display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit"><div style="display:flex;align-items:center;gap:8px"><strong style="font-size:13px;flex:1">${esc(x.title)}</strong>${x.read_at ? '<span style="font-size:9px;opacity:.55">DIBACA</span>' : '<span style="width:7px;height:7px;background:#0b9b65;border-radius:50%"></span>'}</div><div style="font-size:10px;opacity:.65;margin:4px 0 6px">${esc(x.category || 'Umum')} · ${esc(fmtDate(x.created_at))}</div></button><div style="font-size:12px;line-height:1.5;opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere">${linkify(x.body)}</div>${x.retention_type === 'announcement' ? '<div style="font-size:9px;font-weight:900;color:#087f5b;margin-top:7px">PENGUMUMAN TERSIMPAN</div>' : ''}</article>`).join('');
       }
       const unread = Number(result.unreadCount || 0);
       const summary = overlay.querySelector('#bsNotifInboxSummary');
@@ -224,6 +257,20 @@
         overlay.dataset.filter = filter.dataset.filter;
         overlay.querySelectorAll('[data-filter]').forEach(btn => { const active = btn.dataset.filter === overlay.dataset.filter; btn.style.background = active ? '#087f5b' : '#eef3f0'; btn.style.color = active ? '#fff' : '#315b49'; });
         await refreshInboxPanel(overlay); return;
+      }
+      const messageLink = event.target.closest('a[data-bs-external-link]');
+      if (messageLink) {
+        const card = messageLink.closest('[data-inbox-card]');
+        if (card && card.dataset.inboxCard) {
+          // Following a URL in the message counts as opening the notification too.
+          // Start the request without preventing the browser's normal link navigation.
+          call('inbox_open', {inbox_id:card.dataset.inboxCard}).then(async () => {
+            await refreshUnreadCount();
+            const panel = d.getElementById('bsNotificationInboxOverlay');
+            if (panel) await refreshInboxPanel(panel);
+          }).catch(error => console.warn('[BeeSmart Notifications] Gagal menandai tautan sebagai dibuka:', error));
+        }
+        return;
       }
       const open = event.target.closest('[data-open-inbox]');
       if (open) { try { await openInboxItem(open.dataset.openInbox, false); } catch (error) { toast(error.message || String(error), 'error'); } }
