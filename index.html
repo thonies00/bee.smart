@@ -677,7 +677,8 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="beesmart-supabase.js?v=75"></script>
 <script src="beesmart-auth-bridge.js?v=75"></script>
 <script src="beesmart-student-read.js?v=75"></script>
-<script src="beesmart-teacher-read.js?v=78"></script>
+<script src="beesmart-teacher-read.js?v=79"></script>
+<script>window.__BEESMART_BUILD__="v52-wali-active-period";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script src="beesmart-realtime.js?v=1"></script>
 <script src="beesmart-public-read.js?v=75"></script>
 <script src="beesmart-gas-compat.js?v=75"></script>
@@ -4427,13 +4428,13 @@ function simpanTargetSiswa(btn) {
 
 <article class="bs-public-stat"><div class="bs-public-stat-label">Total Siswa</div><strong id="txtGuruTotalSiswa">0</strong><small></small></article><article class="bs-public-stat primary"><div class="bs-public-stat-label" id="lblGuruIsiTanggal">Isi Hari Ini</div><strong id="txtGuruSudahMengisi">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label">Belum Isi</div><strong id="txtGuruBelumMengisi">0</strong><small></small></article><article class="bs-public-stat"><div class="bs-public-stat-label" id="lblBulanSedekah">Sedekah Bln Ini</div><strong id="txtGuruTotalSedekah">Rp 0</strong><small></small></article></div>
 </div>
-<div class="bs-wali-overview-filters glass-panel" aria-label="Filter periode, tanggal, dan nama siswa">
-<div class="bs-wali-period-filter">
-<label for="guruDashboardPeriodSelect">Periode Pemantauan</label>
+<div class="bs-wali-overview-filters glass-panel" aria-label="Analisis siswa">
+<div class="bs-wali-period-filter" data-role-only="admin">
+<label for="guruDashboardPeriodSelect">Periode Pemantauan (Admin)</label>
 <select id="guruDashboardPeriodSelect" class="pill-input px-4 py-2.5 text-xs sm:text-sm w-full border font-bold" onchange="onGuruDashboardPeriodChanged()"><option value="">Memuat periode…</option></select>
 </div>
-<div class="bs-wali-date-filter">
-<label for="guruDashboardDate">Tanggal Pantauan Habit</label>
+<div class="bs-wali-date-filter" data-role-only="admin">
+<label for="guruDashboardDate">Tanggal Pantauan Habit (Admin)</label>
 <input id="guruDashboardDate" class="pill-input px-4 py-2.5 text-xs sm:text-sm cursor-pointer outline-none w-full border font-bold" type="date" onchange="onGuruDashboardDateChanged()"/>
 </div>
 <select id="guruSelectSiswa" aria-label="Pilih nama siswa" onchange="onGuruSiswaSelected()">
@@ -4879,8 +4880,8 @@ function installPresensiAutoSaveHooks() {
 function loadGuruChartsIfNeeded(force) {
   if (document.getElementById('panel_guru_grafik')?.classList.contains('hidden')) return;
   const key = [guruTfOverall, guruTfSpecific,
-    document.getElementById('guruSelectSiswa').value || 'all',
-    document.getElementById('selectHabitForChartGuru').value || 'all'].join('|');
+    document.getElementById('guruSelectSiswa')?.value || 'all',
+    document.getElementById('selectHabitForChartGuru')?.value || 'all'].join('|');
   if (!force && !guruChartsDirty && guruChartLoadedKey === key) return;
   guruChartLoadedKey = key;
   guruChartsDirty = false;
@@ -5620,7 +5621,7 @@ function returnAdminToClassPicker(fromPopState=false) {
 }
 
 function loadWaliKelasView() {
-  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const roleKey=role.replace(/[\s_-]+/g,''); const isAdmin=roleKey.includes('admin'); const isWali=roleKey.includes('wali')&&!isAdmin; const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.add('hidden'); const theme=document.getElementById('tab_btn_tema'); if(theme) theme.classList.add('hidden'); document.querySelectorAll('#viewWaliKelas [data-role-only="wali"]').forEach(el=>el.classList.toggle('hidden',!isWali)); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
+  try { const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}'); const role=String(u.role||'').toLowerCase(); const roleKey=role.replace(/[\s_-]+/g,''); const isAdmin=roleKey.includes('admin'); const isWali=roleKey.includes('wali')&&!isAdmin; const tab=document.getElementById('tab_btn_periode'); if(tab) tab.classList.add('hidden'); const theme=document.getElementById('tab_btn_tema'); if(theme) theme.classList.add('hidden'); document.querySelectorAll('#viewWaliKelas [data-role-only="wali"]').forEach(el=>el.classList.toggle('hidden',!isWali)); document.querySelectorAll('#viewWaliKelas [data-role-only="admin"]').forEach(el=>el.classList.toggle('hidden',!isAdmin)); const bar=document.getElementById('adminClassContextBar'); if(bar) bar.classList.toggle('hidden',!(isAdmin&&S7_ADMIN_SELECTED_CLASS)); } catch(e) {}
   const dStr = getLocalYYYYMMDD(new Date());
   ['guruDashboardDate','guruPresensiDate','guruJurnalDate','guruValidasiDate'].forEach(id=>{
     const el=document.getElementById(id);
@@ -5813,7 +5814,7 @@ function setGuruPanelHTML_(id, html) {
 }
 function fetchGuruDashboardData() {
   const requestSeq = ++guruDashboardRequestSeq;
-  const dateVal = document.getElementById('guruDashboardDate')?.value || getLocalYYYYMMDD(new Date());
+  const dateVal = getLocalYYYYMMDD(new Date()); // Wali otomatis membaca periode aktif; tanggal ringkasan bukan filter.
   const presensiDate = document.getElementById('guruPresensiDate')?.value || dateVal;
   const jurnalDate = document.getElementById('guruJurnalDate')?.value || dateVal;
   const validasiDate = document.getElementById('guruValidasiDate')?.value || dateVal;
@@ -5832,7 +5833,7 @@ function fetchGuruDashboardData() {
   const isAdminDashboard = s7IsAdminSession_();
   const adminClassId = (isAdminDashboard && S7_ADMIN_SELECTED_CLASS) ? S7_ADMIN_SELECTED_CLASS.id : null;
   // Pilihan periode milik Admin tidak boleh bocor ke sesi Wali Kelas.
-  const selectedPeriodId = isAdminDashboard ? getAdminSelectedPeriodId_() : (document.getElementById('guruDashboardPeriodSelect')?.value || null);
+  const selectedPeriodId = isAdminDashboard ? getAdminSelectedPeriodId_() : null;
   // Kirim seluruh filter tanggal sesuai kontrak reader tujuh parameter.
   Promise.resolve(teacherReader.getDashboard(dateVal, filterNisn, adminClassId, selectedPeriodId, presensiDate, jurnalDate, validasiDate)).then(res => {
     if (requestSeq !== guruDashboardRequestSeq) return;
@@ -5850,34 +5851,23 @@ function fetchGuruDashboardData() {
     const todayKey=getLocalYYYYMMDD(new Date());
     const periodEndRaw=String(res.period?.tanggal_selesai||todayKey).slice(0,10);
     const periodMax=periodEndRaw<todayKey?periodEndRaw:todayKey;
-    const periodSelect=document.getElementById('guruDashboardPeriodSelect');
-    if(periodSelect)periodSelect.classList.toggle('hidden',isAdminDashboard);
-    if(periodSelect&&!isAdminDashboard&&Array.isArray(res.periodOptions)){
-      const keep=String(selectedPeriodId||res.period?.period_id||res.period?.id||'');
-      const optionHtml=res.periodOptions.map(p=>`<option value="${escapeHtmlGuru(p.id)}" data-start="${escapeHtmlGuru(p.start||'')}" data-end="${escapeHtmlGuru(p.end||'')}">${escapeHtmlGuru(p.name)} · ${String(p.status||'').toUpperCase()==='AKTIF'?'AKTIF':'ARSIP'} (${escapeHtmlGuru(p.start||'')}${p.end?' – '+escapeHtmlGuru(p.end):''})</option>`).join('');
-      setGuruPanelHTML_('guruDashboardPeriodSelect',optionHtml||'<option value="">Belum ada periode</option>');
-      if([...periodSelect.options].some(o=>o.value===keep))periodSelect.value=keep;
-      else if(res.period?.period_id||res.period?.id)periodSelect.value=String(res.period.period_id||res.period.id);
-    }
     const dashboardDateEl=document.getElementById('guruDashboardDate');
     const resolvedDate=String(res.effectiveDate||dateVal||todayKey).slice(0,10);
-    ['guruDashboardDate','guruPresensiDate','guruJurnalDate','guruValidasiDate'].forEach(id=>{
+    // Filter tanggal tetap hanya ada pada submenu yang memang memerlukannya.
+    ['guruPresensiDate','guruJurnalDate','guruValidasiDate'].forEach(id=>{
       const el=document.getElementById(id);if(!el)return;
       el.min=periodStart||'';el.max=periodMax||todayKey;
       if(el.value&&periodStart&&el.value<periodStart)el.value=periodStart;
       if(el.value&&periodMax&&el.value>periodMax)el.value=periodMax;
       if(!el.value&&resolvedDate)el.value=resolvedDate;
     });
-    if(dashboardDateEl&&resolvedDate&&dashboardDateEl.value!==resolvedDate)dashboardDateEl.value=resolvedDate;
-    const shownDate=dashboardDateEl?.value||resolvedDate;
-    const selectedDateLabel=document.getElementById('lblGuruIsiTanggal');
-    if(selectedDateLabel){
-      if(shownDate===todayKey) selectedDateLabel.textContent='Isi Hari Ini';
-      else {
-        const selectedDate=new Date(shownDate+'T12:00:00+07:00');
-        selectedDateLabel.textContent='Isi '+selectedDate.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
-      }
+    // Kontrol dashboard tanggal/periode tetap dipakai Admin saja.
+    if(isAdminDashboard&&dashboardDateEl){
+      dashboardDateEl.min=periodStart||'';dashboardDateEl.max=periodMax||todayKey;
+      if(!dashboardDateEl.value)dashboardDateEl.value=resolvedDate;
     }
+    const selectedDateLabel=document.getElementById('lblGuruIsiTanggal');
+    if(selectedDateLabel)selectedDateLabel.textContent='Isi Hari Ini';
     document.getElementById('txtGuruTotalSiswa').innerText = res.totalSiswa;
     document.getElementById('txtGuruSudahMengisi').innerText = res.sudahMengisi;
     document.getElementById('txtGuruBelumMengisi').innerText = res.belumMengisi;
@@ -5886,6 +5876,8 @@ function fetchGuruDashboardData() {
     
     globalGuruSiswaData = res.siswaList || [];
     globalGuruTables = res.tables || {classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]};
+    window.__BS_LAST_WALI_DASHBOARD_DIAGNOSTICS = res.readDiagnostics || null;
+    console.info('[BeeSmart Wali] Ringkasan pembacaan periode aktif:', res.readDiagnostics || {period:res.period?.period_id||null,tables:res.tables||null});
     if (res.partial && Array.isArray(res.readWarnings) && res.readWarnings.length) {
       const warningText = 'Sebagian data dashboard belum terbaca: ' + res.readWarnings.join(' | ');
       console.warn('[BeeSmart Wali] ' + warningText);
@@ -6025,28 +6017,40 @@ function fetchGuruDashboardData() {
 
 function renderGuruAnalitik() {
   if(!globalGuruTables) return;
-  const tf = document.getElementById('guruSelectTimeframe').value;
-  let htmlClassAvg = '';
-  (globalGuruTables.classAverages[tf] || []).forEach(row => { htmlClassAvg += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${row.label}</td><td class="p-3 text-center text-cyan-400 font-bold">${row.rataSkor} Pt</td></tr>`; });
-  document.getElementById('tblGuruClassAvg').innerHTML = htmlClassAvg || '<tr><td colspan="2" class="p-4 text-center text-slate-500">Data kosong</td></tr>';
-  
-  const habitDistribution=document.getElementById('guruHabitDistribution');
+  const tfElement=document.getElementById('guruSelectTimeframe');
+  const tf=tfElement?.value||'harian';
+  const averages=globalGuruTables.classAverages||{};
+  const averageRows=Array.isArray(averages[tf])?averages[tf]:[];
+  const htmlClassAvg=averageRows.map(row=>`<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${escapeHtmlGuru(row.label)}</td><td class="p-3 text-center text-cyan-400 font-bold">${(Number(row.rataSkor)||0).toLocaleString('id-ID')} Pt</td></tr>`).join('');
+  const averageHost=document.getElementById('tblGuruClassAvg');
+  if(averageHost)averageHost.innerHTML=htmlClassAvg||'<tr><td colspan="2" class="p-4 text-center text-slate-500">Belum ada data pada periode aktif.</td></tr>';
+
   const habits=Array.isArray(globalGuruTables.habitAverages)?globalGuruTables.habitAverages:[];
-  if(habitDistribution)habitDistribution.innerHTML=habits.length?habits.map(h=>{
+  const habitMarkup=habits.length?habits.map(h=>{
     const opts=Array.isArray(h.breakdown)?h.breakdown:[];
+    const expected=Math.max(0,Number(h.expectedRows)||0);
     const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.respondents??b.count)||0),0);
     return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb">
       <div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:800;line-height:1.45">${escapeHtmlGuru(h.label)}</div>
+      <div class="text-[10px]" style="color:#70877d;margin-bottom:8px">${Number(h.filledRows)||0} terisi dari ${expected} kesempatan pengisian</div>
       ${opts.length?opts.map(o=>{
         const respondents=Math.max(0,Number(o.respondents??o.count)||0);
-        const pct=sum?respondents/sum*100:Math.max(0,Number(o.pct)||0);
+        const pct=expected?Math.max(0,Number(o.pct)||0):(sum?respondents/sum*100:0);
         return `<div class="bs-public-bar-row">
-          <div class="bs-public-bar-meta"><span>${escapeHtmlGuru(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}%</strong></div>
+          <div class="bs-public-bar-meta"><span>${escapeHtmlGuru(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}% · ${respondents}</strong></div>
           <div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>
         </div>`;
-      }).join(''):'<div class="text-sm" style="color:#70877d">Belum ada siswa yang mengisi habit ini.</div>'}
+      }).join(''):'<div class="text-sm" style="color:#70877d">Belum ada jawaban untuk habit ini.</div>'}
     </section>`;
-  }).join(''):'<div class="text-sm" style="color:#70877d">Data capaian habit belum tersedia.</div>';
+  }).join(''):'<div class="text-sm" style="color:#70877d">Data capaian belum tersedia pada periode aktif.</div>';
+  const habitDistribution=document.getElementById('guruHabitDistribution');
+  if(habitDistribution)habitDistribution.innerHTML=habitMarkup;
+  else {
+    const legacyHabitHost=document.getElementById('tblGuruHabitAvg');
+    if(legacyHabitHost){
+      legacyHabitHost.innerHTML=habits.map(h=>`<tr><td class="p-3">${escapeHtmlGuru(h.label)}</td><td class="p-3">${(h.breakdown||[]).map(o=>`${escapeHtmlGuru(o.name)}: ${Number(o.count)||0} (${Number(o.pct)||0}%)`).join('<br>')||'Belum ada jawaban'}</td></tr>`).join('')||'<tr><td colspan="2" class="p-4 text-center text-slate-500">Data capaian belum tersedia pada periode aktif.</td></tr>';
+    }
+  }
 }
 function changeChartTimeframeGuru(type, tf, btnId) {
   guruChartsDirty = true;
@@ -6174,7 +6178,7 @@ function guruRenderChartData_(canvasId, trendId, rows) {
     const trend = document.getElementById(trendId);
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isUp?'text-emerald-600':'text-amber-600'}">${isUp?'▲':'▼'} ${delta}%</span>`;
     if (typeof renderStockbitLineChart === 'function') {
-      renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706');
+      renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706', {autoScale:true});
       requestAnimationFrame(() => { if (canvas.chartInstance) canvas.chartInstance.resize(); });
     }
   };
@@ -6341,8 +6345,10 @@ function initSedekahMonthSelectors(res) {
   const dataMonths=(res.sedekahBanyakBulan||window.sedekahRekapData||[]).map(x=>String(x.rawMonth||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();
   const minMonth=startRaw&&/^\d{4}-\d{2}$/.test(startRaw)?startRaw:(dataMonths[0]||current);
   const maxMonth=endRaw&&/^\d{4}-\d{2}$/.test(endRaw)?(endRaw<current?endRaw:current):current;
-  let saved='';try{saved=localStorage.getItem('bs_sedekah_month')||'';}catch(e){}
-  const selected=[input?.value,recap?.value,saved,current,maxMonth].find(v=>v&&v>=minMonth&&v<=maxMonth)||maxMonth;
+  let saved='';try{saved=localStorage.getItem('bs_sedekah_month_v2')||'';}catch(e){}
+  const validMonth=v=>!!(v&&v>=minMonth&&v<=maxMonth);
+  const latestDataMonth=dataMonths.length?dataMonths[dataMonths.length-1]:'';
+  const selected=[input?.value,recap?.value,saved].find(validMonth)|| (validMonth(latestDataMonth)?latestDataMonth:'') || maxMonth;
   [input,recap].forEach(el=>{
     if(!el)return;
     el.type='month';
@@ -6350,27 +6356,27 @@ function initSedekahMonthSelectors(res) {
     el.max=maxMonth;
     el.value=selected;
   });
-  try{localStorage.setItem('bs_sedekah_month',selected);}catch(e){}
+  try{localStorage.setItem('bs_sedekah_month_v2',selected);}catch(e){}
   renderSedekahInputForMonth();
   renderSedekahRecap();
 }
 function onSedekahInputMonthChange(){
   const month=document.getElementById('sedekahInputMonthSelect')?.value||'';
   const recap=document.getElementById('sedekahMonthSelect');if(recap&&month)recap.value=month;
-  try{if(month)localStorage.setItem('bs_sedekah_month',month);}catch(e){}
+  try{if(month)localStorage.setItem('bs_sedekah_month_v2',month);}catch(e){}
   renderSedekahInputForMonth();renderSedekahRecap();
 }
 function onSedekahRecapMonthChange(){
   const month=document.getElementById('sedekahMonthSelect')?.value||'';
   const input=document.getElementById('sedekahInputMonthSelect');if(input&&month)input.value=month;
-  try{if(month)localStorage.setItem('bs_sedekah_month',month);}catch(e){}
+  try{if(month)localStorage.setItem('bs_sedekah_month_v2',month);}catch(e){}
   renderSedekahRecap();renderSedekahInputForMonth();
 }
 function onSedekahInputMonthChange() {
   const month=document.getElementById('sedekahInputMonthSelect')?.value||'';
   const recap=document.getElementById('sedekahMonthSelect');
   if(recap&&month)recap.value=month;
-  try{if(month)localStorage.setItem('bs_sedekah_month',month);}catch(e){}
+  try{if(month)localStorage.setItem('bs_sedekah_month_v2',month);}catch(e){}
   renderSedekahInputForMonth();
   renderSedekahRecap();
 }
