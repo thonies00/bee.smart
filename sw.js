@@ -1,5 +1,5 @@
 /* BeeSmart Tahap 73 — network-first untuk aset aplikasi agar deployment baru benar-benar termuat. */
-const CACHE_NAME = 'beesmart-network-first-v94';
+const CACHE_NAME = 'beesmart-network-first-v95';
 const APP_SHELL = ['./','./index.html','./manifest.json?v=2','./beesmart-logo.png','./app-icon-v2-192.png','./app-icon-v2-512.png'];
 const STATIC_EXT = /\.(?:html?|js|css|json|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i;
 
@@ -100,7 +100,7 @@ self.addEventListener('message', event => {
   }
 });
 
-// BeeSmart v58 — compact Push preview, in-app dismiss sync and 48-hour expiry cleanup.
+// BeeSmart v58.4 — keep inbox and floating Push behavior separate; inbox alerts remain synchronized.
 self.addEventListener('push', event => {
   event.waitUntil((async () => {
     let data = {};
@@ -149,19 +149,23 @@ self.addEventListener('notificationclick', event => {
     });
     if (client) {
       await client.focus();
-      if (notificationId && typeof client.navigate === 'function') {
+      if (typeof client.navigate === 'function') {
         try {
+          // Navigate for both types: inbox pushes carry bs-notification, while
+          // floating reminders carry an action URL such as ?bs-action=habit.
           const navigated = await client.navigate(target);
           if (navigated) return;
         } catch (error) {
-          // Fallback for browsers that do not permit WindowClient.navigate().
-          console.warn('[BeeSmart SW] Navigasi push gagal, memakai postMessage:', error);
+          console.warn('[BeeSmart SW] Navigasi push gagal:', error);
         }
       }
       if (notificationId && 'postMessage' in client) {
         client.postMessage({ type: 'BEESMART_NOTIFICATION_OPEN', notificationId: String(notificationId) });
+        return;
       }
-      return;
+      // If an existing window cannot be navigated, open the actual action URL
+      // instead of merely focusing the current screen.
+      return self.clients.openWindow(target);
     }
     return self.clients.openWindow(target);
   })());

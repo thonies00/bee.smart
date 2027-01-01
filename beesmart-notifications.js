@@ -1,5 +1,5 @@
-/* BeeSmart v58.3 — Reliable notification opening and three-surface synchronization.
- * This module is intentionally isolated from the v54 reader and v55 Realtime layer.
+/* BeeSmart v58.4 — Built-in reminders and separated inbox/floating delivery.
+ * Preserves the v58.3 notification flow and remains isolated from v54 reader and v55 Realtime.
  */
 (function (w, d) {
   'use strict';
@@ -107,7 +107,20 @@
     const server = await call('subscription_status', {endpoint:sub && sub.endpoint || null});
     return {supported:pushSupported(), permission:('Notification' in w ? Notification.permission : 'unsupported'), subscribed:!!sub && !!server.endpointActive, devices:server.devices || 0};
   }
-  async function enable() {
+  function requestDeviceLocation() {
+    return new Promise(resolve => {
+      if (!navigator.geolocation || !w.isSecureContext) return resolve(null);
+      navigator.geolocation.getCurrentPosition(position => {
+        const coords = position && position.coords;
+        if (!coords || !Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) return resolve(null);
+        resolve({latitude:coords.latitude,longitude:coords.longitude,accuracy:coords.accuracy || null});
+      }, error => {
+        console.info('[BeeSmart Notifications] Lokasi GPS tidak diizinkan/tersedia:', error && error.code);
+        resolve(null);
+      }, {enableHighAccuracy:false,timeout:8000,maximumAge:30*60*1000});
+    });
+  }
+  async function enable(options) {
     if (!pushSupported()) throw new Error('Notifikasi Push memerlukan HTTPS dan browser/PWA yang mendukung Web Push.');
     if (!CONFIG.VAPID_PUBLIC_KEY || CONFIG.VAPID_PUBLIC_KEY === 'CONFIGURE_VAPID_PUBLIC_KEY') throw new Error('Kunci publik notifikasi belum dikonfigurasi pada rilis BeeSmart.');
     let permission = Notification.permission;
@@ -118,8 +131,13 @@
     if (!sub) {
       sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:base64UrlToBytes(CONFIG.VAPID_PUBLIC_KEY)});
     }
-    await call('subscribe', {subscription:sub.toJSON(), userAgent:navigator.userAgent.slice(0,500)});
-    return true;
+    // GPS diminta hanya dari tindakan aktivasi pengguna. Koordinat disimpan per-perangkat
+    // untuk penentuan wilayah jadwal shalat; tidak digunakan untuk pelacakan aktivitas.
+    // GPS is collected only when the user taps the dedicated location control.
+    // Enabling ordinary push notifications must not silently request location.
+    const location = options && options.requestLocation === true ? await requestDeviceLocation() : null;
+    await call('subscribe', {subscription:sub.toJSON(), userAgent:navigator.userAgent.slice(0,500), location});
+    return {success:true,locationSaved:!!location};
   }
   // Logout memutus kaitan akun di server, tetapi mempertahankan PushSubscription browser.
   // Dengan begitu akun berikutnya pada perangkat yang sama dapat mengambil alih endpoint secara aman.
@@ -166,7 +184,7 @@
     if (!pushSupported() || Notification.permission !== 'granted') return false;
     const session = await w.BeeSmartDB.getCurrentSession().catch(() => null);
     if (!session || !session.profile || !canReceivePushRole(session.profile)) return false;
-    await enable();
+    await enable({requestLocation:false});
     return true;
   }
   async function autoSetupDevice() {
@@ -389,11 +407,32 @@
     overlay.id = 'bsNotificationInboxOverlay';
     overlay.dataset.filter = 'unread';
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10100;background:rgba(4,20,14,.58);display:flex;justify-content:flex-end;';
-    overlay.innerHTML = `<style id="bs-notif-inbox-card-reset">#bsNotificationInboxOverlay .bs-notif-card-head,#bsNotificationInboxOverlay .bs-notif-card-head *{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}#bsNotificationInboxOverlay [data-inbox-card]:focus-visible{outline:2px solid rgba(8,127,91,.55);outline-offset:2px}</style><section role="dialog" aria-modal="true" aria-labelledby="bsNotifInboxTitle" style="width:min(460px,100%);height:100%;overflow:hidden;display:flex;flex-direction:column;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);box-shadow:-18px 0 60px rgba(0,0,0,.2)"><header style="padding:20px 18px 14px;border-bottom:1px solid rgba(16,120,78,.13)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h2 id="bsNotifInboxTitle" style="font-size:19px;font-weight:900">Notifikasi</h2><p id="bsNotifInboxSummary" style="font-size:11px;opacity:.65;margin-top:3px">Memuat…</p></div><button type="button" data-close aria-label="Tutup" style="font-size:25px;padding:4px 9px">×</button></div><div style="display:flex;gap:7px;margin-top:14px"><button type="button" data-filter="unread" style="padding:8px 12px;border-radius:999px;background:#087f5b;color:#fff;font-size:11px;font-weight:900">Belum dibuka</button><button type="button" data-filter="all" style="padding:8px 12px;border-radius:999px;background:#eef3f0;color:#315b49;font-size:11px;font-weight:900">Semua</button></div></header><div id="bsNotifInboxList" style="padding:14px;overflow:auto;flex:1"></div></section>`;
+    overlay.innerHTML = `<style id="bs-notif-inbox-card-reset">#bsNotificationInboxOverlay .bs-notif-card-head,#bsNotificationInboxOverlay .bs-notif-card-head *{background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}#bsNotificationInboxOverlay [data-inbox-card]:focus-visible{outline:2px solid rgba(8,127,91,.55);outline-offset:2px}</style><section role="dialog" aria-modal="true" aria-labelledby="bsNotifInboxTitle" style="width:min(460px,100%);height:100%;overflow:hidden;display:flex;flex-direction:column;background:var(--bs-panel,#fff);color:var(--bs-text,#173d2d);box-shadow:-18px 0 60px rgba(0,0,0,.2)"><header style="padding:20px 18px 14px;border-bottom:1px solid rgba(16,120,78,.13)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h2 id="bsNotifInboxTitle" style="font-size:19px;font-weight:900">Notifikasi</h2><p id="bsNotifInboxSummary" style="font-size:11px;opacity:.65;margin-top:3px">Memuat…</p></div><button type="button" data-close aria-label="Tutup" style="font-size:25px;padding:4px 9px">×</button></div><div style="display:flex;gap:7px;margin-top:14px"><button type="button" data-filter="unread" style="padding:8px 12px;border-radius:999px;background:#087f5b;color:#fff;font-size:11px;font-weight:900">Belum dibuka</button><button type="button" data-filter="all" style="padding:8px 12px;border-radius:999px;background:#eef3f0;color:#315b49;font-size:11px;font-weight:900">Semua</button></div><div style="display:flex;align-items:center;gap:8px;margin-top:11px;padding:9px 10px;border:1px solid rgba(16,120,78,.15);border-radius:10px;background:rgba(16,130,82,.045)"><div style="flex:1;min-width:0"><strong style="font-size:10px">Lokasi pengingat shalat</strong><div id="bsNotifLocationStatus" style="font-size:9px;opacity:.68;margin-top:2px">Lokasi perangkat belum disimpan.</div></div><button type="button" data-save-prayer-location style="padding:7px 9px;border-radius:8px;background:#087f5b;color:#fff;font-size:10px;font-weight:900;white-space:nowrap">Gunakan GPS</button></div></header><div id="bsNotifInboxList" style="padding:14px;overflow:auto;flex:1"></div></section>`;
     overlay.addEventListener('click', async event => {
       const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
       if (!target) return;
       if (event.target === overlay || target.closest('[data-close]')) { closeInbox(); return; }
+      const gpsButton=target.closest('[data-save-prayer-location]');
+      if(gpsButton){
+        gpsButton.disabled=true;gpsButton.textContent='Mengambil lokasi…';
+        const statusEl=overlay.querySelector('#bsNotifLocationStatus');
+        try{
+          await enable({requestLocation:false});
+          const subscription=await getSubscription();
+          if(!subscription) throw new Error('Langganan notifikasi perangkat belum tersedia.');
+          const location=await requestDeviceLocation();
+          if(!location) throw new Error('Lokasi tidak diperoleh. Izinkan akses lokasi perangkat lalu coba lagi.');
+          await call('save_location',{endpoint:subscription.endpoint,latitude:location.latitude,longitude:location.longitude,accuracy:location.accuracy,label:'Lokasi GPS perangkat'});
+          if(statusEl) statusEl.textContent='Lokasi GPS perangkat tersimpan. Jadwal resmi menunggu pemetaan wilayah SIHAT.';
+          toast('Lokasi perangkat tersimpan untuk pengaturan pengingat shalat.','success');
+          gpsButton.textContent='Perbarui GPS';
+        }catch(error){
+          if(statusEl) statusEl.textContent=error.message||String(error);
+          toast(error.message||String(error),'error');
+          gpsButton.textContent='Coba lagi';
+        }finally{gpsButton.disabled=false;}
+        return;
+      }
       const filter = target.closest('[data-filter]');
       if (filter) {
         overlay.dataset.filter = filter.dataset.filter;
@@ -421,6 +460,14 @@
     });
     d.body.appendChild(overlay);
     await refreshInboxPanel(overlay);
+    try {
+      const subscription=await getSubscription();
+      if(subscription){
+        const device=await call('subscription_status',{endpoint:subscription.endpoint});
+        const statusEl=overlay.querySelector('#bsNotifLocationStatus');
+        if(statusEl&&device.locationSaved) statusEl.textContent='Lokasi GPS tersimpan'+(device.locationUpdatedAt?' · diperbarui '+fmtDate(device.locationUpdatedAt):'')+'.';
+      }
+    } catch(error) { console.info('[BeeSmart Notifications] Status GPS belum tersedia:',error); }
   }
 
   function installAuthLifecycleHooks() {
@@ -534,13 +581,46 @@
       if (profile) profile.innerHTML = '<option value="">Pilih siswa</option>' + (result.students || []).map(x => `<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');
       if (list) {
         if (!result.notifications || !result.notifications.length) list.innerHTML = '<div style="padding:16px;border:1px dashed #b9d8c6;border-radius:14px;color:#668071">Belum ada notifikasi.</div>';
-        else list.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:680px;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Notifikasi</th><th style="text-align:left;padding:10px">Penerima</th><th style="text-align:left;padding:10px">Jadwal</th><th style="text-align:left;padding:10px">Status</th><th style="text-align:right;padding:10px">Aksi</th></tr></thead><tbody>${result.notifications.map(n => `<tr style="border-top:1px solid #e1eee6"><td style="padding:10px"><strong>${esc(n.title)}</strong><div style="opacity:.7;margin-top:3px">${esc(n.category)} · ${n.retention_type === 'announcement' ? 'Pengumuman tersimpan' : 'Sementara'} · ${esc(n.body)}</div></td><td style="padding:10px">${esc(n.recipient_label || n.target_label || n.recipient_scope)}</td><td style="padding:10px">${esc(recurrenceLabel(n))}</td><td style="padding:10px">${esc(n.status)}${n.is_active ? ' · Aktif' : ' · Nonaktif'}</td><td style="padding:10px;text-align:right;white-space:nowrap"><button type="button" data-edit="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#e8f5ec;margin:2px">Edit</button><button type="button" data-toggle="${esc(n.id)}" data-active="${n.is_active ? '1':'0'}" style="padding:6px 9px;border-radius:8px;background:#edf2ef;margin:2px">${n.is_active ? 'Jeda':'Aktifkan'}</button><button type="button" data-delete="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#fff0f1;color:#b4233d;margin:2px">Hapus</button></td></tr>`).join('')}</tbody></table></div>`;
+        else list.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:680px;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Notifikasi</th><th style="text-align:left;padding:10px">Penerima</th><th style="text-align:left;padding:10px">Jadwal</th><th style="text-align:left;padding:10px">Status</th><th style="text-align:right;padding:10px">Aksi</th></tr></thead><tbody>${result.notifications.map(n => `<tr style="border-top:1px solid #e1eee6"><td style="padding:10px"><strong>${esc(n.title)}</strong><div style="opacity:.7;margin-top:3px">${esc(n.category)} · ${n.delivery_mode === 'floating' ? 'Pengingat mengambang · tanpa unread' : (n.retention_type === 'announcement' ? 'Pengumuman tersimpan' : 'Wajib dibaca')} · ${esc(n.body)}</div></td><td style="padding:10px">${esc(n.recipient_label || n.target_label || n.recipient_scope)}</td><td style="padding:10px">${esc(recurrenceLabel(n))}</td><td style="padding:10px">${esc(n.status)}${n.is_active ? ' · Aktif' : ' · Nonaktif'}</td><td style="padding:10px;text-align:right;white-space:nowrap"><button type="button" data-edit="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#e8f5ec;margin:2px">Edit</button><button type="button" data-toggle="${esc(n.id)}" data-active="${n.is_active ? '1':'0'}" style="padding:6px 9px;border-radius:8px;background:#edf2ef;margin:2px">${n.is_active ? 'Jeda':'Aktifkan'}</button><button type="button" data-delete="${esc(n.id)}" style="padding:6px 9px;border-radius:8px;background:#fff0f1;color:#b4233d;margin:2px">Hapus</button></td></tr>`).join('')}</tbody></table></div>`;
       }
       root.__notifications = result.notifications || [];
+      refreshBuiltinRules(root).catch(error => { const box=root.querySelector('#bsNotifBuiltinList'); if(box) box.innerHTML='<p style="padding:12px;color:#be123c">'+esc(error.message||error)+'</p>'; });
     } catch (error) {
       if (list) list.innerHTML = `<p style="padding:12px;color:#be123c">${esc(error.message || error)}</p>`;
       setAdminMessage(root, error.message || String(error), true);
     }
+  }
+  async function refreshBuiltinRules(root) {
+    const host=root.querySelector('#bsNotifBuiltinList');
+    if(!host) return;
+    host.innerHTML='<p style="padding:12px;opacity:.7">Memuat pengingat bawaan…</p>';
+    const result=await call('admin_builtin_list');
+    const rules=result.rules||[];
+    root.__builtinRules=rules;
+    if(!rules.length){host.innerHTML='<p style="padding:12px;opacity:.7">Belum ada pengingat bawaan.</p>';return;}
+    host.innerHTML=rules.map(rule=>{
+      const scheduleType=String(rule.schedule_type||'');
+      const time=String(rule.schedule_time||'').slice(0,5);
+      const config=rule.condition_config||{};
+      const timing=scheduleType==='prayer_offset'
+        ? `<label style="display:grid;gap:4px;font-size:10px;font-weight:800">Menit sebelum waktu shalat<input data-offset type="number" min="1" max="180" value="${Math.abs(Number(rule.offset_minutes||10))}" style="padding:8px;border:1px solid #cde3d5;border-radius:8px;background:#fff;color:#173d2d"></label>`
+        : (scheduleType==='daily'||scheduleType==='conditional'
+          ? `<label style="display:grid;gap:4px;font-size:10px;font-weight:800">Waktu WIB<input data-time type="time" value="${esc(time)}" style="padding:8px;border:1px solid #cde3d5;border-radius:8px;background:#fff;color:#173d2d"></label>`
+          : '<span style="font-size:10px;opacity:.65">Dipicu peristiwa sistem</span>');
+      const threshold=['habit_missing_consecutive','validation_pending_consecutive'].includes(rule.condition_key)
+        ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><label style="display:grid;gap:4px;font-size:10px;font-weight:800">Ambang hari<input data-min-days type="number" min="1" max="30" value="${Number(config.min_consecutive_days||3)}" style="padding:8px;border:1px solid #cde3d5;border-radius:8px;background:#fff;color:#173d2d"></label><label style="display:grid;gap:4px;font-size:10px;font-weight:800">Ulangi setiap (hari)<input data-repeat-days type="number" min="1" max="30" value="${Number(config.repeat_every_days||2)}" style="padding:8px;border:1px solid #cde3d5;border-radius:8px;background:#fff;color:#173d2d"></label></div>`
+        : (rule.condition_key==='validation_pending_today' ? `<label style="display:grid;gap:4px;font-size:10px;font-weight:800;margin-top:8px">Minimal jeda setelah Habit pertama diisi (jam)<input data-min-age-hours type="number" min="1" max="24" value="${Number(config.min_age_hours||2)}" style="padding:8px;border:1px solid #cde3d5;border-radius:8px;background:#fff;color:#173d2d"></label>` : '');
+      const mode=rule.delivery_mode==='floating'?'MENGAMBANG · tanpa unread':'WAJIB DIBACA · inbox + badge';
+      const roles=(rule.audience_roles||[]).join(', ');
+      return `<article data-builtin-card="${esc(rule.rule_key)}" style="padding:13px;border:1px solid rgba(16,120,78,.16);border-radius:13px;background:rgba(255,255,255,.86);display:grid;gap:9px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="min-width:0"><strong style="font-size:12px">${esc(rule.name)}</strong><div style="font-size:9px;opacity:.68;margin-top:2px">${esc(roles)} · ${mode}</div><p style="font-size:10px;line-height:1.5;opacity:.72;margin-top:4px">${esc(rule.description||'')}</p></div><label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;font-weight:900"><input data-enabled type="checkbox" ${rule.is_enabled?'checked':''}>Aktif</label></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">${timing}</div>
+        <label style="display:grid;gap:4px;font-size:10px;font-weight:800">Judul notifikasi<input data-title maxlength="100" value="${esc(rule.title_template)}" style="padding:9px;border:1px solid #cde3d5;border-radius:8px;background:#fff;color:#173d2d"></label>
+        <label style="display:grid;gap:4px;font-size:10px;font-weight:800">Kalimat notifikasi<textarea data-body maxlength="500" rows="2" style="padding:9px;border:1px solid #cde3d5;border-radius:8px;background:#fff;color:#173d2d;resize:vertical">${esc(rule.body_template)}</textarea></label>
+        ${threshold}
+        <div style="display:flex;justify-content:flex-end"><button type="button" data-builtin-save style="padding:8px 12px;border-radius:9px;background:#087f5b;color:white;font-size:10px;font-weight:900">Simpan pengaturan</button></div>
+      </article>`;
+    }).join('');
   }
   async function renderAdmin(mount) {
     mount.innerHTML = `
@@ -553,6 +633,7 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
               <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Kategori<select name="category" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option>Umum</option><option>Pengingat</option><option>Apresiasi</option><option>Kegiatan</option><option>Penting</option></select></label>
               <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Jenis penyimpanan<select name="retention_type" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="temporary">Sementara — hilang setelah dibuka</option><option value="announcement">Pengumuman — tersimpan 2 hari</option></select><small style="font-weight:500;opacity:.7">Pengumuman tetap tersimpan setelah dibaca dan dihapus otomatis setelah 2 hari.</small></label>
+              <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Model notifikasi<select name="delivery_mode" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="inbox">Wajib dibaca — masuk lonceng dan badge</option><option value="floating">Pengingat mengambang — tidak masuk inbox/unread</option></select><small style="font-weight:500;opacity:.7">Pengingat mengambang hanya muncul sebagai notifikasi perangkat dan tidak menambah tanda unread.</small></label>
               <fieldset style="display:grid;gap:7px;font-size:12px;font-weight:800;grid-column:1/-1"><legend>Peran penerima <small style="font-weight:500;opacity:.7">(pilih satu atau beberapa peran yang tersedia di Supabase)</small></legend><div id="bsNotifRoleChoices" style="display:flex;flex-wrap:wrap;gap:7px">Memuat peran…</div></fieldset>
               <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Jangkauan<select id="bsNotifTargetType" name="target_type" required style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="all">Semua</option><option value="class">Kelas tertentu</option><option value="individual">Satu siswa dan/atau orang tuanya</option></select></label>
             </div>
@@ -560,6 +641,7 @@
             <label id="bsNotifPersonWrap" style="display:none;gap:5px;font-size:12px;font-weight:800">Pilih siswa<select name="student_profile_id" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="">Memuat…</option></select></label>
             <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Judul<input name="title" required maxlength="100" placeholder="Contoh: Pengingat pengisian Habit" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"></label>
             <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Isi pesan<textarea name="body" required maxlength="500" rows="3" placeholder="Tuliskan isi pengumuman…" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d;resize:vertical"></textarea></label>
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:800">Tujuan saat notifikasi diklik (alamat internal)<input name="action_url" maxlength="250" value="/" placeholder="/?bs-action=habit" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><small style="font-weight:500;opacity:.7">Contoh: /?bs-action=habit untuk siswa atau /?bs-action=validasi untuk orang tua. Berlaku terutama untuk pengingat mengambang.</small></label>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><label style="display:grid;gap:5px;font-size:12px;font-weight:800">Pola pengiriman<select name="recurrence_type" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><option value="once">Satu kali</option><option value="daily">Setiap hari</option><option value="weekly">Hari tertentu setiap minggu</option><option value="monthly">Bulanan</option></select></label><label style="display:grid;gap:5px;font-size:12px;font-weight:800">Mulai pada (WIB)<input name="scheduled_at" type="datetime-local" style="padding:11px;border:1px solid #cde3d5;border-radius:10px;background:white;color:#173d2d"><small style="font-weight:500;opacity:.7">Tanggal dan jam pengiriman pertama.</small></label></div>
             <div id="bsNotifIntervalWrap" style="display:none;gap:5px;font-size:12px;font-weight:800"><label>Ulangi setiap <input name="recurrence_interval" type="number" min="1" max="52" value="1" style="width:84px;padding:8px;border:1px solid #cde3d5;border-radius:9px;background:white;color:#173d2d"> <span id="bsNotifIntervalUnit">hari</span></label><small style="font-weight:500;opacity:.7">Contoh: 2 berarti setiap 2 hari/minggu/bulan sesuai pola.</small></div>
             <fieldset id="bsNotifWeeklyDays" style="display:none;gap:7px;font-size:12px;font-weight:800"><legend>Hari pengiriman</legend><div style="display:flex;flex-wrap:wrap;gap:8px">${['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map((day,i)=>`<label style="display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #d6e7dd;border-radius:999px;background:white"><input type="checkbox" name="recurrence_day" value="${i+1}">${day}</label>`).join('')}</div></fieldset>
@@ -570,14 +652,35 @@
             <p id="bsNotifAdminMessage" aria-live="polite" style="font-size:12px;min-height:18px"></p>
           </form>
         </section>
-        <section style="padding:16px;border:1px solid rgba(16,120,78,.16);border-radius:18px;background:rgba(255,255,255,.72)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px"><h3 style="font-weight:900">Daftar notifikasi</h3><span style="font-size:10px;opacity:.65">Riwayat dan status</span></div><div id="bsNotifAdminList">Memuat…</div></section>
+        <section style="padding:16px;border:1px solid rgba(16,120,78,.16);border-radius:18px;background:rgba(255,255,255,.72)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px"><h3 style="font-weight:900">Daftar notifikasi khusus Admin</h3><span style="font-size:10px;opacity:.65">Riwayat dan status</span></div><div id="bsNotifAdminList">Memuat…</div></section>
+        <section style="padding:16px;border:1px solid rgba(16,120,78,.16);border-radius:18px;background:rgba(16,130,82,.045)">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px"><div><h3 style="font-weight:900">Pengingat bawaan BeeSmart</h3><p style="font-size:11px;opacity:.7;margin-top:3px">Admin dapat mengaktifkan/menonaktifkan, mengubah kalimat, dan mengatur waktu. Tipe mengambang tidak pernah menambah badge unread.</p></div><button type="button" data-builtin-refresh style="padding:8px 11px;border-radius:9px;background:#edf2ef;font-size:11px;font-weight:800">Muat ulang</button></div>
+          <div style="padding:10px 12px;border-radius:10px;background:#fff8e8;color:#805a12;font-size:11px;line-height:1.55;margin-bottom:12px"><b>Catatan jadwal shalat:</b> pengingat shalat sudah disiapkan sebagai pengingat untuk semua peran. Pengiriman berdasarkan GPS baru dapat diaktifkan setelah kode wilayah SIHAT dan token API resmi Kemenag tersedia di server. Sampai itu terkonfigurasi, sistem tidak akan mengirim jam shalat hasil tebakan.</div>
+          <div id="bsNotifBuiltinList" style="display:grid;gap:10px">Memuat pengingat bawaan…</div>
+        </section>
       </div>`;
     const root = mount.querySelector('#bsNotifAdmin');
     root.querySelector('#bsNotifTargetType').addEventListener('change', () => targetFieldsChanged(root));
+    root.querySelector('[name="delivery_mode"]').addEventListener('change', event => { const label=root.querySelector('[name="action_url"]')?.closest('label'); if(label) label.style.opacity=event.target.value==='floating'?'1':'.78'; });
     root.querySelector('[name="recurrence_type"]').addEventListener('change', () => updateRecurrenceFields(root));
     root.querySelector('[name="recurrence_month_mode"]').addEventListener('change', () => updateRecurrenceFields(root));
     root.querySelector('[data-reset]').addEventListener('click', () => resetForm(root));
     root.querySelector('[data-refresh]').addEventListener('click', () => refreshAdmin(root));
+    root.querySelector('[data-builtin-refresh]').addEventListener('click', () => refreshBuiltinRules(root).catch(error => setAdminMessage(root,error.message||String(error),true)));
+    root.querySelector('#bsNotifBuiltinList').addEventListener('click', async event => {
+      const button=event.target.closest('[data-builtin-save]'); if(!button) return;
+      const card=button.closest('[data-builtin-card]'); if(!card) return;
+      const rule=(root.__builtinRules||[]).find(x=>x.rule_key===card.dataset.builtinCard); if(!rule) return;
+      const payload={rule_key:rule.rule_key,is_enabled:!!card.querySelector('[data-enabled]')?.checked,title:card.querySelector('[data-title]')?.value||'',body:card.querySelector('[data-body]')?.value||'',condition_config:{}};
+      if(card.querySelector('[data-time]')) payload.schedule_time=card.querySelector('[data-time]').value;
+      if(card.querySelector('[data-offset]')) payload.offset_minutes=-Math.abs(Number(card.querySelector('[data-offset]').value||10));
+      if(card.querySelector('[data-min-days]')) payload.condition_config.min_consecutive_days=Number(card.querySelector('[data-min-days]').value||3);
+      if(card.querySelector('[data-repeat-days]')) payload.condition_config.repeat_every_days=Number(card.querySelector('[data-repeat-days]').value||2);
+      if(card.querySelector('[data-min-age-hours]')) payload.condition_config.min_age_hours=Number(card.querySelector('[data-min-age-hours]').value||2);
+      button.disabled=true; button.textContent='Menyimpan…';
+      try { const saved=await call('admin_builtin_save',payload); toast(saved.message||'Pengaturan pengingat tersimpan.','success'); await refreshBuiltinRules(root); }
+      catch(error){toast(error.message||String(error),'error');button.disabled=false;button.textContent='Simpan pengaturan';}
+    });
     root.querySelector('[data-test]').addEventListener('click', async () => {
       setAdminMessage(root, 'Mengirim notifikasi uji…');
       try { const result = await call('admin_test'); setAdminMessage(root, result.message || 'Notifikasi uji berhasil dikirim.'); }
@@ -625,6 +728,8 @@
           form.elements.id.value = n.id;
           form.elements.category.value = n.category;
           form.elements.retention_type.value = n.retention_type || 'temporary';
+          form.elements.delivery_mode.value = n.delivery_mode || 'inbox';
+          form.elements.action_url.value = n.action_url || '/';
           root.__selectedRecipientRoles = n.recipient_roles || [];
           renderRecipientRoleChecks(root, root.__availableRoles || [], root.__selectedRecipientRoles);
           form.querySelectorAll('[name="recipient_role"]').forEach(el => { el.checked = root.__selectedRecipientRoles.some(r => String(r).toLowerCase() === el.value.toLowerCase()); });
@@ -663,6 +768,29 @@
     await refreshAdmin(root);
   }
 
+  let pendingActionHandled = false;
+  async function processPendingAction() {
+    if(pendingActionHandled) return;
+    const url=new URL(w.location.href);
+    const action=url.searchParams.get('bs-action');
+    if(!action) return;
+    const session=await w.BeeSmartDB.getCurrentSession().catch(()=>null);
+    if(!session||!session.profile) return;
+    const role=String(session.profile.role||'').toLowerCase();
+    let opened=false;
+    if(action==='habit'&&role.includes('siswa')){
+      if(typeof w.s7OpenRoleModule_==='function') opened=!!w.s7OpenRoleModule_('viewSiswa','habit');
+      if(!opened&&typeof w.switchSiswaTab==='function'){w.switchSiswaTab('habit');opened=true;}
+    }else if(action==='validasi'&&(role.includes('orang')||role.includes('ortu')||role.includes('tua'))){
+      if(typeof w.s7OpenRoleModule_==='function') opened=!!w.s7OpenRoleModule_('viewOrangTua','validasi');
+      if(!opened&&typeof w.switchOrtuTab==='function'){w.switchOrtuTab('validasi');opened=true;}
+    }
+    if(opened){
+      pendingActionHandled=true;
+      url.searchParams.delete('bs-action');
+      w.history.replaceState(w.history.state,'',url.pathname+url.search+url.hash);
+    }
+  }
   let pendingNotificationId = '';
   let pendingNotificationBusy = false;
   let pendingNotificationAttempts = 0;
@@ -708,6 +836,9 @@
       });
     }
     refreshUnreadCount();
+    setTimeout(() => processPendingAction().catch(error => console.warn('[BeeSmart Notifications] Tujuan pengingat tidak terbuka:',error)), 1200);
+    w.addEventListener('focus', () => processPendingAction().catch(() => {}));
+    w.addEventListener('pageshow', () => processPendingAction().catch(() => {}));
     autoSetupDevice();
     if (w.addEventListener) w.addEventListener('appinstalled', () => setTimeout(() => { armPermissionPromptOnNextInteraction(); autoSetupDevice(); }, 500));
     if (w.addEventListener) {
@@ -732,7 +863,7 @@
 
   w.BeeSmartNotifications = Object.freeze({
     init, renderAdmin, enable, disable, status,
-    openInbox, refreshUnreadCount, detachCurrentDevice
+    openInbox, refreshUnreadCount, detachCurrentDevice, requestDeviceLocation
   });
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init, {once:true});
   else init();
