@@ -20,8 +20,11 @@
    return out;
  }
  function buildClassTables(students, habits, entries, period, todayKey){
-   const start=iso(period.tanggal_mulai),end=iso(period.tanggal_selesai)||todayKey;
-   const last=end<todayKey?end:todayKey;
+   const periodStart=iso(period.tanggal_mulai),end=iso(period.tanggal_selesai)||todayKey;
+   const yesterday=new Date(todayKey+'T00:00:00Z');yesterday.setUTCDate(yesterday.getUTCDate()-1);
+   const last=end<yesterday.toISOString().slice(0,10)?end:yesterday.toISOString().slice(0,10);
+   const firstEntryDate=(entries||[]).filter(e=>e&&e.jawaban!=null&&String(e.jawaban).trim()!=='').map(e=>iso(e.tanggal)).filter(d=>d&&d>=periodStart).sort()[0];
+   const start=firstEntryDate||'';
    if(!start||start>last||!students.length||!habits.length)return {classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]};
    const scoreFor=(h,answer)=>{
      const labels=Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[];
@@ -158,13 +161,17 @@
   const [periods,directory]=await Promise.all([rows('Periode gagal dibaca',c.from('monitoring_periods').select('*').order('tanggal_mulai',{ascending:false})),directoryPromise]);
   const profiles=directory.rows,scopeNisns=new Set(profiles.map(p=>String(p.nisn||'').trim()).filter(Boolean)),activePeriods=periods.filter(x=>String(x.status||'').toLowerCase()==='aktif'||x.is_active===true);
   if(!isAdmin&&!profiles.length) throw new Error('Akun Wali Kelas ini belum memiliki penugasan kelas aktif atau kelas tersebut belum memiliki siswa aktif. Hubungi Admin untuk memeriksa menu Manajemen Guru.');
-  if(activePeriods.length>1)throw new Error('Terdapat lebih dari satu periode aktif. Dashboard dihentikan agar data tidak tercampur.');
+  const periodOptions=periods.map(p=>({
+   id:String(p.period_id||p.id||''),name:String(p.nama_periode||p.name||'Periode'),
+   status:String(p.status||''),start:iso(p.tanggal_mulai),end:iso(p.tanggal_selesai)
+  })).filter(p=>p.id);
+  if(activePeriods.length>1&&!selectedPeriodId)throw new Error('Terdapat lebih dari satu periode aktif. Pilih periode secara eksplisit.');
   let period=activePeriods[0]||null;
-  if(isAdmin&&selectedPeriodId){
+  if(selectedPeriodId){
    period=periods.find(x=>String(x.period_id||x.id)===String(selectedPeriodId))||null;
    if(!period)throw new Error('Periode yang dipilih tidak ditemukan atau tidak dapat diakses.');
   }
-  if(!period)return {status:'success',period:null,totalSiswa:profiles.length,sudahMengisi:0,belumMengisi:profiles.length,siswaList:profiles.map(p=>({nisn:p.nisn,nama:p.nama,status:'Belum Mulai Dipantau',habitTerisi:0,totalHabit:0,skorTotal:0,streak:0,level:0,nominalSedekah:0})),directoryRows:profiles.length,directorySource:directory.source,directoryDiagnostic:directory.diagnostic,partial:true,notice:'Belum ada periode pemantauan aktif.',tables:{classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]}};
+  if(!period)return {status:'success',period:null,periodOptions,totalSiswa:profiles.length,sudahMengisi:0,belumMengisi:0,siswaList:profiles.map(p=>({nisn:p.nisn,nama:p.nama,status:'Belum Mulai Dipantau',habitTerisi:0,totalHabit:0,skorTotal:0,streak:0,level:0,missedDaysOverall:0,statusLain:'0 hari belum mengisi • 0 hari sudah terisi lengkap',nominalSedekah:0})),directoryRows:profiles.length,directorySource:directory.source,directoryDiagnostic:directory.diagnostic,partial:true,notice:'Belum ada periode pemantauan aktif.',tables:{classAverages:{harian:[],mingguan:[],bulanan:[]},habitAverages:[]}};
   const pid=period.period_id||period.id;if(!pid)throw new Error('ID periode tidak ditemukan.');
   const periodStart=iso(period.tanggal_mulai),periodEnd=iso(period.tanggal_selesai)||today();
   const effectiveDate=date<periodStart?periodStart:(date>periodEnd?periodEnd:date);
@@ -236,16 +243,31 @@
    dt.setUTCDate(dt.getUTCDate()-1);
    return dt.toISOString().slice(0,10);
   };
-  const hasCompletedAllPreviousDays=(nisn)=>{
-   if(!cfg.length)return false;
-   const lastPrevious=[yesterdayDate(),periodEnd].sort()[0];
-   if(!periodStart||periodStart>lastPrevious)return true;
-   const requiredHabitIds=cfg.map(h=>String(h.id));
-   const cursor=new Date(periodStart+'T00:00:00Z');
-   const last=new Date(lastPrevious+'T00:00:00Z');
+  // Monitoring kelas dimulai pada tanggal pertama ada siswa yang benar-benar mengisi.
+  // Hari ini tidak dihitung sebagai hari tertunggak sebelum lewat pukul 00.00 WIB berikutnya.
+  const monitoringStartDate=classEntries
+    .filter(e=>e&&e.jawaban!=null&&String(e.jawaban).trim()!=='')
+    .map(e=>iso(e.tanggal)).filter(d=>d&&d>=periodStart&&d<=periodEnd).sort()[0]||'';
+  const lastCompletedDate=[periodEnd,yesterdayDate()].sort()[0];
+  const requiredHabitIds=cfg.map(h=>String(h.id));
+  const completionCountsForStudent=(nisn)=>{
+   if(!monitoringStartDate||!requiredHabitIds.length||monitoringStartDate>lastCompletedDate)return {missed:0,complete:0,total:0};
+   let missed=0,complete=0,total=0;
+   const cursor=new Date(monitoringStartDate+'T00:00:00Z'),last=new Date(lastCompletedDate+'T00:00:00Z');
    while(cursor<=last){
-    const day=cursor.toISOString().slice(0,10);
-    const filled=filledHabitsByStudentDay.get(String(nisn)+'|'+day)||new Set();
+    const day=cursor.toISOString().slice(0,10),filled=filledHabitsByStudentDay.get(String(nisn)+'|'+day)||new Set();
+    total++;
+    if(requiredHabitIds.every(id=>filled.has(id)))complete++;else missed++;
+    cursor.setUTCDate(cursor.getUTCDate()+1);
+   }
+   return {missed,complete,total};
+  };
+  const hasCompletedAllPreviousDays=(nisn)=>{
+   if(!monitoringStartDate||!requiredHabitIds.length)return false;
+   if(monitoringStartDate>lastCompletedDate)return true;
+   const cursor=new Date(monitoringStartDate+'T00:00:00Z'),last=new Date(lastCompletedDate+'T00:00:00Z');
+   while(cursor<=last){
+    const day=cursor.toISOString().slice(0,10),filled=filledHabitsByStudentDay.get(String(nisn)+'|'+day)||new Set();
     if(requiredHabitIds.some(id=>!filled.has(id)))return false;
     cursor.setUTCDate(cursor.getUTCDate()+1);
    }
@@ -275,13 +297,15 @@
   }).sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,500);
   const siswaList=selected.map(p=>{
    const n=p.nisn,entry=entryMap[n],answered=entry?cfg.filter(h=>String(entry.habits[String(h.id)]??'').trim()!=='').length:0,total=cfg.length,complete=total>0&&answered===total,st=streakMap[n]||{},v=validationMap[n]||null,pr=presensiMap[n]||null;
-   const previousDaysComplete=hasCompletedAllPreviousDays(n);
+   const previousDaysComplete=hasCompletedAllPreviousDays(n),completion=completionCountsForStudent(n);
    let status;
    if(complete)status='Sudah Mengisi';
    else if(answered>0)status='Belum Lengkap';
+   else if(!monitoringStartDate)status='Belum Mulai Dipantau';
    else if(date===today()&&previousDaysComplete&&today()>=periodStart&&today()<=periodEnd)status='Menunggu Pengisian';
    else status='Belum Mengisi';
-   return {nisn:n,nama:p.nama,status,statusSiswa:p.status_siswa,habitTerisi:answered,totalHabit:total,skorTotal:entry?entry.score:0,streak:num(st.streak_count),level:num(st.level),streakBadges:badgeMap[n]||[],streakBadgeCount:(badgeMap[n]||[]).length,nominalSedekah:sumMap[n]||0,preStatus:pr?pr.status:'',preKet:pr?pr.keterangan||'':'',validasiStatus:v?v.status:'Belum ada validasi',validasiCatatan:v?v.catatan||'':'',habits:entry?entry.habits:{}};
+   const statusLain=`${completion.missed} hari belum mengisi • ${completion.complete} hari sudah terisi lengkap`;
+   return {nisn:n,nama:p.nama,status,statusSiswa:p.status_siswa,habitTerisi:answered,totalHabit:total,skorTotal:entry?entry.score:0,streak:num(st.streak_count),level:num(st.level),missedDaysOverall:completion.missed,completeDaysOverall:completion.complete,monitoringStartDate,statusLain,streakBadges:badgeMap[n]||[],streakBadgeCount:(badgeMap[n]||[]).length,nominalSedekah:sumMap[n]||0,preStatus:pr?pr.status:'',preKet:pr?pr.keterangan||'':'',validasiStatus:v?v.status:'Belum ada validasi',validasiCatatan:v?v.catatan||'':'',habits:entry?entry.habits:{}};
   });
   const completeCount=siswaList.filter(s=>s.status==='Sudah Mengisi').length;
   const belumMengisiCount=siswaList.filter(s=>s.status==='Belum Lengkap'||s.status==='Belum Mengisi').length;
@@ -293,9 +317,9 @@
   const readDiagnostics={
     directoryStudents:profiles.length,selectedStudents:selected.length,nisnScopeCount:nisnScope.length,
     activeHabitConfigs:cfg.length,habitEntryRows:entries.length,selectedHabitEntryRows:selectedEntries.length,
-    streakRows:streaks.length,periodId:String(pid),periodStart,periodEnd
+    streakRows:streaks.length,periodId:String(pid),periodStart,periodEnd,monitoringStartDate,lastCompletedDate
   };
-  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,readDiagnostics,period,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:belumMengisiCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:selectedValidations.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives,sedekahBanyakBulan,tanggunganPuasa,rekapPuasaTable,habitsConfig:cfg,currentMonthText:effectiveMonth,parentEngagement:{totalSiswa:selected.length,siswaDenganValidasi:new Set(selectedValidations.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,selected.length-new Set(selectedValidations.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
+  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,readDiagnostics,period,periodOptions,effectiveDate,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:belumMengisiCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:selectedValidations.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives,sedekahBanyakBulan,tanggunganPuasa,rekapPuasaTable,habitsConfig:cfg,currentMonthText:effectiveMonth,parentEngagement:{totalSiswa:selected.length,siswaDenganValidasi:new Set(selectedValidations.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,selected.length-new Set(selectedValidations.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
  }
  w.BeeSmartTeacherRead=Object.freeze({getDashboard});
 })(window);
