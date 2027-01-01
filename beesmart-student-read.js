@@ -47,7 +47,7 @@
      optional('Data puasa lama gagal dibaca',c.from('puasa_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Generic Puasa gagal dibaca',c.schema('public').rpc('beesmart_puasa_student_report',{p_nisn:isParent?nisn:null}))
-   ;
+   ]);
    const badgeResult=await optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('nisn',nisn).order('level',{ascending:true}));
    const activeHabits=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
    const cfg=activeHabits.map(h=>({id:String(h.id??h.habit_id??''),label:String(h.label??h.nama_habit??h.habit_name??h.id??''),options:Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[],scores:Array.isArray(h.skor_jawaban)?h.skor_jawaban:[],has_reason:['true','1','ya'].includes(String(h.has_reason||'').toLowerCase()),trigger_condition:h.trigger_condition||''})).filter(h=>h.id);
