@@ -1,4 +1,4 @@
-/* BeeSmart v58 — Notification detail, recurring schedules, role targeting and retention.
+/* BeeSmart v58.3 — Reliable notification opening and three-surface synchronization.
  * This module is intentionally isolated from the v54 reader and v55 Realtime layer.
  */
 (function (w, d) {
@@ -200,27 +200,48 @@
     const bell = d.getElementById('btnNotifications');
     if (bell) bell.hidden = !isAuthenticated;
   }
+  let inboxSnapshotSequence = 0;
+  let appliedInboxSnapshotSequence = 0;
+  async function fetchInboxSnapshot(limit) {
+    const sequence = ++inboxSnapshotSequence;
+    const result = await call('inbox_list', {limit:limit || 100});
+    return {sequence, result};
+  }
+  async function applyInboxSnapshot(snapshot) {
+    if (!snapshot || snapshot.sequence < appliedInboxSnapshotSequence) return null;
+    appliedInboxSnapshotSequence = snapshot.sequence;
+    const result = snapshot.result || {};
+    const count = Math.max(0, Number(result.unreadCount || 0));
+    const badge = ensureBellBadge();
+    if (badge) {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.style.display = count ? 'block' : 'none';
+      badge.setAttribute('aria-label', count ? count + ' notifikasi belum dibaca' : 'Tidak ada notifikasi belum dibaca');
+    }
+    await syncAppBadge(count);
+    syncSystemNotifications(result.unreadNotifications || result.unreadNotificationIds || []);
+    return count;
+  }
   async function refreshUnreadCount() {
     const badge = ensureBellBadge();
     try {
       const session = await w.BeeSmartDB.getCurrentSession();
       const authenticated = !!(session && session.profile);
       setBellAuthenticated(authenticated);
-      if (!authenticated) { if (badge) { badge.textContent = ''; badge.style.display = 'none'; } return 0; }
-      const result = await call('inbox_list', {limit:1});
-      const count = Math.max(0, Number(result.unreadCount || 0));
-      syncAppBadge(count);
-      syncSystemNotifications(result.unreadNotificationIds || []);
-      if (badge) {
-        badge.textContent = count > 99 ? '99+' : String(count);
-        badge.style.display = count ? 'block' : 'none';
-        badge.setAttribute('aria-label', count ? count + ' notifikasi belum dibaca' : 'Tidak ada notifikasi belum dibaca');
+      if (!authenticated) {
+        if (badge) { badge.textContent = ''; badge.style.display = 'none'; }
+        await syncAppBadge(0);
+        syncSystemNotifications([]);
+        return 0;
       }
-      return count;
+      // Fetch all unread details, not only a count, so the Service Worker can restore
+      // a missing Android notification while its corresponding message is still unread.
+      const snapshot = await fetchInboxSnapshot(100);
+      const count = await applyInboxSnapshot(snapshot);
+      return count == null ? (badge && badge.textContent ? Number(String(badge.textContent).replace('+','')) || 0 : 0) : count;
     } catch (error) {
-      // Jangan menghapus badge yang terakhir diketahui hanya karena sesi/API sedang pulih.
-      // Kesalahan dicatat agar tidak membuat status unread tampak nol secara palsu.
-      console.warn('[BeeSmart Notifications] Gagal memperbarui badge; mempertahankan nilai terakhir:', error);
+      // Keep the last known state during a transient network/session error.
+      console.warn('[BeeSmart Notifications] Gagal memperbarui status; mempertahankan nilai terakhir:', error);
       return badge && badge.textContent ? Number(String(badge.textContent).replace('+','')) || 0 : 0;
     }
   }
@@ -242,12 +263,22 @@
       console.warn('[BeeSmart Notifications] Badge ikon aplikasi tidak didukung/gagal diperbarui:', error);
     }
   }
-  function syncSystemNotifications(unreadNotificationIds) {
+  function syncSystemNotifications(unreadNotifications) {
     if (!navigator.serviceWorker) return;
-    const ids = Array.isArray(unreadNotificationIds) ? [...new Set(unreadNotificationIds.map(String).filter(Boolean))] : [];
+    const items = Array.isArray(unreadNotifications) ? unreadNotifications.map(value => {
+      if (typeof value === 'string') return {notificationId:value,title:'Notifikasi BeeSmart',body:''};
+      const id = String(value && (value.notification_id || value.notificationId) || '');
+      if (!id) return null;
+      return {
+        notificationId:id,
+        title:String(value.title || 'Notifikasi BeeSmart').slice(0,100),
+        body:String(value.body || '').slice(0,150),
+        category:String(value.category || 'Umum').slice(0,60)
+      };
+    }).filter(Boolean) : [];
     navigator.serviceWorker.ready.then(registration => {
       const worker = registration.active || navigator.serviceWorker.controller;
-      if (worker) worker.postMessage({ type: 'BEESMART_NOTIFICATION_SYNC', unreadNotificationIds: ids });
+      if (worker) worker.postMessage({ type: 'BEESMART_NOTIFICATION_SYNC', unreadNotifications: items });
     }).catch(error => console.warn('[BeeSmart Notifications] Sinkronisasi notifikasi perangkat gagal:', error));
   }
   function previewMessage(value, maxLength) {
@@ -280,16 +311,19 @@
     openingInboxItems.add(lockKey);
     try {
       const result = await call('inbox_open', byNotificationId ? {notification_id:cleanId} : {inbox_id:cleanId});
-      if (!result || !result.item) throw new Error('Detail notifikasi tidak dikembalikan server. Periksa koneksi lalu coba lagi.');
-      const openedId = result && result.item && result.item.notification_id ? result.item.notification_id : (byNotificationId ? cleanId : null);
-      if (openedId) dismissSystemNotification(openedId);
-      // Refresh server-derived count and the visible list after every in-app open.
-      // Temporary items are hidden by the server; saved announcements are marked read.
-      await refreshUnreadCount();
+      if (!result || !result.item || !result.item.notification_id) throw new Error('Detail notifikasi tidak dikembalikan server. Periksa koneksi lalu coba lagi.');
+      const item = result.item;
+      // Close the OS notification only after the server has confirmed the read operation
+      // and returned the full message body.
+      dismissSystemNotification(item.notification_id);
+      if (!(options && options.showDetail === false)) showNotificationDetail(item);
+      // Refresh the bell, app icon, system notification shade and current list independently.
+      // A slow refresh must never prevent the user from seeing the detail already returned.
       const panel = d.getElementById('bsNotificationInboxOverlay');
-      if (panel) await refreshInboxPanel(panel);
-      if (result.item && !(options && options.showDetail === false)) showNotificationDetail(result.item);
-      return result.item || null;
+      const refreshes = [refreshUnreadCount()];
+      if (panel) refreshes.push(refreshInboxPanel(panel));
+      await Promise.allSettled(refreshes);
+      return item;
     } finally {
       openingInboxItems.delete(lockKey);
     }
@@ -298,8 +332,14 @@
     const list = overlay && overlay.querySelector('#bsNotifInboxList');
     if (!list) return;
     list.innerHTML = '<p style="padding:14px;opacity:.7">Memuat notifikasi…</p>';
+    const panelSequence = (overlay.__bsInboxSequence || 0) + 1;
+    overlay.__bsInboxSequence = panelSequence;
     try {
-      const result = await call('inbox_list', {limit:100});
+      const snapshot = await fetchInboxSnapshot(100);
+      if (overlay.__bsInboxSequence !== panelSequence) return;
+      const result = snapshot.result;
+      const appliedUnread = await applyInboxSnapshot(snapshot);
+      if (overlay.__bsInboxSequence !== panelSequence || snapshot.sequence < appliedInboxSnapshotSequence) return;
       overlay.__items = result.items || [];
       const unreadOnly = overlay.dataset.filter !== 'all';
       const items = overlay.__items.filter(x => !unreadOnly || !x.read_at);
@@ -336,13 +376,9 @@
           } catch (error) { toast(error.message || String(error), 'error'); }
         }, {capture:true});
       });
-      const unread = Number(result.unreadCount || 0);
-      syncAppBadge(unread);
-      syncSystemNotifications(result.unreadNotificationIds || []);
+      const visibleUnread = appliedUnread == null ? Number(result.unreadCount || 0) : appliedUnread;
       const summary = overlay.querySelector('#bsNotifInboxSummary');
-      if (summary) summary.textContent = unread + ' belum dibuka · ' + (result.totalCount || 0) + ' tersimpan';
-      const badge = ensureBellBadge();
-      if (badge) { badge.textContent = unread > 99 ? '99+' : String(unread); badge.style.display = unread ? 'block' : 'none'; }
+      if (summary) summary.textContent = visibleUnread + ' belum dibuka · ' + (result.totalCount || 0) + ' tersimpan';
     } catch (error) { list.innerHTML = `<p style="padding:14px;color:#be123c">${esc(error.message || error)}</p>`; }
   }
   async function openInbox() {
@@ -396,7 +432,7 @@
       ...auth,
       login: async function () {
         const result = await originalLogin.apply(this, arguments);
-        setTimeout(() => { autoSetupDevice(); refreshUnreadCount(); }, 250);
+        setTimeout(() => { autoSetupDevice(); refreshUnreadCount(); if (typeof processPendingNotification === 'function') processPendingNotification(); }, 250);
         return result;
       },
       logout: async function () {
@@ -627,6 +663,39 @@
     await refreshAdmin(root);
   }
 
+  let pendingNotificationId = '';
+  let pendingNotificationBusy = false;
+  let pendingNotificationAttempts = 0;
+  async function processPendingNotification() {
+    if (!pendingNotificationId || pendingNotificationBusy) return;
+    pendingNotificationBusy = true;
+    let retryDelay = 0;
+    try {
+      const session = await w.BeeSmartDB.getCurrentSession().catch(() => null);
+      if (!session || !session.profile) {
+        pendingNotificationAttempts++;
+        retryDelay = pendingNotificationAttempts < 60 ? 500 : 0;
+        if (!retryDelay) console.warn('[BeeSmart Notifications] Push menunggu login; ID tetap disimpan di alamat halaman.');
+        return;
+      }
+      const item = await openInboxItem(pendingNotificationId, true);
+      if (!item) throw new Error('Detail pesan dari notifikasi belum berhasil dibuka.');
+      const url = new URL(w.location.href);
+      url.searchParams.delete('bs-notification');
+      w.history.replaceState(w.history.state, '', url.pathname + url.search + url.hash);
+      pendingNotificationId = '';
+      pendingNotificationAttempts = 0;
+    } catch (error) {
+      pendingNotificationAttempts++;
+      console.warn('[BeeSmart Notifications] Pembukaan push belum berhasil:', error);
+      if (pendingNotificationAttempts < 6) retryDelay = 1000;
+      else toast('Notifikasi belum berhasil dibuka. Pesannya tetap belum dibaca; ketuk notifikasi lagi atau buka dari lonceng.', 'error');
+    } finally {
+      pendingNotificationBusy = false;
+      if (pendingNotificationId && retryDelay) setTimeout(processPendingNotification, retryDelay);
+    }
+  }
+
   function init() {
     installAuthLifecycleHooks();
     const bell = d.getElementById('btnNotifications');
@@ -653,16 +722,11 @@
         openInboxItem(String(data.notificationId), true).catch(error => toast(error.message || String(error), 'error'));
       } else if (data.type === 'BEESMART_NOTIFICATION_REFRESH') refreshUnreadCount();
     });
-    // Saat push dibuka ketika aplikasi belum berjalan, Service Worker meneruskan ID lewat query string.
-    const pendingId = new URLSearchParams(w.location.search).get('bs-notification');
-    if (pendingId) {
-      const openPending = async () => {
-        const session = await w.BeeSmartDB.getCurrentSession().catch(() => null);
-        if (!session || !session.profile) return;
-        try { await openInboxItem(pendingId, true); } catch (error) { console.warn('[BeeSmart Notifications] Push yang dibuka tidak ditemukan:', error); }
-        const url = new URL(w.location.href); url.searchParams.delete('bs-notification'); w.history.replaceState(w.history.state, '', url.pathname + url.search + url.hash);
-      };
-      setTimeout(openPending, 1200);
+    pendingNotificationId = new URLSearchParams(w.location.search).get('bs-notification') || '';
+    if (pendingNotificationId) {
+      setTimeout(processPendingNotification, 300);
+      w.addEventListener('focus', processPendingNotification);
+      w.addEventListener('pageshow', processPendingNotification);
     }
   }
 

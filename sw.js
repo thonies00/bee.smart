@@ -1,5 +1,5 @@
 /* BeeSmart Tahap 73 — network-first untuk aset aplikasi agar deployment baru benar-benar termuat. */
-const CACHE_NAME = 'beesmart-network-first-v93';
+const CACHE_NAME = 'beesmart-network-first-v94';
 const APP_SHELL = ['./','./index.html','./manifest.json?v=2','./beesmart-logo.png','./app-icon-v2-192.png','./app-icon-v2-512.png'];
 const STATIC_EXT = /\.(?:html?|js|css|json|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i;
 
@@ -58,15 +58,45 @@ self.addEventListener('message', event => {
     return;
   }
   if (data.type === 'BEESMART_NOTIFICATION_SYNC') {
-    const unread = new Set((Array.isArray(data.unreadNotificationIds) ? data.unreadNotificationIds : []).map(String));
-    event.waitUntil(self.registration.getNotifications().then(notifications => {
+    const rows = Array.isArray(data.unreadNotifications) ? data.unreadNotifications : [];
+    const unread = new Map();
+    rows.forEach(row => {
+      const id = String(row && row.notificationId || '');
+      if (id) unread.set(id, row);
+    });
+    event.waitUntil((async () => {
+      const notifications = await self.registration.getNotifications();
+      const present = new Set();
       notifications.forEach(notification => {
         const storedId = notification.data && notification.data.notificationId ? String(notification.data.notificationId) : '';
-        // Do not touch unrelated/system notifications. Close only BeeSmart notices
-        // whose server-side inbox item is no longer unread on this account.
-        if (storedId && !unread.has(storedId)) notification.close();
+        if (!storedId) return; // Do not touch unrelated/system notifications.
+        if (!unread.has(storedId)) notification.close();
+        else present.add(storedId);
       });
-    }));
+      // A previous Service Worker may have closed an alert on tap before the message
+      // was actually read. Recreate every missing alert from the authoritative unread inbox.
+      let restored = 0;
+      for (const [id, row] of unread.entries()) {
+        if (present.has(id)) continue;
+        // Bound restoration to avoid flooding an OS tray after a very long absence.
+        if (restored >= 100) break;
+        const rawBody = String(row.body || '');
+        const body = rawBody.length > 150 ? rawBody.slice(0,147).trimEnd() + '...' : rawBody;
+        try {
+          await self.registration.showNotification(String(row.title || 'Notifikasi BeeSmart').slice(0,100), {
+            body,
+            icon: './beesmart-logo.png',
+            badge: './beesmart-logo.png',
+            tag: 'beesmart-' + id,
+            renotify: false,
+            data: { url: './', notificationId: id }
+          });
+          restored++;
+        } catch (error) {
+          console.warn('[BeeSmart SW] Notifikasi unread tidak dapat dipulihkan:', error);
+        }
+      }
+    })());
   }
 });
 
@@ -98,11 +128,13 @@ self.addEventListener('push', event => {
 });
 
 self.addEventListener('notificationclick', event => {
-  // Keep the OS notification until the app confirms the inbox item was read.
-  // If launch/open fails, the unread alert therefore remains available to retry.
+  // Keep the OS alert until the app opens the matching inbox item and the server
+  // confirms it was read. Navigate an existing window with a durable query handoff;
+  // a one-time postMessage can be lost while the app is still initializing.
   event.waitUntil((async () => {
     let target = './';
     const notificationId = event.notification.data && event.notification.data.notificationId || null;
+    if (!notificationId) event.notification.close();
     try {
       const parsed = new URL(event.notification.data && event.notification.data.url || './', self.location.origin);
       if (parsed.origin === self.location.origin) {
@@ -111,12 +143,25 @@ self.addEventListener('notificationclick', event => {
       }
     } catch (_) {}
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-        await client.focus();
-        if (notificationId && 'postMessage' in client) client.postMessage({ type: 'BEESMART_NOTIFICATION_OPEN', notificationId: String(notificationId) });
-        return;
+    const client = windows.find(candidate => {
+      try { return new URL(candidate.url).origin === self.location.origin; }
+      catch (_) { return false; }
+    });
+    if (client) {
+      await client.focus();
+      if (notificationId && typeof client.navigate === 'function') {
+        try {
+          const navigated = await client.navigate(target);
+          if (navigated) return;
+        } catch (error) {
+          // Fallback for browsers that do not permit WindowClient.navigate().
+          console.warn('[BeeSmart SW] Navigasi push gagal, memakai postMessage:', error);
+        }
       }
+      if (notificationId && 'postMessage' in client) {
+        client.postMessage({ type: 'BEESMART_NOTIFICATION_OPEN', notificationId: String(notificationId) });
+      }
+      return;
     }
     return self.clients.openWindow(target);
   })());
