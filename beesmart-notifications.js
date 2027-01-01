@@ -1,4 +1,4 @@
-/* BeeSmart v58.4 — Built-in reminders and separated inbox/floating delivery.
+/* BeeSmart v58.7 — Built-in reminders, optional device GPS, and school fallback.
  * Preserves the v58.3 notification flow and remains isolated from v54 reader and v55 Realtime.
  */
 (function (w, d) {
@@ -137,9 +137,18 @@
     const cachedPrayerLocation = typeof w.BeeSmartPrayerGetCachedLocation_ === 'function'
       ? w.BeeSmartPrayerGetCachedLocation_()
       : null;
-    const location = options && options.requestLocation === true
+    let location = options && options.requestLocation === true
       ? await requestDeviceLocation()
       : (cachedPrayerLocation || null);
+    // If the browser already granted geolocation earlier, refresh a single position
+    // silently (no new permission prompt). Prompt/denied states stay on school fallback.
+    if (!location && !(options && options.requestLocation === true) &&
+        navigator.permissions && typeof navigator.permissions.query === 'function') {
+      try {
+        const permission = await navigator.permissions.query({name:'geolocation'});
+        if (permission && permission.state === 'granted') location = await requestDeviceLocation();
+      } catch (_) {}
+    }
     await call('subscribe', {subscription:sub.toJSON(), userAgent:navigator.userAgent.slice(0,500), location});
     return {success:true,locationSaved:!!location};
   }
