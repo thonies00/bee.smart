@@ -9065,8 +9065,9 @@ function tampilkanPeringatanTurunLevel_(streakCount, nisnStr, previousLevelIndex
 
   const closeButton = document.createElement('button');
   closeButton.type = 'button';
+  closeButton.id = 's7StreakDownConfirm';
   closeButton.textContent = 'Saya Mengerti';
-  closeButton.style.cssText = 'width:100%;min-height:50px;border:0;border-radius:15px;background:linear-gradient(135deg,#f97316,#c2410c);color:#fff;font:800 15px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:2px;';
+  closeButton.style.cssText = 'width:100%;min-height:50px;border:1px solid #FDBA74;border-radius:15px;background:linear-gradient(135deg,#FB923C,#F97316);color:#17231F;font:800 15px "Fredoka",system-ui,sans-serif;cursor:pointer;margin-top:2px;box-shadow:0 6px 18px rgba(249,115,22,.24);text-shadow:none;';
   closeButton.addEventListener('click', () => tutupLencana(nisnStr));
 
   panel.append(icon, mascot, title, description, levelCard, streakLabel, encouragement, closeButton);
@@ -13920,5 +13921,37 @@ body#appBody.theme-light #viewSiswa .role-page-section-title h2 {
 }
 #viewSiswa .bs-public-stats {
   margin-top:20px!important;
+}
+</style>
+
+ 
+<style id="s7-streak-down-button-contrast-v1">
+/* Tombol konfirmasi peringatan streak: kontras tetap pada mode terang dan gelap.
+   Selector dua-ID mengalahkan aturan tombol global dan aturan teks putih overlay. */
+#badgeCelebrationOverlay #s7StreakDownConfirm {
+  background:linear-gradient(135deg,#FB923C,#F97316)!important;
+  background-color:#F97316!important;
+  background-image:linear-gradient(135deg,#FB923C,#F97316)!important;
+  color:#17231F!important;
+  -webkit-text-fill-color:#17231F!important;
+  text-shadow:none!important;
+  border:1px solid #FDBA74!important;
+  box-shadow:0 6px 18px rgba(249,115,22,.24)!important;
+  font-weight:800!important;
+  opacity:1!important;
+}
+#badgeCelebrationOverlay #s7StreakDownConfirm:hover {
+  background:linear-gradient(135deg,#FDBA74,#FB923C)!important;
+  background-color:#FB923C!important;
+  background-image:linear-gradient(135deg,#FDBA74,#FB923C)!important;
+}
+#badgeCelebrationOverlay #s7StreakDownConfirm:active {
+  background:#EA580C!important;
+  background-image:none!important;
+  transform:translateY(1px)!important;
+}
+#badgeCelebrationOverlay #s7StreakDownConfirm:focus-visible {
+  outline:3px solid #FED7AA!important;
+  outline-offset:3px!important;
 }
 </style>
