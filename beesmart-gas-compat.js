@@ -730,8 +730,16 @@ async function bsRunReset(){
       const r=(q.data||[]).length?await db.from('parent_validations').update(payload).eq('id',q.data[0].id).select('id,status').maybeSingle():await db.from('parent_validations').insert(payload).select('id,status').single();if(r.error)throw r.error;if(!r.data||String(r.data.status)!==status)throw fail('Validasi belum dapat diverifikasi tersimpan.');return {status:'success',message:'Validasi tersimpan dan berhasil diverifikasi.',tanggal:d,validationStatus:status};
     }
     if (method === 'clearStreakNotif') {
-      const a=await current(),p=a.profile,nisn=String(args[0]||'').trim();if(!nisn||(!roleIs(p,'siswa')&& !roleIs(p,'wali'))||(roleIs(p,'siswa')&&nisn!==String(p.nisn||'').trim()))throw fail('Tidak memiliki akses untuk mengubah notifikasi streak ini.');
-      const r=await db.schema('public').rpc('beesmart_clear_streak_notif',{p_nisn:nisn});if(r.error)throw r.error;return {status:'success'};
+      const a=await current(),p=a.profile,nisn=String(args[0]||'').trim(),expected=String(args[1]||'').trim();
+      if(!nisn||(!roleIs(p,'siswa')&&!roleIs(p,'wali'))||(roleIs(p,'siswa')&&nisn!==String(p.nisn||'').trim()))throw fail('Tidak memiliki akses untuk mengubah notifikasi streak ini.');
+      if(expected){
+        const ack=await db.schema('public').rpc('beesmart_ack_streak_notif',{p_nisn:nisn,p_expected_notif:expected});
+        if(ack.error)throw ack.error;
+        return {status:'success',cleared:ack.data===true};
+      }
+      const r=await db.schema('public').rpc('beesmart_clear_streak_notif',{p_nisn:nisn});
+      if(r.error)throw r.error;
+      return {status:'success'};
     }
     if (method === 'saveSiswaHabitLog') {
       const a=await current(),p=a.profile;
