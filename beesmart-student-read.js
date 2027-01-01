@@ -37,16 +37,17 @@
      const evaluated=await c.schema('public').rpc('beesmart_evaluate_streak_on_login');
      if(evaluated.error)throw new Error('Evaluasi streak saat login gagal: '+evaluated.error.message);
    }
-   const [habits,entries,streak,sedekah,journals,presensi,puasa,validations]=await Promise.all([
+   const [habits,entries,streak,sedekah,journals,presensi,puasa,validations,genericPuasa]=await Promise.all([
      query('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
      query('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      query('Status streak gagal dibaca',c.from('streak_status').select('*').eq('nisn',nisn).eq('period_id',periodId).maybeSingle()),
      optional('Data sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Data jurnal gagal dibaca',c.from('journals').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Data presensi gagal dibaca',c.from('presensi_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Data puasa gagal dibaca',c.from('puasa_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}))
-   ]);
+     optional('Data puasa lama gagal dibaca',c.from('puasa_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
+     optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
+     optional('Generic Puasa gagal dibaca',c.schema('public').rpc('beesmart_puasa_student_report',{p_nisn:isParent?nisn:null}))
+   ;
    const badgeResult=await optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('nisn',nisn).order('level',{ascending:true}));
    const activeHabits=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
    const cfg=activeHabits.map(h=>({id:String(h.id??h.habit_id??''),label:String(h.label??h.nama_habit??h.habit_name??h.id??''),options:Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[],scores:Array.isArray(h.skor_jawaban)?h.skor_jawaban:[],has_reason:['true','1','ya'].includes(String(h.has_reason||'').toLowerCase()),trigger_condition:h.trigger_condition||''})).filter(h=>h.id);
@@ -82,12 +83,19 @@
    const jurnalBulanIni=journals.data.filter(r=>monthOf(r.tanggal)===month).map(r=>({tgl:iso(r.tanggal),kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||'',parentResponse:r.parent_response||''}));
    const riwayatPresensi=presensi.data.filter(r=>monthOf(r.tanggal)===month).map(r=>({tgl:iso(r.tanggal),status:r.status||'',ket:r.keterangan||'-'})).sort((a,b)=>b.tgl.localeCompare(a.tgl));
    const presensiBulanIni={Hadir:riwayatPresensi.filter(x=>x.status==='Hadir').length,Sakit:riwayatPresensi.filter(x=>x.status==='Sakit').length,Izin:riwayatPresensi.filter(x=>x.status==='Izin').length,Alpha:riwayatPresensi.filter(x=>x.status==='Alpha').length};
-   const puasaRows=puasa.data.map(r=>({tgl:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''}));
+   const genericReport=genericPuasa.data&&typeof genericPuasa.data==='object'?genericPuasa.data:null;
+   const genericMonitorings=Array.isArray(genericReport?.monitorings)?genericReport.monitorings:[];
+   const genericAnswers=Array.isArray(genericReport?.answers)?genericReport.answers:[];
+   const monitoringNames=new Map(genericMonitorings.map(m=>[String(m.id),String(m.name||m.monitoring_type||'Monitoring Puasa')]));
+   const useGenericPuasa=genericMonitorings.length>0;
+   const puasaRows=useGenericPuasa
+     ? genericAnswers.map(r=>({tgl:iso(r.tanggal),jenis:monitoringNames.get(String(r.monitoring_id))||'Monitoring Puasa',status:r.status||'Belum Mengisi',answer:r.answer||'',replacement_date:r.replacement_date||null,source:'generic'}))
+     : puasa.data.map(r=>({tgl:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||'',source:'legacy'}));
    const validasiMap={};validations.data.forEach(r=>{validasiMap[iso(r.tanggal)]={status:r.status||'',catatan:r.catatan||'',keteranganWali:r.keterangan_wali||''};});
    const todayPresensi=riwayatPresensi.find(x=>x.tgl===t);
    const monthHistory=history.filter(x=>monthOf(x.tanggal)===month);
    const avg=monthHistory.length?Math.round(monthHistory.reduce((s,x)=>s+x.totalSkor,0)/new Date(t+'T12:00:00+07:00').getDate()):0;
-   const errors=[sedekah,journals,presensi,puasa,validations,badgeResult].filter(x=>x.error).map(x=>x.error);
+   const errors=[sedekah,journals,presensi,puasa,validations,genericPuasa,badgeResult].filter(x=>x.error).map(x=>x.error);
    return {status:'success',profile:{...auth.profile,nisn},period,streakCount:num(streak&&streak.streak_count),streak:streak||null,notifLevel:streak&&streak.notif||'',isDimmed:false,missedDates,todayScore:todayRow?todayRow.totalSkor:0,rataSkorBulanIni:avg,history,habitsConfig:cfg,sedekahBulanIni:sedekahMap[month]||0,sedekahMonthLabel,riwayatSedekah:Object.keys(sedekahMap).sort().reverse().map(k=>({bulan:new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(k+'-01T12:00:00+07:00')),nominal:sedekahMap[k]})),pesanOrtu:Object.keys(validasiMap).sort().reverse().map(k=>({tgl:k,pesan:validasiMap[k].catatan})).filter(x=>x.pesan),validasiOrtu:validasiMap,jurnalBulanIni:jurnalBulanIni.reverse(),presensiBulanIni,statusHariIni:todayPresensi?todayPresensi.status:'',riwayatPresensi,tanggunganPuasa:puasaRows.filter(x=>String(x.status).toLowerCase().includes('tidak')).map(x=>({tgl:x.tgl,jenis:x.jenis})),riwayatPuasa:puasaRows.reverse(),today:t,completeToday,partial:errors.length>0,readWarnings:errors,analyticsAvailable:true,streakBadges:badgeResult.data||[],streakBadgeCount:(badgeResult.data||[]).length};
  }
  async function getDashboardForParent(nisn){return getDashboard(true,nisn);}
