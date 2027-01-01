@@ -3594,6 +3594,7 @@ function renderSiswaStreakMascot_(streak, isDimmed) {
     if (heroMascot.dataset.s7MascotLevel !== levelKey) {
       heroMascot.dataset.s7MascotLevel = levelKey;
       delete heroMascot.dataset.s7MascotUseFallback;
+      delete heroMascot.dataset.s7MascotFallbackRequested;
     }
     const src = heroMascot.dataset.s7MascotUseFallback === 'true' && fallbackSrc ? fallbackSrc : directSrc;
     if (src) {
@@ -3601,17 +3602,27 @@ function renderSiswaStreakMascot_(streak, isDimmed) {
       heroMascot.loading = 'eager';
       heroMascot.decoding = 'async';
       heroMascot.fetchPriority = 'high';
-      heroMascot.onload = () => { heroMascot.style.opacity = '1'; };
+      heroMascot.onload = () => {
+        heroMascot.style.opacity = '1';
+        delete heroMascot.dataset.s7MascotFallbackRequested;
+      };
       heroMascot.onerror = () => {
         const latestAssets = window.S7_STREAK_MASCOTS || [];
-        const fallback = latestAssets[level] || latestAssets[0] || '';
+        const fallback = latestAssets[level] || latestAssets.find(Boolean) || '';
         if (fallback && heroMascot.getAttribute('src') !== fallback) {
           heroMascot.dataset.s7MascotUseFallback = 'true';
           heroMascot.style.opacity = '0';
           heroMascot.setAttribute('src', fallback);
-        } else {
-          heroMascot.style.opacity = '0';
+          return;
         }
+        if (!heroMascot.dataset.s7MascotFallbackRequested &&
+            typeof ensureStreakMascotsLoaded_ === 'function') {
+          heroMascot.dataset.s7MascotFallbackRequested = '1';
+          heroMascot.dataset.s7MascotUseFallback = 'true';
+          ensureStreakMascotsLoaded_();
+          return;
+        }
+        heroMascot.style.opacity = '0';
       };
       if (heroMascot.getAttribute('src') !== src) {
         heroMascot.style.opacity = '0';
@@ -3654,6 +3665,9 @@ function switchSiswaTab(tabId) {
   });
   const activePanel = document.getElementById('panelSiswa_' + tabId);
   if (typeof s7AnimatePanelEntry_ === 'function') s7AnimatePanelEntry_(activePanel);
+  if (tabId === 'pencapaian' && typeof ensureStreakMascotsLoaded_ === 'function') {
+    ensureStreakMascotsLoaded_();
+  }
   // Muat ulang setiap kali submenu grafik dibuka. Cache stale-while-refresh
   // mencegah layar kosong, sedangkan permintaan server memperbarui data terbaru.
   if(tabId === 'grafik') {
@@ -3769,22 +3783,85 @@ function applySiswaHabitConfig_(configList) {
   restoreS7HabitDraft_();
 }
 
+let S7_STUDENT_HABIT_CONFIG_FAST_TOKEN = 0;
+
+function s7ShowHabitConfigRetry_() {
+  const container = document.getElementById('dynamicHabitContainer');
+  const form = document.getElementById('formSiswaHabit');
+  if (!container || (form && form.dataset.ready === '1')) return;
+  container.dataset.loading = '1';
+  container.replaceChildren();
+  const message = document.createElement('div');
+  message.className = 'py-5 text-center text-slate-500 text-xs';
+  message.textContent = 'Konfigurasi Habit belum berhasil dimuat. Periksa koneksi, lalu coba lagi.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'mt-2 rounded-lg border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700';
+  button.textContent = 'Coba muat ulang Habit';
+  button.addEventListener('click', () => {
+    container.innerHTML = '<div class="py-5 text-center text-slate-400 text-xs">Memuat konfigurasi kebiasaan…</div>';
+    loadSiswaHabitConfigFast_(0);
+  });
+  container.append(message, button);
+}
+
+function loadSiswaHabitConfigFast_(attempt = 0) {
+  const form = document.getElementById('formSiswaHabit');
+  if (form && form.dataset.ready === '1') return;
+  const token = ++S7_STUDENT_HABIT_CONFIG_FAST_TOKEN;
+  let settled = false;
+  let timeoutId = 0;
+  const failAndRetry = error => {
+    if (settled || token !== S7_STUDENT_HABIT_CONFIG_FAST_TOKEN) return;
+    settled = true;
+    clearTimeout(timeoutId);
+    console.warn('[BeeSmart Siswa] Konfigurasi Habit cepat gagal:', error && error.message || error);
+    if (attempt < 1) {
+      setTimeout(() => loadSiswaHabitConfigFast_(attempt + 1), 700);
+    } else {
+      s7ShowHabitConfigRetry_();
+    }
+  };
+  timeoutId = setTimeout(() => {
+    if (form && form.dataset.ready === '1') {
+      settled = true;
+      return;
+    }
+    failAndRetry(new Error('Permintaan konfigurasi Habit melewati batas 8 detik.'));
+  }, 8000);
+
+  google.script.run
+    .withSuccessHandler(configList => {
+      if (settled || token !== S7_STUDENT_HABIT_CONFIG_FAST_TOKEN) return;
+      if (form && form.dataset.ready === '1') {
+        settled = true;
+        clearTimeout(timeoutId);
+        return;
+      }
+      if (Array.isArray(configList) && configList.length) {
+        settled = true;
+        clearTimeout(timeoutId);
+        applySiswaHabitConfig_(configList);
+        return;
+      }
+      failAndRetry(new Error('Konfigurasi Habit kosong atau belum aktif.'));
+    })
+    .withFailureHandler(failAndRetry)
+    .getHabitConfig();
+}
+
 function loadSiswaDashboard() {
   // Reload manual berarti siswa membatalkan isian yang belum disimpan.
   s7ClearDraftOnReload_();
-  // Aset maskot dimuat paralel, tidak menghambat permintaan data dashboard.
-  ensureStreakMascotsLoaded_();
+  // Tampilkan maskot level awal segera; level sebenarnya menyusul dari dashboard.
+  renderSiswaStreakMascot_(0, false);
+
   const dateInput = document.getElementById('habitLogDate');
   const todayStr = getLocalYYYYMMDD(new Date());
-  // Saat akun siswa dibuka, mulai dari tanggal hari ini.
-  // Rapel tetap dapat dilakukan dengan memilih tanggal lampau secara manual.
   dateInput.value = todayStr;
   dateInput.max = todayStr;
 
   const container = document.getElementById('dynamicHabitContainer');
-  // Formulir dirender dari konfigurasi aman yang sudah disisipkan server pada HTML.
-  // RPC dashboard berjalan sesudahnya untuk mengisi nilai tersimpan/riwayat, bukan
-  // menjadi prasyarat agar 22 kontrol habit muncul.
   const bootHabits = window.BEESMART_BOOT_HABITS;
   if (Array.isArray(bootHabits) && bootHabits.length) {
     applySiswaHabitConfig_(bootHabits);
@@ -3793,7 +3870,9 @@ function loadSiswaDashboard() {
     container.dataset.loading = '1';
     container.innerHTML = '<div class="py-5 text-center text-slate-400 text-xs">Memuat konfigurasi kebiasaan…</div>';
   }
-  // Data dashboard tetap diperbarui dari server; konfigurasi awal hanya mempercepat UI.
+  // Formulir dikonfigurasi dari satu query tabel Habit yang ringan, paralel dengan dashboard.
+  if (!(Array.isArray(bootHabits) && bootHabits.length)) loadSiswaHabitConfigFast_();
+
   fetchSiswaLogsData();
 }
 
@@ -4037,22 +4116,6 @@ function loadS7PermanentBadges_() {
 function fetchSiswaLogsData() {
   S7_SISWA_TABLES_READY = false;
   globalSiswaTables = null;
-  // Ambil dua kartu skor melalui RPC ringan secara paralel; tidak menunggu rekap dashboard lengkap.
-  const scoreSession = JSON.parse(localStorage.getItem('ehs_user_session') || '{}');
-  google.script.run
-    .withSuccessHandler(scoreRes => {
-      if (!scoreRes || scoreRes.status !== 'success') return;
-      if (Array.isArray(scoreRes.habitsConfig)) applySiswaHabitConfig_(scoreRes.habitsConfig);
-      const today = Number(scoreRes.todayScore);
-      const average = Number(scoreRes.rataSkorBulanIni);
-      const todayEl = document.getElementById('siswaTodayScore');
-      const averageEl = document.getElementById('siswaRataBulanIniCard');
-      if (todayEl && Number.isFinite(today)) todayEl.innerHTML = `${today} <span class="text-sm text-slate-500">/ 100</span>`;
-      if (averageEl && Number.isFinite(average)) averageEl.innerText = `${average} Pt`;
-    })
-    .withFailureHandler(err => console.warn('Ringkasan skor cepat gagal dimuat:', err))
-    .getSiswaDashboardScoreSummary(getSiswaNisn(), getSiswaNama(), scoreSession.sessionToken || '');
-
   google.script.run.withSuccessHandler(res => {
     
     // Jangan menampilkan 'undefined' bila sesi/server mengembalikan objek error.
@@ -4065,10 +4128,13 @@ function fetchSiswaLogsData() {
       if (avgEl) avgEl.innerText = '— Pt';
       return;
     }
-    // Koleksi lencana dibaca terpisah melalui adapter Supabase Tahap 53.
-    loadS7PermanentBadges_();
-    // Fallback konfigurasi dari payload dashboard jika RPC skor ringan gagal.
-    if (Array.isArray(res.habitsConfig)) applySiswaHabitConfig_(res.habitsConfig);
+    // Koleksi lencana sudah disertakan dalam respons dashboard; jangan meminta dashboard kedua kali.
+    renderS7PermanentBadges_(res.streakBadges || []);
+    // Fallback konfigurasi dari payload dashboard bila pembacaan cepat belum berhasil.
+    const currentHabitForm = document.getElementById('formSiswaHabit');
+    if (Array.isArray(res.habitsConfig) && (!currentHabitForm || currentHabitForm.dataset.ready !== '1')) {
+      applySiswaHabitConfig_(res.habitsConfig);
+    }
     // 🔥 PEMICU NOTIFIKASI NAIK/TURUN LEVEL DARI SERVER (GLOBAL JAVASCRIPT)
     if (window.cekNotifLencanaSiswa) window.cekNotifLencanaSiswa(res, getSiswaNisn());
     
@@ -7460,7 +7526,8 @@ function ensureS7Confetti_() { return loadS7Script_('confetti', 'https://cdn.jsd
 let S7_PUBLIC_DASHBOARD_STARTED = false;
 let S7_PUBLIC_CHARTS_SCHEDULED = false;
 function ensureStreakMascotsLoaded_(callback) {
-  if (window.S7_STREAK_MASCOTS && window.S7_STREAK_MASCOTS.length === 16) {
+  if (window.S7_STREAK_MASCOTS && window.S7_STREAK_MASCOTS.length === 16 &&
+      window.S7_STREAK_MASCOTS.every(Boolean)) {
     if (callback) callback();
     return;
   }
@@ -7471,18 +7538,26 @@ function ensureStreakMascotsLoaded_(callback) {
   const files = S7_STREAK_MASCOT_FILES;
   const base = new URL('/MascotAssets/', window.location.origin);
   const urls = files.map(name => new URL(name, base).toString());
+  const failures = [];
   Promise.all(urls.map(url => fetch(url, {cache:'force-cache'}).then(r => {
-    if (!r.ok) throw new Error('Gagal memuat maskot: ' + url + ' (' + r.status + ')');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.blob().then(blob => new Promise((resolve,reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     }));
+  }).catch(error => {
+    failures.push({url, error});
+    return null;
   }))).then(list => {
-    window.S7_STREAK_MASCOTS = list;
-    S7_STREAK_MASCOTS = list;
-    window.S7_MASCOTS_LOAD_FAILED = false;
+    const firstAvailable = list.find(Boolean);
+    if (!firstAvailable) throw new Error('Tidak ada aset maskot yang berhasil dimuat.');
+    const readyList = list.map(src => src || firstAvailable);
+    window.S7_STREAK_MASCOTS = readyList;
+    S7_STREAK_MASCOTS = readyList;
+    window.S7_MASCOTS_LOAD_FAILED = failures.length > 0;
+    if (failures.length) console.warn('[BeeSmart Mascot] Sebagian aset memakai fallback:', failures.length);
   }).catch(err => {
     window.S7_MASCOTS_LOAD_FAILED = true;
     console.error('Aset maskot BeeSmart gagal dimuat:', err);
@@ -8907,20 +8982,19 @@ window.cekNotifLencanaSiswa = function(res, nisnStr) {
 window.s7BadgePreparationCache = window.s7BadgePreparationCache || new Map();
 // Pemanasan aset dilakukan sejak halaman mulai dibuka, sebelum respons penyimpanan/login
 // memicu lencana. Ini menghindari waktu tunggu untuk mengambil maskot dan font.
-(function s7WarmBadgeAssetsEarly_(){
+(function s7WarmBadgeFontsEarly_(){
   const warm = () => {
     try {
-      if (document.fonts && document.fonts.load) document.fonts.load('600 42px "Fredoka"').catch(()=>{});
-      if (typeof ensureStreakMascotsLoaded_ === 'function') {
-        // Muat daftar aset saja. Dekode gambar maskot dilakukan saat level terkait
-        // benar-benar dipakai, bukan memaksa perangkat memproses 16 gambar sekaligus.
-        ensureStreakMascotsLoaded_();
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('600 42px "Fredoka"').catch(()=>{});
       }
-    } catch(e) { console.warn('Badge preload skipped:', e); }
+      // Maskot lengkap dimuat saat dibutuhkan oleh lencana/animasi, bukan saat boot.
+    } catch(e) { console.warn('Badge font preload skipped:', e); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', warm, {once:true});
   else setTimeout(warm, 0);
 })();
+
 function s7PrepareBadgeAssets_(streakCount, level) {
   const key = `${Math.max(0,Number(streakCount)||0)}_${Math.max(0,Math.min(15,Number(level)||0))}`;
   if (window.s7BadgePreparationCache.has(key)) return window.s7BadgePreparationCache.get(key);
@@ -13734,5 +13808,15 @@ body#appBody.theme-light #viewOrangTua .role-page-section-title h2 {
   color:#111111!important;
   -webkit-text-fill-color:#111111!important;
   opacity:1!important;
+}
+</style>
+
+<style id="beesmart-student-summary-spacing-v1">
+body#appBody.theme-light #viewSiswa .role-page-section-title h2 {
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#viewSiswa .bs-public-stats {
+  margin-top:20px!important;
 }
 </style>
