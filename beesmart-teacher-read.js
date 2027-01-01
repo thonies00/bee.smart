@@ -281,7 +281,22 @@
   };
   const streakMap={};selectedStreaks.forEach(s=>{streakMap[String(s.nisn)]=s;});
   const badgeMap={};selectedBadges.forEach(b=>{const n=String(b.nisn||'');(badgeMap[n]||(badgeMap[n]=[])).push(b);});
-  const sumMap={},sedekahMonths={};selectedSedekah.forEach(r=>{const n=String(r.nisn),m=monthOf(r.tanggal);if(m===effectiveMonth)sumMap[n]=(sumMap[n]||0)+num(r.nominal);if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};const g=sedekahMonths[m];g.total+=num(r.nominal);if(!g.map[n])g.map[n]={nisn:n,nama:r.nama||'',nominal:0};g.map[n].nominal+=num(r.nominal);});
+  // Kartu utama Wali Kelas mengikuti bulan transaksi Sedekah terakhir
+  // yang benar-benar tercatat dalam periode aktif, bukan bulan kalender hari ini.
+  const sumMap={},sedekahMonths={};
+  selectedSedekah.forEach(r=>{
+    const n=String(r.nisn),m=monthOf(r.tanggal);
+    if(!m||m<periodStart.slice(0,7)||m>periodEnd.slice(0,7))return;
+    if(!sedekahMonths[m])sedekahMonths[m]={rawMonth:m,label:m,total:0,map:{}};
+    const g=sedekahMonths[m];g.total+=num(r.nominal);
+    if(!g.map[n])g.map[n]={nisn:n,nama:r.nama||'',nominal:0};
+    g.map[n].nominal+=num(r.nominal);
+  });
+  const latestSedekahMonth=Object.keys(sedekahMonths).sort().reverse()[0]||effectiveMonth;
+  selectedSedekah.forEach(r=>{
+    const n=String(r.nisn),m=monthOf(r.tanggal);
+    if(m===latestSedekahMonth)sumMap[n]=(sumMap[n]||0)+num(r.nominal);
+  });
   const sedekahBanyakBulan=Object.keys(sedekahMonths).sort().reverse().map(m=>({rawMonth:m,label:m,total:sedekahMonths[m].total,list:Object.values(sedekahMonths[m].map).sort((a,b)=>b.nominal-a.nominal)}));
   const validationMap={};selectedValidations.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};selectedPresensi.forEach(r=>{presensiMap[String(r.nisn)]=r;});
   // Riwayat puasa harus dibaca sepanjang periode, bukan hanya tanggal dashboard.
@@ -328,7 +343,7 @@
     habitAverageCount:(tables.habitAverages||[]).length,
     expectedHabitRows:(tables.habitAverages&&tables.habitAverages[0]&&tables.habitAverages[0].expectedRows)||0
   };
-  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,readDiagnostics,period,periodOptions,effectiveDate,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:belumMengisiCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:selectedValidations.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives,sedekahBanyakBulan,tanggunganPuasa,rekapPuasaTable,habitsConfig:cfg,currentMonthText:effectiveMonth,parentEngagement:{totalSiswa:selected.length,siswaDenganValidasi:new Set(selectedValidations.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,selected.length-new Set(selectedValidations.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
+  return {status:'success',directorySource:directory.source,directoryRows:profiles.length,directoryDiagnostic:directory.diagnostic,readDiagnostics,period,periodOptions,effectiveDate,totalSiswa:siswaList.length,sudahMengisi:completeCount,belumMengisi:belumMengisiCount,totalSedekah:siswaList.reduce((s,x)=>s+x.nominalSedekah,0),siswaList,validasiList:selectedValidations.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',status:r.status,pesan:r.catatan||'',keteranganWali:r.keterangan_wali||''})),jurnalList,journalList:jurnalList,habitNarratives,sedekahBanyakBulan,tanggunganPuasa,rekapPuasaTable,habitsConfig:cfg,currentMonthText:latestSedekahMonth,parentEngagement:{totalSiswa:selected.length,siswaDenganValidasi:new Set(selectedValidations.map(x=>x.nisn)).size,siswaBelumValidasi:Math.max(0,selected.length-new Set(selectedValidations.map(x=>x.nisn)).size),daftar:[]},tables,partial:errors.length>0,readWarnings:errors,readOnly:true};
  }
  w.BeeSmartTeacherRead=Object.freeze({getDashboard});
 })(window);
