@@ -11276,14 +11276,14 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  const defs={
   viewSiswa:{title:'Ruang Siswa',groups:[
    {n:'02',k:'DAILY ACTIVITIES',title:'Aktivitas Harian',desc:'Isi dan kelola kebiasaan baik serta refleksi harian.',items:[['habit','📝','Isi Habit & Jurnal','Catat kebiasaan baik dan refleksi harianmu.']]},
-   {n:'03',k:'PROGRESS & INSIGHT',title:'Perkembangan',desc:'Pantau kemajuan, konsistensi, dan catatan aktivitas.',items:[['grafik','📈','Grafik Kinerja','Lihat tren dan perkembangan capaian habit.'],['rekap','📚','Lihat Rekapku','Tinjau kembali catatan dan hasil aktivitas.']]},
+   {n:'03',k:'PROGRESS & INSIGHT',title:'Perkembangan',desc:'Pantau kemajuan, konsistensi, dan catatan aktivitas.',items:[['grafik','📈','Grafik Kinerja','Lihat tren dan perkembangan capaian habit.'],['rekap','📚','Lihat Rekapku','Tinjau kembali catatan dan hasil aktivitas.'],['puasa_report','🌙','Laporan Monitoring Puasa','Lihat rekap bulanan, tanggungan, dan riwayat penggantian puasa.']]},
    {n:'04',k:'ACHIEVEMENTS',title:'Apresiasi',desc:'Lihat penghargaan dan pencapaian yang diperoleh.',items:[['pencapaian','🏅','Pencapaian','Lihat perjalanan dan koleksi lencana.']]}
-  ],panels:{habit:'panelSiswa_habit',grafik:'panelSiswa_grafik',rekap:'panelSiswa_rekap',pencapaian:'panelSiswa_pencapaian'},buttons:{habit:'btnSiswaTab_habit',grafik:'btnSiswaTab_grafik',rekap:'btnSiswaTab_rekap',pencapaian:'btnSiswaTab_pencapaian'},switcher:'switchSiswaTab'},
+  ],panels:{habit:'panelSiswa_habit',grafik:'panelSiswa_grafik',rekap:'panelSiswa_rekap',pencapaian:'panelSiswa_pencapaian',puasa_report:'bsPuasaReportStudent'},buttons:{habit:'btnSiswaTab_habit',grafik:'btnSiswaTab_grafik',rekap:'btnSiswaTab_rekap',pencapaian:'btnSiswaTab_pencapaian'},switcher:'switchSiswaTab'},
   viewOrangTua:{title:'Ruang Orang Tua',groups:[
    {n:'02',k:'FAMILY SUPPORT',title:'Pendampingan Ananda',desc:'Tinjau laporan dan dampingi pembiasaan ananda.',items:[['validasi','✍️','Validasi Laporan','Tinjau dan kirim validasi pendampingan.'],['jurnal','📖','Jurnal & Bantuan','Lihat jurnal serta catatan bantuan yang dibutuhkan.']]},
-   {n:'03',k:'CHILD DEVELOPMENT',title:'Perkembangan Ananda',desc:'Pantau capaian dan konsistensi ananda.',items:[['grafik','📈','Grafik Kinerja','Lihat tren perkembangan habit ananda.']]},
+   {n:'03',k:'CHILD DEVELOPMENT',title:'Perkembangan Ananda',desc:'Pantau capaian, konsistensi, dan monitoring puasa ananda.',items:[['grafik','📈','Grafik Kinerja','Lihat tren perkembangan habit ananda.'],['puasa_report','🌙','Laporan Monitoring Puasa','Lihat rekap bulanan, tanggungan, dan riwayat penggantian puasa.']]},
    {n:'04',k:'ACTIVITY RECORDS',title:'Rekapitulasi',desc:'Lihat kembali catatan aktivitas ananda.',items:[['rekap','📚','Tabel Rekap 30 Hari','Buka rekap aktivitas selama 30 hari.']]}
-  ],panels:{validasi:'panelOrtu_validasi',jurnal:'panelOrtu_jurnal',grafik:'panelOrtu_grafik',rekap:'panelOrtu_rekap'},buttons:{validasi:'btnOrtuTab_validasi',jurnal:'btnOrtuTab_jurnal',grafik:'btnOrtuTab_grafik',rekap:'btnOrtuTab_rekap'},switcher:'switchOrtuTab'},
+  ],panels:{validasi:'panelOrtu_validasi',jurnal:'panelOrtu_jurnal',grafik:'panelOrtu_grafik',rekap:'panelOrtu_rekap',puasa_report:'bsPuasaReportParent'},buttons:{validasi:'btnOrtuTab_validasi',jurnal:'btnOrtuTab_jurnal',grafik:'btnOrtuTab_grafik',rekap:'btnOrtuTab_rekap'},switcher:'switchOrtuTab'},
   viewWaliKelas:{title:'Ruang Wali Kelas',groups:[
    {n:'02',k:'CLASS MONITORING',title:'Pemantauan Kelas',desc:'Pantau status, tren, dan perkembangan siswa.',items:[['rekap','📋','Status Pengisian','Pantau kelengkapan habit dan kondisi pengisian setiap siswa.'],['grafik','📈','Grafik','Lihat tren perkembangan habit kelas.'],['rata','📊','Rata-Rata Kelas','Lihat rata-rata capaian kelas harian, mingguan, dan bulanan.'],['rincian','🧩','Capaian per Habit','Lihat distribusi pilihan pada setiap habit di kelas.']]},
    {n:'03',k:'STUDENT DEVELOPMENT',title:'Pembinaan Siswa',desc:'Kelola pendampingan dan aktivitas pembiasaan.',items:[['data_siswa','👥','Data Siswa','Lihat dan ubah profil siswa pada kelas yang ditugaskan.'],['presensi','📝','Input Presensi','Catat presensi harian dan bulanan.'],['sedekah','🤲','Sedekah','Kelola input dan rekap sedekah kelas.'],['puasa','🌙','Puasa','Kelola catatan dan rekap puasa siswa.']]},
@@ -11364,7 +11364,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
   if(id==='viewWaliKelas'){['tab_btn_tema','tab_btn_periode'].forEach(x=>document.getElementById(x)?.classList.add('hidden'));}
  }
  function open(id,def,key,fromPop=false){
-  const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n||!n.panels[key])return;
+  const root=document.getElementById(id),n=root&&root._bsRoleNav;if(!n)return;if(!n.panels[key]&&def.panels[key]){const latePanel=document.getElementById(def.panels[key]);if(latePanel){n.panels[key]={panel:latePanel,parent:latePanel.parentNode,next:latePanel.nextSibling};latePanel.classList.add('hidden');}}if(!n.panels[key])return;
   Object.entries(n.panels).forEach(([k,obj])=>{if(k!==key&&obj.panel.parentNode===n.mount){obj.panel.classList.add('hidden');obj.parent.insertBefore(obj.panel,obj.next&&obj.next.parentNode===obj.parent?obj.next:null);}});
   const obj=n.panels[key];obj.panel.classList.remove('hidden');n.mount.appendChild(obj.panel);
   const item=def.groups.flatMap(g=>g.items).find(x=>x[0]===key);
@@ -14127,5 +14127,51 @@ body#appBody:not(.theme-light) #viewAdmin .admin-class-monitoring-heading h2 {
   color:#f3fff7!important;
   -webkit-text-fill-color:#f3fff7!important;
   opacity:1!important;
+}
+</style>
+
+
+<style id="beesmart-global-submenu-grid-parity-v1">
+/* Semua kartu submenu menggunakan dua kolom yang konsisten di seluruh peran. */
+body#appBody :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) .role-menu-cards,
+body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card) {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  align-items:stretch!important;
+}
+/* Jika jumlah kartu ganjil, kartu terakhir otomatis menjadi baris lebar. */
+body#appBody :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) .role-menu-cards > .role-menu-card:last-child:nth-child(odd),
+body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card) > .admin-module-card:last-child:nth-child(odd) {
+  grid-column:1/-1!important;
+  display:grid!important;
+  grid-template-columns:58px minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:start!important;
+  column-gap:13px!important;
+  row-gap:7px!important;
+  min-height:138px!important;
+  padding:16px!important;
+  border-radius:20px!important;
+}
+body#appBody :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) .role-menu-cards > .role-menu-card:last-child:nth-child(odd) .admin-module-icon,
+body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card) > .admin-module-card:last-child:nth-child(odd) .admin-module-icon {
+  grid-column:1!important;grid-row:1/3!important;width:48px!important;height:48px!important;
+}
+body#appBody :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) .role-menu-cards > .role-menu-card:last-child:nth-child(odd) h3,
+body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card) > .admin-module-card:last-child:nth-child(odd) h3 {
+  grid-column:2!important;grid-row:1!important;margin:2px 0 0!important;font-size:14px!important;
+}
+body#appBody :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) .role-menu-cards > .role-menu-card:last-child:nth-child(odd) p,
+body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card) > .admin-module-card:last-child:nth-child(odd) p {
+  grid-column:2!important;grid-row:2!important;margin:0!important;font-size:10px!important;line-height:1.55!important;
+}
+body#appBody :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) .role-menu-cards > .role-menu-card:last-child:nth-child(odd) .admin-module-state,
+body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card) > .admin-module-card:last-child:nth-child(odd) .admin-module-state {
+  grid-column:1/-1!important;grid-row:3!important;justify-self:center!important;align-self:start!important;margin-top:4px!important;
+}
+@media(max-width:360px){
+ body#appBody :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin) .role-menu-cards,
+ body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 </style>
