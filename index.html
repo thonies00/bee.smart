@@ -8691,19 +8691,66 @@ function s7AnimatePanelEntry_(el) {
   st.textContent = '@keyframes s7InstantEnter{from{opacity:.94;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}.s7-instant-enter{animation:s7InstantEnter 110ms ease-out both;will-change:opacity,transform}@media(prefers-reduced-motion:reduce){.s7-instant-enter{animation:none!important}}';
   document.head.appendChild(st);
 })();
+// Satu daftar rute global untuk penyimpanan/pemulihan seluruh workspace peran.
+// Pastikan modul Puasa siswa/orang tua dan Puasa Wali Kelas diperlakukan setara.
+const S7_ROLE_ROUTE_KEYS = Object.freeze({
+  viewSiswa:['habit','grafik','rekap','puasa_report','pencapaian'],
+  viewOrangTua:['validasi','jurnal','grafik','puasa_report','rekap'],
+  viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']
+});
+function s7CurrentRoleHistoryRoute_(viewId){
+  const allowed=S7_ROLE_ROUTE_KEYS[viewId]||[];
+  if(!allowed.length)return null;
+  try{
+    const state=history.state||{};
+    if(state.bsRolePage===viewId&&allowed.includes(String(state.key||'')))return String(state.key);
+    const prefix='#'+viewId+'-';
+    const hash=String(location.hash||'');
+    if(hash.startsWith(prefix)){
+      let key=hash.slice(prefix.length);
+      try{key=decodeURIComponent(key);}catch(_){}
+      if(allowed.includes(key))return key;
+    }
+  }catch(_){}
+  return null;
+}
 function navigateByRole(role) {
-  const restoreNavigation=S7_NAV_RESTORE_ON_BOOT&&!S7_NAV_FORCE_HOME_ONCE;
-  S7_NAV_RESTORE_ON_BOOT=false;S7_NAV_FORCE_HOME_ONCE=false;
   const r=(role||'').toLowerCase(),sessionKey=s7CurrentSessionKey_();
-  let nav=restoreNavigation?s7ReadNavigation_():{};
+  const forceHomeOnce=S7_NAV_FORCE_HOME_ONCE;
   let target='viewPublic',loader=null;
+  if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
+  else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
+  else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
+  else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
+  const activeRoleRoute=s7CurrentRoleHistoryRoute_(target);
+  const currentState=history.state||{};
+  // Admin yang sedang memantau kelas memakai ruang Wali Kelas, tetapi tetap
+  // harus memulihkan kelas dan submenu saat sesi auth diperiksa ulang.
+  const activeAdminClassRoute=!!(r==='admin'&&(
+    currentState.bsAdminClassHome||
+    currentState.bsRolePage==='viewWaliKelas'||
+    /^#(?:admin-class-home-|viewWaliKelas-)/.test(String(location.hash||''))
+  ));
+  const restoreNavigation=!forceHomeOnce&&(
+    S7_NAV_RESTORE_ON_BOOT||!!activeRoleRoute||activeAdminClassRoute
+  );
+  S7_NAV_RESTORE_ON_BOOT=false;
+  S7_NAV_FORCE_HOME_ONCE=false;
+  let nav=restoreNavigation?s7ReadNavigation_():{};
+  // History/hash adalah bukti rute yang benar-benar sedang dibuka. Dahulukan
+  // daripada snapshot lama agar halaman tidak jatuh ke Beranda saat auth pulih.
+  if(restoreNavigation&&activeRoleRoute){
+    if(target==='viewSiswa')nav.studentTab=activeRoleRoute;
+    else if(target==='viewOrangTua')nav.ortuTab=activeRoleRoute;
+    else if(target==='viewWaliKelas')nav.guruTab=activeRoleRoute;
+  }
   if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
   else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
   else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
   // History API entries tetap tersedia setelah reload. Jangan seed ulang home ketika
   // memulihkan DOM, karena itu menggandakan jalur Back setiap kali halaman di-refresh.
-  if(r && !restoreNavigation && !S7_NAV_FORCE_HOME_ONCE){
+  if(r && !restoreNavigation && !forceHomeOnce){
     try{
       const st=history.state;
       const hasBeeSmartEntry=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass||st.beesmartPublicFloating));
@@ -8767,11 +8814,11 @@ function navigateByRole(role) {
       }
       else if(nav.viewId==='viewAdmin'&&nav.adminModuleKey){openAdminModule(nav.adminModuleKey);if(nav.adminModuleKey==='accounts'&&nav.adminAccountView==='family')switchAdminAccountView('family');}
     }else if(target==='viewWaliKelas')s7RestoreWaliNavigation_(nav);
-    else if(target==='viewSiswa'&&['habit','grafik','rekap','pencapaian'].includes(nav.studentTab)){
+    else if(target==='viewSiswa'&&S7_ROLE_ROUTE_KEYS.viewSiswa.includes(nav.studentTab)){
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewSiswa',nav.studentTab);
       if(!opened)switchSiswaTab(nav.studentTab);
     }
-    else if(target==='viewOrangTua'&&['validasi','jurnal','grafik','rekap'].includes(nav.ortuTab)){
+    else if(target==='viewOrangTua'&&S7_ROLE_ROUTE_KEYS.viewOrangTua.includes(nav.ortuTab)){
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
     }
@@ -8781,7 +8828,7 @@ function navigateByRole(role) {
     // tepat di bawahnya (Beranda Wali Kelas untuk sesi Admin pemantauan kelas).
     if(restoreNavigation){
       const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
-      const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']};
+      const roleDefs=S7_ROLE_ROUTE_KEYS;
       const isRoleSubmenu=!!(roleDefs[target]&&roleDefs[target].includes(roleKey));
       const isAdminClass=!!(r==='admin'&&adminClass);
       try{
