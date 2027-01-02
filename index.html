@@ -7166,6 +7166,10 @@ function loadOrangTuaView() {
     let htmlOpts = '<option value="all">Keseluruhan Habit</option>'; 
     res.habitsConfig.forEach(h => htmlOpts += `<option value="${h.id}">${h.label}</option>`); 
     document.getElementById('selectHabitForChartOrtu').innerHTML = htmlOpts;
+  }).withFailureHandler(err => {
+    const box=document.getElementById('txtMissedAlertOrtu');
+    if(box)box.innerHTML=`<div class="bg-amber-900/30 border border-amber-500/30 p-4 rounded-xl text-amber-100 text-xs mb-5">Data dashboard anak belum dapat dimuat: ${escapeOrtuHtml(err&&err.message||err||'Kesalahan tidak diketahui')}</div>`;
+    console.error('Gagal memuat dashboard Orang Tua:',err);
   }).getOrangTuaDashboardData(getOrtuNisn(), u.namaSiswa || u.nama, null, u.sessionToken);
 }
 
