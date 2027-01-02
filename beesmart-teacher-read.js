@@ -392,7 +392,7 @@
    return {nisn:n,nama:p.nama,status,statusHariIni,statusSiswa:p.status_siswa,habitTerisi:answered,totalHabit:total,skorTotal:entry?entry.score:0,streak:num(st.streak_count),level:num(st.level),missedDaysOverall:completion.missed,completeDaysOverall:completion.complete,monitoringStartDate,statusLain,streakBadges:badgeMap[n]||[],streakBadgeCount:(badgeMap[n]||[]).length,nominalSedekah:sumMap[n]||0,preStatus:pr?pr.status:'',preKet:pr?pr.keterangan||'':'',validasiStatus:v?v.status:'Belum ada validasi',validasiCatatan:v?v.catatan||'':'',habits:entry?entry.habits:{}};
   });
   const completeCount=siswaList.filter(s=>s.statusHariIni==='Sudah Mengisi').length;
-  const belumMengisiCount=siswaList.filter(s=>s.statusHariIni==='Belum Lengkap'||s.statusHariIni==='Belum Mengisi').length;
+  const belumMengisiCount=siswaList.filter(s=>s.statusHariIni!=='Sudah Mengisi').length;
   // Nama properti mengikuti kontrak yang dibaca index.html: res.jurnalList.
   // Sebelumnya variabel journalList dideklarasikan, tetapi jurnalList yang dikembalikan tidak ada.
   const jurnalList=selectedJournals.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
