@@ -13,7 +13,21 @@
    if(r&&Array.isArray(r.data))return r.data;
    return [];
  }
+ const PAGE_SIZE=500;
  async function optional(label,q){try{return {data:await rows(label,q),error:null};}catch(e){return {data:[],error:label+' — '+e.message};}}
+ async function rowsPaged(label,makeQuery){
+   const out=[];
+   for(let from=0;;from+=PAGE_SIZE){
+     const r=await makeQuery().range(from,from+PAGE_SIZE-1);
+     if(r.error)throw new Error(label+': '+r.error.message);
+     const batch=r.data||[];
+     out.push(...batch);
+     if(batch.length<PAGE_SIZE)break;
+     if(out.length>=50000)throw new Error(label+': jumlah riwayat melebihi batas aman 50.000 baris. Gunakan filter periode yang lebih sempit.');
+   }
+   return out;
+ }
+ async function optionalPaged(label,makeQuery){try{return {data:await rowsPaged(label,makeQuery),error:null};}catch(e){return {data:[],error:label+' — '+e.message};}}
  async function periodEntries(client, periodId, startDate, endDate, nisns){
    const out=[],size=1000;
    for(let from=0;;from+=size){
@@ -221,11 +235,11 @@
   })());
   const [habitsRead,entriesRead,streaksRead,sedekah,validations,journals,presensi,puasa,puasaGeneric,badges,globalStartResult]=await Promise.all([
    safeHabits,safeEntries,safeStreaks,
-   nisnScope.length?optional('Sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('period_id',pid).in('nisn',nisnScope)):Promise.resolve(noScope),
+   nisnScope.length?optionalPaged('Sedekah gagal dibaca',()=>c.from('sedekah_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).order('tanggal',{ascending:true}).order('id',{ascending:true})):Promise.resolve(noScope),
    effectiveValidationDate&&nisnScope.length?optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectiveValidationDate)):Promise.resolve(noScope),
    effectiveJournalDate&&nisnScope.length?optional('Jurnal gagal dibaca',c.from('journals').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectiveJournalDate)):Promise.resolve(noScope),
    effectivePresensiDate&&nisnScope.length?optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectivePresensiDate)):Promise.resolve(noScope),
-   nisnScope.length?optional('Puasa lama gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true})):Promise.resolve(noScope),
+   nisnScope.length?optionalPaged('Puasa lama gagal dibaca',()=>c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true}).order('id',{ascending:true})):Promise.resolve(noScope),
    genericPuasaRead,
    nisnScope.length?optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award').eq('period_id',pid).in('nisn',nisnScope).order('level',{ascending:true})):Promise.resolve(noScope),
    globalStartRead
