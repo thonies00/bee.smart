@@ -207,7 +207,7 @@
   const safeStreaks=nisnScope.length
     ? optional('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid).in('nisn',nisnScope))
     : Promise.resolve(noScope);
-  const globalStartRead=optional('Tanggal awal pemantauan gagal dibaca',c.schema('public').rpc('beesmart_monitoring_first_entry_date'));
+  const globalStartRead=(async()=>{try{const r=await c.schema('public').rpc('beesmart_monitoring_first_entry_date');if(r.error)throw new Error(r.error.message);return {data:r.data,error:null};}catch(e){return {data:null,error:'Tanggal awal pemantauan gagal dibaca — '+e.message};}})();
   const genericPuasaRead=optional('Generic Puasa gagal dibaca',(async()=>{
     const listed=await c.schema('public').rpc('beesmart_puasa_list_monitorings',{p_class_id:isAdmin?classId:null});
     if(listed.error)throw new Error(listed.error.message);
