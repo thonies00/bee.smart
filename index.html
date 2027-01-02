@@ -8705,20 +8705,9 @@ function navigateByRole(role) {
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
   else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
   else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
-  // Saat refresh di submenu, ubah entri dokumen hasil reload menjadi
-  // titik Beranda terlebih dahulu. Setelah submenu selesai dipulihkan,
-  // buat tepat satu entri submenu di atasnya. Jangan menunggu timer 500 ms:
-  // pengguna dapat menekan Back segera setelah halaman tampil.
-  if(r && restoreNavigation){
-    try{
-      // Guard V31 sudah dipasang di <head>, sebelum splash dan pemulihan sesi.
-      // Jangan menambahkan guard kedua ketika navigateByRole mulai memulihkan DOM.
-      if(!(history.state&&history.state.bsEarlyRefreshGuard))s7SeedRoleHomeHistory_(target,true);
-      S7_ADMIN_MODULE_HISTORY_ACTIVE=false;
-      S7_ADMIN_CLASS_HISTORY_ACTIVE=false;
-      S7_ADMIN_MODULE_KEY=null;
-    }catch(e){console.warn('Riwayat Beranda setelah refresh belum dapat disiapkan:',e);}
-  }else if(r && !S7_NAV_FORCE_HOME_ONCE){
+  // History API entries tetap tersedia setelah reload. Jangan seed ulang home ketika
+  // memulihkan DOM, karena itu menggandakan jalur Back setiap kali halaman di-refresh.
+  if(r && !restoreNavigation && !S7_NAV_FORCE_HOME_ONCE){
     try{
       const st=history.state;
       const hasBeeSmartEntry=!!(st&&(st.bsRoleHome||st.bsRolePage||st.beesmartAdminModule||st.beesmartAdminClass||st.beesmartPublicFloating));
@@ -8727,6 +8716,22 @@ function navigateByRole(role) {
   }
   // Admin yang sedang memantau kelas tetap dipulihkan ke workspace kelas, bukan dashboard admin.
   const adminClass=(r==='admin'&&nav.viewId==='viewWaliKelas'&&nav.adminClass&&nav.adminClass.id)?nav.adminClass:null;
+  if(restoreNavigation){
+    const currentHistoryState=history.state||{};
+    if(adminClass){
+      S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+      S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
+      S7_ADMIN_MODULE_KEY='classes';
+    }else if(r==='admin'&&currentHistoryState.beesmartAdminModule){
+      S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+      S7_ADMIN_CLASS_HISTORY_ACTIVE=false;
+      S7_ADMIN_MODULE_KEY=String(currentHistoryState.key||nav.adminModuleKey||'')||null;
+    }else{
+      S7_ADMIN_MODULE_HISTORY_ACTIVE=false;
+      S7_ADMIN_CLASS_HISTORY_ACTIVE=false;
+      S7_ADMIN_MODULE_KEY=null;
+    }
+  }
   let adminRestoreStack=[];
   if(adminClass){
     // Stack per kelas adalah sumber kebenaran. Snapshot umum bisa tertinggal
@@ -8751,29 +8756,15 @@ function navigateByRole(role) {
     if(r==='admin'){
       if(adminClass){
         if(restoreNavigation){
-          // Susun ulang riwayat Admin secara deterministik setelah refresh:
-          // penanda aman -> daftar kelas -> Beranda kelas -> submenu terakhir.
-          // Entri teratas sebelum refresh diganti dengan penanda aman, sehingga
-          // Back pertama setelah refresh selalu berhenti di Beranda Wali Kelas.
-          const baseUrl=location.pathname+location.search;
-          const classCode=String(adminClass.code||'');
-          history.replaceState({bsRoleStart:true,bsAdminClassBackGuard:true},'',baseUrl);
-          history.pushState(
-            {beesmartAdminModule:true,key:'classes',bsAdminClassPicker:true},
-            '',
-            baseUrl+'#admin-classes'
-          );
-          history.pushState(
-            {bsRoleHome:'viewWaliKelas',bsAdminClassHome:true,bsAdminClassHomeRestored:true},
-            '',
-            baseUrl+'#admin-class-home-'+encodeURIComponent(classCode)
-          );
+          // Gunakan entry yang sudah tersimpan sebelum reload. Menambahkan
+          // daftar kelas/beranda/submenu di sini menyebabkan riwayat bertumpuk.
           S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
           S7_ADMIN_MODULE_KEY='classes';
           S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
-        }else{
+        }else if(!S7_ADMIN_MODULE_HISTORY_ACTIVE){
           history.pushState({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
           S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+          S7_ADMIN_MODULE_KEY='classes';
         }
         openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');
         s7RestoreWaliNavigation_(nav);
@@ -8788,32 +8779,26 @@ function navigateByRole(role) {
       const opened=typeof window.s7OpenRoleModule_==='function'&&window.s7OpenRoleModule_('viewOrangTua',nav.ortuTab);
       if(!opened)switchOrtuTab(nav.ortuTab);
     }
-    // Setelah refresh, entri Beranda sudah disiapkan sebelum pemulihan.
-    // Admin dan pemantauan kelas membuat entri submenu melalui fungsi masing-masing.
-    // Role biasa dipulihkan tanpa push oleh s7OpenRoleModule_, jadi buat satu entri
-    // submenu sekarang juga (sinkron), agar Back langsung setelah refresh tetap aman.
+    // Browser masih menyimpan entry submenu yang sedang dibuka ketika reload.
+    // Hindari pushState di fase pemulihan. Jika state dari versi lama belum ada,
+    // perbarui entry saat ini dengan replaceState agar Back tetap menuju entry asli
+    // tepat di bawahnya (Beranda Wali Kelas untuk sesi Admin pemantauan kelas).
     if(restoreNavigation){
       const roleKey=target==='viewSiswa'?nav.studentTab:(target==='viewOrangTua'?nav.ortuTab:nav.guruTab);
       const roleDefs={viewSiswa:['habit','grafik','rekap','pencapaian'],viewOrangTua:['validasi','jurnal','grafik','rekap'],viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']};
       const isRoleSubmenu=!!(roleDefs[target]&&roleDefs[target].includes(roleKey));
-      const isAdminSubmenu=!!(r==='admin'&&nav.viewId==='viewAdmin'&&nav.adminModuleKey);
       const isAdminClass=!!(r==='admin'&&adminClass);
       try{
-        if(isRoleSubmenu){
-          history.pushState({bsRolePage:target,key:roleKey},'',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
-        }else if(isAdminClass && roleDefs.viewWaliKelas.includes(roleKey) && adminRestoreStack.length){
-          // Setelah refresh, jangan putar ulang seluruh jejak submenu lama.
-          // Pulihkan hanya submenu yang terakhir aktif di atas Beranda kelas,
-          // sehingga satu kali Back langsung kembali ke Beranda pemantauan kelas.
-          history.pushState(
-            {bsRolePage:'viewWaliKelas',key:roleKey,bsAdminRouteIndex:0,bsRestoredAfterReload:true},
-            '',
-            location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(roleKey)
-          );
+        const currentState=history.state||{};
+        if(isAdminClass&&isRoleSubmenu&&!(currentState.bsRolePage==='viewWaliKelas'&&currentState.key===roleKey)){
+          history.replaceState({bsRolePage:'viewWaliKelas',key:roleKey,bsAdminRouteIndex:0,bsRestoredAfterReload:true},
+            '',location.pathname+location.search+'#viewWaliKelas-'+encodeURIComponent(roleKey));
+        }else if(isRoleSubmenu&&!(currentState.bsRolePage===target&&currentState.key===roleKey)){
+          history.replaceState({bsRolePage:target,key:roleKey},
+            '',location.pathname+location.search+'#'+target+'-'+encodeURIComponent(roleKey));
         }
-        // Admin module/class sudah membuat satu entri sendiri saat dipulihkan.
         S7_NAV_HISTORY_REBUILT=true;
-      }catch(e){console.warn('[BeeSmart NAV DIAG] Rekonstruksi riwayat setelah refresh gagal:',e);}
+      }catch(e){console.warn('[BeeSmart NAV] Normalisasi state rute setelah refresh gagal:',e);}
     }
   }finally{S7_NAV_RESTORE_IN_PROGRESS=false;}
   // Normalisasi snapshot setelah pemulihan selesai agar tab usang tidak
