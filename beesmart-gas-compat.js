@@ -43,13 +43,16 @@
       const role=roleKey(account&&account.profile);
       if(role.includes('admin')) return null;
       if(!role.includes('wali')) throw fail('Laporan hanya tersedia untuk Admin atau Wali Kelas.');
-      const q=await db.schema('public').rpc('beesmart_teacher_student_directory');
-      if(q.error) throw fail('Cakupan kelas Wali Kelas gagal diverifikasi: '+q.error.message+'. Terapkan migrasi TAHAP42_WALI_KELAS_SCOPE_PENUGASAN.sql.');
+      const q=await db.schema('public').rpc('beesmart_teacher_student_directory_v2');
+      if(q.error) throw fail('Cakupan kelas Wali Kelas gagal diverifikasi: '+q.error.message+'. Pastikan RPC direktori kelas v2 tersedia.');
       let rows=q.data;
       if(typeof rows==='string'){try{rows=JSON.parse(rows);}catch(_){rows=[];}}
       if(rows&& !Array.isArray(rows)){rows=rows.rows||rows.students||rows.data||[];}
-      const ns=[...new Set((Array.isArray(rows)?rows:[]).map(x=>String(x&&x.nisn||'').trim()).filter(Boolean))];
-      if(!ns.length) throw fail('Belum ada siswa pada kelas yang ditugaskan kepada akun Wali Kelas ini. Hubungi Admin.');
+      const list=Array.isArray(rows)?rows:[];
+      const ns=[...new Set(list.map(x=>String(x&&x.nisn||'').trim()).filter(Boolean))];
+      const profileIds=[...new Set(list.map(x=>String(x&&(x.profile_id||x.id)||'').trim()).filter(Boolean))];
+      if(!profileIds.length) throw fail('Belum ada profil siswa aktif pada kelas yang ditugaskan kepada akun Wali Kelas ini. Hubungi Admin.');
+      ns.profileIds=profileIds;
       return ns;
     };
     const activePeriodRows = async () => { const q=await db.from('monitoring_periods').select('*').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1);if(q.error)throw q.error;const p=(q.data||[])[0];if(!p)throw fail('Tidak ada periode pemantauan aktif.');return p; };
@@ -66,17 +69,23 @@
       const active=monitorings.filter(m=>m&&m.is_active!==false&&String(m.period_id||'')===String(period.period_id));
       if(!active.length)return [];
       const wanted=nisnScope===null?null:new Set((nisnScope||[]).map(x=>String(x||'').trim()).filter(Boolean));
+      const wantedProfiles=nisnScope===null?null:new Set((nisnScope&&nisnScope.profileIds)||[]);
       const results=await Promise.all(active.map(async m=>{
         const recap=await db.schema('public').rpc('beesmart_puasa_recap',{p_monitoring_id:m.id,p_month:null,p_year:null,p_status:null,p_name:null});
         if(recap.error)throw fail('Rekap monitoring puasa gagal dibaca: '+recap.error.message);
         const rows=recap.data&&Array.isArray(recap.data.rows)?recap.data.rows:[];
-        return rows.filter(r=>!wanted||wanted.has(String(r.nisn||'').trim())).map(r=>({...r,monitoring_id:m.id,monitoring_name:m.name||m.monitoring_type||'Monitoring Puasa'}));
+        return rows.filter(r=>!wanted||(wanted.has(String(r.nisn||'').trim())||wantedProfiles.has(String(r.profile_id||'')))).map(r=>({...r,monitoring_id:m.id,monitoring_name:m.name||m.monitoring_type||'Monitoring Puasa'}));
       }));
       return results.flat();
     };
     const getReportData = async (period, nisnScope=null) => {
+      const profileRowsPromise=nisnScope===null?allRows('profiles','nama'):(async()=>{
+        const ids=[...(nisnScope&&nisnScope.profileIds||[])];
+        if(!ids.length)return scopedRows('profiles',nisnScope,'nama');
+        const out=[];for(let i=0;i<ids.length;i+=500){const q=await db.from('profiles').select('*').in('id',ids.slice(i,i+500)).order('nama',{ascending:true});if(q.error)throw q.error;out.push(...(q.data||[]));}return out;
+      })();
       const [profiles,habits,entries,sedekah,puasa,presensi,streaks,journals,validations,puasaAnswers]=await Promise.all([
-        scopedRows('profiles',nisnScope,'nama'),allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal'),getGenericPuasaRows(period,nisnScope)
+        profileRowsPromise,allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal'),getGenericPuasaRows(period,nisnScope)
       ]);
       const students=profiles.filter(x=>roleIs({role:x.role},'siswa')&&['aktif','active','1','true'].includes(String(x.status_siswa||'aktif').trim().toLowerCase())).map(x=>({profileId:String(x.id||''),nisn:String(x.nisn||'').trim(),_reportKey:String(x.nisn||'').trim()||('__profile__'+String(x.id||'')),nama:String(x.nama||'Tanpa Nama'),status:String(x.status_siswa||'')})).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
       const periodFilter=(rows)=>rows.filter(r=>r.period_id?String(r.period_id)===String(period.period_id):inPeriod(r.tanggal||r.last_update,period));
