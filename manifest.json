@@ -4,7 +4,7 @@
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
+  "background_color": "#05301f",
   "theme_color": "#05301f",
   "icons": [
     {
@@ -16,6 +16,18 @@
     {
       "src": "./beesmart-pwa-icon-v4-512.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./beesmart-pwa-icon-v4-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./beesmart-logo.png",
+      "sizes": "383x383",
       "type": "image/png",
       "purpose": "any"
     }
