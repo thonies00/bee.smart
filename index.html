@@ -4738,7 +4738,7 @@ function simpanTargetSiswa(btn) {
 </div>
 <div class="bs-presensi-table-wrap mt-4">
 <table class="bs-presensi-table text-left text-xs text-slate-300 relative">
-<colgroup><col style="width:42%"><col style="width:36%"><col style="width:22%"></colgroup>
+<colgroup><col style="width:40%"><col style="width:34%"><col style="width:26%"></colgroup>
 <thead class="sticky top-0 z-10"><tr><th scope="col">Nama</th><th scope="col">Status (Tap)</th><th scope="col">Keterangan</th></tr></thead>
 <tbody class="divide-y divide-white/5" id="tblGuruPresensi"></tbody>
 </table>
@@ -12882,11 +12882,11 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
 #panel_guru_presensi .bs-presensi-table thead th{
   position:sticky!important;top:0!important;z-index:3!important;
   background:#eef1ef!important;color:#234535!important;
-  font-size:10px!important;font-weight:800!important;line-height:1.2!important;
-  padding:10px 6px!important;white-space:normal!important;text-align:left!important;
+  font-size:9px!important;font-weight:800!important;line-height:1.2!important;
+  padding:10px 5px!important;white-space:normal!important;text-align:left!important;
   border-bottom:1px solid #d6e3dc!important;
 }
-#panel_guru_presensi .bs-presensi-table thead th:nth-child(2){padding-left:8px!important}
+#panel_guru_presensi .bs-presensi-table thead th:nth-child(2){padding-left:5px!important}
 #panel_guru_presensi .bs-presensi-table tbody td{
   box-sizing:border-box!important;min-width:0!important;
   padding:9px 6px!important;vertical-align:middle!important;
@@ -12900,7 +12900,7 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
   line-height:1.4!important;
 }
 #panel_guru_presensi .bs-presensi-status-cell{
-  text-align:left!important;padding-left:8px!important;padding-right:3px!important;
+  text-align:left!important;padding-left:5px!important;padding-right:2px!important;
 }
 #panel_guru_presensi .bs-presensi-hias-grid{
   display:grid!important;grid-template-columns:repeat(2,32px)!important;
@@ -12919,7 +12919,7 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
   white-space:normal!important;color:#a66b16!important;
 }
 #panel_guru_presensi .bs-presensi-note-cell{
-  position:relative!important;width:auto!important;padding-left:3px!important;padding-right:7px!important;
+  position:relative!important;width:auto!important;padding-left:2px!important;padding-right:5px!important;
   overflow:visible!important;
 }
 #panel_guru_presensi .bs-presensi-note-input{
@@ -12928,7 +12928,7 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
   height:33px!important;min-height:33px!important;max-height:33px!important;
   padding:5px 6px!important;border:1px solid #d7e2dc!important;border-radius:8px!important;
   background:#fff!important;color:#183d2d!important;
-  font-size:9px!important;font-weight:600!important;line-height:1.25!important;
+  font-size:9px!important;font-weight:600!important;line-height:1.25!important;text-align:center!important;
   overflow:hidden!important;text-overflow:ellipsis!important;
 }
 #panel_guru_presensi .bs-presensi-note-input::placeholder{color:#84968d!important;opacity:1!important}
@@ -12951,6 +12951,24 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
   #panel_guru_presensi .bs-presensi-hias-grid{grid-template-columns:repeat(2,34px)!important;grid-auto-rows:34px!important;width:73px!important}
   #panel_guru_presensi .bs-presensi-hias-grid button{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
   #panel_guru_presensi .bs-presensi-note-input:focus{width:min(230px,36vw)!important}
+}
+
+/* Kolom Keterangan diberi ruang tambahan, heading selalu utuh dan tanda '-' tepat di tengah. */
+#panel_guru_presensi .bs-presensi-table thead th:last-child{
+  white-space:nowrap!important;text-align:center!important;
+  padding-left:2px!important;padding-right:4px!important;font-size:9px!important;
+  overflow:visible!important;letter-spacing:-.02em!important;
+}
+#panel_guru_presensi .bs-presensi-note-cell{text-align:center!important}
+#panel_guru_presensi .bs-presensi-note-input{
+  text-align:center!important;text-align-last:center!important;
+  padding-left:3px!important;padding-right:3px!important;
+}
+#panel_guru_presensi .bs-presensi-note-input:focus{
+  text-align:left!important;text-align-last:left!important;padding-left:9px!important;
+}
+@media(min-width:640px){
+  #panel_guru_presensi .bs-presensi-table thead th:last-child{font-size:10px!important}
 }
 </style>
 </body>
