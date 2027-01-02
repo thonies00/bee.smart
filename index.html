@@ -14585,7 +14585,7 @@ body#appBody.theme-light #viewAdmin.admin-console.admin-module-open .admin-modul
   color:#087f5b!important;
   -webkit-text-fill-color:#087f5b!important;
 }
-body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.glass-panel,article,form,section,.rounded-xl,.rounded-2xl){
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.glass-panel,article,form,section,.rounded-xl,.rounded-2xl):not(button):not([role="button"]):not(input):not(select):not(textarea){
   background:#ffffff!important;
   background-color:#ffffff!important;
   background-image:none!important;
@@ -14643,7 +14643,7 @@ body#appBody.theme-light :is(
   .bs-public-controls button.active,.bs-choice-group button.active,
   .chart-btn-o.active,.chart-btn-s.active,.guru-btn-o.active,.guru-btn-s.active,
   .pub-btn-chart.active,.wali-report-submenu-btn.is-active,
-  .habit-option-btn[aria-pressed="true"],.habit-option-btn[aria-checked="true"],
+  .habit-option-btn.bg-gradient-to-r,.habit-option-btn[aria-pressed="true"],.habit-option-btn[aria-checked="true"],
   .habit-option-btn.is-selected,#btnPuasa_input.active,#btnPuasa_update.active,#btnPuasa_rekap.active
 ),
 body#appBody.theme-light :is(
