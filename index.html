@@ -5674,11 +5674,11 @@ function exportAdminStudentUsernames(){
   const data=rows.map(r=>[
     r.nama||'',r.kelas||'Belum ditempatkan',r.username||'',
     r.banned?'Dinonaktifkan':r.linked?'Terhubung':'Belum terhubung',
-    r.status_siswa||''
+    r.status_siswa||'', 'https://beesmart-two.vercel.app/'
   ]);
   const stamp=new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
   downloadAdminAccountCsv('BeeSmart-Data-Akun-Siswa-'+stamp+'.csv',
-    ['Nama Siswa','Kelas','Username','Status Akun','Status Siswa'],data);
+    ['Nama Siswa','Kelas','Username','Status Akun','Status Siswa','Alamat Login'],data);
   showToastS7_('Data username siswa berhasil diekspor tanpa mengubah kata sandi.','success');
 }
 async function resetAndExportAdminStudentCredentials(){
@@ -5699,7 +5699,7 @@ async function resetAndExportAdminStudentCredentials(){
     const credentials=Array.isArray(result.accounts)?result.accounts:[];
     const failures=Array.isArray(result.failures)?result.failures:[];
     if(credentials.length){
-      const data=credentials.map(a=>[a.nama||'',a.kelas||'Belum ditempatkan',a.username||'',a.password||'',window.location.origin]);
+      const data=credentials.map(a=>[a.nama||'',a.kelas||'Belum ditempatkan',a.username||'',a.password||'','https://beesmart-two.vercel.app/']);
       const stamp=new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
       downloadAdminAccountCsv('BeeSmart-Akun-dan-Sandi-Siswa-'+stamp+'.csv',
         ['Nama Siswa','Kelas','Username','Kata Sandi Baru','Alamat Login'],data);
