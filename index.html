@@ -8586,6 +8586,7 @@ let S7_NAV_RESTORE_ON_BOOT=(()=>{
   }
 })();
 let S7_NAV_FORCE_HOME_ONCE=false;
+let S7_NAV_LOGIN_RESTORE_ONCE=false;
 let S7_NAV_HISTORY_REBUILT=false;
 function s7NavigationIdentity_(){
   try{const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');const role=String(u.role||'').trim().toLowerCase();
@@ -8717,6 +8718,8 @@ function s7CurrentRoleHistoryRoute_(viewId){
 function navigateByRole(role) {
   const r=(role||'').toLowerCase(),sessionKey=s7CurrentSessionKey_();
   const forceHomeOnce=S7_NAV_FORCE_HOME_ONCE;
+  const loginRestoreOnce=S7_NAV_LOGIN_RESTORE_ONCE;
+  S7_NAV_LOGIN_RESTORE_ONCE=false;
   let target='viewPublic',loader=null;
   if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
@@ -8726,7 +8729,9 @@ function navigateByRole(role) {
   if(forceHomeOnce){
     try{history.replaceState({bsRoleHome:target},'',location.pathname+location.search);}catch(_){}
   }
-  const activeRoleRoute=forceHomeOnce?null:s7CurrentRoleHistoryRoute_(target);
+  // Saat login setelah refresh, pulihkan snapshot milik akun yang baru terautentikasi.
+  // Jangan memakai hash lama sebagai identitas akun; snapshot tersimpan memakai key per akun.
+  const activeRoleRoute=(forceHomeOnce||loginRestoreOnce)?null:s7CurrentRoleHistoryRoute_(target);
   const currentState=history.state||{};
   // Tiga kelompok rute aktif yang perlu dipulihkan secara konsisten:
   // submenu role, modul Admin, dan workspace kelas Admin.
@@ -8738,7 +8743,7 @@ function navigateByRole(role) {
     /^#(?:admin-class-home-|viewWaliKelas-)/.test(String(location.hash||''))
   ));
   const restoreNavigation=!forceHomeOnce&&(
-    S7_NAV_RESTORE_ON_BOOT||!!activeRoleRoute||activeAdminModuleRoute||activeAdminClassRoute
+    S7_NAV_RESTORE_ON_BOOT||loginRestoreOnce||!!activeRoleRoute||activeAdminModuleRoute||activeAdminClassRoute
   );
   S7_NAV_RESTORE_ON_BOOT=false;
   S7_NAV_FORCE_HOME_ONCE=false;
@@ -9017,18 +9022,11 @@ async function prosesLogin() {
   btn.innerText = 'MEMVERIFIKASI...'; btn.disabled = true;
   try {
     const res = await BeeSmartAuth.login(u, p);
-    // Login eksplisit selalu mulai dari Beranda; hapus seluruh kunci navigasi
-    // versi aktif/legacy yang dapat menghidupkan kembali submenu sesi sebelumnya.
-    S7_NAV_FORCE_HOME_ONCE=true;S7_NAV_RESTORE_ON_BOOT=false;
-    try{
-      const x=typeof s7NavigationIdentity_==='function'?s7NavigationIdentity_():{};
-      const u=JSON.parse(localStorage.getItem('ehs_user_session')||'{}');
-      const ids=[s7NavigationKey_(),x.auth,u.authUserId,u.userId,u.username,u.nisn,u.nama].filter(Boolean);
-      ids.forEach(id=>{
-        const raw=String(id);
-        localStorage.removeItem(raw.startsWith('beesmart_navigation_')?raw:'beesmart_navigation_v2_'+raw.replace(/[^a-zA-Z0-9_-]/g,'_'));
-      });
-    }catch(_){}
+    // Login setelah refresh memulihkan rute terakhir milik akun yang berhasil login.
+    // Snapshot dipisahkan per akun; akun baru tanpa snapshot tetap masuk ke Beranda.
+    S7_NAV_FORCE_HOME_ONCE=false;
+    S7_NAV_RESTORE_ON_BOOT=false;
+    S7_NAV_LOGIN_RESTORE_ONCE=true;
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
     checkSession();
