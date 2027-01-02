@@ -63,7 +63,7 @@ body.theme-light #panelSiswa_planner .sp-message.error{background:#fee2e2;color:
 #panelSiswa_planner .sp-empty{padding:17px;text-align:center;border-radius:14px;background:rgba(148,163,184,.08);color:var(--text-muted);font-size:11px;line-height:1.6}
 body.theme-light #panelSiswa_planner .sp-empty{background:#f8fafc;color:#64748b}
 #panelSiswa_planner .sp-section-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:11px}
-#panelSiswa_planner details.sp-reflection{margin-top:11px;border-top:1px solid rgba(148,163,184,.15);padding-top:10px}
-#panelSiswa_planner details.sp-reflection summary{font-size:11px;font-weight:850;cursor:pointer;color:#16a34a}
+#panelSiswa_planner details.sp-reflection,#panelSiswa_planner details.sp-history{margin-top:11px;border-top:1px solid rgba(148,163,184,.15);padding-top:10px}
+#panelSiswa_planner details.sp-reflection summary,#panelSiswa_planner details.sp-history summary{font-size:11px;font-weight:850;cursor:pointer;color:#16a34a}
 @media(max-width:520px){#panelSiswa_planner .sp-panel{padding:13px;border-radius:17px}#panelSiswa_planner .sp-form-grid{grid-template-columns:1fr}#panelSiswa_planner .sp-full{grid-column:auto}#panelSiswa_planner .sp-row{flex-direction:column}#panelSiswa_planner .sp-stats{gap:6px}#panelSiswa_planner .sp-stat{padding:10px 7px}}
 @media(prefers-reduced-motion:reduce){#panelSiswa_planner *{transition:none!important}}
