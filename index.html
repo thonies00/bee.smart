@@ -6116,6 +6116,7 @@ function fetchGuruDashboardData() {
               <button onclick="setPresensi('${s.nisn}', 'Izin')" id="btn_p_${s.nisn}_Izin" class="btn-p-${s.nisn} ${s.preStatus==='Izin'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">I</button>
               <button onclick="setPresensi('${s.nisn}', 'Alpha')" id="btn_p_${s.nisn}_Alpha" class="btn-p-${s.nisn} ${s.preStatus==='Alpha'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">A</button>
               <input type="hidden" id="val_p_${s.nisn}" class="in-presensi-val" data-nisn="${s.nisn}" data-nama="${s.nama}" value="${s.preStatus}">
+              ${s.preStatus ? '' : '<span class="text-[9px] font-bold text-amber-300 self-center">Belum diinput</span>'}
             </div>
           </td>
           <td class="p-3"><input type="text" id="ket_p_${s.nisn}" class="in-presensi-ket pill-input px-3 py-2 w-full text-xs" placeholder="Catatan opsional..." value="${s.preKet}"></td>
