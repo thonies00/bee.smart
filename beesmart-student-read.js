@@ -8,8 +8,22 @@
  const iso=v=>String(v||'').slice(0,10);
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const monthOf=d=>String(d||'').slice(0,7);
+ const PAGE_SIZE=500;
  async function query(label,q){const r=await q;if(r.error)throw new Error(label+': '+r.error.message);return r.data||[];}
+ async function queryPaged(label,makeQuery){
+   const out=[];
+   for(let from=0;;from+=PAGE_SIZE){
+     const r=await makeQuery().range(from,from+PAGE_SIZE-1);
+     if(r.error)throw new Error(label+': '+r.error.message);
+     const batch=r.data||[];
+     out.push(...batch);
+     if(batch.length<PAGE_SIZE)break;
+     if(out.length>=50000)throw new Error(label+': jumlah riwayat melebihi batas aman 50.000 baris. Gunakan filter periode yang lebih sempit.');
+   }
+   return out;
+ }
  async function optional(label,q){try{return {data:await query(label,q),error:null};}catch(e){return {data:[],error:e.message};}}
+ async function optionalPaged(label,makeQuery){try{return {data:await queryPaged(label,makeQuery),error:null};}catch(e){return {data:[],error:e.message};}}
  const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
  async function getDashboard(parentMode,requestedNisn){
    const auth=await w.BeeSmartDB.getCurrentSession();
@@ -39,17 +53,17 @@
    }
    const [habits,entries,streak,sedekah,journals,presensi,puasa,validations,genericPuasa,globalStartRead]=await Promise.all([
      query('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
-     query('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
+     queryPaged('Riwayat habit gagal dibaca',()=>c.from('habit_entries').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}).order('id',{ascending:true})),
      query('Status streak gagal dibaca',c.from('streak_status').select('*').eq('nisn',nisn).eq('period_id',periodId).maybeSingle()),
-     optional('Data sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Data jurnal gagal dibaca',c.from('journals').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Data presensi gagal dibaca',c.from('presensi_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Data puasa lama gagal dibaca',c.from('puasa_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
+     optionalPaged('Data sedekah gagal dibaca',()=>c.from('sedekah_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}).order('id',{ascending:true})),
+     optionalPaged('Data jurnal gagal dibaca',()=>c.from('journals').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}).order('id',{ascending:true})),
+     optionalPaged('Data presensi gagal dibaca',()=>c.from('presensi_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}).order('id',{ascending:true})),
+     optionalPaged('Data puasa lama gagal dibaca',()=>c.from('puasa_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}).order('id',{ascending:true})),
+     optionalPaged('Validasi orang tua gagal dibaca',()=>c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false}).order('id',{ascending:true})),
      optional('Generic Puasa gagal dibaca',c.schema('public').rpc('beesmart_puasa_student_report',{p_nisn:isParent?nisn:null})),
      optional('Tanggal awal pemantauan gagal dibaca',c.schema('public').rpc('beesmart_monitoring_first_entry_date'))
    ]);
-   const badgeResult=await optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('nisn',nisn).order('level',{ascending:true}));
+   const badgeResult=await optionalPaged('Koleksi lencana gagal dibaca',()=>c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('nisn',nisn).order('level',{ascending:true}).order('id',{ascending:true}));
    const activeHabits=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
    const cfg=activeHabits.map(h=>({id:String(h.id??h.habit_id??''),label:String(h.label??h.nama_habit??h.habit_name??h.id??''),options:Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[],scores:Array.isArray(h.skor_jawaban)?h.skor_jawaban:[],has_reason:['true','1','ya'].includes(String(h.has_reason||'').toLowerCase()),trigger_condition:h.trigger_condition||''})).filter(h=>h.id);
    const byDate={};
