@@ -5978,20 +5978,16 @@ function openAdminClassDashboard(classId, code, name) {
   S7_ADMIN_SELECTED_CLASS = {id:String(classId),code:String(code),name:String(name)};
   document.body.classList.add('bs-admin-monitoring-session');
   if(!S7_ADMIN_CLASS_HISTORY_ACTIVE){
-    if(S7_NAV_RESTORE_IN_PROGRESS&&window.__bsEarlyRefreshGuardV31){
-      // Saat refresh, ringkas rekonstruksi menjadi satu entri Beranda kelas.
-      // Hindari menumpuk entri daftar kelas + kelas terpilih pada setiap reload.
-      history.pushState(
-        {bsRoleHome:'viewWaliKelas',bsAdminClassHome:true,bsAdminClassHomeRestored:true},
-        '',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code))
-      );
+    if(S7_NAV_RESTORE_IN_PROGRESS){
+      // Pada refresh, history browser asli dipertahankan. Jangan membuat entry baru.
+      S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
     }else{
       history.pushState({beesmartAdminClass:true},'',location.pathname+location.search+'#admin-class-'+encodeURIComponent(String(code)));
       // Workspace Beranda menjadi level riwayat tersendiri di antara
       // pemilihan kelas dan submenu. Back dari submenu berhenti di sini.
       history.pushState({bsRoleHome:'viewWaliKelas',bsAdminClassHome:true},'',location.pathname+location.search+'#admin-class-home-'+encodeURIComponent(String(code)));
+      S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
     }
-    S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
   }
   const bar = document.getElementById('adminClassContextBar');
   const label = document.getElementById('adminSelectedClassLabel');
@@ -8581,7 +8577,7 @@ let S7_NAV_RESTORE_ON_BOOT=(()=>{
     const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
     const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
     const hasAdminClassHome=/^#admin-class-home-/.test(hash);
-    // Penanda guard di <head> wajib dihitung karena guard menghapus hash URL.
+    // Penanda awal hanya mendeteksi refresh; hash dan history browser tetap dipertahankan.
     // Android PWA kadang melaporkan refresh sebagai navigation biasa, bukan 'reload'.
     return !!window.__bsEarlyRefreshGuardV31|| (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu||hasAdminClassHome;
   }catch(_){
