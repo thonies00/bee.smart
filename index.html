@@ -2071,6 +2071,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 <div class="bs-public-hero-top"><span class="bs-public-kicker">BEESMART · DASHBOARD SEKOLAH</span><span class="bs-public-live">DASHBOARD SEKOLAH</span></div>
 <div class="bs-public-hero-copy"><h1>Dashboard <em>Capaian</em> Sekolah</h1><p>Ringkasan perkembangan pembiasaan baik seluruh siswa. Data disajikan pada tingkat sekolah untuk melihat konsistensi, capaian, dan perkembangan habit bersama.</p></div>
 </header>
+<div id="pubDataReadWarning" class="hidden mx-4 md:mx-0 mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100" role="status" aria-live="polite"></div>
 <section aria-label="Ringkasan sekolah" class="bs-public-stats">
 <article class="bs-public-stat"><div class="bs-public-stat-label">Total Siswa <span class="bs-public-stat-icon">♙</span></div><strong id="pubTotalSiswa">0</strong><small>Siswa aktif seluruh sekolah</small></article>
 <article class="bs-public-stat primary"><div class="bs-public-stat-label">Lengkap Hari Ini <span class="bs-public-stat-icon">✓</span></div><strong id="pubSudahMengisi">0</strong><small id="pubPartisipasiCaption">Dari seluruh siswa aktif</small></article>
@@ -8692,6 +8693,12 @@ function pubUpdateRankings(){
 function initPublicDashboard() {
   google.script.run.withSuccessHandler(res => {
     if (!res) return;
+    const warningBox=document.getElementById('pubDataReadWarning');
+    const warnings=Array.isArray(res.readWarnings)?res.readWarnings:[];
+    if(warningBox){
+      if(warnings.length){warningBox.classList.remove('hidden');warningBox.textContent='Sebagian data dashboard belum dapat dimuat: '+warnings.join(' · ');}
+      else{warningBox.classList.add('hidden');warningBox.textContent='';}
+    }
     window.globalPubChartData = (res.chartData && res.chartData.status === 'success')
       ? res.chartData
       : { status:'success', classAverages:(res.tables && res.tables.classAverages) || {harian:[],mingguan:[],bulanan:[]}, habitTrends:[] };
@@ -8721,7 +8728,11 @@ function initPublicDashboard() {
     if(select){const prior=select.value;select.innerHTML='<option value="all">Pilih habit...</option>'+(res.habitsConfig||[]).map(h=>`<option value="${escapePublicHtml(h.id)}">${escapePublicHtml(h.label)}</option>`).join('');if((res.habitsConfig||[]).some(h=>String(h.id)===String(prior)))select.value=prior;}
     loadOverallChartPub();
     loadSpecificChartPub();
-  }).withFailureHandler(err=>console.warn('Pembaruan dasbor publik gagal:',err)).getPublicDashboardFull();
+  }).withFailureHandler(err=>{
+    const warningBox=document.getElementById('pubDataReadWarning');
+    if(warningBox){warningBox.classList.remove('hidden');warningBox.textContent='Dashboard sekolah belum dapat dimuat: '+String(err&&err.message||err||'Kesalahan tidak diketahui');}
+    console.warn('Pembaruan dasbor publik gagal:',err);
+  }).getPublicDashboardFull();
 }
 
 // FUNGSI MODAL DATA UNIVERSAL (Lihat Selengkapnya)
