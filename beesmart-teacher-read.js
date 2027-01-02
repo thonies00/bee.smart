@@ -331,9 +331,16 @@
   const validationMap={};selectedValidations.forEach(r=>{validationMap[String(r.nisn)]=r;});const presensiMap={};selectedPresensi.forEach(r=>{presensiMap[String(r.nisn)]=r;});
   // Riwayat puasa harus dibaca sepanjang periode, bukan hanya tanggal dashboard.
   // Rekap dibentuk per tanggal agar data historis tidak hilang dari tampilan Wali Kelas.
-  const genericPuasaProfiles=new Set(selectedGenericPuasa.map(r=>String(r.profile_id||'')));
-  const legacyPuasaRows=selectedPuasa.filter(r=>!genericPuasaProfiles.has(String(selected.find(p=>String(p.nisn)===String(r.nisn||''))?.id||'')));
   const genericPuasaRows=selectedGenericPuasa.map(r=>{const student=selected.find(p=>String(p.id||'')===String(r.profile_id||''))||selected.find(p=>String(p.nisn||'')===String(r.nisn||''));return {profile_id:String(student?.id||r.profile_id||''),nisn:String(student?.nisn||''),nama:student?.nama||'',tanggal:iso(r.tanggal),jenis:r.monitoring_name||r.monitoring_type||'Monitoring Puasa',status:String(r.status||'Belum Mengisi'),answer:String(r.answer||''),replacement_date:r.replacement_date||null};});
+  const normalizePuasaType=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const legacyPuasaRows=selectedPuasa.filter(r=>{
+    const student=selected.find(p=>String(p.nisn||'')===String(r.nisn||''));
+    const oldType=normalizePuasaType(r.jenis_puasa||'');
+    return !genericPuasaRows.some(g=>{
+      const newType=normalizePuasaType(g.jenis);
+      return String(g.profile_id||'')===String(student?.id||'')&&iso(g.tanggal)===iso(r.tanggal)&&oldType&&newType&&(oldType===newType||oldType.includes(newType)||newType.includes(oldType));
+    });
+  });
   const puasaRows=[...legacyPuasaRows.map(r=>{const student=selected.find(p=>String(p.nisn||'')===String(r.nisn||''));return {profile_id:String(student?.id||''),nisn:String(r.nisn||''),nama:r.nama||student?.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''};}),...genericPuasaRows].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
   const puasaDates=[...new Set(puasaRows.map(r=>r.tanggal).filter(Boolean))].sort();
   const puasaByStudentDate=new Map();
