@@ -2934,6 +2934,7 @@ body.theme-light.s7-public-view-active #appHeaderSub{color:#087b53!important}
 </div>
 <!-- TAB 3: LIHAT REKAPKU -->
 <div class="hidden space-y-6 animate-fade-in" id="panelSiswa_rekap">
+<div id="siswaDataReadWarning" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100"></div>
 <div class="glass-panel px-3 py-4 md:px-5 md:py-5 border-slate-700/50 flex flex-nowrap justify-between items-center gap-2 bg-yellow-500/5 shadow-inner min-w-0">
 <span class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-widest flex items-center gap-1.5 whitespace-nowrap min-w-0">💰 Capaian Sedekah Bulan Ini</span>
 <span class="text-sm sm:text-base md:text-xl font-black text-yellow-400 whitespace-nowrap shrink-0" id="siswaTotalSedekahInfo">Rp 0</span>
@@ -4119,6 +4120,19 @@ function fetchSiswaLogsData() {
   globalSiswaTables = null;
   google.script.run.withSuccessHandler(res => {
     
+    // Bedakan data yang memang kosong dari data yang gagal dibaca.
+    const readWarnings = Array.isArray(res && res.readWarnings) ? res.readWarnings : [];
+    const readFailed = label => readWarnings.some(message => String(message).startsWith(label));
+    const readWarningBox = document.getElementById('siswaDataReadWarning');
+    if (readWarningBox) {
+      if (res && res.partial && readWarnings.length) {
+        readWarningBox.classList.remove('hidden');
+        readWarningBox.innerHTML = '<b>Sebagian data belum dapat dimuat.</b> ' + escapeOrtuHtml(readWarnings.join(' · '));
+      } else {
+        readWarningBox.classList.add('hidden');
+        readWarningBox.textContent = '';
+      }
+    }
     // Jangan menampilkan 'undefined' bila sesi/server mengembalikan objek error.
     if (!res || res.status === 'error') {
       console.error('BeeSmart dashboard response:', res);
@@ -4190,11 +4204,11 @@ function fetchSiswaLogsData() {
       let col = r.status === 'Hadir' ? 'text-cyan-400' : (r.status === 'Sakit' ? 'text-purple-400' : (r.status === 'Izin' ? 'text-yellow-400' : 'text-pink-400'));
       riwPresensiHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300 font-bold">${r.tgl}</td><td class="p-3 text-center font-black uppercase ${col}">${r.status}</td><td class="p-3 text-xs text-slate-400">${r.ket}</td></tr>`; 
     });
-    document.getElementById('listPresensiSiswa').innerHTML = riwPresensiHtml || '<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat kehadiran bulan ini.</td></tr>';
+    document.getElementById('listPresensiSiswa').innerHTML = riwPresensiHtml || `<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">${readFailed('Data presensi gagal dibaca')?'Riwayat kehadiran belum dapat dimuat.':'Belum ada riwayat kehadiran bulan ini.'}</td></tr>`;
     
     let sedHtml = '';
     (res.riwayatSedekah || []).forEach(s => { sedHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 font-bold text-slate-300">${s.bulan}</td><td class="p-3 text-right font-black text-yellow-400">Rp ${s.nominal.toLocaleString('id-ID')}</td></tr>`; });
-    document.getElementById('listSedekahSiswa').innerHTML = sedHtml || '<tr><td colspan="2" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat sedekah.</td></tr>';
+    document.getElementById('listSedekahSiswa').innerHTML = sedHtml || `<tr><td colspan="2" class="p-5 text-slate-500 text-xs text-center font-bold">${readFailed('Data sedekah gagal dibaca')?'Riwayat sedekah belum dapat dimuat.':'Belum ada riwayat sedekah.'}</td></tr>`;
     
     let puaHtml = '';
     (res.riwayatPuasa || []).forEach(p => {
@@ -4204,7 +4218,7 @@ function fetchSiswaLogsData() {
       const statusLabel = statusKey === 'puasa' ? 'Puasa' : (statusKey === 'sudah diganti' ? 'Sudah Diganti' : statusRaw || 'Belum Mengisi');
       puaHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 font-bold text-slate-300">${escapeOrtuHtml(p.jenis || 'Monitoring Puasa')}</td><td class="p-3 text-center text-[10px] text-slate-400">${escapeOrtuHtml(p.tgl || '-')}</td><td class="p-3 text-center font-bold text-[10px] uppercase ${col}">${escapeOrtuHtml(statusLabel)}</td></tr>`;
     });
-    document.getElementById('listPuasaSiswa').innerHTML = puaHtml || '<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat puasa pada periode aktif.</td></tr>';
+    document.getElementById('listPuasaSiswa').innerHTML = puaHtml || `<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">${(readFailed('Data puasa gagal dibaca')||readFailed('Generic Puasa gagal dibaca'))?'Riwayat puasa belum dapat dimuat.':'Belum ada riwayat puasa pada periode aktif.'}</td></tr>`;
     
     if(res.pesanOrtu.length > 0) {
       document.getElementById('boxPesanOrtuSiswa').classList.remove('hidden');
@@ -4220,7 +4234,7 @@ function fetchSiswaLogsData() {
     if (journalBody) {
       journalBody.innerHTML = journalRows.length
         ? journalRows.map(j => `<tr class="hover:bg-white/5 transition"><td class="p-3 align-top text-slate-300 whitespace-nowrap">${escapeOrtuHtml(String(j.tgl || '').slice(5) || '-')}</td><td class="p-3 text-cyan-400 align-top font-medium">${escapeOrtuHtml(j.kebaikan || '-')}</td><td class="p-3 text-pink-400 align-top font-medium">${escapeOrtuHtml(j.kesalahan || '-')}</td></tr>`).join('')
-        : '<tr><td colspan="3" class="p-5 text-center text-slate-500 text-xs font-bold">Belum ada jurnal pada bulan ini.</td></tr>';
+        : `<tr><td colspan="3" class="p-5 text-center text-slate-500 text-xs font-bold">${readFailed('Data jurnal gagal dibaca')?'Jurnal bulan ini belum dapat dimuat.':'Belum ada jurnal pada bulan ini.'}</td></tr>`;
     }
     
     if (res.tables) { globalSiswaTables = res.tables; S7_SISWA_TABLES_READY = true; }
@@ -4229,6 +4243,8 @@ function fetchSiswaLogsData() {
     globalSiswaHistory = res.history || [];
     applyHabitValuesToForm(document.getElementById('habitLogDate').value);
   }).withFailureHandler(err => {
+    const warningBox = document.getElementById('siswaDataReadWarning');
+    if (warningBox) { warningBox.classList.remove('hidden'); warningBox.textContent = 'Data dashboard belum dapat dimuat: ' + String(err && err.message || err || 'Kesalahan tidak diketahui'); }
     console.error('Gagal memuat dashboard siswa:', err);
     const scoreEl = document.getElementById('siswaTodayScore');
     const avgEl = document.getElementById('siswaRataBulanIniCard');
