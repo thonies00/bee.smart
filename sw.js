@@ -1,6 +1,6 @@
 /* BeeSmart Tahap 73 — network-first untuk aset aplikasi agar deployment baru benar-benar termuat. */
-const CACHE_NAME = 'beesmart-network-first-v102';
-const APP_SHELL = ['./','./index.html','./manifest.json?v=3','./beesmart-logo.png','./app-icon-v3-192.png','./app-icon-v3-512.svg','./app-icon-v3-1024.png'];
+const CACHE_NAME = 'beesmart-network-first-v101';
+const APP_SHELL = ['./','./index.html','./manifest.json?v=3','./beesmart-logo.png','./pwa-icon-192.png','./pwa-icon-512.png'];
 const STATIC_EXT = /\.(?:html?|js|css|json|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i;
 
 self.addEventListener('install', event => {
