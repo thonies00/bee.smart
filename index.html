@@ -12,8 +12,9 @@
 <title>BeeSmart</title>
 <script id="bs-early-refresh-history-guard-v31">
 (function(){
-  // Pasang pagar riwayat sedini mungkin, sebelum pemulihan sesi/DOM berjalan.
-  // Dengan demikian tombol Back Android tidak dapat melewati aplikasi saat splash masih tampil.
+  // Deteksi refresh sedini mungkin, sebelum pemulihan DOM/sesi berjalan.
+  // Jangan mengubah History API atau hash: browser harus mempertahankan
+  // entri submenu dan Beranda yang sudah terbentuk sebelum refresh.
   try{
     var hash=String(location.hash||'');
     var match=hash.match(/^#(viewSiswa|viewOrangTua|viewWaliKelas)-/);
@@ -26,22 +27,16 @@
     var roleView=match?match[1]:(adminClassHomeMatch?'viewWaliKelas':'viewAdmin');
     var user=JSON.parse(localStorage.getItem('ehs_user_session')||'null');
     if(!user||!user.nama)return;
-    var role=String(user.role||'').toLowerCase().replace(/[\s_-]+/g,'');
-    // Jika Admin me-refresh submenu pemantauan kelas, titik awal riwayat
-    // harus tetap Beranda Admin. Beranda kelas dan submenu akan dibangun
-    // berurutan oleh navigateByRole/openAdminClassDashboard setelah sesi pulih.
-    // Menandai entri awal sebagai Beranda Wali Kelas membuat jalur Back
-    // memiliki tujuan dasar yang salah pada Chrome.
+    var role=String(user.role||'').toLowerCase().replace(/[\\s_-]+/g,'');
     if(role.includes('admin') && match && match[1]==='viewWaliKelas')roleView='viewAdmin';
     if(roleView==='viewAdmin'&&!role.includes('admin'))return;
     if(roleView==='viewWaliKelas'&&!(role.includes('admin')||role.includes('wali')||role.includes('guru')))return;
     if(roleView==='viewSiswa'&&!role.includes('siswa'))return;
     if(roleView==='viewOrangTua'&&!(role.includes('orang')||role.includes('ortu')||role.includes('tua')))return;
-    var base=location.pathname+location.search;
-    history.replaceState({bsRoleStart:true,bsEarlyRefreshGuard:true},'',base);
-    history.pushState({bsRoleHome:roleView,bsEarlyRefreshGuard:true},'',base);
     window.__bsEarlyRefreshGuardV31=true;
-  }catch(e){console.warn('[BeeSmart NAV] Pagar riwayat awal tidak dapat dipasang:',e);}
+    window.__bsEarlyRefreshHashV31=hash;
+    window.__bsEarlyRefreshRoleV31=roleView;
+  }catch(e){console.warn('[BeeSmart NAV] Penanda pemulihan awal tidak dapat dipasang:',e);}
 })();
 </script>
 <!-- Meta Tag Aplikasi PWA (Progressive Web App) -->
@@ -6037,13 +6032,19 @@ function loadWaliKelasView() {
     const el=document.getElementById(id);
     if(el){el.max=dStr;if(!el.value)el.value=dStr;}
   });
-  document.getElementById('puasaTgl').value = dStr;
+  const puasaDateInput=document.getElementById('puasaTgl');
+  if(puasaDateInput)puasaDateInput.value=dStr;
   fetchGuruDashboardData();
-  
-  if (!guruThemeHooksReady) {
-    guruThemeHooksReady = true;
-    document.getElementById('settingColorPicker').addEventListener('input', function(e) { document.getElementById('settingColorHex').value = e.target.value; });
-    document.getElementById('settingColorHex').addEventListener('input', function(e) { document.getElementById('settingColorPicker').value = e.target.value; });
+
+  if(!guruThemeHooksReady){
+    const colorPicker=document.getElementById('settingColorPicker');
+    const colorHex=document.getElementById('settingColorHex');
+    // Kontrol tema bersifat opsional pada workspace Admin yang meniru Wali Kelas.
+    if(colorPicker&&colorHex){
+      colorPicker.addEventListener('input',function(e){colorHex.value=e.target.value;});
+      colorHex.addEventListener('input',function(e){colorPicker.value=e.target.value;});
+      guruThemeHooksReady=true;
+    }
   }
 }
 
