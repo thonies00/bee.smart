@@ -14492,3 +14492,214 @@ body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card) > .admi
  body#appBody #viewAdmin .admin-management-grid:has(> .admin-module-card){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 </style>
+
+
+<style id="beesmart-light-neutral-system-v1">
+/* MODE TERANG — palet netral putih/abu-abu dengan hijau BeeSmart hanya sebagai aksen aktif. */
+body#appBody.theme-light{
+  --base-1:#f3f4f6!important;
+  --base-2:#f3f4f6!important;
+  --base-3:#eceff1!important;
+  --brand-accent:#087f5b!important;
+  --brand-on-accent:#ffffff!important;
+  --glass-bg:#ffffff!important;
+  --glass-border:transparent!important;
+  --text-main:#171c1a!important;
+  --text-muted:#66716b!important;
+  --input-bg:#ffffff!important;
+  --input-border:#dfe4e1!important;
+  background:#f3f4f6!important;
+  background-image:none!important;
+  color:#171c1a!important;
+}
+body#appBody.theme-light::before{display:none!important;background:none!important}
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic){
+  background-color:transparent!important;
+  background-image:none!important;
+}
+/* Kartu utama bersih seperti contoh: putih, tanpa garis tepi, bayangan sangat tipis. */
+body#appBody.theme-light .glass-panel,
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic) .admin-module-card,
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic) .admin-workspace-page,
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic) .admin-report-banner{
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 2px 10px rgba(20,35,28,.035)!important;
+}
+/* Lapisan ketiga: abu-abu netral lembut untuk area sekunder dan baris tabel. */
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic)
+:is(.admin-panel-note,.admin-module-state,.admin-report-state,.bs-public-table-wrap,.bs-public-controls,.chart-control-track,.table-responsive){
+  background:#eceff1!important;
+  background-color:#eceff1!important;
+  border-color:transparent!important;
+}
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic) table tbody tr:nth-child(even){
+  background:#f1f3f4!important;
+}
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic) table tbody tr:nth-child(odd){
+  background:#ffffff!important;
+}
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic) :is(th,td){
+  border-color:transparent!important;
+}
+/* Hapus sisa bidang mint dekoratif di kartu submenu dan area Admin. */
+body#appBody.theme-light #viewAdmin :is(.admin-module-icon,.admin-report-mark){
+  background:#eceff1!important;
+  color:#087f5b!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body#appBody.theme-light #viewAdmin :is(.admin-module-card,.admin-report-banner,.admin-workspace-page){
+  background:#ffffff!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 2px 10px rgba(20,35,28,.035)!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open{
+  background:#f3f4f6!important;
+  background-image:none!important;
+  color:#171c1a!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open .admin-shell,
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModulePage,
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount{
+  background:transparent!important;
+  background-image:none!important;
+  color:#171c1a!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModulePage>.admin-module-heading,
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModulePage>div:first-child:has(#adminModuleTitle){
+  border:0!important;
+  border-bottom:1px solid #e4e7e9!important;
+  background:transparent!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open :is(#adminModuleTitle,.admin-module-heading h1,.admin-module-heading h2,.admin-module-heading p){
+  color:#171c1a!important;
+  -webkit-text-fill-color:#171c1a!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open .admin-module-heading .admin-section-kicker{
+  color:#087f5b!important;
+  -webkit-text-fill-color:#087f5b!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.glass-panel,article,form,section,.rounded-xl,.rounded-2xl):not(button):not([role="button"]):not(input):not(select):not(textarea){
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 2px 10px rgba(20,35,28,.035)!important;
+  color:#202824!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is([class*="bg-emerald-50"],[class*="bg-green-50"],[class*="bg-teal-50"],[class*="bg-sky-50"],[class*="bg-lime-50"],[class*="bg-emerald-100"],[class*="bg-green-100"],[class*="bg-teal-100"],[class*="bg-sky-100"]):not(button):not([role="button"]){
+  background:#eceff1!important;
+  background-color:#eceff1!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  color:#26322c!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is(h1,h2,h3,h4,h5,p,label,small,strong,li,th,td){
+  color:#202824!important;
+  -webkit-text-fill-color:#202824!important;
+  text-shadow:none!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-emerald-900,.text-emerald-800,.text-green-900,.text-green-800,.text-slate-900,.text-slate-800,.text-slate-700){
+  color:#202824!important;
+  -webkit-text-fill-color:#202824!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is(.text-emerald-700,.text-green-700,.text-emerald-600){
+  color:#087f5b!important;
+  -webkit-text-fill-color:#087f5b!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount :is(input,select,textarea){
+  background:#ffffff!important;
+  color:#202824!important;
+  border:1px solid #e0e4e2!important;
+  box-shadow:none!important;
+}
+/* Tombol pilihan dua lapis: nonaktif abu-abu, aktif hijau BeeSmart dan teks putih. */
+body#appBody.theme-light :is(
+  .bs-public-controls button,.bs-choice-group button,
+  .chart-btn-o,.chart-btn-s,.guru-btn-o,.guru-btn-s,
+  .pub-btn-chart,.wali-report-submenu-btn,
+  .habit-option-btn,#btnPuasa_input,#btnPuasa_update,#btnPuasa_rekap
+){
+  min-height:32px!important;
+  padding:6px 10px!important;
+  border:0!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  background:#eceff1!important;
+  background-color:#eceff1!important;
+  background-image:none!important;
+  color:#46524c!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+body#appBody.theme-light :is(
+  .bs-public-controls button.active,.bs-choice-group button.active,
+  .chart-btn-o.active,.chart-btn-s.active,.guru-btn-o.active,.guru-btn-s.active,
+  .pub-btn-chart.active,.wali-report-submenu-btn.is-active,
+  .habit-option-btn.bg-gradient-to-r,.habit-option-btn[aria-pressed="true"],.habit-option-btn[aria-checked="true"],
+  .habit-option-btn.is-selected,#btnPuasa_input.active,#btnPuasa_update.active,#btnPuasa_rekap.active
+),
+body#appBody.theme-light :is(
+  .bs-public-controls button[aria-pressed="true"],.bs-choice-group button[aria-pressed="true"],
+  .chart-btn-o[aria-pressed="true"],.chart-btn-s[aria-pressed="true"],
+  .guru-btn-o[aria-pressed="true"],.guru-btn-s[aria-pressed="true"],
+  .pub-btn-chart[aria-pressed="true"],.wali-report-submenu-btn[aria-selected="true"],
+  #btnPuasa_input[aria-selected="true"],#btnPuasa_update[aria-selected="true"],#btnPuasa_rekap[aria-selected="true"]
+){
+  background:#087f5b!important;
+  background-color:#087f5b!important;
+  background-image:none!important;
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  border:0!important;
+  box-shadow:none!important;
+  font-weight:800!important;
+}
+body#appBody.theme-light :is(
+  .bs-public-controls button.active,.bs-choice-group button.active,
+  .chart-btn-o.active,.chart-btn-s.active,.guru-btn-o.active,.guru-btn-s.active,
+  .pub-btn-chart.active,.wali-report-submenu-btn.is-active,.habit-option-btn.is-selected
+) *{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+/* Ukuran tombol tabel dan tombol modul Admin dirapikan agar tidak mendominasi. */
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button{
+  min-height:34px!important;
+  padding:6px 10px!important;
+  border-radius:10px!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  box-shadow:none!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount table button{
+  min-height:28px!important;
+  padding:4px 7px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-emerald-"],
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-green-"],
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-teal-"]{
+  background:#087f5b!important;
+  background-color:#087f5b!important;
+  background-image:none!important;
+  color:#ffffff!important;
+  border:0!important;
+}
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-emerald-"] *,
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-green-"] *,
+body#appBody.theme-light #viewAdmin.admin-console.admin-module-open #adminModuleMount button[class*="bg-teal-"] *{
+  color:#ffffff!important;
+}
+/* Garis tepi dekoratif pada kartu/kolom dihapus; input tetap dibedakan dengan bidang putih. */
+body#appBody.theme-light :is(#viewSiswa,#viewOrangTua,#viewWaliKelas,#viewAdmin,#viewPublic)
+:is(.glass-panel,.admin-module-card,.admin-workspace-page,.admin-report-banner,.admin-stat-card,.bs-public-stat){
+  border:0!important;
+  outline:0!important;
+}
+</style>
