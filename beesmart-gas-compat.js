@@ -757,6 +757,8 @@ async function bsRunReset(){
       if(batch.length>500) throw fail('Maksimal 500 catatan per penyimpanan.');
       const clean=batch.map(x=>({nisn:String(x&&x.nisn||'').trim(),nama:String(x&&x.nama||'').trim(),tanggal:String(x&&x.tanggal||'').slice(0,10),status:String(x&&x.status||'').trim(),keterangan:String(x&&x.keterangan||'-').trim()}));
       if(clean.some(x=>!x.nisn||!validDate(x.tanggal)||!x.status))return {status:'error',message:'Data presensi tidak lengkap atau tanggal tidak valid.'};
+      const todayWib=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+      if(clean.some(x=>x.tanggal>todayWib))return {status:'error',message:'Tanggal presensi tidak boleh melebihi hari ini (WIB).'};
       await assertStudentNisns(clean.map(x=>x.nisn));
       const r=await db.schema('public').rpc('beesmart_save_batch_presensi',{p_batch:clean});
       if(r.error) throw r.error; if(!r.data||r.data.status!=='success') throw fail(r.data&&r.data.message||'Batch presensi gagal disimpan.'); return r.data;

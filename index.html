@@ -685,7 +685,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="beesmart-notifications.js?v=58.7"></script>
 <!-- Public KHGT schedule: v58.6 -->
 <script src="beesmart-public-read.js?v=75"></script>
-<script src="beesmart-gas-compat.js?v=75"></script>
+<script src="beesmart-gas-compat.js?v=76"></script>
 <script>
     // Sumber utama tema adalah pengaturan global wali kelas dari server.
     // Ini tersedia sejak HTML pertama dirender, termasuk pada HP/laptop baru.
@@ -6113,11 +6113,11 @@ function fetchGuruDashboardData() {
         <tr class="siswa-row hover:bg-white/5" data-nisn="${s.nisn}">
           <td class="p-3 text-white font-semibold">${s.nama}</td>
           <td class="p-3">
-            <div class="flex gap-1.5 flex-wrap">
+            <div class="bs-presensi-hias-grid">
               <button onclick="setPresensi('${s.nisn}', 'Hadir')" id="btn_p_${s.nisn}_Hadir" class="btn-p-${s.nisn} ${s.preStatus==='Hadir'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">H</button>
-              <button onclick="setPresensi('${s.nisn}', 'Sakit')" id="btn_p_${s.nisn}_Sakit" class="btn-p-${s.nisn} ${s.preStatus==='Sakit'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">S</button>
               <button onclick="setPresensi('${s.nisn}', 'Izin')" id="btn_p_${s.nisn}_Izin" class="btn-p-${s.nisn} ${s.preStatus==='Izin'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">I</button>
               <button onclick="setPresensi('${s.nisn}', 'Alpha')" id="btn_p_${s.nisn}_Alpha" class="btn-p-${s.nisn} ${s.preStatus==='Alpha'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">A</button>
+              <button onclick="setPresensi('${s.nisn}', 'Sakit')" id="btn_p_${s.nisn}_Sakit" class="btn-p-${s.nisn} ${s.preStatus==='Sakit'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">S</button>
               <input type="hidden" id="val_p_${s.nisn}" class="in-presensi-val" data-nisn="${s.nisn}" data-nama="${s.nama}" value="${s.preStatus}">
               ${s.preStatus ? '' : '<span class="text-[9px] font-bold text-amber-300 self-center">Belum diinput</span>'}
             </div>
@@ -12848,6 +12848,23 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
  #bsShortcutDock.bs-shortcut-dock{background:#000!important;background-color:#000!important;background-image:none!important;border-top:1px solid #171717!important}
  #bsShortcutDock.bs-shortcut-dock button{color:#929292!important}#bsShortcutDock.bs-shortcut-dock button[aria-current="page"]{color:#fff!important}
  #bsShortcutDock.bs-shortcut-dock button:nth-child(2){color:#fff!important;background:rgba(255,255,255,.11)!important;border-color:rgba(255,255,255,.20)!important}
+}
+</style>
+
+<style id="bs-presensi-hias-grid-v1">
+#panel_guru_presensi .bs-presensi-hias-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,36px)!important;
+  grid-auto-rows:36px!important;
+  gap:8px!important;
+  align-items:center!important;
+  justify-items:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+}
+#panel_guru_presensi .bs-presensi-hias-grid>span{
+  grid-column:1/-1!important;
+  white-space:nowrap!important;
 }
 </style>
 </body>
