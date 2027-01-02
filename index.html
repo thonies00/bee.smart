@@ -17,7 +17,7 @@
   try{
     var hash=String(location.hash||'');
     var match=hash.match(/^#(viewSiswa|viewOrangTua|viewWaliKelas)-/);
-    var adminMatch=hash.match(/^#admin-(?!class-)/);
+    var adminMatch=hash.match(/^#admin-(?!class-)/);\n    var adminClassHomeMatch=hash.match(/^#admin-class-home-/);
     var nav=performance&&performance.getEntriesByType?performance.getEntriesByType('navigation')[0]:null;
     var isReload=!!(nav&&nav.type==='reload');
     if(!match&&!adminMatch)return;
@@ -49,9 +49,9 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="BeeSmart" name="apple-mobile-web-app-title"/>
 <meta content="#147D3E" name="theme-color"/>
-<link href="./manifest.json?v=4" rel="manifest"/>
-<link href="./beesmart-logo.png" rel="icon" type="image/png"/>
-<link href="./beesmart-logo.png" rel="apple-touch-icon" sizes="383x383"/>
+<link href="./manifest.json?v=5" rel="manifest"/>
+<link href="./beesmart-logo.png?v=5" rel="icon" type="image/png"/>
+<link href="./beesmart-logo.png?v=5" rel="apple-touch-icon" sizes="383x383"/>
 <script>
     (function(){
       // Android memakai ikon khusus instalasi HP; desktop memakai identitas utama BeeSmart.
@@ -5143,7 +5143,12 @@ window.addEventListener('popstate',function(event){
     returnAdminToClassPicker(true);return;
   }
   const page=document.getElementById('adminModulePage');
-  if(page&&!page.classList.contains('hidden')){closeAdminModule(true);return;}
+  if(page&&!page.classList.contains('hidden')){
+    // Kembali dari Beranda kelas ke entri daftar kelas harus mempertahankan
+    // daftar kelas yang baru saja dipulihkan oleh returnAdminToClassPicker().
+    if(state&&state.beesmartAdminModule&&state.key==='classes'&&state.bsAdminClassPicker)return;
+    closeAdminModule(true);return;
+  }
 });
 function openAdminModule(key){
   s7SaveNavigation_({viewId:'viewAdmin',adminModuleKey:key,adminClass:null});
@@ -8572,13 +8577,13 @@ let S7_NAV_RESTORE_ON_BOOT=(()=>{
     // Android/PWA kadang melaporkan refresh sebagai navigation biasa.
     // Hash submenu menjadi petunjuk tambahan bahwa halaman dibuka ulang dari submenu.
     const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
-    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
+    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);\n    const hasAdminClassHome=/^#admin-class-home-/.test(hash);
     // Penanda guard di <head> wajib dihitung karena guard menghapus hash URL.
     // Android PWA kadang melaporkan refresh sebagai navigation biasa, bukan 'reload'.
-    return !!window.__bsEarlyRefreshGuardV31|| (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu;
+    return !!window.__bsEarlyRefreshGuardV31|| (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu||hasAdminClassHome;
   }catch(_){
     const hash=String(location.hash||'');
-    return !!window.__bsEarlyRefreshGuardV31||/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash)||/^#admin-(?!class-)/.test(hash);
+    return !!window.__bsEarlyRefreshGuardV31||/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash)||/^#admin-(?!class-)/.test(hash)||/^#admin-class-home-/.test(hash);
   }
 })();
 let S7_NAV_FORCE_HOME_ONCE=false;
@@ -8742,10 +8747,31 @@ function navigateByRole(role) {
     if(loader&&!adminClass&&S7_ROLE_VIEW_INIT_KEY!==initKey){S7_ROLE_VIEW_INIT_KEY=initKey;try{loader();}catch(e){S7_ROLE_VIEW_INIT_KEY='';console.error('Gagal memuat tampilan peran:',e);}}
     if(r==='admin'){
       if(adminClass){
-        // Pada refresh, guard awal langsung menjadi Beranda kelas; jangan
-        // membangun ulang daftar kelas/kelas terpilih sebagai entri tambahan.
-        history.pushState({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
-        S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+        if(restoreNavigation){
+          // Susun ulang riwayat Admin secara deterministik setelah refresh:
+          // penanda aman -> daftar kelas -> Beranda kelas -> submenu terakhir.
+          // Entri teratas sebelum refresh diganti dengan penanda aman, sehingga
+          // Back pertama setelah refresh selalu berhenti di Beranda Wali Kelas.
+          const baseUrl=location.pathname+location.search;
+          const classCode=String(adminClass.code||'');
+          history.replaceState({bsRoleStart:true,bsAdminClassBackGuard:true},'',baseUrl);
+          history.pushState(
+            {beesmartAdminModule:true,key:'classes',bsAdminClassPicker:true},
+            '',
+            baseUrl+'#admin-classes'
+          );
+          history.pushState(
+            {bsRoleHome:'viewWaliKelas',bsAdminClassHome:true,bsAdminClassHomeRestored:true},
+            '',
+            baseUrl+'#admin-class-home-'+encodeURIComponent(classCode)
+          );
+          S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+          S7_ADMIN_MODULE_KEY='classes';
+          S7_ADMIN_CLASS_HISTORY_ACTIVE=true;
+        }else{
+          history.pushState({beesmartAdminModule:true,key:'classes'},'',location.pathname+location.search+'#admin-classes');
+          S7_ADMIN_MODULE_HISTORY_ACTIVE=true;
+        }
         openAdminClassDashboard(adminClass.id,adminClass.code||'',adminClass.name||'Kelas');
         s7RestoreWaliNavigation_(nav);
       }
