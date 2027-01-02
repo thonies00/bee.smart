@@ -6395,7 +6395,7 @@ function renderGuruAnalitik() {
   const tf=tfElement?.value||'harian';
   const averages=globalGuruTables.classAverages||{};
   const averageRows=Array.isArray(averages[tf])?averages[tf]:[];
-  const htmlClassAvg=averageRows.map(row=>`<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${escapeHtmlGuru(row.label)}</td><td class="p-3 text-center text-cyan-400 font-bold">${(Number(row.rataSkor)||0).toLocaleString('id-ID',{maximumFractionDigits:1})}%</td></tr>`).join('');
+  const htmlClassAvg=averageRows.map(row=>`<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300">${escapeHtmlGuru(row.label)}</td><td class="p-3 text-center text-cyan-400 font-bold">${(Number(row.rataSkor)||0).toLocaleString('id-ID',{maximumFractionDigits:1})} Pt</td></tr>`).join('');
   const averageHost=document.getElementById('tblGuruClassAvg');
   if(averageHost)averageHost.innerHTML=htmlClassAvg||'<tr><td colspan="2" class="p-4 text-center text-slate-500">Belum ada data pada periode aktif.</td></tr>';
 
@@ -6403,16 +6403,16 @@ function renderGuruAnalitik() {
   const habitMarkup=habits.length?habits.map(h=>{
     const opts=Array.isArray(h.breakdown)?h.breakdown:[];
     const expected=Math.max(0,Number(h.expectedRows)||0);
-    const sum=opts.reduce((a,b)=>a+Math.max(0,Number(b.respondents??b.count)||0),0);
+    const maxRespondents=Math.max(1,...opts.map(o=>Math.max(0,Number(o.respondents??o.count)||0)));
     return `<section style="padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid #e8f1eb">
       <div style="margin-bottom:9px;color:#183e2e;font-size:13px;font-weight:800;line-height:1.45">${escapeHtmlGuru(h.label)}</div>
       <div class="text-[10px]" style="color:#70877d;margin-bottom:8px">${Number(h.filledRows)||0} terisi dari ${expected} kesempatan pengisian</div>
       ${opts.length?opts.map(o=>{
         const respondents=Math.max(0,Number(o.respondents??o.count)||0);
-        const pct=expected?Math.max(0,Number(o.pct)||0):(sum?respondents/sum*100:0);
+        const barWidth=respondents/maxRespondents*100;
         return `<div class="bs-public-bar-row">
-          <div class="bs-public-bar-meta"><span>${escapeHtmlGuru(o.name)}</span><strong>${pct.toFixed(1).replace('.',',')}% · ${respondents}</strong></div>
-          <div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>
+          <div class="bs-public-bar-meta"><span>${escapeHtmlGuru(o.name)}</span><strong>${respondents.toLocaleString('id-ID')} siswa</strong></div>
+          <div class="bs-public-bar-track"><div class="bs-public-bar-fill" style="width:${Math.max(0,Math.min(100,barWidth))}%"></div></div>
         </div>`;
       }).join(''):'<div class="text-sm" style="color:#70877d">Belum ada jawaban untuk habit ini.</div>'}
     </section>`;
@@ -6422,7 +6422,7 @@ function renderGuruAnalitik() {
   else {
     const legacyHabitHost=document.getElementById('tblGuruHabitAvg');
     if(legacyHabitHost){
-      legacyHabitHost.innerHTML=habits.map(h=>`<tr><td class="p-3">${escapeHtmlGuru(h.label)}</td><td class="p-3">${(h.breakdown||[]).map(o=>`${escapeHtmlGuru(o.name)}: ${Number(o.count)||0} (${Number(o.pct)||0}%)`).join('<br>')||'Belum ada jawaban'}</td></tr>`).join('')||'<tr><td colspan="2" class="p-4 text-center text-slate-500">Data capaian belum tersedia pada periode aktif.</td></tr>';
+      legacyHabitHost.innerHTML=habits.map(h=>`<tr><td class="p-3">${escapeHtmlGuru(h.label)}</td><td class="p-3">${(h.breakdown||[]).map(o=>`${escapeHtmlGuru(o.name)}: ${Number(o.count)||0}`).join('<br>')||'Belum ada jawaban'}</td></tr>`).join('')||'<tr><td colspan="2" class="p-4 text-center text-slate-500">Data capaian belum tersedia pada periode aktif.</td></tr>';
     }
   }
 }
