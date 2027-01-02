@@ -49,7 +49,7 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="BeeSmart" name="apple-mobile-web-app-title"/>
 <meta content="#147D3E" name="theme-color"/>
-<link href="./manifest.json?v=3" rel="manifest"/>
+<link href="./manifest.json?v=4" rel="manifest"/>
 <link href="./beesmart-logo.png" rel="icon" type="image/png"/>
 <link href="./pwa-icon-512.png" rel="apple-touch-icon" sizes="512x512"/>
 <script>
@@ -1360,15 +1360,25 @@ body:not(.theme-light) .beesmart-role-modern th{background:#183d2d!important}
 <style id="beesmart-logo-only-splash-v1">
 #bsLogoSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#031b13;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;pointer-events:auto}
 #bsLogoSplash.bs-splash-hide{opacity:0;visibility:hidden;pointer-events:none}
-#bsLogoSplash .bs-splash-logo{display:block;width:clamp(104px,25vw,148px);height:auto;max-height:30vh;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.24));transform-origin:50% 50%;animation:bsLogoSoftHeartbeat 2.1s ease-in-out infinite;will-change:transform}
-@keyframes bsLogoSoftHeartbeat{
-  0%,100%{transform:scale(1)}
-  10%{transform:scale(1.035)}
-  19%{transform:scale(1)}
-  28%{transform:scale(1.022)}
-  42%{transform:scale(1)}
-  58%{transform:scale(1.008)}
-  72%{transform:scale(1)}
+#bsLogoSplash .bs-splash-logo{
+  display:block;
+  width:clamp(80px,20vw,108px);
+  height:auto;
+  max-height:20vh;
+  object-fit:contain;
+  image-rendering:auto;
+  filter:none;
+  transform:none;
+  animation:bsLogoOpacityHeartbeat 2.1s ease-in-out infinite;
+  will-change:opacity;
+}
+@keyframes bsLogoOpacityHeartbeat{
+  0%,100%{opacity:1}
+  10%{opacity:.94}
+  19%{opacity:1}
+  28%{opacity:.96}
+  42%,72%{opacity:1}
+  58%{opacity:.98}
 }
 @media(prefers-reduced-motion:reduce){#bsLogoSplash .bs-splash-logo{animation:none}}
 </style>
