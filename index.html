@@ -6279,7 +6279,8 @@ function fetchGuruDashboardData() {
       try{
         if(managerVisible){
           await api.refreshManager();
-          await api.loadRecap();
+          const recapSelect=document.getElementById('bsPuasaRecapMonitoring');
+          if(recapSelect&&recapSelect.value)await api.loadRecap();
         }else if(studentVisible){
           await api.loadReport('Student');
           if(typeof api.loadStudentForms==='function')await api.loadStudentForms();
