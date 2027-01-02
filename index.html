@@ -46,6 +46,7 @@
 <meta content="BeeSmart" name="apple-mobile-web-app-title"/>
 <meta content="#147D3E" name="theme-color"/>
 <link href="./manifest.json?v=5" rel="manifest"/>
+<link rel="stylesheet" href="./beesmart-student-planner.css?v=1"/>
 <link href="./beesmart-logo.png?v=5" rel="icon" type="image/png"/>
 <link href="./beesmart-logo.png?v=5" rel="apple-touch-icon" sizes="383x383"/>
 <script>
@@ -674,6 +675,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="beesmart-supabase.js?v=75"></script>
 <script src="beesmart-auth-bridge.js?v=75"></script>
 <script src="beesmart-student-read.js?v=76"></script>
+<script src="beesmart-student-planner.js?v=1"></script>
 <script src="beesmart-teacher-read.js?v=84"></script>
 <script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
@@ -3650,16 +3652,16 @@ window.S7_RENDER_CURRENT_STREAK_MASCOT = function() {
 
 function switchSiswaTab(tabId) {
   s7SaveNavigation_({studentTab:tabId});
-  ['habit', 'grafik', 'rekap', 'pencapaian'].forEach(t => {
+  ['planner', 'habit', 'grafik', 'rekap', 'pencapaian'].forEach(t => {
     const panel = document.getElementById('panelSiswa_' + t);
     const btn = document.getElementById('btnSiswaTab_' + t);
-    if(!panel || !btn) return;
+    if(!panel) return;
     if(t === tabId) {
       panel.classList.remove('hidden');
-      btn.className = "btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md";
+      if(btn) btn.className = "btn-modern px-5 py-2.5 text-xs md:text-sm font-bold whitespace-nowrap shadow-md";
     } else {
       panel.classList.add('hidden');
-      btn.className = "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap";
+      if(btn) btn.className = "bg-black/30 text-slate-400 border border-white/5 hover:text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition whitespace-nowrap";
     }
   });
   const activePanel = document.getElementById('panelSiswa_' + tabId);
@@ -3667,6 +3669,7 @@ function switchSiswaTab(tabId) {
   if (tabId === 'pencapaian' && typeof ensureStreakMascotsLoaded_ === 'function') {
     ensureStreakMascotsLoaded_();
   }
+  if(tabId === 'planner' && window.BeeSmartStudentPlanner) window.BeeSmartStudentPlanner.load();
   // Muat ulang setiap kali submenu grafik dibuka. Cache stale-while-refresh
   // mencegah layar kosong, sedangkan permintaan server memperbarui data terbaru.
   if(tabId === 'grafik') {
@@ -4572,6 +4575,7 @@ function simpanTargetSiswa(btn) {
 
 </script>
 <!-- END Siswa -->
+<section id="panelSiswa_planner" class="hidden space-y-6 animate-fade-in"><div id="bsPlannerRoot"><div class="sp-panel sp-muted">Student Planner siap dimuat.</div></div></section>
 </section>
 <section class="hidden admin-console role-admin-parity" id="viewWaliKelas">
 <section aria-label="Ruang Pantau Kelas" class="admin-hero role-page-hero" data-role-hero="viewWaliKelas">
@@ -8695,7 +8699,7 @@ function s7AnimatePanelEntry_(el) {
 // Satu daftar rute global untuk penyimpanan/pemulihan seluruh workspace peran.
 // Pastikan modul Puasa siswa/orang tua dan Puasa Wali Kelas diperlakukan setara.
 const S7_ROLE_ROUTE_KEYS = Object.freeze({
-  viewSiswa:['habit','grafik','rekap','puasa_report','pencapaian'],
+  viewSiswa:['planner','habit','grafik','rekap','puasa_report','pencapaian'],
   viewOrangTua:['validasi','jurnal','grafik','puasa_report','rekap'],
   viewWaliKelas:['rekap','data_siswa','grafik','rata','rincian','analitik','presensi','sedekah','puasa','interaksi','orangtua','cetak','periode']
 });
@@ -11698,10 +11702,11 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
  window.S7_ROLE_NAV_READY=new Promise(resolve=>{resolveRoleNavReady=resolve;});
  const defs={
   viewSiswa:{title:'Ruang Siswa',groups:[
+   {n:'01',k:'PERSONAL PLANNING',title:'Rencana & Tujuan',desc:'Tetapkan tujuan, susun langkah, dan pantau kemajuanmu.',items:[['planner','🎯','Student Planner','Rencanakan tujuan, catat langkah, dan evaluasi perkembanganmu.']]},
    {n:'02',k:'DAILY ACTIVITIES',title:'Aktivitas Harian',desc:'Isi dan kelola kebiasaan baik serta refleksi harian.',items:[['habit','📝','Isi Habit & Jurnal','Catat kebiasaan baik dan refleksi harianmu.']]},
    {n:'03',k:'PROGRESS & INSIGHT',title:'Perkembangan',desc:'Pantau kemajuan, konsistensi, dan catatan aktivitas.',items:[['grafik','📈','Grafik Kinerja','Lihat tren dan perkembangan capaian habit.'],['rekap','📚','Lihat Rekapku','Tinjau kembali catatan dan hasil aktivitas.'],['puasa_report','🌙','Laporan Monitoring Puasa','Lihat rekap bulanan, tanggungan, dan riwayat penggantian puasa.']]},
    {n:'04',k:'ACHIEVEMENTS',title:'Apresiasi',desc:'Lihat penghargaan dan pencapaian yang diperoleh.',items:[['pencapaian','🏅','Pencapaian','Lihat perjalanan dan koleksi lencana.']]}
-  ],panels:{habit:'panelSiswa_habit',grafik:'panelSiswa_grafik',rekap:'panelSiswa_rekap',pencapaian:'panelSiswa_pencapaian',puasa_report:'bsPuasaReportStudent'},buttons:{habit:'btnSiswaTab_habit',grafik:'btnSiswaTab_grafik',rekap:'btnSiswaTab_rekap',pencapaian:'btnSiswaTab_pencapaian'},switcher:'switchSiswaTab'},
+  ],panels:{planner:'panelSiswa_planner',habit:'panelSiswa_habit',grafik:'panelSiswa_grafik',rekap:'panelSiswa_rekap',pencapaian:'panelSiswa_pencapaian',puasa_report:'bsPuasaReportStudent'},buttons:{habit:'btnSiswaTab_habit',grafik:'btnSiswaTab_grafik',rekap:'btnSiswaTab_rekap',pencapaian:'btnSiswaTab_pencapaian'},switcher:'switchSiswaTab'},
   viewOrangTua:{title:'Ruang Orang Tua',groups:[
    {n:'02',k:'FAMILY SUPPORT',title:'Pendampingan Ananda',desc:'Tinjau laporan dan dampingi pembiasaan ananda.',items:[['validasi','✍️','Validasi Laporan','Tinjau dan kirim validasi pendampingan.'],['jurnal','📖','Jurnal & Bantuan','Lihat jurnal serta catatan bantuan yang dibutuhkan.']]},
    {n:'03',k:'CHILD DEVELOPMENT',title:'Perkembangan Ananda',desc:'Pantau capaian, konsistensi, dan monitoring puasa ananda.',items:[['grafik','📈','Grafik Kinerja','Lihat tren perkembangan habit ananda.'],['puasa_report','🌙','Laporan Monitoring Puasa','Lihat rekap bulanan, tanggungan, dan riwayat penggantian puasa.']]},
