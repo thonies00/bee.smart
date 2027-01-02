@@ -8,9 +8,15 @@
     'profiles','classes','profile_classes','teacher_class_assignments',
     'monitoring_periods','habit_config','habit_entries','streak_status',
     'streak_badges','sedekah_logs','journals','presensi_logs','puasa_logs',
-    'parent_validations','teacher_notes'
+    'parent_validations','teacher_notes','puasa_monitorings','puasa_monitoring_answers'
   ]);
   const EVENTS = Object.freeze(['INSERT','UPDATE']);
+  // DELETE payloads are deliberately limited to opaque UUID primary keys (default replica identity).
+  // Do not add profile/class join tables here: Postgres Changes DELETE cannot apply RLS filters.
+  const DELETE_TABLES = Object.freeze([
+    'habit_entries','journals','parent_validations','presensi_logs','puasa_logs',
+    'sedekah_logs','streak_status','teacher_notes','puasa_monitorings','puasa_monitoring_answers'
+  ]);
   let channel=null, sessionKey='', channelStatus='CLOSED', starting=null;
   let generation=0, authSubscription=null, boundClient=null;
 
@@ -104,6 +110,11 @@
             emit({type:'data',schema:'beesmart',table,event,payload});
           });
         });
+        if(DELETE_TABLES.includes(table)){
+          next.on('postgres_changes',{event:'DELETE',schema:'beesmart',table},payload=>{
+            emit({type:'data',schema:'beesmart',table,event:'DELETE',payload});
+          });
+        }
       });
       channel=next;
       sessionKey=key;
