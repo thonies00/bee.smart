@@ -84,9 +84,12 @@
         if(Array.isArray(nisnScope.profileRows))return nisnScope.profileRows;
         return scopedRows('profiles',nisnScope,'nama');
       })();
-      const [profiles,habits,entries,sedekah,puasa,presensi,streaks,journals,validations,puasaAnswers]=await Promise.all([
-        profileRowsPromise,allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal'),getGenericPuasaRows(period,nisnScope)
+      const [profiles,habits,entries,sedekah,puasa,presensi,streaks,journals,validations,puasaAnswers,globalStartResult]=await Promise.all([
+        profileRowsPromise,allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal'),getGenericPuasaRows(period,nisnScope),db.schema('public').rpc('beesmart_monitoring_first_entry_date')
       ]);
+      if(globalStartResult.error)throw fail('Tanggal awal pemantauan gagal dibaca: '+globalStartResult.error.message);
+      const reportStartDate=String(globalStartResult.data||today()).slice(0,10);
+      const reportPeriod={...period,tanggal_mulai:reportStartDate};
       const students=profiles.filter(x=>roleIs({role:x.role},'siswa')&&['aktif','active','1','true'].includes(String(x.status_siswa||'aktif').trim().toLowerCase())).map(x=>({profileId:String(x.id||''),nisn:String(x.nisn||'').trim(),_reportKey:String(x.nisn||'').trim()||('__profile__'+String(x.id||'')),nama:String(x.nama||'Tanpa Nama'),status:String(x.status_siswa||'')})).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
       const periodFilter=(rows)=>rows.filter(r=>r.period_id?String(r.period_id)===String(period.period_id):inPeriod(r.tanggal||r.last_update,period));
       const hs=habits.filter(h=>h.is_active!==false);const es=periodFilter(entries),ss=periodFilter(sedekah),ps=periodFilter(puasa),prs=periodFilter(presensi),sts=periodFilter(streaks),js=periodFilter(journals),vs=periodFilter(validations),genericPuasa=periodFilter(puasaAnswers);
@@ -114,7 +117,7 @@
       const m=monthKey;const monthlyEntries=es.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlySedekah=ss.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlyPresensi=prs.filter(r=>String(r.tanggal||'').slice(0,7)===m);
       const allPuasaRows=[...legacyPuasaRows,...genericPuasaRows];
       const monthlyPuasaRows=allPuasaRows.filter(r=>String(r.tanggal||'').slice(0,7)===m);
-      return {students,habits:hs,period,byNisn,entries:monthlyEntries,sedekah:monthlySedekah,puasa:monthlyPuasaRows,presensi:monthlyPresensi,periodEntries:es,periodSedekah:ss,periodPuasa:allPuasaRows,periodPresensi:prs,periodStreaks:sts,journals:js,validations:vs};
+      return {students,habits:hs,period:reportPeriod,monitoringStartDate:globalStartResult.data||null,byNisn,entries:monthlyEntries,sedekah:monthlySedekah,puasa:monthlyPuasaRows,presensi:monthlyPresensi,periodEntries:es,periodSedekah:ss,periodPuasa:allPuasaRows,periodPresensi:prs,periodStreaks:sts,journals:js,validations:vs};
     };
     if (method === 'getSiswaDashboardScoreSummary') {
       if (!w.BeeSmartStudentRead) throw fail('Modul dashboard siswa belum dimuat.');
