@@ -207,6 +207,7 @@
   const safeStreaks=nisnScope.length
     ? optional('Streak gagal dibaca',c.from('streak_status').select('*').eq('period_id',pid).in('nisn',nisnScope))
     : Promise.resolve(noScope);
+  const globalStartRead=optional('Tanggal awal pemantauan gagal dibaca',c.schema('public').rpc('beesmart_monitoring_first_entry_date'));
   const genericPuasaRead=optional('Generic Puasa gagal dibaca',(async()=>{
     const listed=await c.schema('public').rpc('beesmart_puasa_list_monitorings',{p_class_id:isAdmin?classId:null});
     if(listed.error)throw new Error(listed.error.message);
@@ -223,7 +224,7 @@
     }));
     return recaps.flat();
   })());
-  const [habitsRead,entriesRead,streaksRead,sedekah,validations,journals,presensi,puasa,puasaGeneric,badges]=await Promise.all([
+  const [habitsRead,entriesRead,streaksRead,sedekah,validations,journals,presensi,puasa,puasaGeneric,badges,globalStartResult]=await Promise.all([
    safeHabits,safeEntries,safeStreaks,
    nisnScope.length?optional('Sedekah gagal dibaca',c.from('sedekah_logs').select('*').eq('period_id',pid).in('nisn',nisnScope)):Promise.resolve(noScope),
    effectiveValidationDate&&nisnScope.length?optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectiveValidationDate)):Promise.resolve(noScope),
@@ -231,7 +232,8 @@
    effectivePresensiDate&&nisnScope.length?optional('Presensi gagal dibaca',c.from('presensi_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).eq('tanggal',effectivePresensiDate)):Promise.resolve(noScope),
    nisnScope.length?optional('Puasa lama gagal dibaca',c.from('puasa_logs').select('*').eq('period_id',pid).in('nisn',nisnScope).gte('tanggal',periodStart).lte('tanggal',periodEnd<today()?periodEnd:today()).order('tanggal',{ascending:true})):Promise.resolve(noScope),
    genericPuasaRead,
-   nisnScope.length?optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award').eq('period_id',pid).in('nisn',nisnScope).order('level',{ascending:true})):Promise.resolve(noScope)
+   nisnScope.length?optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award').eq('period_id',pid).in('nisn',nisnScope).order('level',{ascending:true})):Promise.resolve(noScope),
+   globalStartRead
   ]);
   const habits=habitsRead.data||[], entries=entriesRead.data||[], streaks=streaksRead.data||[];
   // Admin hanya menampilkan data anggota kelas yang sedang dipilih, walaupun Admin
@@ -281,7 +283,7 @@
   };
   // Dasar seluruh kewajiban kalender adalah tanggal_mulai periode, bukan pengisian pertama siswa.
   // Hari ini tidak dihitung sebagai hari tertunggak sebelum berganti hari pada pukul 00.00 WIB.
-  const monitoringStartDate=periodStart;
+  const monitoringStartDate=globalStartResult.error?'':iso(globalStartResult.data||'');
   const lastCompletedDate=[periodEnd,yesterdayDate()].sort()[0];
   const requiredHabitIds=cfg.map(h=>String(h.id));
   const completionCountsForStudent=(nisn)=>{
@@ -378,8 +380,8 @@
   // Nama properti mengikuti kontrak yang dibaca index.html: res.jurnalList.
   // Sebelumnya variabel journalList dideklarasikan, tetapi jurnalList yang dikembalikan tidak ada.
   const jurnalList=selectedJournals.map(r=>({tgl:iso(r.tanggal),nisn:r.nisn,nama:r.nama||'',kebaikan:r.kebaikan||'',kesalahan:r.kesalahan||'',target:r.target||'',bantuan:r.parent_help||''}));
-  const errors=[habitsRead,entriesRead,streaksRead,classSedekah,classValidations,classJournals,classPresensi,classPuasa,puasaGeneric,classBadges].filter(x=>x.error).map(x=>x.error);
-  const tables=buildClassTables(selected,cfg,selectedEntries,period,today());
+  const errors=[habitsRead,entriesRead,streaksRead,classSedekah,classValidations,classJournals,classPresensi,classPuasa,puasaGeneric,classBadges,globalStartResult].filter(x=>x.error).map(x=>x.error);
+  const tables=buildClassTables(selected,cfg,selectedEntries,{...period,tanggal_mulai:monitoringStartDate||today()},today());
   const readDiagnostics={
     directoryStudents:profiles.length,selectedStudents:selected.length,nisnScopeCount:nisnScope.length,
     activeHabitConfigs:cfg.length,habitEntryRows:entries.length,selectedHabitEntryRows:selectedEntries.length,
