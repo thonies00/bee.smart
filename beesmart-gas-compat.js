@@ -757,6 +757,45 @@ async function bsRunReset(){
       const r=await db.schema('public').rpc('beesmart_save_batch_puasa',{p_tanggal:d,p_jenis:jenis,p_batch:clean});
       if(r.error) throw r.error; if(!r.data||r.data.status!=='success') throw fail(r.data&&r.data.message||'Batch puasa gagal disimpan.'); return r.data;
     }
+    if (method === 'updatePuasaStatus') {
+      const a=await current(),p=a.profile;
+      if(!roleIs(p,'wali')&&!roleIs(p,'admin'))throw fail('Hanya Wali Kelas atau Admin yang dapat mengoreksi tanggungan puasa.');
+      const x=args[0]||{},nisn=String(x.nisn||'').trim(),date=String(x.tanggal||'').slice(0,10);
+      const replacement=String(x.replacementDate||x.tanggalPengganti||'').slice(0,10);
+      const note=String(x.note||x.catatan||'').trim();
+      if(!nisn||!validDate(date)||!validDate(replacement)||replacement<=date)throw fail('Tanggal puasa dan tanggal pengganti tidak valid. Tanggal pengganti harus setelah tanggal asal.');
+      if(!note)throw fail('Catatan koreksi wajib diisi agar riwayat audit lengkap.');
+      await assertStudentNisns([nisn]);
+      const period=await activePeriod();
+      const listed=await db.schema('public').rpc('beesmart_puasa_list_monitorings',{p_class_id:null});
+      if(listed.error)throw listed.error;
+      let monitorings=listed.data;
+      if(typeof monitorings==='string'){try{monitorings=JSON.parse(monitorings)}catch(_){monitorings=[]}}
+      if(!Array.isArray(monitorings))monitorings=monitorings&&Array.isArray(monitorings.rows)?monitorings.rows:[];
+      const candidates=monitorings.filter(m=>m&&m.is_active!==false&&String(m.period_id||'')===String(period.period_id));
+      const matches=[];
+      for(const m of candidates){
+        const recap=await db.schema('public').rpc('beesmart_puasa_recap',{
+          p_monitoring_id:m.id,p_month:Number(date.slice(5,7)),p_year:Number(date.slice(0,4)),p_status:'Tidak Puasa',p_name:null
+        });
+        if(recap.error)throw recap.error;
+        const rows=recap.data&&Array.isArray(recap.data.rows)?recap.data.rows:[];
+        rows.filter(r=>String(r.nisn||'').trim()===nisn&&String(r.tanggal||'').slice(0,10)===date&&String(r.status||'')==='Tidak Puasa')
+          .forEach(r=>matches.push({monitoring:m,row:r}));
+      }
+      if(matches.length!==1)throw fail(matches.length===0
+        ?'Tanggungan tidak ditemukan pada Generic Puasa periode aktif. Catatan Puasa lama tidak dapat ditandai lunas tanpa data tanggal pengganti dan audit.'
+        :'Ada lebih dari satu monitoring dengan tanggungan pada tanggal ini. Lakukan koreksi dari menu Generic Puasa agar monitoring yang tepat dipilih.');
+      const target=matches[0].row,monitoring=matches[0].monitoring;
+      const rpcName=target.id?'beesmart_puasa_correct_answer':'beesmart_puasa_correct_pending';
+      const payload=target.id
+        ? {p_answer_id:target.id,p_status:'Sudah Diganti',p_replacement_date:replacement,p_note:note}
+        : {p_monitoring_id:monitoring.id,p_profile_id:target.profile_id,p_tanggal:date,p_status:'Sudah Diganti',p_replacement_date:replacement,p_note:note};
+      const saved=await db.schema('public').rpc(rpcName,payload);
+      if(saved.error)throw saved.error;
+      if(!saved.data||saved.data.status!=='success')throw fail('Koreksi belum dapat diverifikasi tersimpan.');
+      return {status:'success',message:'Tanggungan puasa berhasil ditandai sudah diganti. Tanggal pengganti dan catatan audit tersimpan.',replacementDate:replacement};
+    }
     if (method === 'saveParentValidation') {
       const a=await current(),p=a.profile,x=args[0]||{};if(!roleIs(p,'orang tua')&&!roleIs(p,'ortu'))throw fail('Validasi ini hanya dapat dikirim oleh akun orang tua.');
       const nisn=String(x.nisn||'').trim(),d=String(x.tanggal||'').slice(0,10),status=String(x.status||'Sesuai').trim();let allowed=!!nisn&&nisn===String(p.nisn||'').trim();if(nisn&&!allowed){const access=await db.schema('public').rpc('parent_can_access_student',{p_nisn:nisn});if(access.error)throw access.error;allowed=access.data===true;}if(!allowed||!validDate(d))return {status:'error',message:'Akun keluarga tidak memiliki akses ke siswa atau tanggal validasi tidak valid.'};
