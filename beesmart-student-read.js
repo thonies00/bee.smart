@@ -85,10 +85,13 @@
    const genericMonitorings=Array.isArray(genericReport?.monitorings)?genericReport.monitorings:[];
    const genericAnswers=Array.isArray(genericReport?.answers)?genericReport.answers:[];
    const monitoringNames=new Map(genericMonitorings.map(m=>[String(m.id),String(m.name||m.monitoring_type||'Monitoring Puasa')]));
-   const useGenericPuasa=genericMonitorings.length>0;
-   const puasaRows=useGenericPuasa
-     ? genericAnswers.map(r=>({tgl:iso(r.tanggal),jenis:monitoringNames.get(String(r.monitoring_id))||'Monitoring Puasa',status:r.status||'Belum Mengisi',answer:r.answer||'',replacement_date:r.replacement_date||null,source:'generic'}))
-     : puasa.data.map(r=>({tgl:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||'',source:'legacy'}));
+   const genericPuasaRows=genericAnswers.map(r=>({tgl:iso(r.tanggal),jenis:monitoringNames.get(String(r.monitoring_id))||'Monitoring Puasa',status:r.status||'Belum Mengisi',answer:r.answer||'',replacement_date:r.replacement_date||null,source:'generic'}));
+   const normalizePuasaType=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+   const legacyPuasaRows=puasa.data.map(r=>({tgl:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||'',source:'legacy'})).filter(oldRow=>!genericPuasaRows.some(newRow=>{
+     const oldType=normalizePuasaType(oldRow.jenis),newType=normalizePuasaType(newRow.jenis);
+     return oldRow.tgl===newRow.tgl&&oldType&&newType&&(oldType===newType||oldType.includes(newType)||newType.includes(oldType));
+   }));
+   const puasaRows=[...legacyPuasaRows,...genericPuasaRows].sort((a,b)=>b.tgl.localeCompare(a.tgl));
    const validasiMap={};validations.data.forEach(r=>{validasiMap[iso(r.tanggal)]={status:r.status||'',catatan:r.catatan||'',keteranganWali:r.keterangan_wali||''};});
    const todayPresensi=riwayatPresensi.find(x=>x.tgl===t);
    const monthHistory=history.filter(x=>monthOf(x.tanggal)===month);
