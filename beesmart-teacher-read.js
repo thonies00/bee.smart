@@ -123,7 +123,7 @@
    const diagnostics={profileId:auth.profile.id,role:auth.profile.role};
    let rpcRows=[];
    try {
-     const rpc=await client.schema('public').rpc('beesmart_teacher_student_directory');
+     const rpc=await client.schema('public').rpc('beesmart_teacher_student_directory_v2');
      if(rpc.error) throw new Error(rpc.error.message);
      rpcRows=normalizeDirectory(rpc.data);
      diagnostics.rpcShape=Array.isArray(rpc.data)?'array':typeof rpc.data;
