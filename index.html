@@ -4178,11 +4178,13 @@ function fetchSiswaLogsData() {
     renderSiswaStreakMascot_(streak, isDimmed);
     
     const alertBox = document.getElementById('txtMissedAlert');
-    if (res.missedDates && res.missedDates.length > 0) {
+    if (res.partial && readWarnings.length) {
+      alertBox.innerHTML = `<div class="bg-amber-900/30 border border-amber-500/30 text-amber-100 p-4 rounded-xl text-xs"><b>Sebagian data belum dapat dimuat.</b> ${escapeOrtuHtml(readWarnings.join(' · '))}</div>`;
+    } else if (res.missedDates && res.missedDates.length > 0) {
       let linksHtml = res.missedDates.map(d => `<button type="button" onclick="selectHabitDate('${d}')" class="underline hover:text-white font-bold">${d}</button>`).join(', ');
       alertBox.innerHTML = `<div class="bg-pink-900/40 border border-pink-500/30 text-white p-4 rounded-xl flex gap-3 items-center shadow-lg"><span class="text-2xl">⚠️</span><span class="text-sm"><b>Kamu belum melengkapi habit pada tanggal:</b> ${linksHtml}. Segera lengkapi!</span></div>`;
-    } else { 
-      alertBox.innerHTML = ''; 
+    } else {
+      alertBox.innerHTML = '';
     }
     
     const puasaBox = document.getElementById('txtPuasaAlert');
