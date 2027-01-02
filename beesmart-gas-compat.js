@@ -94,13 +94,24 @@
       const score=(h,answer)=>{const opts=Array.isArray(h.pilihan_jawaban)?h.pilihan_jawaban:[];const vals=Array.isArray(h.skor_jawaban)?h.skor_jawaban:[];const i=opts.findIndex(x=>String(x).trim().toLowerCase()===String(answer||'').trim().toLowerCase());return i<0?0:Number(vals[i])||0;};
       es.forEach(r=>{const s=byNisn.get(String(r.nisn||'').trim());if(!s)return;const h=hs.find(x=>String(x.id)===String(r.habit_id));if(!h)return;s.habitScores[h.id]=(s.habitScores[h.id]||0)+score(h,r.jawaban);s.habitCounts[h.id]=(s.habitCounts[h.id]||0)+1;s.entries.push(r);});
       ss.forEach(r=>{const s=byNisn.get(String(r.nisn||'').trim());if(s)s.sedekah+=Number(r.nominal)||0;});
-      const genericPuasaByProfile=new Map();genericPuasa.forEach(r=>{const pid=String(r.profile_id||'');if(pid)genericPuasaByProfile.set(pid,(genericPuasaByProfile.get(pid)||0)+1);const student=students.find(x=>x.profileId===pid);const target=student&&byNisn.get(student._reportKey||student.nisn);if(target&&['puasa','sudah diganti'].includes(String(r.status||'').trim().toLowerCase()))target.puasa++;});
-      ps.forEach(r=>{const s=byNisn.get(String(r.nisn||'').trim());if(s&&!genericPuasaByProfile.has(s.profileId)&&/(puasa|ganti)/i.test(String(r.status||''))&&!/tidak/i.test(String(r.status||'')))s.puasa++;});
+      const normalizePuasaType=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      const genericPuasaRows=genericPuasa.flatMap(r=>{
+        const student=students.find(x=>x.profileId===String(r.profile_id||''));if(!student)return [];
+        return [{profile_id:student.profileId,nisn:student.nisn,nama:student.nama,tanggal:String(r.tanggal||'').slice(0,10),status:r.status,jenis_puasa:r.monitoring_name||r.monitoring_type||'Monitoring Puasa',replacement_date:r.replacement_date||null,source:'generic'}];
+      });
+      const isDuplicatePuasa=(student,row)=>genericPuasaRows.some(g=>{
+        const oldType=normalizePuasaType(row.jenis_puasa||''),newType=normalizePuasaType(g.jenis_puasa||'');
+        return String(g.profile_id||'')===String(student.profileId||'')&&String(g.tanggal||'').slice(0,10)===String(row.tanggal||'').slice(0,10)&&oldType&&newType&&(oldType===newType||oldType.includes(newType)||newType.includes(oldType));
+      });
+      const legacyPuasaRows=ps.flatMap(r=>{
+        const student=students.find(x=>x.nisn===String(r.nisn||'').trim());if(!student||isDuplicatePuasa(student,r))return [];
+        return [{...r,profile_id:student.profileId,nama:r.nama||student.nama,source:'legacy'}];
+      });
+      genericPuasaRows.forEach(r=>{const student=students.find(x=>x.profileId===String(r.profile_id||''));const target=student&&byNisn.get(student._reportKey||student.nisn);if(target&&['puasa','sudah diganti'].includes(String(r.status||'').trim().toLowerCase()))target.puasa++;});
+      legacyPuasaRows.forEach(r=>{const student=students.find(x=>x.profileId===String(r.profile_id||''));const target=student&&byNisn.get(student._reportKey||student.nisn);if(target&&/(puasa|ganti)/i.test(String(r.status||''))&&!/tidak/i.test(String(r.status||'')))target.puasa++;});
       prs.forEach(r=>{const s=byNisn.get(String(r.nisn||'').trim());if(s){const k=String(r.status||'').toLowerCase();if(k.includes('hadir'))s.presensi.Hadir++;else if(k.includes('sakit'))s.presensi.Sakit++;else if(k.includes('izin'))s.presensi.Izin++;else if(k.includes('alpha'))s.presensi.Alpha++;}});
       sts.forEach(r=>{const s=byNisn.get(String(r.nisn||'').trim());if(s)s.streak=Number(r.streak_count)||0;});
-      const m=monthKey;const monthlyEntries=es.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlySedekah=ss.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlyPuasa=ps.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlyPresensi=prs.filter(r=>String(r.tanggal||'').slice(0,7)===m);
-      const genericPuasaRows=genericPuasa.map(r=>{const student=students.find(x=>x.profileId===String(r.profile_id||''));return {nisn:student?.nisn||'',nama:student?.nama||'',tanggal:r.tanggal,status:r.status,jenis_puasa:'Monitoring Puasa',replacement_date:r.replacement_date||null,source:'generic'};});
-      const legacyPuasaRows=ps.filter(r=>!genericPuasaByProfile.has(String(students.find(x=>x.nisn===String(r.nisn||'').trim())?.profileId||'')));
+      const m=monthKey;const monthlyEntries=es.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlySedekah=ss.filter(r=>String(r.tanggal||'').slice(0,7)===m);const monthlyPresensi=prs.filter(r=>String(r.tanggal||'').slice(0,7)===m);
       const allPuasaRows=[...legacyPuasaRows,...genericPuasaRows];
       const monthlyPuasaRows=allPuasaRows.filter(r=>String(r.tanggal||'').slice(0,7)===m);
       return {students,habits:hs,period,byNisn,entries:monthlyEntries,sedekah:monthlySedekah,puasa:monthlyPuasaRows,presensi:monthlyPresensi,periodEntries:es,periodSedekah:ss,periodPuasa:allPuasaRows,periodPresensi:prs,periodStreaks:sts,journals:js,validations:vs};
