@@ -6,11 +6,11 @@ body.theme-light #panelSiswa_planner .sp-panel{background:#fff;color:#0f172a;box
 #panelSiswa_planner .sp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #panelSiswa_planner .sp-kicker{font-size:10px;font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:#16a34a}
 #panelSiswa_planner .sp-title{font-size:clamp(20px,4.8vw,27px);font-weight:900;line-height:1.15;color:var(--text-main)}
-body.theme-light #panelSiswa_planner .sp-title,#panelSiswa_planner .sp-section-title{color:#0f172a}
 #panelSiswa_planner .sp-section-title{font-size:14px;font-weight:850;color:var(--text-main)}
+body.theme-light #panelSiswa_planner .sp-title,body.theme-light #panelSiswa_planner .sp-section-title{color:#0f172a}
 #panelSiswa_planner .sp-muted{color:var(--text-muted);font-size:11px;line-height:1.55}
 body.theme-light #panelSiswa_planner .sp-muted{color:#475569}
-#panelSiswa_planner .sp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:9px 12px;font:700 11px inherit;cursor:pointer;min-height:36px}
+#panelSiswa_planner .sp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:9px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;min-height:36px}
 #panelSiswa_planner .sp-btn:disabled{opacity:.55;cursor:not-allowed}
 #panelSiswa_planner .sp-primary{background:#147d3e;color:#fff}
 #panelSiswa_planner .sp-soft{background:rgba(148,163,184,.16);color:var(--text-main)}
@@ -46,7 +46,7 @@ body.theme-light #panelSiswa_planner .sp-chip.not_done{color:#b91c1c;background:
 #panelSiswa_planner .sp-full{grid-column:1/-1}
 #panelSiswa_planner .sp-label{font-size:10px;font-weight:800;color:var(--text-muted)}
 body.theme-light #panelSiswa_planner .sp-label{color:#334155}
-#panelSiswa_planner .sp-input{width:100%;box-sizing:border-box;min-height:39px;border:1px solid var(--input-border);border-radius:11px;background:var(--input-bg);color:var(--text-main);padding:9px 10px;font:600 12px inherit;outline:none}
+#panelSiswa_planner .sp-input{width:100%;box-sizing:border-box;min-height:39px;border:1px solid var(--input-border);border-radius:11px;background:var(--input-bg);color:var(--text-main);padding:9px 10px;font-family:inherit;font-size:12px;font-weight:600;outline:none}
 body.theme-light #panelSiswa_planner .sp-input{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
 #panelSiswa_planner .sp-input:focus{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
 #panelSiswa_planner textarea.sp-input{resize:vertical;min-height:65px}
