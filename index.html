@@ -7081,11 +7081,17 @@ function loadOrangTuaView() {
   google.script.run.withSuccessHandler(res => {
     globalOrtuData = res;
     
-    // PERINGATAN BOLONG HABIT 
-    if (res.missedDates && res.missedDates.length > 0) {
-        document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-pink-900/40 border border-pink-500/30 p-4 rounded-xl shadow-lg flex gap-4 items-center mb-5"><span class="text-3xl">⚠️</span><span class="text-white text-sm">Anak Anda memiliki <b class="text-pink-300">${res.missedDates.length} hari kosong</b> tanpa catatan Habit yang lengkap. Dampingi ananda untuk melengkapi isian hariannya.</span></div>`;
+    // Bedakan hari yang memang belum wajib dipantau, data yang gagal dibaca,
+    // dan hari lampau yang benar-benar belum lengkap.
+    const ortuReadWarnings = Array.isArray(res.readWarnings) ? res.readWarnings : [];
+    if (res.partial && ortuReadWarnings.length) {
+        document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-amber-900/30 border border-amber-500/30 p-4 rounded-xl text-amber-100 text-xs mb-5"><b>Sebagian data belum dapat dimuat.</b> ${escapeOrtuHtml(ortuReadWarnings.join(' · '))}</div>`;
+    } else if (!res.monitoringStartDate) {
+        document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-slate-800/60 border border-slate-600/30 p-4 rounded-xl text-slate-300 text-xs mb-5">Pemantauan Habit belum dimulai. Hari pemantauan pertama dihitung setelah ada siswa yang mengirim isian Habit.</div>`;
+    } else if (res.missedDates && res.missedDates.length > 0) {
+        document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-pink-900/40 border border-pink-500/30 p-4 rounded-xl shadow-lg flex gap-4 items-center mb-5"><span class="text-3xl">⚠️</span><span class="text-white text-sm">Anak Anda memiliki <b class="text-pink-300">${res.missedDates.length} hari belum lengkap</b> sampai hari terakhir yang sudah selesai. Dampingi ananda untuk melengkapi isian hariannya.</span></div>`;
     } else {
-        document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-cyan-900/20 border border-cyan-500/20 text-cyan-400 p-4 rounded-xl font-bold text-center mb-5 shadow-sm">✨ Sempurna! Seluruh laporan habit terisi tertib tanpa lubang.</div>`;
+        document.getElementById('txtMissedAlertOrtu').innerHTML = `<div class="bg-cyan-900/20 border border-cyan-500/20 text-cyan-400 p-4 rounded-xl font-bold text-center mb-5 shadow-sm">✨ Tidak ada tanggungan Habit yang belum lengkap hingga hari terakhir yang sudah selesai.</div>`;
     }
     
     if (res.tanggunganPuasa && res.tanggunganPuasa.length > 0) {
@@ -7131,7 +7137,7 @@ function loadOrangTuaView() {
       let col = r.status === 'Hadir' ? 'text-cyan-400' : (r.status === 'Sakit' ? 'text-purple-400' : (r.status === 'Izin' ? 'text-yellow-400' : 'text-pink-400'));
       riwPresensiHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 text-slate-300 font-bold">${r.tgl}</td><td class="p-3 text-center font-black uppercase ${col}">${r.status}</td><td class="p-3 text-xs text-slate-400">${r.ket}</td></tr>`; 
     });
-    document.getElementById('ortuListPresensi').innerHTML = riwPresensiHtml || '<tr><td colspan="3" class="p-4 text-slate-500 text-xs text-center font-bold">Belum ada riwayat kehadiran.</td></tr>';
+    document.getElementById('ortuListPresensi').innerHTML = riwPresensiHtml || `<tr><td colspan="3" class="p-4 text-slate-500 text-xs text-center font-bold">${ortuReadWarnings.some(x=>String(x).startsWith('Data presensi gagal dibaca'))?'Riwayat kehadiran belum dapat dimuat.':'Belum ada riwayat kehadiran.'}</td></tr>`;
     
     // TABEL REKAP 30 HARI FULL
     let thHtmlTbl = '<tr><th class="p-4 w-28 uppercase tracking-widest text-[10px]">Tanggal</th>';
@@ -7192,7 +7198,8 @@ function renderOrtuJournalCards() {
   (globalOrtuData.notes || []).forEach(n => {
     html += `<div class="bg-emerald-900/20 p-4 border border-emerald-500/20 rounded-xl shadow-inner"><span class="text-[10px] font-bold text-emerald-400 block mb-2">Pesan Guru (${escapeOrtuHtml(n.waktu)})</span><div class="text-emerald-200 text-xs">${escapeOrtuHtml(n.catatan || '')}</div></div>`;
   });
-  box.innerHTML = html || '<div class="text-slate-500 text-center text-xs mt-6 font-bold">Belum ada jurnal atau pesan bulan ini.</div>';
+  const journalReadFailed=(globalOrtuData.readWarnings||[]).some(x=>String(x).startsWith('Data jurnal gagal dibaca'));
+  box.innerHTML = html || (journalReadFailed ? '<div class="text-amber-300 text-center text-xs mt-6 font-bold">Jurnal bulan ini belum dapat dimuat.</div>' : '<div class="text-slate-500 text-center text-xs mt-6 font-bold">Belum ada jurnal atau pesan bulan ini.</div>');
 }
 
 function saveOrtuJournalReply(dateKey) {
