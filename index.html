@@ -6195,7 +6195,7 @@ function fetchGuruDashboardData() {
   if(window.__bsWaliRealtimeConsumerInstalled)return;
   window.__bsWaliRealtimeConsumerInstalled=true;
 
-  let trailingTimer=null,maxWaitTimer=null,fallbackTimer=null;
+  let trailingTimer=null,maxWaitTimer=null,fallbackTimer=null,roleRefreshTimer=null,roleRefreshDirty=false;
   const DEBOUNCE_MS=800,MAX_WAIT_MS=2200,FALLBACK_MS=25000;
   const editPanels=['presensi','sedekah','puasa','interaksi','cetak','periode'];
 
@@ -6241,11 +6241,62 @@ function fetchGuruDashboardData() {
     trailingTimer=setTimeout(()=>runRefresh_(reason),DEBOUNCE_MS);
     if(!maxWaitTimer)maxWaitTimer=setTimeout(()=>runRefresh_(reason||'bulk-update'),MAX_WAIT_MS);
   }
+  function isVisibleView_(id){
+    const root=document.getElementById(id);
+    return !!(root&&!root.classList.contains('hidden'));
+  }
+  function currentRoleKey_(){return currentRole_().replace(/[\\s_-]+/g,'');}
+  function isAdminHomeVisible_(){return currentRoleKey_().includes('admin')&&isVisibleView_('viewAdmin');}
+  function roleRefreshEditing_(){
+    if(window.S7_HABIT_SUBMIT_PENDING)return true;
+    const active=document.activeElement;
+    if(!active||typeof active.closest!=='function')return false;
+    const role=currentRoleKey_();
+    if(role.includes('siswa'))return !!active.closest('#formSiswaHabit input,#formSiswaHabit textarea,#formSiswaHabit select,[contenteditable="true"]');
+    if(role.includes('orang')||role.includes('ortu')||role.includes('tua'))return !!active.closest('#viewOrangTua input,#viewOrangTua textarea,#viewOrangTua select,[contenteditable="true"]');
+    if(role.includes('admin')&&isVisibleView_('viewAdmin'))return !!active.closest('#viewAdmin input,#viewAdmin textarea,#viewAdmin select,[contenteditable="true"]');
+    return false;
+  }
+  function runOtherRoleRefresh_(reason){
+    const role=currentRoleKey_();
+    let viewId='',refresh=null;
+    if(role.includes('admin')&&isVisibleView_('viewAdmin')){viewId='viewAdmin';refresh=()=>typeof loadAdminView==='function'&&loadAdminView();}
+    else if(!isWaliOrAdmin_()&&role.includes('siswa')){viewId='viewSiswa';refresh=()=>typeof fetchSiswaLogsData==='function'&&fetchSiswaLogsData();}
+    else if(!isWaliOrAdmin_()&&(role.includes('orang')||role.includes('ortu')||role.includes('tua'))){viewId='viewOrangTua';refresh=()=>typeof loadOrangTuaView==='function'&&loadOrangTuaView();}
+    if(!viewId||!isVisibleView_(viewId))return;
+    if(document.visibilityState==='hidden'||roleRefreshEditing_()){
+      roleRefreshDirty=true;
+      return;
+    }
+    roleRefreshDirty=false;
+    window.__BS_ROLE_REALTIME_LAST_REFRESH=Date.now();
+    window.__BS_ROLE_REALTIME_REFRESH_REASON=reason||'database-change';
+    try{refresh();}catch(error){console.warn('[BeeSmart Realtime] Refresh peran gagal:',error);}
+  }
+  function scheduleOtherRoleRefresh_(reason){
+    const role=currentRoleKey_();
+    const eligible=(role.includes('admin')&&isVisibleView_('viewAdmin'))||
+      (!isWaliOrAdmin_()&&(role.includes('siswa')||role.includes('orang')||role.includes('ortu')||role.includes('tua')));
+    if(!eligible)return;
+    const visible=(role.includes('admin')&&isVisibleView_('viewAdmin'))||
+      (role.includes('siswa')&&isVisibleView_('viewSiswa'))||
+      ((role.includes('orang')||role.includes('ortu')||role.includes('tua'))&&isVisibleView_('viewOrangTua'));
+    if(!visible||document.visibilityState==='hidden'){roleRefreshDirty=true;return;}
+    if(roleRefreshTimer)clearTimeout(roleRefreshTimer);
+    roleRefreshTimer=setTimeout(()=>{
+      roleRefreshTimer=null;
+      runOtherRoleRefresh_(reason);
+    },DEBOUNCE_MS);
+  }
   function stopFallback_(){
     if(fallbackTimer){clearInterval(fallbackTimer);fallbackTimer=null;}
   }
   function startFallback_(){
-    if(fallbackTimer||!isWaliOrAdmin_())return;
+    if(fallbackTimer)return;
+    if(!isWaliOrAdmin_()||isAdminHomeVisible_()){
+      fallbackTimer=setInterval(()=>runOtherRoleRefresh_('realtime-fallback-poll'),FALLBACK_MS);
+      return;
+    }
     fallbackTimer=setInterval(()=>{
       if(!isWaliOrAdmin_()||!isWaliViewVisible_()||document.visibilityState==='hidden')return;
       if(isEditingPanelOpen_()){window.__bsWaliRealtimeDirty=true;return;}
@@ -6259,6 +6310,7 @@ function fetchGuruDashboardData() {
       if(detail.status==='SUBSCRIBED'){
         stopFallback_();
         scheduleRefresh_('realtime-connected-resync');
+        scheduleOtherRoleRefresh_('realtime-connected-resync');
       }else if(detail.status==='CLOSED'&&detail.reason==='stopped'){
         stopFallback_();
       }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(detail.status)){
@@ -6268,23 +6320,30 @@ function fetchGuruDashboardData() {
     }
     if(detail.type==='resync'){
       scheduleRefresh_(detail.reason||'realtime-resync');
+      scheduleOtherRoleRefresh_(detail.reason||'realtime-resync');
       return;
     }
     if(detail.type==='data'){
       // Semua perubahan database resmi hanya mengirim sinyal invalidasi.
       // Data terbaru selalu diambil ulang melalui reader v54 dan kebijakan RLS.
       scheduleRefresh_('realtime-'+String(detail.table||'change'));
+      scheduleOtherRoleRefresh_('realtime-'+String(detail.table||'change'));
     }
   }
   window.addEventListener('beesmart:data-changed',handleEvent_);
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState!=='visible')return;
     if(window.__bsWaliRealtimeDirty)scheduleRefresh_('wali-view-visible');
+    if(roleRefreshDirty)scheduleOtherRoleRefresh_('role-view-visible');
     if(window.BeeSmartRealtime&&window.BeeSmartRealtime.getStatus&&window.BeeSmartRealtime.getStatus()!=='SUBSCRIBED')startFallback_();
   });
   window.addEventListener('online',()=>{
     if(window.__bsWaliRealtimeDirty)scheduleRefresh_('network-online');
+    if(roleRefreshDirty)scheduleOtherRoleRefresh_('network-online');
   });
+  window.addEventListener('focusout',()=>{
+    if(roleRefreshDirty)scheduleOtherRoleRefresh_('editor-blur');
+  },true);
 })();
 
 function renderGuruAnalitik() {
