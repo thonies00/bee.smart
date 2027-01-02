@@ -37,7 +37,7 @@
      const evaluated=await c.schema('public').rpc('beesmart_evaluate_streak_on_login');
      if(evaluated.error)throw new Error('Evaluasi streak saat login gagal: '+evaluated.error.message);
    }
-   const [habits,entries,streak,sedekah,journals,presensi,puasa,validations,genericPuasa]=await Promise.all([
+   const [habits,entries,streak,sedekah,journals,presensi,puasa,validations,genericPuasa,globalStartRead]=await Promise.all([
      query('Konfigurasi habit gagal dibaca',c.from('habit_config').select('*')),
      query('Riwayat habit gagal dibaca',c.from('habit_entries').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      query('Status streak gagal dibaca',c.from('streak_status').select('*').eq('nisn',nisn).eq('period_id',periodId).maybeSingle()),
@@ -46,7 +46,8 @@
      optional('Data presensi gagal dibaca',c.from('presensi_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Data puasa lama gagal dibaca',c.from('puasa_logs').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
      optional('Validasi orang tua gagal dibaca',c.from('parent_validations').select('*').eq('nisn',nisn).eq('period_id',periodId).order('tanggal',{ascending:false})),
-     optional('Generic Puasa gagal dibaca',c.schema('public').rpc('beesmart_puasa_student_report',{p_nisn:isParent?nisn:null}))
+     optional('Generic Puasa gagal dibaca',c.schema('public').rpc('beesmart_puasa_student_report',{p_nisn:isParent?nisn:null})),
+     optional('Tanggal awal pemantauan gagal dibaca',c.schema('public').rpc('beesmart_monitoring_first_entry_date'))
    ]);
    const badgeResult=await optional('Koleksi lencana gagal dibaca',c.from('streak_badges').select('id,nisn,period_id,level,level_name,streak_at_award,awarded_at').eq('nisn',nisn).order('level',{ascending:true}));
    const activeHabits=habits.filter(h=>h.is_active!==false&&String(h.is_active??'true').toLowerCase()!=='false');
@@ -56,12 +57,9 @@
    const history=Object.values(byDate).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
    history.forEach(row=>{const max=cfg.reduce((s,h)=>s+Math.max(0,...(Array.isArray(h.scores)?h.scores.map(num):[])),0);row.totalSkor=max?Math.round(row.rawScore/max*100):row.rawScore;});
    const todayRow=byDate[t]||null,completeToday=!!todayRow&&cfg.length>0&&cfg.every(h=>String(todayRow.habits[h.id]||'').trim()!=='');
-   // Acuan utama tanggungan adalah tanggal mulai PERIODE AKTIF.
-   // Tanggal pada profil hanya menjadi fallback untuk data periode lama yang belum memiliki tanggal mulai.
-   // Hari ini dikecualikan: baru dianggap belum mengisi setelah 00.00 WIB esok hari.
-   const periodStart=iso(period.tanggal_mulai||period.start_date||period.startDate||'');
-   const profileStart=iso(auth.profile.tanggalMulaiPantau||auth.profile.tanggal_mulai_pantau||'');
-   const monitoringStart=periodStart||profileStart;
+   // Tanggungan dimulai saat siswa pertama kali di sekolah mengirim Habit pada periode ini.
+   // Hari ini tidak dihitung sebagai hari tertunggak sebelum berganti hari pada pukul 00.00 WIB.
+   const monitoringStart=globalStartRead.error?'':iso(globalStartRead.data||'');
    const missedDates=[];
    if(monitoringStart && cfg.length){
      const startMs=Date.parse(monitoringStart+'T00:00:00Z');
@@ -95,7 +93,7 @@
    const todayPresensi=riwayatPresensi.find(x=>x.tgl===t);
    const monthHistory=history.filter(x=>monthOf(x.tanggal)===month);
    const avg=monthHistory.length?Math.round(monthHistory.reduce((s,x)=>s+x.totalSkor,0)/new Date(t+'T12:00:00+07:00').getDate()):0;
-   const errors=[sedekah,journals,presensi,puasa,validations,genericPuasa,badgeResult].filter(x=>x.error).map(x=>x.error);
+   const errors=[sedekah,journals,presensi,puasa,validations,genericPuasa,globalStartRead,badgeResult].filter(x=>x.error).map(x=>x.error);
    return {status:'success',profile:{...auth.profile,nisn},period,streakCount:num(streak&&streak.streak_count),streak:streak||null,notifLevel:streak&&streak.notif||'',isDimmed:false,missedDates,todayScore:todayRow?todayRow.totalSkor:0,rataSkorBulanIni:avg,history,habitsConfig:cfg,sedekahBulanIni:sedekahMap[month]||0,sedekahMonthLabel,riwayatSedekah:Object.keys(sedekahMap).sort().reverse().map(k=>({bulan:new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(k+'-01T12:00:00+07:00')),nominal:sedekahMap[k]})),pesanOrtu:Object.keys(validasiMap).sort().reverse().map(k=>({tgl:k,pesan:validasiMap[k].catatan})).filter(x=>x.pesan),validasiOrtu:validasiMap,jurnalBulanIni:jurnalBulanIni.reverse(),presensiBulanIni,statusHariIni:todayPresensi?todayPresensi.status:'',riwayatPresensi,tanggunganPuasa:puasaRows.filter(x=>String(x.status).toLowerCase().includes('tidak')).map(x=>({tgl:x.tgl,jenis:x.jenis})),riwayatPuasa:puasaRows.reverse(),today:t,completeToday,partial:errors.length>0,readWarnings:errors,analyticsAvailable:true,streakBadges:badgeResult.data||[],streakBadgeCount:(badgeResult.data||[]).length};
  }
  async function getDashboardForParent(nisn){return getDashboard(true,nisn);}
