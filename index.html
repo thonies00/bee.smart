@@ -6523,7 +6523,7 @@ function renderGuruOverallChartWhenReady_(res, attempt = 0) {
   }
   const trend = document.getElementById('chartGuruOverall_trend');
   if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${res.isUp?'text-emerald-600':'text-amber-600'}">${res.isUp?'▲':'▼'} ${res.delta}%</span>`;
-  renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706', {percentage:true});
+  renderStockbitLineChart('chartGuruOverall', res.labels, res.data, res.isUp ? '#0b8c60' : '#d97706', {percentage:false});
   requestAnimationFrame(() => {
     const current = document.getElementById('chartGuruOverall');
     if (current && current.chartInstance) current.chartInstance.resize();
@@ -6552,7 +6552,7 @@ function guruRenderChartData_(canvasId, trendId, rows) {
     const trend = document.getElementById(trendId);
     if (trend) trend.innerHTML = `<span class="bg-black/30 border border-white/10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isUp?'text-emerald-600':'text-amber-600'}">${isUp?'▲':'▼'} ${delta}%</span>`;
     if (typeof renderStockbitLineChart === 'function') {
-      renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706', {percentage:true});
+      renderStockbitLineChart(canvasId, labels, data, isUp ? '#0b8c60' : '#d97706', {percentage:false});
       requestAnimationFrame(() => { if (canvas.chartInstance) canvas.chartInstance.resize(); });
     }
   };
@@ -6571,10 +6571,10 @@ function loadSpecificChartGuru() {
   const habits = Array.isArray(globalGuruTables?.habitAverages) ? globalGuruTables.habitAverages : [];
   let rows = [];
   if (habitId === 'all') {
-    rows = habits.flatMap(h => (h.breakdown || []).map(x => ({label:String(h.label || '')+' · '+String(x.name || ''), value:Number(x.pct) || 0})));
+    rows = habits.flatMap(h => (h.breakdown || []).map(x => ({label:String(h.label || '')+' · '+String(x.name || ''), value:Number(x.count) || 0})));
   } else {
     const h = habits.find(x => String(x.id) === String(habitId));
-    rows = (h?.breakdown || []).map(x => ({label:String(x.name || ''), value:Number(x.pct) || 0}));
+    rows = (h?.breakdown || []).map(x => ({label:String(x.name || ''), value:Number(x.count) || 0}));
   }
   guruRenderChartData_('chartGuruSpecific', 'chartGuruSpecific_trend', rows);
 }
