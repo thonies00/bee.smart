@@ -50,9 +50,10 @@
       if(rows&& !Array.isArray(rows)){rows=rows.rows||rows.students||rows.data||[];}
       const list=Array.isArray(rows)?rows:[];
       const ns=[...new Set(list.map(x=>String(x&&x.nisn||'').trim()).filter(Boolean))];
-      const profileIds=[...new Set(list.map(x=>String(x&&(x.profile_id||x.id)||'').trim()).filter(Boolean))];
-      if(!profileIds.length) throw fail('Belum ada profil siswa aktif pada kelas yang ditugaskan kepada akun Wali Kelas ini. Hubungi Admin.');
-      ns.profileIds=profileIds;
+      const profileRows=[...new Map(list.filter(x=>x&&(x.profile_id||x.id)).map(x=>{const id=String(x.profile_id||x.id).trim();return [id,{id,profile_id:id,nisn:String(x.nisn||'').trim(),nama:String(x.nama||''),role:String(x.role||'Siswa'),status_siswa:String(x.status_siswa||'Aktif')}];})).values()];
+      if(!profileRows.length) throw fail('Belum ada profil siswa aktif pada kelas yang ditugaskan kepada akun Wali Kelas ini. Hubungi Admin.');
+      ns.profileIds=profileRows.map(x=>x.id);
+      ns.profileRows=profileRows;
       return ns;
     };
     const activePeriodRows = async () => { const q=await db.from('monitoring_periods').select('*').eq('status','AKTIF').order('tanggal_mulai',{ascending:false}).limit(1);if(q.error)throw q.error;const p=(q.data||[])[0];if(!p)throw fail('Tidak ada periode pemantauan aktif.');return p; };
@@ -80,9 +81,8 @@
     };
     const getReportData = async (period, nisnScope=null) => {
       const profileRowsPromise=nisnScope===null?allRows('profiles','nama'):(async()=>{
-        const ids=[...(nisnScope&&nisnScope.profileIds||[])];
-        if(!ids.length)return scopedRows('profiles',nisnScope,'nama');
-        const out=[];for(let i=0;i<ids.length;i+=500){const q=await db.from('profiles').select('*').in('id',ids.slice(i,i+500)).order('nama',{ascending:true});if(q.error)throw q.error;out.push(...(q.data||[]));}return out;
+        if(Array.isArray(nisnScope.profileRows))return nisnScope.profileRows;
+        return scopedRows('profiles',nisnScope,'nama');
       })();
       const [profiles,habits,entries,sedekah,puasa,presensi,streaks,journals,validations,puasaAnswers]=await Promise.all([
         profileRowsPromise,allRows('habit_config','created_at'),scopedRows('habit_entries',nisnScope,'tanggal'),scopedRows('sedekah_logs',nisnScope,'tanggal'),scopedRows('puasa_logs',nisnScope,'tanggal'),scopedRows('presensi_logs',nisnScope,'tanggal'),scopedRows('streak_status',nisnScope,'last_update'),scopedRows('journals',nisnScope,'tanggal'),scopedRows('parent_validations',nisnScope,'tanggal'),getGenericPuasaRows(period,nisnScope)
