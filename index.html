@@ -678,7 +678,7 @@ body.theme-light .admin-console.admin-module-open #adminModuleTitle{color:#173d2
 <script src="beesmart-supabase.js?v=75"></script>
 <script src="beesmart-auth-bridge.js?v=75"></script>
 <script src="beesmart-student-read.js?v=76"></script>
-<script src="beesmart-teacher-read.js?v=83"></script>
+<script src="beesmart-teacher-read.js?v=84"></script>
 <script>window.__BEESMART_BUILD__="v54-teacher-reader-array-contract";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script>window.__BEESMART_BUILD__="v53-percentage-graph-sedekah-latest";console.info("[BeeSmart] Build aktif:",window.__BEESMART_BUILD__);</script>
 <script src="beesmart-realtime.js?v=3"></script>
@@ -4736,9 +4736,10 @@ function simpanTargetSiswa(btn) {
 <button class="w-full sm:w-auto bg-blue-500 hover:bg-blue-400 transition text-white px-6 py-3 text-xs rounded-xl font-bold shadow-lg tracking-wide" id="btnSavePresensi" onclick="submitBatchPresensi()">SIMPAN SEKARANG</button>
 </div>
 </div>
-<div class="overflow-x-auto max-h-[600px] pr-2 mt-4">
-<table class="w-full text-left text-xs text-slate-300 relative">
-<thead class="bg-slate-900/80 backdrop-blur text-[10px] text-purple-300 sticky top-0 z-10 shadow-sm"><tr><th class="p-3 w-1/4">Nama</th><th class="p-3">Status (Tap)</th><th class="p-3 w-1/3">Keterangan</th></tr></thead>
+<div class="bs-presensi-table-wrap mt-4">
+<table class="bs-presensi-table text-left text-xs text-slate-300 relative">
+<colgroup><col style="width:42%"><col style="width:36%"><col style="width:22%"></colgroup>
+<thead class="sticky top-0 z-10"><tr><th scope="col">Nama</th><th scope="col">Status (Tap)</th><th scope="col">Keterangan</th></tr></thead>
 <tbody class="divide-y divide-white/5" id="tblGuruPresensi"></tbody>
 </table>
 </div>
@@ -6111,8 +6112,8 @@ function fetchGuruDashboardData() {
     globalGuruSiswaData.forEach(s => {
       preHtml += `
         <tr class="siswa-row hover:bg-white/5" data-nisn="${s.nisn}">
-          <td class="p-3 text-white font-semibold">${s.nama}</td>
-          <td class="p-3">
+          <td class="bs-presensi-name-cell text-white font-semibold">${s.nama}</td>
+          <td class="bs-presensi-status-cell">
             <div class="bs-presensi-hias-grid">
               <button onclick="setPresensi('${s.nisn}', 'Hadir')" id="btn_p_${s.nisn}_Hadir" class="btn-p-${s.nisn} ${s.preStatus==='Hadir'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">H</button>
               <button onclick="setPresensi('${s.nisn}', 'Izin')" id="btn_p_${s.nisn}_Izin" class="btn-p-${s.nisn} ${s.preStatus==='Izin'?'bg-blue-500 text-white shadow-md':'bg-black/30 text-slate-400'} w-9 h-9 min-w-[36px] p-0 inline-flex items-center justify-center rounded-xl text-xs font-extrabold hover:bg-emerald-700 transition">I</button>
@@ -6122,7 +6123,7 @@ function fetchGuruDashboardData() {
               ${s.preStatus ? '' : '<span class="text-[9px] font-bold text-amber-300 self-center">Belum diinput</span>'}
             </div>
           </td>
-          <td class="p-3"><input type="text" id="ket_p_${s.nisn}" class="in-presensi-ket pill-input px-3 py-2 w-full text-xs" placeholder="Catatan opsional..." value="${s.preKet}"></td>
+          <td class="bs-presensi-note-cell"><input type="text" id="ket_p_${s.nisn}" class="in-presensi-ket bs-presensi-note-input pill-input" aria-label="Keterangan presensi siswa" title="Ketuk untuk memperluas keterangan" placeholder="Ket." value="${s.preKet}"></td>
         </tr>`;
       sedHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${escapeHtmlGuru(s.nisn)}" data-search="${escapeHtmlGuru(s.nama).toLowerCase()}"><td class="p-3 text-white font-semibold">${escapeHtmlGuru(s.nama)}</td><td class="p-3"><input type="number" min="0" step="1" class="in-sedekah pill-input px-4 py-2 w-full text-xs font-bold" data-nisn="${escapeHtmlGuru(s.nisn)}" data-nama="${escapeHtmlGuru(s.nama)}" placeholder="0" value=""></td></tr>`;
       puaHtml += `<tr class="siswa-row hover:bg-white/5 transition" data-nisn="${s.nisn}"><td class="p-3 text-white font-semibold">${s.nama}</td><td class="p-3 flex justify-center gap-2"><button onclick="setPuasaStatus('${s.nisn}', 'Puasa')" id="btn_puasa_${s.nisn}_Puasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Puasa</button><button onclick="setPuasaStatus('${s.nisn}', 'Tidak Puasa')" id="btn_puasa_${s.nisn}_TidakPuasa" class="btn-puasa-${s.nisn} bg-black/30 text-slate-400 px-5 py-2 rounded-lg text-xs font-bold hover:bg-slate-800 transition">Tidak Puasa</button><input type="hidden" id="val_puasa_${s.nisn}" class="in-puasa-val" data-nisn="${s.nisn}" data-nama="${s.nama}"></td></tr>`;
@@ -12181,7 +12182,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
         ['⌂','Beranda','home'],['✓','Validasi Habit','validasi'],['▤','Laporan Anak','report']
       ],
       wali:[
-        ['⌂','Beranda','home'],['▦','Pantauan Siswa','monitor'],['✎','Input Presensi','presensi']
+        ['⌂','Beranda','home'],['✓','Status Pengisian','monitor'],['✎','Input Presensi','presensi']
       ],
       admin:[
         ['⌂','Beranda','home'],['▦','Daftar Kelas','classes'],['♙','Manajemen Siswa','students']
@@ -12203,7 +12204,7 @@ body:not(.theme-light) .role-workspace-page{background:#fafffc;color:#183b2c}
           progress:'<path d="M4 20a1 1 0 0 1-1-1v-2.2a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4zm5.9 0a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1H12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9.9zm5.9 0a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2.1a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2.1z"/>',
           validasi:'<path d="M7 2.8h10a2 2 0 0 1 2 2v14.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2zm1.2 9.3 2.4 2.4 5.3-5.3-1.5-1.5-3.8 3.8-1-1-1.4 1.6z"/>',
           report:'<path d="M6 2.8h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V2.8zm8 1.8v4h4M9 12h6v1.7H9zm0 3.5h6v1.7H9z"/>',
-          monitor:'<path d="M6 2.5h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zm2 4v2h8v-2H8zm0 4v2h3v-2H8zm5 0v2h3v-2h-3zm-5 4v2h8v-2H8z"/><path d="m8.5 16.5 1.5 1.5 3-3-1.4-1.4-1.6 1.6-.1-.1z"/>',
+          monitor:'<path d="M9 2h6a2 2 0 0 1 2 2v1h1.5A2.5 2.5 0 0 1 21 7.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 20.5v-13A2.5 2.5 0 0 1 5.5 5H7V4a2 2 0 0 1 2-2zm0 3h6V4H9v1zM6 8v12h12V8H6z"/><path d="m7.4 10.7 1.2-1.2 1.5 1.5 2.2-2.2 1.2 1.2-3.4 3.4-2.7-2.7zm6.9-.2h2.8v1.5h-2.8v-1.5zm-6.9 5.1 1.2-1.2 1.5 1.5 2.2-2.2 1.2 1.2-3.4 3.4-2.7-2.7zm6.9-.2h2.8v1.5h-2.8v-1.5z"/>',
           presensi:'<path d="M7 2h10a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1V4a2 2 0 0 1 2-2zm0 3h10V4H7v1zm-1 5v9h12v-9H6zm2 4 1.5-1.5 1.5 1.5 3-3 1.5 1.5-4.5 4.5L8 14z"/>',
           classes:'<path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6 5h12v8H6z" fill="#fff" opacity=".96"/>',
           students:'<path d="M8.1 11.1a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2zm7.8-.1a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM1.2 19.6a6.9 6.9 0 0 1 13.8 0V22H1.2v-2.4zm13.1 2.4v-2.2a8.1 8.1 0 0 0-1.5-4.7 6.1 6.1 0 0 1 10 5V22h-8.5z"/>',
@@ -12865,6 +12866,91 @@ body.theme-light [role="group"].bs-choice-group button.active{background:var(--b
 #panel_guru_presensi .bs-presensi-hias-grid>span{
   grid-column:1/-1!important;
   white-space:nowrap!important;
+}
+</style>
+
+<style id="bs-wali-presensi-compact-three-column-v1">
+#panel_guru_presensi .bs-presensi-table-wrap{
+  position:relative!important;width:100%!important;max-width:100%!important;
+  max-height:600px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  margin-top:1rem!important;overscroll-behavior:contain;
+}
+#panel_guru_presensi .bs-presensi-table{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;
+}
+#panel_guru_presensi .bs-presensi-table thead th{
+  position:sticky!important;top:0!important;z-index:3!important;
+  background:#eef1ef!important;color:#234535!important;
+  font-size:10px!important;font-weight:800!important;line-height:1.2!important;
+  padding:10px 6px!important;white-space:normal!important;text-align:left!important;
+  border-bottom:1px solid #d6e3dc!important;
+}
+#panel_guru_presensi .bs-presensi-table thead th:nth-child(2){padding-left:8px!important}
+#panel_guru_presensi .bs-presensi-table tbody td{
+  box-sizing:border-box!important;min-width:0!important;
+  padding:9px 6px!important;vertical-align:middle!important;
+  overflow:visible!important;border-bottom:1px solid rgba(120,145,132,.13)!important;
+}
+#panel_guru_presensi .bs-presensi-table tbody tr:nth-child(even){background:rgba(120,145,132,.055)!important}
+#panel_guru_presensi .bs-presensi-name-cell{
+  width:auto!important;padding-left:9px!important;padding-right:6px!important;
+  text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  word-break:normal!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.4!important;
+}
+#panel_guru_presensi .bs-presensi-status-cell{
+  text-align:left!important;padding-left:8px!important;padding-right:3px!important;
+}
+#panel_guru_presensi .bs-presensi-hias-grid{
+  display:grid!important;grid-template-columns:repeat(2,32px)!important;
+  grid-auto-rows:32px!important;gap:5px!important;width:69px!important;
+  max-width:100%!important;align-items:center!important;justify-items:start!important;
+  justify-content:start!important;
+}
+#panel_guru_presensi .bs-presensi-hias-grid button{
+  width:32px!important;min-width:32px!important;max-width:32px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  padding:0!important;border-radius:10px!important;font-size:11px!important;
+}
+#panel_guru_presensi .bs-presensi-hias-grid input[type="hidden"]{display:none!important}
+#panel_guru_presensi .bs-presensi-hias-grid span{
+  grid-column:1/-1!important;font-size:8px!important;line-height:1.2!important;
+  white-space:normal!important;color:#a66b16!important;
+}
+#panel_guru_presensi .bs-presensi-note-cell{
+  position:relative!important;width:auto!important;padding-left:3px!important;padding-right:7px!important;
+  overflow:visible!important;
+}
+#panel_guru_presensi .bs-presensi-note-input{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:33px!important;min-height:33px!important;max-height:33px!important;
+  padding:5px 6px!important;border:1px solid #d7e2dc!important;border-radius:8px!important;
+  background:#fff!important;color:#183d2d!important;
+  font-size:9px!important;font-weight:600!important;line-height:1.25!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#panel_guru_presensi .bs-presensi-note-input::placeholder{color:#84968d!important;opacity:1!important}
+#panel_guru_presensi .bs-presensi-table tbody tr:focus-within{position:relative!important;z-index:4!important}
+#panel_guru_presensi .bs-presensi-note-cell:focus-within{z-index:8!important}
+#panel_guru_presensi .bs-presensi-note-input:focus{
+  position:absolute!important;right:5px!important;top:50%!important;
+  transform:translateY(-50%)!important;
+  width:min(190px,56vw)!important;max-width:calc(100vw - 48px)!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  padding:8px 10px!important;font-size:11px!important;
+  background:#fff!important;color:#183d2d!important;border:1px solid #16865d!important;
+  box-shadow:0 5px 18px rgba(21,75,49,.22)!important;
+  overflow:visible!important;z-index:20!important;
+}
+@media(min-width:640px){
+  #panel_guru_presensi .bs-presensi-table thead th{font-size:11px!important;padding:11px 10px!important}
+  #panel_guru_presensi .bs-presensi-table tbody td{padding:10px!important}
+  #panel_guru_presensi .bs-presensi-name-cell{font-size:12px!important;padding-left:12px!important}
+  #panel_guru_presensi .bs-presensi-hias-grid{grid-template-columns:repeat(2,34px)!important;grid-auto-rows:34px!important;width:73px!important}
+  #panel_guru_presensi .bs-presensi-hias-grid button{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
+  #panel_guru_presensi .bs-presensi-note-input:focus{width:min(230px,36vw)!important}
 }
 </style>
 </body>
