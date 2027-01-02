@@ -6235,8 +6235,9 @@ function fetchGuruDashboardData() {
     if(typeof fetchGuruDashboardData==='function')fetchGuruDashboardData();
   }
   function scheduleRefresh_(reason){
+    if(!isWaliOrAdmin_())return;
     window.__bsWaliRealtimeDirty=true;
-    if(!isWaliOrAdmin_()||!isWaliViewVisible_()||isEditingPanelOpen_()||document.visibilityState==='hidden')return;
+    if(!isWaliViewVisible_()||isEditingPanelOpen_()||document.visibilityState==='hidden')return;
     if(trailingTimer)clearTimeout(trailingTimer);
     trailingTimer=setTimeout(()=>runRefresh_(reason),DEBOUNCE_MS);
     if(!maxWaitTimer)maxWaitTimer=setTimeout(()=>runRefresh_(reason||'bulk-update'),MAX_WAIT_MS);
