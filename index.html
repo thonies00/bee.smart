@@ -17,12 +17,13 @@
   try{
     var hash=String(location.hash||'');
     var match=hash.match(/^#(viewSiswa|viewOrangTua|viewWaliKelas)-/);
-    var adminMatch=hash.match(/^#admin-(?!class-)/);\n    var adminClassHomeMatch=hash.match(/^#admin-class-home-/);
+    var adminMatch=hash.match(/^#admin-(?!class-)/);
+    var adminClassHomeMatch=hash.match(/^#admin-class-home-/);
     var nav=performance&&performance.getEntriesByType?performance.getEntriesByType('navigation')[0]:null;
     var isReload=!!(nav&&nav.type==='reload');
-    if(!match&&!adminMatch)return;
-    if(!isReload&&!match&&!adminMatch)return;
-    var roleView=match?match[1]:'viewAdmin';
+    if(!match&&!adminMatch&&!adminClassHomeMatch)return;
+    if(!isReload&&!match&&!adminMatch&&!adminClassHomeMatch)return;
+    var roleView=match?match[1]:(adminClassHomeMatch?'viewWaliKelas':'viewAdmin');
     var user=JSON.parse(localStorage.getItem('ehs_user_session')||'null');
     if(!user||!user.nama)return;
     var role=String(user.role||'').toLowerCase().replace(/[\s_-]+/g,'');
@@ -8577,7 +8578,8 @@ let S7_NAV_RESTORE_ON_BOOT=(()=>{
     // Android/PWA kadang melaporkan refresh sebagai navigation biasa.
     // Hash submenu menjadi petunjuk tambahan bahwa halaman dibuka ulang dari submenu.
     const hasRoleSubmenu=/^#view(Siswa|OrangTua|WaliKelas)-/.test(hash);
-    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);\n    const hasAdminClassHome=/^#admin-class-home-/.test(hash);
+    const hasAdminSubmenu=/^#admin-(?!class-)/.test(hash);
+    const hasAdminClassHome=/^#admin-class-home-/.test(hash);
     // Penanda guard di <head> wajib dihitung karena guard menghapus hash URL.
     // Android PWA kadang melaporkan refresh sebagai navigation biasa, bukan 'reload'.
     return !!window.__bsEarlyRefreshGuardV31|| (!!n&&n.type==='reload')||hasRoleSubmenu||hasAdminSubmenu||hasAdminClassHome;
