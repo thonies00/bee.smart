@@ -354,9 +354,9 @@
    const previousDaysComplete=hasCompletedAllPreviousDays(n),completion=completionCountsForStudent(n);
    let statusHariIni;
    if(complete)statusHariIni='Sudah Mengisi';
-   else if(answered>0)statusHariIni='Belum Lengkap';
    else if(!monitoringStartDate)statusHariIni='Belum Mulai Dipantau';
-   else if(date===today()&&previousDaysComplete&&today()>=periodStart&&today()<=periodEnd)statusHariIni='Menunggu Pengisian';
+   else if(date===today()&&today()>=periodStart&&today()<=periodEnd)statusHariIni='Menunggu Pengisian';
+   else if(answered>0)statusHariIni='Belum Lengkap';
    else statusHariIni='Belum Mengisi';
 
    // Status pada menu Status Pengisian merangkum seluruh periode aktif,
