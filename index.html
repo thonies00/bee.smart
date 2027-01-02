@@ -6543,11 +6543,16 @@ function submitBatchPuasa() {
   }).saveBatchPuasa({ tanggal: t, jenis: j, data: arr });
 }
 function updatePuasaGanti(nisn, tgl) {
-  if(!confirm("Yakin siswa ini sudah mengganti puasa?")) return;
+  const replacementDate=prompt('Masukkan tanggal pengganti (YYYY-MM-DD). Tanggal harus setelah '+tgl+':');
+  if(!replacementDate)return;
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(replacementDate)||replacementDate<=tgl){alert('Tanggal pengganti tidak valid atau tidak setelah tanggal asal.');return;}
+  const note=prompt('Catatan koreksi wajib diisi untuk riwayat audit:');
+  if(!note||!note.trim()){alert('Catatan koreksi wajib diisi.');return;}
+  if(!confirm('Tandai tanggungan tanggal '+tgl+' sudah diganti pada '+replacementDate+'?'))return;
   google.script.run.withSuccessHandler(res => {
     if (!res || res.status !== 'success') { alert(res && res.message ? res.message : 'Status tanggungan belum diperbarui.'); return; }
     alert(res.message || 'Tanggungan berhasil diperbarui.'); fetchGuruDashboardData();
-  }).withFailureHandler(err => alert('Gagal memperbarui tanggungan: ' + (err && err.message ? err.message : 'periksa koneksi.'))).updatePuasaStatus({nisn: nisn, tanggal: tgl});
+  }).withFailureHandler(err => alert('Gagal memperbarui tanggungan: ' + (err && err.message ? err.message : 'periksa koneksi.'))).updatePuasaStatus({nisn: nisn, tanggal: tgl, replacementDate: replacementDate, note: note.trim()});
 }
 // ================ PENGATURAN TEMA ================
 function simpanPengaturanTema() {
