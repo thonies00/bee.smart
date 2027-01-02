@@ -4197,11 +4197,14 @@ function fetchSiswaLogsData() {
     document.getElementById('listSedekahSiswa').innerHTML = sedHtml || '<tr><td colspan="2" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat sedekah.</td></tr>';
     
     let puaHtml = '';
-    (res.riwayatPuasa || []).forEach(p => { 
-      let col = p.status === 'Puasa' ? 'text-cyan-400' : (p.status === 'Sudah Diganti' ? 'text-purple-400' : 'text-pink-400');
-      puaHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 font-bold text-slate-300">${p.jenis}</td><td class="p-3 text-center text-[10px] text-slate-400">${p.tgl}</td><td class="p-3 text-center font-bold text-[10px] uppercase ${col}">${p.status}</td></tr>`; 
+    (res.riwayatPuasa || []).forEach(p => {
+      const statusRaw = String(p.status || '').trim();
+      const statusKey = statusRaw.toLowerCase();
+      const col = statusKey === 'puasa' ? 'text-cyan-400' : (statusKey === 'sudah diganti' ? 'text-purple-400' : 'text-pink-400');
+      const statusLabel = statusKey === 'puasa' ? 'Puasa' : (statusKey === 'sudah diganti' ? 'Sudah Diganti' : statusRaw || 'Belum Mengisi');
+      puaHtml += `<tr class="hover:bg-white/5 transition"><td class="p-3 font-bold text-slate-300">${escapeOrtuHtml(p.jenis || 'Monitoring Puasa')}</td><td class="p-3 text-center text-[10px] text-slate-400">${escapeOrtuHtml(p.tgl || '-')}</td><td class="p-3 text-center font-bold text-[10px] uppercase ${col}">${escapeOrtuHtml(statusLabel)}</td></tr>`;
     });
-    document.getElementById('listPuasaSiswa').innerHTML = puaHtml || '<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat puasa khusus.</td></tr>';
+    document.getElementById('listPuasaSiswa').innerHTML = puaHtml || '<tr><td colspan="3" class="p-5 text-slate-500 text-xs text-center font-bold">Belum ada riwayat puasa pada periode aktif.</td></tr>';
     
     if(res.pesanOrtu.length > 0) {
       document.getElementById('boxPesanOrtuSiswa').classList.remove('hidden');
@@ -4210,9 +4213,14 @@ function fetchSiswaLogsData() {
       document.getElementById('boxPesanOrtuSiswa').classList.add('hidden');
     }
     
-    if(res.jurnalBulanIni.length > 0) {
-      document.getElementById('boxJurnalBulanIni').classList.remove('hidden');
-      document.getElementById('listJurnalSiswa').innerHTML = res.jurnalBulanIni.map(j => `<tr class="hover:bg-white/5 transition"><td class="p-3 align-top text-slate-300 whitespace-nowrap">${j.tgl.slice(5)}</td><td class="p-3 text-cyan-400 align-top font-medium">${j.kebaikan||'-'}</td><td class="p-3 text-pink-400 align-top font-medium">${j.kesalahan||'-'}</td></tr>`).join('');
+    const journalRows = Array.isArray(res.jurnalBulanIni) ? res.jurnalBulanIni : [];
+    const journalBox = document.getElementById('boxJurnalBulanIni');
+    const journalBody = document.getElementById('listJurnalSiswa');
+    if (journalBox) journalBox.classList.remove('hidden');
+    if (journalBody) {
+      journalBody.innerHTML = journalRows.length
+        ? journalRows.map(j => `<tr class="hover:bg-white/5 transition"><td class="p-3 align-top text-slate-300 whitespace-nowrap">${escapeOrtuHtml(String(j.tgl || '').slice(5) || '-')}</td><td class="p-3 text-cyan-400 align-top font-medium">${escapeOrtuHtml(j.kebaikan || '-')}</td><td class="p-3 text-pink-400 align-top font-medium">${escapeOrtuHtml(j.kesalahan || '-')}</td></tr>`).join('')
+        : '<tr><td colspan="3" class="p-5 text-center text-slate-500 text-xs font-bold">Belum ada jurnal pada bulan ini.</td></tr>';
     }
     
     if (res.tables) { globalSiswaTables = res.tables; S7_SISWA_TABLES_READY = true; }
