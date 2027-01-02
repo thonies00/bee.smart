@@ -8722,17 +8722,23 @@ function navigateByRole(role) {
   else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
   else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
   else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
-  const activeRoleRoute=s7CurrentRoleHistoryRoute_(target);
+  // Login eksplisit harus memutus rute lama agar sesi baru selalu mulai dari Beranda.
+  if(forceHomeOnce){
+    try{history.replaceState({bsRoleHome:target},'',location.pathname+location.search);}catch(_){}
+  }
+  const activeRoleRoute=forceHomeOnce?null:s7CurrentRoleHistoryRoute_(target);
   const currentState=history.state||{};
-  // Admin yang sedang memantau kelas memakai ruang Wali Kelas, tetapi tetap
-  // harus memulihkan kelas dan submenu saat sesi auth diperiksa ulang.
+  // Tiga kelompok rute aktif yang perlu dipulihkan secara konsisten:
+  // submenu role, modul Admin, dan workspace kelas Admin.
+  const activeAdminModuleRoute=!!(r==='admin'&&currentState.beesmartAdminModule&&
+    /^#admin-(?!class-)/.test(String(location.hash||'')));
   const activeAdminClassRoute=!!(r==='admin'&&(
     currentState.bsAdminClassHome||
     currentState.bsRolePage==='viewWaliKelas'||
     /^#(?:admin-class-home-|viewWaliKelas-)/.test(String(location.hash||''))
   ));
   const restoreNavigation=!forceHomeOnce&&(
-    S7_NAV_RESTORE_ON_BOOT||!!activeRoleRoute||activeAdminClassRoute
+    S7_NAV_RESTORE_ON_BOOT||!!activeRoleRoute||activeAdminModuleRoute||activeAdminClassRoute
   );
   S7_NAV_RESTORE_ON_BOOT=false;
   S7_NAV_FORCE_HOME_ONCE=false;
@@ -8744,10 +8750,6 @@ function navigateByRole(role) {
     else if(target==='viewOrangTua')nav.ortuTab=activeRoleRoute;
     else if(target==='viewWaliKelas')nav.guruTab=activeRoleRoute;
   }
-  if(r==='admin'){target='viewAdmin';loader=loadAdminView;}
-  else if(r.includes('siswa')){target='viewSiswa';loader=loadSiswaDashboard;}
-  else if(r.includes('wali')||r.includes('guru')){target='viewWaliKelas';loader=loadWaliKelasView;}
-  else if(r.includes('orang')||r.includes('ortu')||r.includes('tua')){target='viewOrangTua';loader=loadOrangTuaView;}
   // History API entries tetap tersedia setelah reload. Jangan seed ulang home ketika
   // memulihkan DOM, karena itu menggandakan jalur Back setiap kali halaman di-refresh.
   if(r && !restoreNavigation && !forceHomeOnce){
