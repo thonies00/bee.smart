@@ -39,11 +39,6 @@
      const i=labels.findIndex(x=>String(x).trim().toLowerCase()===String(answer||'').trim().toLowerCase());
      return i<0?num(storedScore):num(scores[i]);
    };
-   const maxFor=h=>Math.max(0,...(Array.isArray(h.skor_jawaban)?h.skor_jawaban.map(num):[]));
-   const configuredMaxTotal=habits.reduce((a,h)=>a+maxFor(h),0);
-   // Jangan kosongkan seluruh grafik hanya karena konfigurasi skor suatu habit
-   // tidak lengkap. Fallback 100 poin per habit mempertahankan sumbu dan deret nol.
-   const maxTotal=configuredMaxTotal>0?configuredMaxTotal:habits.length*100;
    const byStudentDate=new Map(), byHabitAnswer=new Map(), activeStudentDates=new Set();
    entries.forEach(e=>{
      const date=iso(e.tanggal),nisn=String(e.nisn||'').trim(),habit=habits.find(h=>String(h.id)===String(e.habit_id));
@@ -59,7 +54,7 @@
    const daily=[];
    for(let d=parse(start);key(d)<=last;d.setUTCDate(d.getUTCDate()+1)){
      const date=key(d);let sum=0;
-     students.forEach(st=>{sum+=(byStudentDate.get(String(st.nisn)+'|'+date)||0)/maxTotal*100;});
+     students.forEach(st=>{sum+=(byStudentDate.get(String(st.nisn)+'|'+date)||0);});
      daily.push({date,score:sum/students.length});
    }
    const fmtDaily=d=>new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'short',timeZone:'UTC'}).format(parse(d));
