@@ -5279,14 +5279,26 @@ function openAdminModule(key){
       <section class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 md:p-4 admin-account-filters"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h4 class="text-sm font-extrabold text-emerald-950">Pencarian dan filter akun</h4><p class="text-xs text-emerald-900/70">Gunakan pencarian atau pilih kelas dan status untuk menyaring daftar.</p></div><button type="button" onclick="loadAdminAccounts()" class="shrink-0 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800">Muat ulang</button></div><div class="grid grid-cols-1 gap-3 md:grid-cols-3"><label class="block min-w-0 text-xs font-bold text-slate-700">Cari nama, NISN, atau username<input id="adminAccountSearch" oninput="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900" placeholder="Ketik kata kunci…"></label><label class="block min-w-0 text-xs font-bold text-slate-700">Kelas siswa<select id="adminAccountClassFilter" onchange="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua kelas</option></select></label><label class="block min-w-0 text-xs font-bold text-slate-700">Status akun<select id="adminAccountFilter" onchange="renderAdminAccountRows()" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal text-slate-900"><option value="all">Semua status</option><option value="unlinked">Belum terhubung</option><option value="linked">Terhubung</option><option value="disabled">Dinonaktifkan</option></select></label></div></section>
       <p id="adminAccountState" class="admin-account-state text-xs text-slate-500" aria-live="polite">Menyiapkan daftar akun…</p>
       <section class="space-y-3 rounded-2xl border border-emerald-100 bg-white p-3 md:p-4" id="adminAccountExportPanel">
-        <div><h4 class="text-sm font-extrabold text-slate-800">Ekspor akun siswa</h4><p class="mt-1 text-xs leading-relaxed text-slate-600">Ekspor username tidak mengubah akun. Untuk menyertakan sandi, pilih siswa pada daftar lalu buat sandi baru. Sandi saat ini tidak dapat dibaca kembali dari Supabase; tindakan ini akan menggantinya.</p></div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="selectFilteredAdminStudents()" class="rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-xs font-bold text-emerald-800">Pilih semua hasil filter</button>
-          <button type="button" onclick="clearAdminStudentSelection()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700">Bersihkan pilihan</button>
-          <button type="button" onclick="exportAdminStudentUsernames()" class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-bold text-sky-800">Ekspor username CSV</button>
-          <button type="button" id="adminAccountCredentialExportButton" onclick="resetAndExportAdminStudentCredentials()" class="rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white">Buat sandi baru & ekspor terpilih</button>
+        <div>
+          <h4 class="text-sm font-extrabold text-slate-800">Pembuatan akun siswa secara massal</h4>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Pilih siswa aktif yang belum terhubung. Username lama dipertahankan; jika belum ada, BeeSmart membuat username unik dari nama siswa. Password acak dibuat otomatis. Akun yang sudah terhubung tidak disentuh.</p>
         </div>
-        <p id="adminAccountSelectionState" class="text-xs text-slate-500" aria-live="polite">0 siswa dipilih untuk pembuatan sandi baru.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="selectFilteredStudentsForBulkCreate()" class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-bold text-sky-800">Pilih semua siswa belum punya akun (sesuai filter)</button>
+          <button type="button" onclick="clearAdminBulkCreateSelection()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700">Bersihkan pilihan massal</button>
+          <button type="button" id="adminAccountBulkCreateButton" onclick="createBulkAndExportAdminStudentAccounts()" class="rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white">Buat akun massal & unduh CSV</button>
+        </div>
+        <p id="adminAccountBulkCreateState" class="text-xs text-slate-500" aria-live="polite">Pilih siswa pada daftar atau gunakan tombol pilih semua sesuai filter. CSV hanya berisi Nama Siswa, Username, dan Password.</p>
+      </section>
+      <section class="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 md:p-4">
+        <div><h4 class="text-sm font-extrabold text-slate-800">Ekspor atau reset sandi akun yang sudah ada</h4><p class="mt-1 text-xs leading-relaxed text-slate-600">Bagian ini hanya untuk akun siswa yang sudah terhubung. Reset sandi akan mengganti password saat ini. Ekspor daftar tanpa reset akan mengosongkan kolom password.</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="selectFilteredAdminStudents()" class="rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-xs font-bold text-emerald-800">Pilih akun terhubung sesuai filter</button>
+          <button type="button" onclick="clearAdminStudentSelection()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700">Bersihkan pilihan reset</button>
+          <button type="button" onclick="exportAdminStudentUsernames()" class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-bold text-sky-800">Ekspor daftar (tanpa reset sandi)</button>
+          <button type="button" id="adminAccountCredentialExportButton" onclick="resetAndExportAdminStudentCredentials()" class="rounded-xl bg-amber-600 px-3 py-2.5 text-xs font-bold text-white">Reset sandi & ekspor akun terpilih</button>
+        </div>
+        <p id="adminAccountSelectionState" class="text-xs text-slate-500" aria-live="polite">0 akun terhubung dipilih untuk reset sandi.</p>
       </section>
       <div id="adminAccountList" class="admin-account-list"><div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Memuat data akun…</div></div>
       </div>
@@ -5618,6 +5630,7 @@ async function loadAdminAccounts(){
   }catch(e){host.innerHTML=`<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">Gagal memuat Manajemen Akun: ${escapeHtmlGuru(e.message||String(e))}<p class="mt-2 text-xs">Pastikan Edge Function beesmart-admin-accounts sudah dideploy dan secret server tersedia.</p></div>`;if(state)state.textContent='Pemuatan gagal.';}
 }
 let S7_ADMIN_SELECTED_STUDENT_PROFILES = new Set();
+let S7_ADMIN_BULK_CREATE_SELECTED = new Set();
 
 function getFilteredAdminStudentAccountRows(){
   const q=String(document.getElementById('adminAccountSearch')?.value||'').trim().toLowerCase();
@@ -5639,7 +5652,7 @@ function isAdminStudentCredentialEligible(r){
 }
 function updateAdminAccountSelectionSummary(){
   const node=document.getElementById('adminAccountSelectionState');
-  if(node)node.textContent=S7_ADMIN_SELECTED_STUDENT_PROFILES.size+' siswa dipilih untuk pembuatan sandi baru.';
+  if(node)node.textContent=S7_ADMIN_SELECTED_STUDENT_PROFILES.size+' akun terhubung dipilih untuk reset sandi. '+S7_ADMIN_BULK_CREATE_SELECTED.size+' siswa dipilih untuk pembuatan akun massal.';
 }
 function setAdminStudentCredentialSelection(profileId,checked){
   const row=S7_ADMIN_ACCOUNT_ROWS.find(r=>r.profile_id===profileId&&r.kind==='primary'&&r.role==='Siswa');
@@ -5655,6 +5668,63 @@ function clearAdminStudentSelection(){
   S7_ADMIN_SELECTED_STUDENT_PROFILES.clear();
   renderAdminAccountRows();
 }
+
+function isAdminStudentBulkCreateEligible(r){
+  return !!r&&r.kind==='primary'&&r.role==='Siswa'&&!r.linked&&!r.banned&&String(r.status_siswa||'Aktif').toLowerCase()==='aktif';
+}
+function setAdminStudentBulkCreateSelection(profileId,checked){
+  const row=S7_ADMIN_ACCOUNT_ROWS.find(r=>r.profile_id===profileId&&r.kind==='primary'&&r.role==='Siswa');
+  if(checked&&isAdminStudentBulkCreateEligible(row))S7_ADMIN_BULK_CREATE_SELECTED.add(profileId);
+  else S7_ADMIN_BULK_CREATE_SELECTED.delete(profileId);
+  updateAdminAccountSelectionSummary();
+}
+function selectFilteredStudentsForBulkCreate(){
+  getFilteredAdminStudentAccountRows().forEach(r=>{if(isAdminStudentBulkCreateEligible(r))S7_ADMIN_BULK_CREATE_SELECTED.add(r.profile_id);});
+  renderAdminAccountRows();
+}
+function clearAdminBulkCreateSelection(){
+  S7_ADMIN_BULK_CREATE_SELECTED.clear();
+  renderAdminAccountRows();
+}
+async function createBulkAndExportAdminStudentAccounts(){
+  const ids=[...S7_ADMIN_BULK_CREATE_SELECTED].filter(id=>{
+    const row=S7_ADMIN_ACCOUNT_ROWS.find(r=>r.profile_id===id&&r.kind==='primary'&&r.role==='Siswa');
+    return isAdminStudentBulkCreateEligible(row);
+  });
+  if(!ids.length){showToastS7_('Pilih minimal satu siswa aktif yang belum terhubung ke akun login.','error');return;}
+  if(ids.length>100){showToastS7_('Maksimal 100 siswa sekali proses. Gunakan filter kelas untuk membagi proses.','error');return;}
+  const ok=confirm('Buat akun login untuk '+ids.length+' siswa terpilih? Username yang sudah ada akan dipakai. Jika kosong, BeeSmart membuat username unik dari nama siswa. Sistem juga membuat password acak dan menautkan akun ke profil. Akun yang sudah terhubung tidak akan diubah.');
+  if(!ok)return;
+  const button=document.getElementById('adminAccountBulkCreateButton');
+  if(button){button.disabled=true;button.textContent='Membuat akun siswa…';}
+  const state=document.getElementById('adminAccountBulkCreateState');
+  if(state)state.textContent='Sedang membuat akun dan menautkan ke profil. Jangan tutup halaman.';
+  try{
+    const result=await adminAccountRequest({action:'bulk_create_student_accounts',profile_ids:ids});
+    const accounts=Array.isArray(result.accounts)?result.accounts:[];
+    const failures=Array.isArray(result.failures)?result.failures:[];
+    if(accounts.length){
+      const data=accounts.map(a=>[a.nama||'',a.username||'',a.password||'']);
+      const stamp=new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
+      downloadAdminAccountCsv('BeeSmart-Akun-Siswa-Massal-'+stamp+'.csv',
+        ['Nama Siswa','Username','Password'],data);
+    }
+    const summary=accounts.length+' akun berhasil dibuat dan ditautkan.'+(failures.length?' '+failures.length+' siswa belum berhasil diproses.':'');
+    S7_ADMIN_BULK_CREATE_SELECTED.clear();
+    await loadAdminAccounts();
+    const freshState=document.getElementById('adminAccountBulkCreateState');
+    if(freshState)freshState.textContent=summary+(failures.length?' '+failures.map(f=>(f.nama||'Siswa')+': '+(f.message||'gagal')).join(' · '):' File CSV hanya memuat Nama Siswa, Username, dan Password. Simpan file dengan aman.');
+    if(accounts.length)showToastS7_(accounts.length+' akun berhasil dibuat. '+(failures.length?failures.length+' gagal.':'File CSV berhasil disiapkan.'),'success');
+    else showToastS7_('Tidak ada akun baru yang berhasil dibuat. Periksa rincian status.','error');
+  }catch(e){
+    if(state)state.textContent='Pembuatan akun massal gagal: '+(e.message||String(e));
+    showToastS7_(e.message||String(e),'error');
+  }finally{
+    if(button){button.disabled=false;button.textContent='Buat akun massal & unduh CSV';}
+    updateAdminAccountSelectionSummary();
+  }
+}
+
 function adminCsvCell(value){
   let text=String(value??'');
   if(/^\\s*[=+@\\-\\t\\r]/.test(text))text="'"+text;
@@ -5671,15 +5741,11 @@ function downloadAdminAccountCsv(filename,headers,rows){
 function exportAdminStudentUsernames(){
   const rows=getFilteredAdminStudentAccountRows();
   if(!rows.length){showToastS7_('Tidak ada akun siswa pada hasil filter.','error');return;}
-  const data=rows.map(r=>[
-    r.nama||'',r.kelas||'Belum ditempatkan',r.username||'',
-    r.banned?'Dinonaktifkan':r.linked?'Terhubung':'Belum terhubung',
-    r.status_siswa||'', 'https://beesmart-two.vercel.app/'
-  ]);
+  const data=rows.map(r=>[r.nama||'',r.username||'','']);
   const stamp=new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
   downloadAdminAccountCsv('BeeSmart-Data-Akun-Siswa-'+stamp+'.csv',
-    ['Nama Siswa','Kelas','Username','Status Akun','Status Siswa','Alamat Login'],data);
-  showToastS7_('Data username siswa berhasil diekspor tanpa mengubah kata sandi.','success');
+    ['Nama Siswa','Username','Password'],data);
+  showToastS7_('Data nama dan username diekspor. Kolom password dikosongkan, tidak ada sandi yang diubah.','success');
 }
 async function resetAndExportAdminStudentCredentials(){
   const ids=[...S7_ADMIN_SELECTED_STUDENT_PROFILES].filter(id=>{
@@ -5699,10 +5765,10 @@ async function resetAndExportAdminStudentCredentials(){
     const credentials=Array.isArray(result.accounts)?result.accounts:[];
     const failures=Array.isArray(result.failures)?result.failures:[];
     if(credentials.length){
-      const data=credentials.map(a=>[a.nama||'',a.kelas||'Belum ditempatkan',a.username||'',a.password||'','https://beesmart-two.vercel.app/']);
+      const data=credentials.map(a=>[a.nama||'',a.username||'',a.password||'']);
       const stamp=new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
       downloadAdminAccountCsv('BeeSmart-Akun-dan-Sandi-Siswa-'+stamp+'.csv',
-        ['Nama Siswa','Kelas','Username','Kata Sandi Baru','Alamat Login'],data);
+        ['Nama Siswa','Username','Password'],data);
       credentials.forEach(a=>{const row=S7_ADMIN_ACCOUNT_ROWS.find(r=>r.kind==='primary'&&r.role==='Siswa'&&r.username===a.username);if(row)S7_ADMIN_SELECTED_STUDENT_PROFILES.delete(row.profile_id);});
       const message=credentials.length+' akun berhasil dibuatkan sandi baru dan diekspor.'+(failures.length?' '+failures.length+' akun gagal diproses. Periksa pesan pada bagian status.':'');
       if(state)state.textContent=message+(failures.length?' '+failures.map(f=>(f.nama||'Siswa')+': '+(f.message||'gagal')).join(' · '):' File CSV berisi sandi baru; simpan di tempat aman.');
@@ -5740,14 +5806,17 @@ function renderAdminAccountRows(){
     const state=r.banned?'DINONAKTIFKAN':linked?'TERHUBUNG':'BELUM TERHUBUNG';
     const stateClass=r.banned?'bg-rose-100 text-rose-800':linked?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800';
     const kind=r.kind==='parent'?'parent':'primary';
-    const selectable=isAdminStudentCredentialEligible(r);
-    const checked=S7_ADMIN_SELECTED_STUDENT_PROFILES.has(r.profile_id);
-    const selection=selectable?'<label class="mb-2 inline-flex items-center gap-2 text-xs font-bold text-emerald-800"><input type="checkbox" '+(checked?'checked ':'')+'onchange="setAdminStudentCredentialSelection(\''+escapeHtmlGuru(r.profile_id)+'\',this.checked)" class="h-4 w-4 accent-emerald-700"><span>Pilih akun siswa untuk ekspor sandi</span></label>':'';
+    const resetSelectable=isAdminStudentCredentialEligible(r);
+    const resetChecked=S7_ADMIN_SELECTED_STUDENT_PROFILES.has(r.profile_id);
+    const resetSelection=resetSelectable?'<label class="mb-2 inline-flex items-center gap-2 text-xs font-bold text-emerald-800"><input type="checkbox" '+(resetChecked?'checked ':'')+'onchange="setAdminStudentCredentialSelection(\''+escapeHtmlGuru(r.profile_id)+'\',this.checked)" class="h-4 w-4 accent-emerald-700"><span>Pilih untuk reset sandi</span></label>':'';
+    const bulkSelectable=isAdminStudentBulkCreateEligible(r);
+    const bulkChecked=S7_ADMIN_BULK_CREATE_SELECTED.has(r.profile_id);
+    const bulkSelection=bulkSelectable?'<label class="mb-2 inline-flex items-center gap-2 text-xs font-bold text-sky-800"><input type="checkbox" '+(bulkChecked?'checked ':'')+'onchange="setAdminStudentBulkCreateSelection(\''+escapeHtmlGuru(r.profile_id)+'\',this.checked)" class="h-4 w-4 accent-sky-700"><span>Pilih untuk buat akun massal</span></label>':'';
     const actions=[];
     if(!linked&&!r.missing_username){actions.push(`<button type="button" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white" onclick="createAdminAccount('${escapeHtmlGuru(r.profile_id)}','${kind}')">Buat akun</button>`);actions.push(`<button type="button" class="rounded-lg border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800" onclick="linkAdminAccount('${escapeHtmlGuru(r.profile_id)}','${kind}')">Hubungkan akun lama</button>`);}
     if(linked){actions.push(`<button type="button" class="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-800" onclick="resetAdminAccountPassword('${escapeHtmlGuru(r.profile_id)}','${kind}')">Reset password</button>`);actions.push(`<button type="button" class="rounded-lg border ${r.banned?'border-emerald-200 text-emerald-800':'border-rose-200 text-rose-700'} px-3 py-2 text-xs font-bold" onclick="toggleAdminAccountAccess('${escapeHtmlGuru(r.profile_id)}','${kind}',${r.banned?'true':'false'})">${r.banned?'Aktifkan':'Nonaktifkan'}</button>`);}
     const last=r.last_sign_in_at?new Date(r.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login';
-    return `<article style="margin-bottom:12px" class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0">${selection}<div class="text-[10px] font-black uppercase tracking-wider text-emerald-700">${escapeHtmlGuru(r.label)} · ${escapeHtmlGuru(r.role||'')}</div><h4 class="mt-1 text-base font-black text-slate-800">${escapeHtmlGuru(r.nama||'Tanpa nama')}</h4><p class="mt-1 text-xs text-slate-500">Username: ${escapeHtmlGuru(r.username||'Belum diisi')}</p>${r.kind==='primary'&&r.role==='Siswa'? `<p class="mt-1 text-[11px] text-slate-500">${escapeHtmlGuru(r.kelas||'Belum ditempatkan')}</p>` : ''}<p class="mt-1 text-[11px] text-slate-500">${escapeHtmlGuru(last)}</p></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${stateClass}">${state}</span></div>${r.missing_username?'<p class="mt-3 text-xs text-amber-800">Username belum diisi pada profil. Lengkapi profil terlebih dahulu.</p>':''}<div class="mt-3 flex flex-wrap gap-2">${actions.join('')||'<span class="text-xs text-slate-400">Tidak ada tindakan yang diperlukan.</span>'}</div></article>`;
+    return `<article style="margin-bottom:12px" class="rounded-2xl border border-slate-200 bg-white p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0">${resetSelection}${bulkSelection}<div class="text-[10px] font-black uppercase tracking-wider text-emerald-700">${escapeHtmlGuru(r.label)} · ${escapeHtmlGuru(r.role||'')}</div><h4 class="mt-1 text-base font-black text-slate-800">${escapeHtmlGuru(r.nama||'Tanpa nama')}</h4><p class="mt-1 text-xs text-slate-500">Username: ${escapeHtmlGuru(r.username||'Akan dibuat otomatis')}</p>${r.kind==='primary'&&r.role==='Siswa'? `<p class="mt-1 text-[11px] text-slate-500">${escapeHtmlGuru(r.kelas||'Belum ditempatkan')}</p>` : ''}<p class="mt-1 text-[11px] text-slate-500">${escapeHtmlGuru(last)}</p></div><span class="rounded-full px-3 py-1 text-[10px] font-black ${stateClass}">${state}</span></div>${r.missing_username?'<p class="mt-3 text-xs text-amber-800">Username akan dibuat otomatis saat pembuatan akun massal.</p>':''}<div class="mt-3 flex flex-wrap gap-2">${actions.join('')||'<span class="text-xs text-slate-400">Tidak ada tindakan yang diperlukan.</span>'}</div></article>`;
   }).join('')||'<div class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Tidak ada akun yang cocok dengan pencarian atau filter.</div>';
   updateAdminAccountSelectionSummary();
 }
