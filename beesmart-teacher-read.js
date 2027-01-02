@@ -333,12 +333,12 @@
   // Rekap dibentuk per tanggal agar data historis tidak hilang dari tampilan Wali Kelas.
   const genericPuasaProfiles=new Set(selectedGenericPuasa.map(r=>String(r.profile_id||'')));
   const legacyPuasaRows=selectedPuasa.filter(r=>!genericPuasaProfiles.has(String(selected.find(p=>String(p.nisn)===String(r.nisn||''))?.id||'')));
-  const genericPuasaRows=selectedGenericPuasa.map(r=>{const student=selected.find(p=>String(p.id||'')===String(r.profile_id||''));return {nisn:String(student?.nisn||''),nama:student?.nama||'',tanggal:iso(r.tanggal),jenis:'Monitoring Puasa',status:String(r.status||'Belum Mengisi'),answer:String(r.answer||''),replacement_date:r.replacement_date||null};});
-  const puasaRows=[...legacyPuasaRows.map(r=>({nisn:String(r.nisn||''),nama:r.nama||selected.find(p=>String(p.nisn)===String(r.nisn))?.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''})),...genericPuasaRows].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+  const genericPuasaRows=selectedGenericPuasa.map(r=>{const student=selected.find(p=>String(p.id||'')===String(r.profile_id||''))||selected.find(p=>String(p.nisn||'')===String(r.nisn||''));return {profile_id:String(student?.id||r.profile_id||''),nisn:String(student?.nisn||''),nama:student?.nama||'',tanggal:iso(r.tanggal),jenis:r.monitoring_name||r.monitoring_type||'Monitoring Puasa',status:String(r.status||'Belum Mengisi'),answer:String(r.answer||''),replacement_date:r.replacement_date||null};});
+  const puasaRows=[...legacyPuasaRows.map(r=>{const student=selected.find(p=>String(p.nisn||'')===String(r.nisn||''));return {profile_id:String(student?.id||''),nisn:String(r.nisn||''),nama:r.nama||student?.nama||'',tanggal:iso(r.tanggal),jenis:r.jenis_puasa||'',status:r.status||''};}),...genericPuasaRows].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
   const puasaDates=[...new Set(puasaRows.map(r=>r.tanggal).filter(Boolean))].sort();
   const puasaByStudentDate=new Map();
-  puasaRows.forEach(r=>puasaByStudentDate.set(String(r.nisn)+'|'+r.tanggal,String(r.status||'')));
-  const rekapPuasaTable={columns:puasaDates,rows:selected.map(st=>({nisn:st.nisn,nama:st.nama,data:puasaDates.map(day=>puasaByStudentDate.get(String(st.nisn)+'|'+day)||'-')}))};
+  puasaRows.forEach(r=>{const identity=r.profile_id?'profile:'+r.profile_id:'nisn:'+String(r.nisn||'');puasaByStudentDate.set(identity+'|'+r.tanggal,String(r.status||''));});
+  const rekapPuasaTable={columns:puasaDates,rows:selected.map(st=>{const identity=st.id?'profile:'+st.id:'nisn:'+String(st.nisn||'');return {profile_id:st.id||'',nisn:st.nisn,nama:st.nama,data:puasaDates.map(day=>puasaByStudentDate.get(identity+'|'+day)||'-')};})};
   const tanggunganPuasa=puasaRows.filter(r=>/tidak puasa/i.test(String(r.status||''))&&!/sudah diganti|diganti/i.test(String(r.status||''))).map(r=>({...r,jenis:r.jenis||'Puasa',tgl:r.tanggal}));
   // Kolom uraian habit disimpan pada habit_entries.alasan. Bentuk kembali kontrak
   // yang dipakai kartu capaian siswa tanpa bergantung pada adaptor Google Apps Script.
